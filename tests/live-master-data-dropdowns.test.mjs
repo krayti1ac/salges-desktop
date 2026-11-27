@@ -605,3 +605,125 @@ test('fr/ar translation leaves stored table data untouched in both directions an
   const emballageSubViews = readRepoFile('components/admin/FGeneralEmballageSubViews.tsx')
   assert.doesNotMatch(emballageSubViews, /col\.labelAr/)
 })
+
+test('New master tables (charges, ops-banque, remarques, client-types) persist, emit live events, and wire all dropdown screens', async () => {
+  const financeScreens = [
+    ['app/admin/finance/charges/page.tsx', [/saveChargesListAsync/, /salges_charges_updated/]],
+    ['app/admin/finance/operations-bancaires/page.tsx', [/saveOpsBanqueAndModesAsync/, /salges_ops_banque_updated/, /salges_payment_modes_updated/]],
+    ['app/admin/finance/remarques-visites/page.tsx', [/saveRemarquesAndAvariesAsync/, /salges_remarques_updated/, /salges_motifs_avaries_updated/]],
+    ['app/admin/finance/types-clients/page.tsx', [/saveClientTypesListAsync/, /salges_client_types_updated/]],
+    ['app/admin/finance/page.tsx', [/\/admin\/finance\/types-clients/]],
+  ]
+  for (const [relPath, patterns] of financeScreens) {
+    const src = readRepoFile(relPath)
+    for (const pattern of patterns) {
+      assert.match(src, pattern, `${relPath} must match ${pattern}`)
+    }
+  }
+
+  // Zero hardcoded placeholder options remain in Tarifs & wired screens use live hooks + Gérer ↗ links
+  const tarifsSrc = readRepoFile('app/admin/tarifs/page.tsx')
+  assert.doesNotMatch(tarifsSrc, /<option value="s">s<\/option>/)
+  assert.match(tarifsSrc, /useLiveClientTypes\(/)
+  assert.match(tarifsSrc, /\/admin\/finance\/types-clients/)
+
+  const wiredContracts = [
+    ['app/admin/comptabilite/caisse/page.tsx', [/useLiveCharges\(/, /useLiveCaisses\(/, /useLiveBanks\(/, /useLiveClients\(/, /useLiveSuppliers\(/]],
+    ['app/admin/ventes/facturation/page.tsx', [/useLivePaymentModes\(/, /useLiveClients\(/, /useLiveAgencies\(/]],
+    ['components/admin/FicheTarifsModal.tsx', [/useLiveClientTypes\(/, /useLiveArticles\(/]],
+    ['app/admin/clients/page.tsx', [/useLiveClientTypes\(/, /useLiveSectors\(/, /saveClientTypesListAsync/]],
+    ['app/admin/affectation/page.tsx', [/useLiveClientTypes\(/]],
+    ['app/admin/statistiques/ventes/page.tsx', [/useLiveClientTypes\(/]],
+    ['app/admin/users/edit/page.tsx', [/useLiveClientTypes\(/]],
+    ['app/admin/exchanges/page.tsx', [/useLiveMotifsAvaries\(/]],
+    ['app/admin/achats/avoirs/page.tsx', [/useLiveMotifsAvaries\(/]],
+    ['app/admin/transfers/page.tsx', [/useLiveMotifsAvaries\(/]],
+    ['app/admin/ventes/commandes/page.tsx', [/useLiveRemarques\(/, /useLivePaymentModes\(/]],
+    ['app/admin/achats/facturation/page.tsx', [/useLivePaymentModes\(/]],
+    ['app/admin/comptabilite/clients/page.tsx', [/useLivePaymentModes\(/]],
+    ['app/admin/comptabilite/fournisseurs/page.tsx', [/useLivePaymentModes\(/]],
+    ['app/admin/comptabilite/impaye/page.tsx', [/useLivePaymentModes\(/]],
+    ['app/admin/ventes/avoirs/page.tsx', [/useLiveSystemUsers\(/]],
+  ]
+  for (const [relPath, patterns] of wiredContracts) {
+    const src = readRepoFile(relPath)
+    for (const pattern of patterns) {
+      assert.match(src, pattern, `${relPath} must match ${pattern}`)
+    }
+  }
+
+  for (const [posRelPath, regex] of [
+    ['app/expenses/page.tsx', /\/api\/sync-charges/],
+    ['app/exchanges/page.tsx', /\/api\/sync-remarques/],
+    ['app/clients/new/page.tsx', /\/api\/sync-client-types/],
+    ['app/(dashboard)/returns/page.tsx', /\/api\/sync-remarques/],
+  ]) {
+    const posSrc = fs.readFileSync(path.resolve(rootDir, '../SALGES_pos', posRelPath), 'utf8')
+    assert.match(posSrc, regex, `SALGES_pos/${posRelPath} must match ${regex}`)
+  }
+
+  // Test CRUD & live event emission in node for the 4 new modules
+  const prevWindow = globalThis.window
+  const prevLocalStorage = globalThis.localStorage
+  const prevCustomEvent = globalThis.CustomEvent
+  const prevFetch = globalThis.fetch
+
+  const store = new Map()
+  const eventsDispatched = []
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)) },
+    removeItem: (k) => { store.delete(k) },
+  }
+  globalThis.CustomEvent = class {
+    constructor(type, init) {
+      this.type = type
+      this.detail = init?.detail
+    }
+  }
+  globalThis.window = {
+    dispatchEvent: (ev) => { eventsDispatched.push(ev.type) },
+  }
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ success: true }) })
+
+  try {
+    const { saveChargesListAsync, getChargesList } = await import('../lib/user-charges.ts')
+    const { saveOpsBanqueAndModesAsync, getOpsBanqueList, getPaymentModesList } = await import('../lib/user-ops-banque.ts')
+    const { saveRemarquesAndAvariesAsync, getRemarquesList, getMotifsAvariesList } = await import('../lib/user-remarques.ts')
+    const { saveClientTypesListAsync, getClientTypesList } = await import('../lib/user-client-types.ts')
+
+    await saveChargesListAsync([{ id: 'ch-test', nom: 'Test Carburant', compte: '6022', isChargeAchat: true, active: true }])
+    assert.equal(getChargesList()[0].nom, 'Test Carburant')
+
+    await saveOpsBanqueAndModesAsync({ operations: ['OP TEST'], paymentModes: ['MODE TEST'] })
+    assert.deepEqual(getOpsBanqueList(), ['OP TEST'])
+    assert.deepEqual(getPaymentModesList(), ['MODE TEST'])
+
+    await saveRemarquesAndAvariesAsync({ visiteRemarques: ['Visite Test'], motifsAvaries: ['Motif Test'] })
+    assert.deepEqual(getRemarquesList(), ['Visite Test'])
+    assert.deepEqual(getMotifsAvariesList(), ['Motif Test'])
+
+    await saveClientTypesListAsync([{ id: 'ct-t', code: 'TEST', nom: 'Client Test', nomAr: 'تجريبي', tarifTier: 'gros', active: true }])
+    assert.equal(getClientTypesList()[0].nom, 'Client Test')
+
+    for (const evName of [
+      'salges_charges_updated',
+      'salges_ops_banque_updated',
+      'salges_payment_modes_updated',
+      'salges_remarques_updated',
+      'salges_motifs_avaries_updated',
+      'salges_client_types_updated',
+    ]) {
+      assert.ok(eventsDispatched.includes(evName), `Missing event dispatch: ${evName}`)
+    }
+  } finally {
+    if (prevWindow === undefined) delete globalThis.window
+    else globalThis.window = prevWindow
+    if (prevLocalStorage === undefined) delete globalThis.localStorage
+    else globalThis.localStorage = prevLocalStorage
+    if (prevCustomEvent === undefined) delete globalThis.CustomEvent
+    else globalThis.CustomEvent = prevCustomEvent
+    if (prevFetch === undefined) delete globalThis.fetch
+    else globalThis.fetch = prevFetch
+  }
+})

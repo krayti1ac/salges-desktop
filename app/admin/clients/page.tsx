@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import {
@@ -63,6 +64,8 @@ import {
 } from '@/lib/msAccessControlVentesEngine'
 import ClientArabicModal from '@/components/admin/ClientArabicModal'
 import { useLanguage } from '@/lib/context/LanguageContext'
+import { useLiveClientTypes, useLiveSectors, mergeStringOptions } from '@/lib/use-live-master-data'
+import { getClientTypesList, saveClientTypesListAsync } from '@/lib/user-client-types'
 import { ExcelColumnHeader, type ColumnSortState, type ExcelColumnDef } from '@/components/admin/ExcelTableFilter'
 import {
   Dialog,
@@ -524,10 +527,30 @@ export default function AdminClientsPage() {
   }
 
   // Lists for dropdowns with state to allow adding new ones via inline [+] buttons
+  const liveClientTypes = useLiveClientTypes(true)
+  const liveSectors = useLiveSectors(true)
   const [clientTypes, setClientTypes] = useState<string[]>(INITIAL_CLIENT_TYPES)
   const [secteursList, setSecteursList] = useState<string[]>(INITIAL_SECTEURS)
   const [commerciauxList, setCommerciauxList] = useState<string[]>(INITIAL_COMMERCIAUX)
   const [villesZonesList, setVillesZonesList] = useState<string[]>(INITIAL_VILLES_ZONES)
+
+  const effectiveClientTypes = useMemo(
+    () =>
+      mergeStringOptions(
+        liveClientTypes.map((ct) => ct.nom),
+        clientTypes
+      ),
+    [liveClientTypes, clientTypes]
+  )
+
+  const effectiveSecteursList = useMemo(
+    () =>
+      mergeStringOptions(
+        liveSectors.map((s) => s.nom),
+        secteursList
+      ),
+    [liveSectors, secteursList]
+  )
 
   
   // Visit & Frequency statistics for the selected client (automatically calculated, read-only)
@@ -823,7 +846,14 @@ export default function AdminClientsPage() {
         const parsedTypes = JSON.parse(storedTypes)
         if (Array.isArray(parsedTypes)) {
           setClientTypes(
-            Array.from(new Set(parsedTypes.map((t: string) => (t === 'Boutique حانوت' ? 'Boutique' : t))))
+            Array.from(
+              new Set(
+                parsedTypes
+                  .map((t: any) => (typeof t === 'string' ? t : t?.nom || t?.name || ''))
+                  .filter(Boolean)
+                  .map((t: string) => (t === 'Boutique حانوت' ? 'Boutique' : t))
+              )
+            )
           )
         }
       }
@@ -1168,17 +1198,28 @@ export default function AdminClientsPage() {
       return
     }
     const trimmed = newTypeName.trim()
-    if (!clientTypes.includes(trimmed)) {
+    if (!effectiveClientTypes.includes(trimmed)) {
       const updated = [...clientTypes, trimmed]
       setClientTypes(updated)
-      try {
-        safeLocalStorageSetItem('salges_client_types', JSON.stringify(updated))
-      } catch {}
+      const currentMaster = getClientTypesList()
+      if (!currentMaster.some((ct) => ct.nom.toLowerCase() === trimmed.toLowerCase())) {
+        saveClientTypesListAsync([
+          ...currentMaster,
+          {
+            id: `ct-${Date.now()}`,
+            code: trimmed.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 20) || `CT_${Date.now()}`,
+            nom: trimmed,
+            nomAr: trimmed,
+            tarifTier: 'detail',
+            active: true,
+          },
+        ]).catch(() => {})
+      }
     }
     setFormType(trimmed)
     setNewTypeName('')
     setAddTypeModalOpen(false)
-    toast.success(`Nouveau type client "${trimmed}" ajouté et sélectionné !`)
+    toast.success(`Nouveau type client "${trimmed}" ajouté et synchronisé !`)
   }
 
   // Add Secteur Modal Handler
@@ -2052,7 +2093,7 @@ export default function AdminClientsPage() {
                         onChange={(e) => setFormType(e.target.value)}
                         className="flex-1 h-6 px-1 border border-[#8faec7] bg-white rounded-xs"
                       >
-                        {clientTypes.map((t) => (
+                        {effectiveClientTypes.map((t) => (
                           <option key={t} value={t}>
                             {isAr && t === 'Boutique' ? 'Boutique حانوت' : t}
                           </option>
@@ -2066,6 +2107,13 @@ export default function AdminClientsPage() {
                       >
                         +
                       </button>
+                      <Link
+                        href="/admin/finance/types-clients"
+                        className="text-[10px] font-semibold text-sky-700 hover:underline px-1 whitespace-nowrap"
+                        title="Gérer les types de clients"
+                      >
+                        Gérer ↗
+                      </Link>
                     </div>
                     <div className="flex items-center gap-1">
                       <span className="w-16 text-slate-700">Email :</span>
@@ -2094,7 +2142,7 @@ export default function AdminClientsPage() {
                         onChange={(e) => setFormSecteur(e.target.value)}
                         className="flex-1 h-6 px-1 border border-[#8faec7] bg-white rounded-xs"
                       >
-                        {secteursList.map((s) => (
+                        {effectiveSecteursList.map((s) => (
                           <option key={s} value={s}>
                             {s}
                           </option>
@@ -3601,7 +3649,7 @@ export default function AdminClientsPage() {
                       className="w-40 h-6 px-1 border border-[#8faec7] bg-white rounded-xs"
                     >
                       <option value="">(Tous les secteurs)</option>
-                      {secteursList.map((s) => (
+                      {effectiveSecteursList.map((s) => (
                         <option key={s} value={s}>
                           {s}
                         </option>

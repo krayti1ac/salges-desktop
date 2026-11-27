@@ -67,6 +67,8 @@ export async function restoreSalgesBackup(file: File): Promise<boolean> {
       caisses: 'salges_quick_caisses',
       banques: 'salges_banks',
       clients: 'salges_clients_data',
+      charges: 'salges_quick_charges',
+      clientTypes: 'salges_client_types',
     }
 
     if (backupJson.tables.systemSettings) {
@@ -85,6 +87,28 @@ export async function restoreSalgesBackup(file: File): Promise<boolean> {
     if (Array.isArray(backupJson.tables.clients)) {
       safeLocalStorageSetItem('salges_clients_list', JSON.stringify(backupJson.tables.clients))
     }
+    if (backupJson.tables.operationsBancaires && !Array.isArray(backupJson.tables.operationsBancaires)) {
+      const opsObj = backupJson.tables.operationsBancaires as { operations?: unknown; paymentModes?: unknown }
+      if (Array.isArray(opsObj.operations)) {
+        safeLocalStorageSetItem('salges_quick_ops_banque', JSON.stringify(opsObj.operations))
+      }
+      if (Array.isArray(opsObj.paymentModes)) {
+        safeLocalStorageSetItem('salges_payment_modes', JSON.stringify(opsObj.paymentModes))
+      }
+    } else if (Array.isArray(backupJson.tables.operationsBancaires)) {
+      safeLocalStorageSetItem('salges_quick_ops_banque', JSON.stringify(backupJson.tables.operationsBancaires))
+    }
+    if (backupJson.tables.remarquesVisites && !Array.isArray(backupJson.tables.remarquesVisites)) {
+      const remObj = backupJson.tables.remarquesVisites as { visiteRemarques?: unknown; motifsAvaries?: unknown }
+      if (Array.isArray(remObj.visiteRemarques)) {
+        safeLocalStorageSetItem('salges_quick_remarques', JSON.stringify(remObj.visiteRemarques))
+      }
+      if (Array.isArray(remObj.motifsAvaries)) {
+        safeLocalStorageSetItem('salges_motifs_avaries', JSON.stringify(remObj.motifsAvaries))
+      }
+    } else if (Array.isArray(backupJson.tables.remarquesVisites)) {
+      safeLocalStorageSetItem('salges_quick_remarques', JSON.stringify(backupJson.tables.remarquesVisites))
+    }
 
     // Émettre les événements de rafraîchissement
     window.dispatchEvent(new Event('storage'))
@@ -97,6 +121,12 @@ export async function restoreSalgesBackup(file: File): Promise<boolean> {
     window.dispatchEvent(new CustomEvent('salges_caisses_updated'))
     window.dispatchEvent(new CustomEvent('salges_banks_updated'))
     window.dispatchEvent(new CustomEvent('salges_clients_updated'))
+    window.dispatchEvent(new CustomEvent('salges_charges_updated'))
+    window.dispatchEvent(new CustomEvent('salges_ops_banque_updated'))
+    window.dispatchEvent(new CustomEvent('salges_payment_modes_updated'))
+    window.dispatchEvent(new CustomEvent('salges_remarques_updated'))
+    window.dispatchEvent(new CustomEvent('salges_motifs_avaries_updated'))
+    window.dispatchEvent(new CustomEvent('salges_client_types_updated'))
     window.dispatchEvent(new CustomEvent('salges_articles_updated'))
     window.dispatchEvent(new CustomEvent('salges_familles_updated'))
     window.dispatchEvent(new CustomEvent('salges_users_updated'))

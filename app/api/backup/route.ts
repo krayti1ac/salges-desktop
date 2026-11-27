@@ -36,6 +36,10 @@ const BACKUP_FILES: Record<string, string> = {
   redressementsT47: 'shared-redressements-t47.json',
   yocomVentesSummary: 'shared-yocom-ventes-summary.json',
   articlesYocom: 'shared-articles-yocom.json',
+  charges: 'shared-charges.json',
+  operationsBancaires: 'shared-operations-bancaires.json',
+  remarquesVisites: 'shared-remarques-visites.json',
+  clientTypes: 'shared-client-types.json',
   danoneSuivi: 'danone-suivi-09-2026.json',
 }
 

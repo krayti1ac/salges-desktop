@@ -697,13 +697,23 @@ export async function computeSellerClotureLiveSnapshot(
       status: op.status || 'approved',
     }))
 
-  const returnsByCode = new Map<string, number>()
+  const healthyReturnsByCode = new Map<string, number>()
+  const damagedExchangeByCode = new Map<string, number>()
   for (const op of sellerOps) {
     if (op.opType !== 'RETURN' && op.opType !== 'EXCHANGE') continue
     if (dateISO && normalizeDateToISO(op.date || op.createdAt) !== targetISO) continue
+    const isDamagedReturn =
+      op.opType === 'EXCHANGE' ||
+      op.payload?.returnCondition === 'damaged' ||
+      /périm|avarie|cass|fuite|gonfl|expir/i.test(String(op.label || ''))
     for (const it of op.items || []) {
       const canonical = resolveCanonicalArticle(it.code || it.ref, it.designation)
-      returnsByCode.set(canonical.code, (returnsByCode.get(canonical.code) || 0) + Number(it.quantity || 0))
+      const q = Number(it.quantity || 0)
+      if (isDamagedReturn) {
+        damagedExchangeByCode.set(canonical.code, (damagedExchangeByCode.get(canonical.code) || 0) + q)
+      } else {
+        healthyReturnsByCode.set(canonical.code, (healthyReturnsByCode.get(canonical.code) || 0) + q)
+      }
     }
   }
 
@@ -725,10 +735,13 @@ export async function computeSellerClotureLiveSnapshot(
         ? Number(latestClotureZ.amount)
         : null
 
+  const seenStockCodes = new Set<string>()
   const stockLines: SellerClotureLiveSnapshot['stockLines'] = (ledger?.items || []).map((it) => {
+    seenStockCodes.add(it.code)
     const soldFromTickets = soldQtyByCode.get(it.code) || 0
     const ventesBL = Math.max(it.soldQty || 0, soldFromTickets)
-    const avoirs = (it.returnedHealthyQty || 0) + (returnsByCode.get(it.code) || 0)
+    const avoirs = Math.max(it.returnedHealthyQty || 0, healthyReturnsByCode.get(it.code) || 0)
+    const perimeChange = Math.max(it.damagedChangeQty || 0, damagedExchangeByCode.get(it.code) || 0)
     const computedSoir = Math.max(0, it.stockMatin - ventesBL + avoirs)
     const countedSoir =
       dechargementCounts && (dechargementCounts[it.code] !== undefined || dechargementCounts[it.ref] !== undefined)
@@ -744,18 +757,38 @@ export async function computeSellerClotureLiveSnapshot(
       ventesBL,
       avoirs,
       stockSoir: countedSoir,
-      perimeChange: it.damagedChangeQty || 0,
+      perimeChange,
     }
   })
 
+  // Surface any exchanged/damaged SKU even if absent from morning F15 ledger
+  damagedExchangeByCode.forEach((dmgQty, code) => {
+    if (seenStockCodes.has(code) || dmgQty <= 0) return
+    const canonical = resolveCanonicalArticle(code)
+    stockLines.push({
+      code: canonical.code,
+      ref: canonical.ref,
+      designation: `${canonical.code} ${canonical.designation}`.trim(),
+      colisage: canonical.packagingQty || 12,
+      pu: canonical.pu,
+      stockMatin: 0,
+      ventesBL: soldQtyByCode.get(code) || 0,
+      avoirs: healthyReturnsByCode.get(code) || 0,
+      stockSoir: 0,
+      perimeChange: dmgQty,
+    })
+  })
+
   // If POS sold items without a morning F15 ledger yet, surface them as well
-  if (stockLines.length === 0 && soldQtyByCode.size > 0) {
+  if ((ledger?.items || []).length === 0 && soldQtyByCode.size > 0) {
     soldQtyByCode.forEach((qty, code) => {
+      if (seenStockCodes.has(code)) return
       const canonical = resolveCanonicalArticle(code)
+      const healthyRet = healthyReturnsByCode.get(code) || 0
       const countedSoir =
         dechargementCounts && (dechargementCounts[canonical.code] !== undefined || dechargementCounts[canonical.ref] !== undefined)
           ? Number(dechargementCounts[canonical.code] ?? dechargementCounts[canonical.ref])
-          : returnsByCode.get(code) || 0
+          : healthyRet
       stockLines.push({
         code: canonical.code,
         ref: canonical.ref,
@@ -764,9 +797,9 @@ export async function computeSellerClotureLiveSnapshot(
         pu: canonical.pu,
         stockMatin: qty,
         ventesBL: qty,
-        avoirs: returnsByCode.get(code) || 0,
+        avoirs: healthyRet,
         stockSoir: countedSoir,
-        perimeChange: 0,
+        perimeChange: damagedExchangeByCode.get(code) || 0,
       })
     })
   }

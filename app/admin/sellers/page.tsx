@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
 import { DAY_NAMES_FR, DAY_NAMES_AR, type DayOfWeek } from '@/lib/visit-scheduler'
 import type { AdminSeller, AdminClotureResult } from '@/lib/types/admin'
+import { useLiveAgencies, useLiveSectors } from '@/lib/use-live-master-data'
 import {
   getSellersForAdmin,
   getAgenciesForSelect,
@@ -80,9 +81,33 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.
 }
 
 export default function AdminSellersPage() {
+  const liveAgencies = useLiveAgencies()
+  const liveSectors = useLiveSectors(true)
   const [sellers, setSellers] = useState<AdminSeller[]>([])
   const [agencies, setAgencies] = useState<{ id: string; code: string; name: string }[]>([])
   const [allSectors, setAllSectors] = useState<{ id: string; agency_id: string; code: string; name: string }[]>([])
+
+  const effectiveAgencies = useMemo(() => {
+    const map = new Map<string, { id: string; code: string; name: string }>()
+    for (const a of agencies) map.set(a.id || a.code, a)
+    for (const name of liveAgencies.allAgencies) {
+      const code = name.includes(':') ? name.split(':')[0].trim() : name
+      const exists = Array.from(map.values()).some((a) => a.name === name || a.code === code)
+      if (!exists) map.set(name, { id: name, code, name })
+    }
+    return Array.from(map.values())
+  }, [agencies, liveAgencies.allAgencies])
+
+  const effectiveSectors = useMemo(() => {
+    const map = new Map<string, { id: string; agency_id: string; code: string; name: string }>()
+    for (const s of allSectors) map.set(s.id || s.code, s)
+    for (const s of liveSectors) {
+      if (!map.has(s.id) && !map.has(s.code)) {
+        map.set(s.id || s.code, { id: s.id || s.code, agency_id: '', code: s.code, name: s.nom })
+      }
+    }
+    return Array.from(map.values())
+  }, [allSectors, liveSectors])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
@@ -188,8 +213,10 @@ export default function AdminSellersPage() {
     setSubmitting(true)
     try {
       const result = await updateSeller(selectedSeller.id, {
+        seller_code: form.seller_code || selectedSeller.seller_code,
         full_name: form.full_name,
         phone: form.phone || null,
+        pin: form.pin.trim() || undefined,
         sectors: form.sector_ids,
         rest_day: form.rest_day,
       })
@@ -240,8 +267,11 @@ export default function AdminSellersPage() {
   }
 
   const filteredSectors = useMemo(
-    () => allSectors.filter((s) => s.agency_id === form.agency_id),
-    [allSectors, form.agency_id]
+    () => {
+      const agencyFiltered = effectiveSectors.filter((s) => !s.agency_id || s.agency_id === form.agency_id)
+      return agencyFiltered.length > 0 ? agencyFiltered : effectiveSectors
+    },
+    [effectiveSectors, form.agency_id]
   )
 
   const activeSellers = useMemo(() => sellers.filter((s) => s.status === 'active').length, [sellers])
@@ -413,7 +443,7 @@ export default function AdminSellersPage() {
                   <SelectValue placeholder="Sélectionner une agence" />
                 </SelectTrigger>
                 <SelectContent>
-                  {agencies.map((a) => (
+                  {effectiveAgencies.map((a) => (
                     <SelectItem key={a.id} value={a.id}>
                       {a.code} - {a.name}
                     </SelectItem>
@@ -519,6 +549,16 @@ export default function AdminSellersPage() {
                   id="edit-phone"
                   value={form.phone}
                   onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-pin">Nouveau PIN / Mot de passe</Label>
+                <Input
+                  id="edit-pin"
+                  type="password"
+                  value={form.pin}
+                  onChange={(e) => setForm((prev) => ({ ...prev, pin: e.target.value }))}
+                  placeholder="Laisser vide pour conserver l'actuel"
                 />
               </div>
               <div className="grid gap-2">

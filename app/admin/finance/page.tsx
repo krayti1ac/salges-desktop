@@ -37,6 +37,8 @@ function FinanceHubContent() {
         remarques: '/admin/finance/remarques-visites',
         emballage: '/admin/finance/emballages',
         emballages: '/admin/finance/emballages',
+        types_clients: '/admin/finance/types-clients',
+        client_types: '/admin/finance/types-clients',
       }
       const target = mapping[quickParam.toLowerCase()]
       if (target) {
@@ -96,11 +98,19 @@ function FinanceHubContent() {
     },
     {
       title: 'Remarques (Visites PDA)',
-      desc: 'Justifications de non-vente, anomalies frigos et réclamations clients',
+      desc: 'Justifications de non-vente, anomalies frigos, réclamations clients et motifs avaries',
       href: '/admin/finance/remarques-visites',
       icon: MessageSquare,
       color: 'from-rose-600 to-rose-700',
       badge: 'Force de Vente',
+    },
+    {
+      title: 'Types de Clients & Catégories Tarifaires',
+      desc: 'Catégories commerciales (Détail, Demi-Gros, Gros, Superette...) et grilles tarifaires',
+      href: '/admin/finance/types-clients',
+      icon: Wallet,
+      color: 'from-teal-600 to-teal-700',
+      badge: 'Tarifs & Clients',
     },
   ]
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   RotateCcw,
   Search,
@@ -18,7 +19,7 @@ import {
 import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
 import { getSuppliersList, type SupplierRecord } from '@/lib/user-suppliers'
-import { useLiveBanks, useLiveCaisses, useLiveAgencies, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveBanks, useLiveCaisses, useLiveAgencies, useLivePaymentModes, mergeStringOptions } from '@/lib/use-live-master-data'
 
 interface BlFournisseur {
   id: string
@@ -77,6 +78,11 @@ function ComptabiliteFournisseursContent() {
   const liveBanks = useLiveBanks(true)
   const liveCaisses = useLiveCaisses(true)
   const { salesTournees } = useLiveAgencies()
+  const livePaymentModes = useLivePaymentModes()
+  const paymentModeOptions = useMemo(
+    () => mergeStringOptions(livePaymentModes, ['VIREMENT', 'CHEQUE', 'EFFET', 'ESPECE']),
+    [livePaymentModes]
+  )
 
   const comptesTresorerieOptions = useMemo(
     () =>
@@ -327,13 +333,16 @@ function ComptabiliteFournisseursContent() {
                   <select
                     value={regMode}
                     onChange={e => setRegMode(e.target.value)}
-                    className="h-6 w-80 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                    className="h-6 w-72 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                   >
-                    <option value="Virement">Virement</option>
-                    <option value="Cheque">Cheque</option>
-                    <option value="Effet">Effet</option>
-                    <option value="Espece">Espece</option>
+                    {paymentModeOptions.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                    {regMode && !paymentModeOptions.includes(regMode) && (
+                      <option value={regMode}>{regMode}</option>
+                    )}
                   </select>
+                  <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-sky-700 hover:underline ml-1">Gérer ↗</Link>
                 </div>
 
                 <div className="flex items-center gap-2">

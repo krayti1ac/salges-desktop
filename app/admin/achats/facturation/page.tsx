@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   FileText,
   FileSpreadsheet,
@@ -27,7 +28,7 @@ import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import { getAllSystemAgencies } from '@/lib/user-agencies'
-import { useLiveSuppliers, useLiveBanks, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveSuppliers, useLiveBanks, useLivePaymentModes, mergeStringOptions } from '@/lib/use-live-master-data'
 import {
   INITIAL_SUIVI_DANONE,
   type SuiviInvoiceRecord,
@@ -102,6 +103,11 @@ function FacturationContent() {
 
   const liveSuppliers = useLiveSuppliers(true)
   const liveBanks = useLiveBanks(true)
+  const livePaymentModes = useLivePaymentModes()
+  const paymentModeOptions = useMemo(
+    () => mergeStringOptions(livePaymentModes, ['CHÈQUE', 'VERSEMENT BANCAIRE', 'VIREMENT', 'ESPÈCES']),
+    [livePaymentModes]
+  )
   const supplierOptions = useMemo(
     () => mergeStringOptions(liveSuppliers.map((s) => s.nom || s.name)),
     [liveSuppliers]
@@ -1044,16 +1050,21 @@ function FacturationContent() {
 
             <div className="p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="font-bold text-black text-xs">Mode de Règlement :</label>
+                <label className="font-bold text-black text-xs flex items-center gap-2">
+                  <span>Mode de Règlement :</span>
+                  <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-blue-700 hover:underline">Gérer ↗</Link>
+                </label>
                 <select
                   value={newChequeMode}
                   onChange={(e) => setNewChequeMode(e.target.value)}
                   className="bg-white border border-black h-6 px-2 font-bold text-xs w-52"
                 >
-                  <option value="CHÈQUE">CHÈQUE</option>
-                  <option value="VERSEMENT">VERSEMENT BANCAIRE</option>
-                  <option value="VIREMENT">VIREMENT</option>
-                  <option value="ESPÈCES">ESPÈCES</option>
+                  {paymentModeOptions.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                  {newChequeMode && !paymentModeOptions.includes(newChequeMode) && (
+                    <option value={newChequeMode}>{newChequeMode}</option>
+                  )}
                 </select>
               </div>
 

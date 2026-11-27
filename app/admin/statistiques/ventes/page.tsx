@@ -35,6 +35,7 @@ import {
   useLiveClients,
   useLiveArticles,
   useLiveVendeurs,
+  useLiveClientTypes,
   mergeStringOptions,
 } from '@/lib/use-live-master-data'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -211,6 +212,15 @@ function StatistiquesVentesContent() {
   const liveClients = useLiveClients(true)
   const { articles: liveArticles, families: liveFamilies } = useLiveArticles()
   const liveVendeurs = useLiveVendeurs()
+  const liveClientTypes = useLiveClientTypes(true)
+  const clientTypeOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveClientTypes.map((ct) => ct.nom),
+        ['Détail', 'Demi-Gros', 'Gros', 'Superette / GMS', 'Collectivité']
+      ),
+    [liveClientTypes]
+  )
 
   const clientsOptions = useMemo(() => {
     const byNom = new Map<string, { id: string; nom: string; type: string }>()
@@ -720,10 +730,9 @@ function StatistiquesVentesContent() {
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">(Tous les types)</option>
-                  <option value="normal">Client Normal</option>
-                  <option value="gros">Supermarché / Gros</option>
-                  <option value="demi_gros">Demi-Gros</option>
-                  <option value="collectivite">Collectivité</option>
+                  {clientTypeOptions.map((ct) => (
+                    <option key={ct} value={ct}>{ct}</option>
+                  ))}
                 </select>
               </div>
             </div>

@@ -63,6 +63,34 @@ import {
   type VendeurRecord,
 } from '@/lib/user-chauffeurs'
 import {
+  DEFAULT_CHARGES,
+  getActiveCharges,
+  getChargesList,
+  initChargesAutoSync,
+  type ChargeRecord,
+} from '@/lib/user-charges'
+import {
+  DEFAULT_OPS_BANQUE,
+  DEFAULT_PAYMENT_MODES,
+  getOpsBanqueList,
+  getPaymentModesList,
+  initOpsBanqueAutoSync,
+} from '@/lib/user-ops-banque'
+import {
+  DEFAULT_MOTIFS_AVARIES,
+  DEFAULT_REMARQUES_VISITES,
+  getMotifsAvariesList,
+  getRemarquesList,
+  initRemarquesAutoSync,
+} from '@/lib/user-remarques'
+import {
+  DEFAULT_CLIENT_TYPES,
+  getActiveClientTypes,
+  getClientTypesList,
+  initClientTypesAutoSync,
+  type ClientTypeRecord,
+} from '@/lib/user-client-types'
+import {
   loadT01ArticlesFromStorage,
   SEED_T01_ARTICLES,
 } from '@/lib/msAccessT01ArticlesEngine'
@@ -430,5 +458,59 @@ export function useLiveArticles(): {
     () => {
       fetchArticlesOnce()
     }
+  )
+}
+
+export function useLiveCharges(activeOnly = true): ChargeRecord[] {
+  return useReactiveTable(
+    DEFAULT_CHARGES,
+    () => (activeOnly ? getActiveCharges() : getChargesList()),
+    ['salges_charges_updated'],
+    initChargesAutoSync
+  )
+}
+
+export function useLiveOpsBanque(): string[] {
+  return useReactiveTable(
+    DEFAULT_OPS_BANQUE,
+    () => getOpsBanqueList(),
+    ['salges_ops_banque_updated'],
+    initOpsBanqueAutoSync
+  )
+}
+
+export function useLivePaymentModes(): string[] {
+  return useReactiveTable(
+    DEFAULT_PAYMENT_MODES,
+    () => getPaymentModesList(),
+    ['salges_payment_modes_updated', 'salges_ops_banque_updated'],
+    initOpsBanqueAutoSync
+  )
+}
+
+export function useLiveRemarques(): string[] {
+  return useReactiveTable(
+    DEFAULT_REMARQUES_VISITES,
+    () => getRemarquesList(),
+    ['salges_remarques_updated'],
+    initRemarquesAutoSync
+  )
+}
+
+export function useLiveMotifsAvaries(): string[] {
+  return useReactiveTable(
+    DEFAULT_MOTIFS_AVARIES,
+    () => getMotifsAvariesList(),
+    ['salges_motifs_avaries_updated', 'salges_remarques_updated'],
+    initRemarquesAutoSync
+  )
+}
+
+export function useLiveClientTypes(activeOnly = true): ClientTypeRecord[] {
+  return useReactiveTable(
+    DEFAULT_CLIENT_TYPES,
+    () => (activeOnly ? getActiveClientTypes() : getClientTypesList()),
+    ['salges_client_types_updated'],
+    initClientTypesAutoSync
   )
 }

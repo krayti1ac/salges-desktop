@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   RotateCcw,
   Wallet,
@@ -14,6 +15,14 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
+import {
+  useLiveCaisses,
+  useLiveCharges,
+  useLiveBanks,
+  useLiveClients,
+  useLiveSuppliers,
+  mergeStringOptions,
+} from '@/lib/use-live-master-data'
 import {
   getCaisseFormData,
   createIntercaisseTransfer,
@@ -35,10 +44,42 @@ function CaisseOperationsContent() {
   const modeParam = searchParams.get('mode') || 'transfer'
 
   // Master Data
+  const liveCaisses = useLiveCaisses(true)
+  const liveCharges = useLiveCharges(true)
+  const liveBanks = useLiveBanks(true)
+  const liveClients = useLiveClients(true)
+  const liveSuppliers = useLiveSuppliers(true)
   const [caisses, setCaisses] = useState<CaisseItem[]>([])
   const [chargesList, setChargesList] = useState<string[]>([])
   const [loadingInitial, setLoadingInitial] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+
+  const effectiveCaisses = useMemo<CaisseItem[]>(() => {
+    const map = new Map<string, CaisseItem>()
+    for (const c of caisses) {
+      map.set(c.id, c)
+    }
+    for (const c of liveCaisses) {
+      if (!map.has(c.id)) {
+        map.set(c.id, {
+          id: c.id,
+          code: c.codeCompte || c.id,
+          name: c.nom,
+          balance: Number(c.soldeInitial || 0),
+        })
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      (a.name || a.code || '').localeCompare(b.name || b.code || '', undefined, { sensitivity: 'base' })
+    )
+  }, [caisses, liveCaisses])
+
+  const effectiveCharges = useMemo(() => {
+    const fromLive = liveCharges.map((ch) =>
+      ch.compte && !ch.nom.startsWith(ch.compte) ? `${ch.compte} ${ch.nom}` : ch.nom
+    )
+    return mergeStringOptions(chargesList, fromLive)
+  }, [chargesList, liveCharges])
 
   // Screenshot 1: Transfer_intercaisse
   const [trfAutresAgences, setTrfAutresAgences] = useState(true)
@@ -71,6 +112,31 @@ function CaisseOperationsContent() {
   const [depDate, setDepDate] = useState(() => new Date().toISOString().split('T')[0])
   const [depPiece, setDepPiece] = useState('')
   const [depMontant, setDepMontant] = useState('')
+
+  const soldeDepartCompteOptions = useMemo<{ id: string; label: string }[]>(() => {
+    if (depType === 'Banque') {
+      return liveBanks.map((b) => ({
+        id: b.id || b.nom,
+        label: `${b.nom}${b.rib ? ` (${b.rib})` : ''}`,
+      }))
+    }
+    if (depType === 'Client') {
+      return liveClients.map((c) => ({
+        id: c.id || c.code,
+        label: `${c.code}: ${c.nom}`,
+      }))
+    }
+    if (depType === 'Fournisseur') {
+      return liveSuppliers.map((s) => ({
+        id: s.id || s.code,
+        label: `${s.code}: ${s.nom || s.name}`,
+      }))
+    }
+    return effectiveCaisses.map((c) => ({
+      id: c.id,
+      label: `${c.name} (${formatAmount(c.balance)} DH)`,
+    }))
+  }, [depType, liveBanks, liveClients, liveSuppliers, effectiveCaisses])
 
   // Charger les données de référence
   const loadMaster = useCallback(async () => {
@@ -331,7 +397,7 @@ function CaisseOperationsContent() {
                   onChange={e => setTrfCaisseDebiter(e.target.value)}
                   className="h-6 flex-1 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 >
-                  {caisses.map(c => (
+                  {effectiveCaisses.map(c => (
                     <option key={c.id} value={c.id}>{c.name} ({formatAmount(c.balance)} DH)</option>
                   ))}
                 </select>
@@ -349,7 +415,7 @@ function CaisseOperationsContent() {
                   className="h-6 flex-1 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 >
                   <option value="">-- Choisir Caisse --</option>
-                  {caisses.map(c => (
+                  {effectiveCaisses.map(c => (
                     <option key={c.id} value={c.id}>{c.name} ({formatAmount(c.balance)} DH)</option>
                   ))}
                 </select>
@@ -432,7 +498,7 @@ function CaisseOperationsContent() {
                   onChange={e => setRegCaisse(e.target.value)}
                   className="h-6 flex-1 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 >
-                  {caisses.map(c => (
+                  {effectiveCaisses.map(c => (
                     <option key={c.id} value={c.id}>{c.name} ({formatAmount(c.balance)} DH)</option>
                   ))}
                 </select>
@@ -542,31 +608,48 @@ function CaisseOperationsContent() {
 
           <div className="p-6 flex flex-col gap-3.5">
             {/* Charges */}
-            <div className="flex items-center">
+            <div className="flex items-center gap-2">
               <span className="text-[11px] text-slate-800 font-medium w-36 text-right pr-4">Charges :</span>
               <select
                 value={chgType}
                 onChange={e => setChgType(e.target.value)}
                 className="h-6 flex-1 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
               >
-                {chargesList.map(c => (
+                {effectiveCharges.map(c => (
                   <option key={c} value={c}>{c}</option>
                 ))}
+                {chgType && !effectiveCharges.includes(chgType) && (
+                  <option value={chgType}>{chgType} (Archivé)</option>
+                )}
               </select>
+              <Link
+                href="/admin/finance/charges"
+                className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap"
+                title="Gérer le référentiel des charges"
+              >
+                Gérer ↗
+              </Link>
             </div>
 
             {/* Caisses */}
-            <div className="flex items-center">
+            <div className="flex items-center gap-2">
               <span className="text-[11px] text-slate-800 font-medium w-36 text-right pr-4">Caisses :</span>
               <select
                 value={chgCaisse}
                 onChange={e => setChgCaisse(e.target.value)}
                 className="h-6 flex-1 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
               >
-                {caisses.map(c => (
+                {effectiveCaisses.map(c => (
                   <option key={c.id} value={c.id}>{c.name} ({formatAmount(c.balance)} DH)</option>
                 ))}
               </select>
+              <Link
+                href="/admin/finance/caisses"
+                className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap"
+                title="Gérer les caisses"
+              >
+                Gérer ↗
+              </Link>
             </div>
 
             {/* Date */}
@@ -651,7 +734,14 @@ function CaisseOperationsContent() {
             <span className="text-[11px] text-slate-800 font-medium w-36 text-right pr-4">Type :</span>
             <select
               value={depType}
-              onChange={e => setDepType(e.target.value)}
+              onChange={e => {
+                const nextType = e.target.value
+                setDepType(nextType)
+                if (nextType === 'Banque') setDepCompte(liveBanks[0]?.id || liveBanks[0]?.nom || '')
+                else if (nextType === 'Client') setDepCompte(liveClients[0]?.id || liveClients[0]?.code || '')
+                else if (nextType === 'Fournisseur') setDepCompte(liveSuppliers[0]?.id || liveSuppliers[0]?.code || '')
+                else setDepCompte(effectiveCaisses[0]?.id || 'CAISSE_CENTRALE')
+              }}
               className="h-6 w-80 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
             >
               <option value="Caisse">Caisse</option>
@@ -662,17 +752,31 @@ function CaisseOperationsContent() {
           </div>
 
           {/* Compte */}
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <span className="text-[11px] text-slate-800 font-medium w-36 text-right pr-4">Compte :</span>
             <select
               value={depCompte}
               onChange={e => setDepCompte(e.target.value)}
               className="h-6 flex-1 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
             >
-              {caisses.map(c => (
-                <option key={c.id} value={c.id}>{c.name} ({formatAmount(c.balance)} DH)</option>
+              {soldeDepartCompteOptions.map(opt => (
+                <option key={opt.id} value={opt.id}>{opt.label}</option>
               ))}
             </select>
+            <Link
+              href={
+                depType === 'Banque'
+                  ? '/admin/finance/banques'
+                  : depType === 'Client'
+                  ? '/admin/clients'
+                  : depType === 'Fournisseur'
+                  ? '/admin/achats/facturation'
+                  : '/admin/finance/caisses'
+              }
+              className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap"
+            >
+              Gérer ↗
+            </Link>
           </div>
 
           {/* Date */}

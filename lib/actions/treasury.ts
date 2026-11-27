@@ -2,10 +2,48 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { getCandidateFilePaths, readJsonSafely } from '@/lib/shared-paths'
+import { DEFAULT_CHARGES } from '@/lib/user-charges'
 
 export interface CaisseFormData {
   caisses: { id: string; name: string; code: string; balance: number }[]
   chargeCategories: string[]
+}
+
+async function readSharedFirstArray(filename: string): Promise<any[]> {
+  for (const candidate of getCandidateFilePaths(filename)) {
+    const raw = await readJsonSafely<any>(candidate, null)
+    if (Array.isArray(raw) && raw.length > 0) return raw
+    if (raw && typeof raw === 'object') {
+      const nested = raw.items || raw.charges || raw.caisses || raw.clients || raw.suppliers || raw.agencies
+      if (Array.isArray(nested) && nested.length > 0) return nested
+    }
+  }
+  return []
+}
+
+async function getFallbackLettrageData() {
+  const [sharedClients, sharedSuppliers] = await Promise.all([
+    readSharedFirstArray('shared-clients-data.json'),
+    readSharedFirstArray('shared-suppliers.json'),
+  ])
+  const clients = sharedClients
+    .map((c: any) => ({
+      id: String(c.id || c.code || ''),
+      code: String(c.code || ''),
+      name: String(c.name || c.nom || c.code || 'Client'),
+    }))
+    .filter((c) => c.id && c.name)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+  const suppliers = sharedSuppliers
+    .map((s: any) => ({
+      id: String(s.id || s.code || ''),
+      code: String(s.code || ''),
+      name: String(s.name || s.nom || s.code || 'Fournisseur'),
+    }))
+    .filter((s) => s.id && s.name)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+  return { clients, suppliers }
 }
 
 /**
@@ -21,17 +59,24 @@ export async function getLettrageFormData(): Promise<{
       supabase.from('clients').select('id, code, name').order('name', { ascending: true }),
       supabase.from('suppliers').select('id, code, name').order('name', { ascending: true }),
     ])
+    const dbClients = (clientsRes.data || [])
+      .map((c: any) => ({ id: c.id, code: c.code || '', name: c.name }))
+      .sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+    const dbSuppliers = (suppliersRes.data || [])
+      .map((s: any) => ({ id: s.id, code: s.code || '', name: s.name }))
+      .sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+
+    if (dbClients.length > 0 && dbSuppliers.length > 0) {
+      return { clients: dbClients, suppliers: dbSuppliers }
+    }
+    const fallback = await getFallbackLettrageData()
     return {
-      clients: (clientsRes.data || [])
-        .map((c: any) => ({ id: c.id, code: c.code || '', name: c.name }))
-        .sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })),
-      suppliers: (suppliersRes.data || [])
-        .map((s: any) => ({ id: s.id, code: s.code || '', name: s.name }))
-        .sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })),
+      clients: dbClients.length > 0 ? dbClients : fallback.clients,
+      suppliers: dbSuppliers.length > 0 ? dbSuppliers : fallback.suppliers,
     }
   } catch (err) {
     console.error('getLettrageFormData error:', err)
-    return { clients: [], suppliers: [] }
+    return getFallbackLettrageData()
   }
 }
 
@@ -87,12 +132,62 @@ export interface LettragePaymentItem {
   montant: number
 }
 
+async function buildLocalCaisseFormData(): Promise<CaisseFormData> {
+  const [sharedCaisses, sharedAgencies, sharedCharges] = await Promise.all([
+    readSharedFirstArray('shared-caisses.json'),
+    readSharedFirstArray('shared-agencies.json'),
+    readSharedFirstArray('shared-charges.json'),
+  ])
+
+  const caisses: { id: string; name: string; code: string; balance: number }[] = []
+  for (const c of sharedCaisses) {
+    if (c.active === false) continue
+    const id = String(c.id || c.codeCompte || c.nom || '')
+    const name = String(c.nom || c.name || c.codeCompte || '')
+    if (!id || !name) continue
+    caisses.push({
+      id,
+      code: String(c.codeCompte || c.code || id),
+      name,
+      balance: Number(c.soldeInitial ?? c.balance ?? 0) || 0,
+    })
+  }
+  if (caisses.length === 0) {
+    caisses.push({ id: 'CAISSE_CENTRALE', code: 'CC', name: 'Caisse Centrale (Espèces)', balance: 0 })
+    for (const a of sharedAgencies) {
+      if (a.active === false) continue
+      const label = String(a.nom || a.name || a.code || '')
+      if (!label) continue
+      caisses.push({
+        id: String(a.id || label),
+        code: String(a.code || ''),
+        name: a.code && !label.includes(a.code) ? `${a.code}:${label}` : label,
+        balance: 0,
+      })
+    }
+  }
+
+  const chargeSource = sharedCharges.length > 0 ? sharedCharges : DEFAULT_CHARGES
+  const chargeCategories = chargeSource
+    .filter((ch: any) => ch && ch.active !== false && (ch.nom || ch.name))
+    .map((ch: any) => {
+      const nom = String(ch.nom || ch.name).trim()
+      const compte = String(ch.compte || '').trim()
+      return compte && !nom.startsWith(compte) ? `${compte} ${nom}` : nom
+    })
+
+  return { caisses, chargeCategories }
+}
+
 /**
  * Charge les caisses et leurs soldes actuels
  */
 export async function getCaisseFormData(): Promise<CaisseFormData> {
   try {
-    const supabase = await createClient()
+    const [supabase, localData] = await Promise.all([
+      createClient(),
+      buildLocalCaisseFormData(),
+    ])
 
     const [agenciesRes, movementsRes] = await Promise.all([
       supabase.from('agencies').select('id, code, name').order('code', { ascending: true }),
@@ -101,20 +196,22 @@ export async function getCaisseFormData(): Promise<CaisseFormData> {
 
     const agencies = agenciesRes.data || []
 
-    const caisses = [
-      { id: 'CAISSE_CENTRALE', code: 'CC', name: 'Caisse Centrale (Espèces)', balance: 0 },
-      ...agencies.map((a: any) => ({
-        id: a.id,
-        code: a.code || '',
-        name: `${a.code}:${a.name}`,
-        balance: 0,
-      })),
-    ]
+    const caisses = agencies.length > 0
+      ? [
+          { id: 'CAISSE_CENTRALE', code: 'CC', name: 'Caisse Centrale (Espèces)', balance: 0 },
+          ...agencies.map((a: any) => ({
+            id: a.id,
+            code: a.code || '',
+            name: `${a.code}:${a.name}`,
+            balance: 0,
+          })),
+        ]
+      : localData.caisses
 
     // Calculer les soldes approximatifs à partir des mouvements
     const movements = movementsRes.data || []
     for (const caisse of caisses) {
-      let balance = 0
+      let balance = caisse.balance || 0
       for (const m of movements) {
         const amt = Number(m.amount || 0)
         if (m.reference_id === caisse.id || (m.description && m.description.includes(caisse.name))) {
@@ -128,20 +225,10 @@ export async function getCaisseFormData(): Promise<CaisseFormData> {
       caisse.balance = Math.round(balance * 100) / 100
     }
 
-    const chargeCategories = [
-      '6131 Carburant & Lubrifiants',
-      '6133 Entretien & Réparations Véhicules',
-      '6134 Frais de Déplacement & Missions',
-      '6136 Rémunérations Intermédiaires',
-      '6144 Frais Postaux & Télécom',
-      '6145 Frais Bancaires',
-      '6182 Pertes diverses / Débours',
-    ]
-
-    return { caisses, chargeCategories }
+    return { caisses, chargeCategories: localData.chargeCategories }
   } catch (err) {
     console.error('getCaisseFormData error:', err)
-    return { caisses: [], chargeCategories: [] }
+    return buildLocalCaisseFormData()
   }
 }
 

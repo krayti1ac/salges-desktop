@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, Suspense } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import {
   ArrowLeftRight,
@@ -10,73 +11,88 @@ import {
   Search,
   Save,
   ArrowLeft,
-  CheckCircle2,
-  ListOrdered,
   Pencil,
   X,
+  Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { safeLocalStorageSetItem } from '@/lib/safe-storage'
+import {
+  DEFAULT_OPS_BANQUE,
+  DEFAULT_PAYMENT_MODES,
+  getOpsBanqueList,
+  getPaymentModesList,
+  initOpsBanqueAutoSync,
+  saveOpsBanqueAndModesAsync,
+} from '@/lib/user-ops-banque'
 
-const DEFAULT_OPS = [
-  'VERSEMENT ESPECES',
-  'RETRAIT ESPECES',
-  'VIREMENT BANCAIRE',
-  'CHEQUE ENCAISSEMENT',
-  'EFFET COMMERCE',
-  'AGIOS & FRAIS BANCAIRES',
-  'REJET CHEQUE (IMPAYÉ)',
-  'VIREMENT INTER-COMPTES',
-]
+function OperationsBancairesContent() {
+  const searchParams = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState<'ops' | 'modes'>(tabParam === 'modes' ? 'modes' : 'ops')
 
-export default function OperationsBancairesManagementPage() {
-  const [ops, setOps] = useState<string[]>(DEFAULT_OPS)
+  const [ops, setOps] = useState<string[]>(DEFAULT_OPS_BANQUE)
+  const [paymentModes, setPaymentModes] = useState<string[]>(DEFAULT_PAYMENT_MODES)
   const [search, setSearch] = useState('')
-  const [newOp, setNewOp] = useState('')
+  const [newItem, setNewItem] = useState('')
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingValue, setEditingValue] = useState('')
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('salges_quick_ops_banque')
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setOps(parsed.filter((o: string) => o && o.trim() !== '' && o.toLowerCase() !== 's'))
-        }
-      }
-    } catch {}
+    if (tabParam === 'modes') setActiveTab('modes')
+    else if (tabParam === 'ops') setActiveTab('ops')
+  }, [tabParam])
+
+  useEffect(() => {
+    initOpsBanqueAutoSync()
+    const sync = () => {
+      setOps(getOpsBanqueList())
+      setPaymentModes(getPaymentModesList())
+    }
+    sync()
+    window.addEventListener('salges_ops_banque_updated', sync)
+    window.addEventListener('salges_payment_modes_updated', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('salges_ops_banque_updated', sync)
+      window.removeEventListener('salges_payment_modes_updated', sync)
+      window.removeEventListener('storage', sync)
+    }
   }, [])
 
-  const persistOps = (list: string[]) => {
-    setOps(list)
-    try {
-      safeLocalStorageSetItem('salges_quick_ops_banque', JSON.stringify(list))
-      window.dispatchEvent(new CustomEvent('salges_ops_banque_updated', { detail: list }))
-      window.dispatchEvent(new Event('storage'))
-    } catch {}
+  const currentList = activeTab === 'ops' ? ops : paymentModes
+
+  const persistCurrent = (nextList: string[]) => {
+    if (activeTab === 'ops') {
+      setOps(nextList)
+      void saveOpsBanqueAndModesAsync({ operations: nextList, paymentModes })
+    } else {
+      setPaymentModes(nextList)
+      void saveOpsBanqueAndModesAsync({ operations: ops, paymentModes: nextList })
+    }
   }
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault()
-    const clean = newOp.trim().toUpperCase()
+    const clean = newItem.trim().toUpperCase()
     if (!clean) return
-    if (ops.includes(clean)) {
-      toast.warning('Cette opération existe déjà')
+    if (currentList.some((x) => x.toUpperCase() === clean)) {
+      toast.warning('Cet élément existe déjà')
       return
     }
-    const updated = [...ops, clean]
-    persistOps(updated)
-    setNewOp('')
-    toast.success(`Opération "${clean}" ajoutée avec succès !`)
+    persistCurrent([...currentList, clean])
+    setNewItem('')
+    toast.success(
+      activeTab === 'ops'
+        ? `Opération "${clean}" ajoutée avec succès !`
+        : `Mode de règlement "${clean}" ajouté avec succès !`
+    )
   }
 
   const handleDelete = async (index: number) => {
-    const target = ops[index]
-    if (await salgesConfirm(`Supprimer l'opération "${target}" ?`, { variant: 'danger' })) {
-      const updated = ops.filter((_, idx) => idx !== index)
-      persistOps(updated)
-      toast.info(`Opération "${target}" supprimée`)
+    const target = currentList[index]
+    if (await salgesConfirm(`Supprimer "${target}" ?`, { variant: 'danger' })) {
+      persistCurrent(currentList.filter((_, idx) => idx !== index))
+      toast.info(`"${target}" supprimé`)
     }
   }
 
@@ -93,17 +109,17 @@ export default function OperationsBancairesManagementPage() {
       toast.error('Veuillez renseigner le libellé')
       return
     }
-    const updated = [...ops]
+    const updated = [...currentList]
     updated[editingIndex] = clean
-    persistOps(updated)
+    persistCurrent(updated)
     setEditingIndex(null)
-    toast.success(`Opération "${clean}" mise à jour !`)
+    toast.success(`"${clean}" mis à jour !`)
   }
 
   const filtered = useMemo(() => {
-    if (!search) return ops
-    return ops.filter((o) => o.toLowerCase().includes(search.toLowerCase()))
-  }, [ops, search])
+    if (!search) return currentList
+    return currentList.filter((o) => o.toLowerCase().includes(search.toLowerCase()))
+  }, [currentList, search])
 
   return (
     <div dir="ltr" className="min-h-full bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-3 sm:p-5 flex flex-col font-sans space-y-4">
@@ -116,30 +132,64 @@ export default function OperationsBancairesManagementPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                Types d&apos;Opérations Bancaires
+                Types d&apos;Opérations Bancaires &amp; Modes de Règlement
               </h1>
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                 SALGES BANQUES
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Paramétrage des mouvements de compte, versements, virements et effets
+              Paramétrage des mouvements de compte et des modes de règlement (Espèce, Chèque, Effet, Virement...)
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/admin/finance"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Hub Finance</span>
-          </Link>
-        </div>
+        <Link
+          href="/admin/finance"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Hub Finance</span>
+        </Link>
       </div>
 
-      {/* Add Op Form */}
+      {/* Tabs */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('ops')
+            setEditingIndex(null)
+            setSearch('')
+          }}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition ${
+            activeTab === 'ops'
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+          }`}
+        >
+          <ArrowLeftRight className="w-3.5 h-3.5" />
+          <span>Opérations Bancaires ({ops.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('modes')
+            setEditingIndex(null)
+            setSearch('')
+          }}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition ${
+            activeTab === 'modes'
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+          }`}
+        >
+          <Wallet className="w-3.5 h-3.5" />
+          <span>Modes de Règlement ({paymentModes.length})</span>
+        </button>
+      </div>
+
+      {/* Add Form */}
       <form
         onSubmit={handleAdd}
         className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-xs flex flex-wrap items-center gap-3"
@@ -148,18 +198,22 @@ export default function OperationsBancairesManagementPage() {
           <input
             type="text"
             required
-            value={newOp}
-            onChange={(e) => setNewOp(e.target.value)}
-            placeholder="Intitulé de l'opération (ex: PRÉLÈVEMENT CNSS, AGIOS...)"
+            value={newItem}
+            onChange={(e) => setNewItem(e.target.value)}
+            placeholder={
+              activeTab === 'ops'
+                ? "Intitulé de l'opération (ex: PRÉLÈVEMENT CNSS, AGIOS...)"
+                : 'Nouveau mode de règlement (ex: TRAITE, CARTE BANCAIRE, Wafacash...)'
+            }
             className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500 uppercase"
           />
         </div>
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Ajouter l&apos;Opération</span>
+          <span>{activeTab === 'ops' ? "Ajouter l'Opération" : 'Ajouter le Mode'}</span>
         </button>
       </form>
 
@@ -172,13 +226,13 @@ export default function OperationsBancairesManagementPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher une opération..."
+              placeholder="Rechercher..."
               className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <span className="text-xs text-slate-500 font-medium font-mono">
-            {filtered.length} opération(s) enregistrée(s)
+            {filtered.length} élément(s)
           </span>
         </div>
 
@@ -187,58 +241,56 @@ export default function OperationsBancairesManagementPage() {
             <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold border-b border-slate-200 dark:border-slate-700 sticky top-0">
               <tr>
                 <th className="py-2.5 px-3 w-12 text-center">#</th>
-                <th className="py-2.5 px-3">Libellé / Nature de l&apos;Opération</th>
-                <th className="py-2.5 px-3 text-center w-36">Catégorie</th>
+                <th className="py-2.5 px-3">
+                  {activeTab === 'ops' ? "Libellé / Nature de l'Opération" : 'Mode de Règlement'}
+                </th>
+                <th className="py-2.5 px-3 text-center w-40">Usage</th>
                 <th className="py-2.5 px-3 text-center w-28">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-              {filtered.map((op, idx) => (
-                <tr
-                  key={`op-${idx}`}
-                  className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors"
-                >
-                  <td className="py-2.5 px-3 text-center font-mono text-slate-400 text-[11px]">
-                    {idx + 1}
-                  </td>
-                  <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white uppercase tracking-tight">
-                    {op}
-                  </td>
-                  <td className="py-2.5 px-3 text-center">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200">
-                      Flux Trésorerie
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-3 text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(idx, op)}
-                        title="Modifier cette opération"
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-300 dark:bg-indigo-950/60 dark:hover:bg-indigo-900 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                        <span>Modifier</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(idx)}
-                        title="Supprimer cette opération"
-                        className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="text-center py-10 text-slate-400 italic">
-                    Aucune opération bancaire trouvée.
-                  </td>
-                </tr>
-              )}
+              {filtered.map((item) => {
+                const realIdx = currentList.indexOf(item)
+                return (
+                  <tr
+                    key={`${activeTab}-${item}`}
+                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors"
+                  >
+                    <td className="py-2.5 px-3 text-center font-mono text-slate-400 text-[11px]">
+                      {realIdx + 1}
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white uppercase tracking-tight">
+                      {item}
+                    </td>
+                    <td className="py-2.5 px-3 text-center">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200">
+                        {activeTab === 'ops' ? 'Flux Trésorerie' : 'Factures & Règlements'}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-center">
+                      <div className="flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(realIdx, item)}
+                          title="Modifier"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-300 dark:bg-indigo-950/60 border border-indigo-200 transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Modifier</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(realIdx)}
+                          title="Supprimer"
+                          className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -247,48 +299,38 @@ export default function OperationsBancairesManagementPage() {
       {/* Edit Modal */}
       {editingIndex !== null && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-sm w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-sm w-full overflow-hidden">
             <div className="p-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-850">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                  <Pencil className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Modifier l'Opération</h3>
-              </div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {activeTab === 'ops' ? "Modifier l'Opération" : 'Modifier le Mode de Règlement'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setEditingIndex(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md"
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-md"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-
             <form onSubmit={handleSaveEdit} className="p-4 space-y-3.5">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                  Libellé / Intitulé *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingValue}
-                  onChange={(e) => setEditingValue(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
+              <input
+                type="text"
+                required
+                value={editingValue}
+                onChange={(e) => setEditingValue(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500"
+              />
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
                 <button
                   type="button"
                   onClick={() => setEditingIndex(null)}
-                  className="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                  className="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>Enregistrer</span>
@@ -302,3 +344,10 @@ export default function OperationsBancairesManagementPage() {
   )
 }
 
+export default function OperationsBancairesManagementPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-xs">Chargement...</div>}>
+      <OperationsBancairesContent />
+    </Suspense>
+  )
+}

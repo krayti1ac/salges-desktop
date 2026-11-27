@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { getCandidateFilePaths, readJsonSafely } from '@/lib/shared-paths'
 
 export interface PendingBL {
   id: string
@@ -47,6 +48,37 @@ export interface CreateInvoiceInput {
   notes?: string
 }
 
+async function getFallbackFacturationData() {
+  let sharedClients: any[] = []
+  for (const p of getCandidateFilePaths('shared-clients-data.json')) {
+    const raw = await readJsonSafely<any>(p, null)
+    if (Array.isArray(raw) && raw.length > 0) { sharedClients = raw; break }
+  }
+  let sharedAgencies: any[] = []
+  for (const p of getCandidateFilePaths('shared-agencies.json')) {
+    const raw = await readJsonSafely<any>(p, null)
+    if (Array.isArray(raw) && raw.length > 0) { sharedAgencies = raw; break }
+  }
+  const clients = sharedClients
+    .map((c: any) => ({
+      id: String(c.id || c.code || ''),
+      code: String(c.code || ''),
+      name: String(c.name || c.nom || c.code || 'Client'),
+    }))
+    .filter((c) => c.id && c.name)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+  const agencies = sharedAgencies
+    .filter((a: any) => a && a.active !== false)
+    .map((a: any) => ({
+      id: String(a.id || a.nom || ''),
+      code: String(a.code || a.nom?.split(':')[0]?.trim() || ''),
+      name: String(a.name || a.nom || ''),
+    }))
+    .filter((a) => a.id && a.name)
+    .sort((a, b) => (a.code || a.name).localeCompare(b.code || b.name, undefined, { numeric: true, sensitivity: 'base' }))
+  return { clients, agencies, nextInvoiceNumber: '33-260001' }
+}
+
 export async function getFacturationFormData(): Promise<{
   clients: { id: string; code: string; name: string }[]
   agencies: { id: string; code: string; name: string }[]
@@ -61,17 +93,23 @@ export async function getFacturationFormData(): Promise<{
       supabase.from('invoices').select('invoice_number').order('created_at', { ascending: false }).limit(1),
     ])
 
-    const clients = (clientsRes.data || []).map((c: any) => ({
+    let clients = (clientsRes.data || []).map((c: any) => ({
       id: c.id,
       code: c.code || '',
       name: c.name,
     })).sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
 
-    const agencies = (agenciesRes.data || []).map((a: any) => ({
+    let agencies = (agenciesRes.data || []).map((a: any) => ({
       id: a.id,
       code: a.code || '',
       name: a.name,
     })).sort((a: any, b: any) => (a.code || a.name).localeCompare(b.code || b.name, undefined, { numeric: true, sensitivity: 'base' }))
+
+    if (clients.length === 0 || agencies.length === 0) {
+      const fallback = await getFallbackFacturationData()
+      if (clients.length === 0) clients = fallback.clients
+      if (agencies.length === 0) agencies = fallback.agencies
+    }
 
     let nextInvoiceNumber = '33-260001'
     if (lastInvRes.data && lastInvRes.data.length > 0) {
@@ -89,7 +127,7 @@ export async function getFacturationFormData(): Promise<{
     return { clients, agencies, nextInvoiceNumber }
   } catch (err) {
     console.error('getFacturationFormData error:', err)
-    return { clients: [], agencies: [], nextInvoiceNumber: '33-260001' }
+    return getFallbackFacturationData()
   }
 }
 

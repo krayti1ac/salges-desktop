@@ -17,6 +17,7 @@ export default function DesktopLoginPage() {
   const [selectedAgency, setSelectedAgency] = useState<string>('105')
   const [username, setUsername] = useState('admin')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [serviceStatus, setServiceStatus] = useState<{
     checked: boolean
@@ -42,6 +43,32 @@ export default function DesktopLoginPage() {
   const handleConnexion = async (e: React.FormEvent) => {
     e.preventDefault()
     const cleanUser = username.trim() || 'admin'
+    setError('')
+    setLoading(true)
+
+    try {
+      const verifyRes = await fetch('/api/sync-user-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify', username: cleanUser, password }),
+      })
+      if (verifyRes.ok) {
+        const verifyData = await verifyRes.json()
+        if (verifyData?.status === 'invalid_password') {
+          setError('Mot de passe incorrect')
+          setLoading(false)
+          return
+        }
+        if (verifyData?.status === 'inactive') {
+          setError('Ce compte utilisateur est désactivé')
+          setLoading(false)
+          return
+        }
+      }
+    } catch {
+      // Offline / network fallback keeps existing behavior
+    }
+
     try {
       localStorage.setItem('salges_active_user', cleanUser)
       if (selectedAgency) {
@@ -52,10 +79,9 @@ export default function DesktopLoginPage() {
       }
       window.dispatchEvent(new CustomEvent('salges-user-change', { detail: { username: cleanUser } }))
     } catch {}
-    setLoading(true)
     setTimeout(() => {
       router.push('/admin')
-    }, 400)
+    }, 300)
   }
 
   const checkServices = () => {
@@ -213,6 +239,12 @@ export default function DesktopLoginPage() {
                   </select>
                 </div>
               </div>
+
+              {error && (
+                <div className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
+                  {error}
+                </div>
+              )}
 
               <div className="pt-4">
                 <button

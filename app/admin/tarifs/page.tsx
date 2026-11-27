@@ -2,12 +2,18 @@
 
 import React, { useState, useMemo, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { RotateCcw, Search, FileSpreadsheet, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import * as XLSX from 'xlsx'
 import { saveTarifRules } from '@/lib/actions/admin'
 import { formatDate } from '@/lib/utils'
-import { useLiveClients, useLiveArticles, mergeStringOptions } from '@/lib/use-live-master-data'
+import {
+  useLiveClients,
+  useLiveArticles,
+  useLiveClientTypes,
+  mergeStringOptions,
+} from '@/lib/use-live-master-data'
 
 export type TarifViewMode =
   | 'client_ref'
@@ -180,6 +186,20 @@ function TarifsContent() {
   const [selectedClient, setSelectedClient] = useState('S3ID .')
   const liveClients = useLiveClients(true)
   const { articles: liveArticles, families: liveFamilies } = useLiveArticles()
+  const liveClientTypes = useLiveClientTypes(true)
+
+  const clientTypeOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveClientTypes.map((ct) => ct.nom),
+        ['Détail', 'Demi-Gros', 'Gros', 'Superette / GMS', 'Collectivité']
+      ),
+    [liveClientTypes]
+  )
+  const modelClientTypeOptions = useMemo(() => {
+    const models = liveClientTypes.filter((ct) => ct.isModel).map((ct) => ct.nom)
+    return mergeStringOptions(models, ['Gros', 'Demi-Gros', 'Superette / GMS'])
+  }, [liveClientTypes])
 
   const clientOptions = useMemo(
     () =>
@@ -210,7 +230,7 @@ function TarifsContent() {
       ),
     [rows, liveArticles]
   )
-  const [selectedType, setSelectedType] = useState('s')
+  const [selectedType, setSelectedType] = useState('Détail')
   const [copieModel, setCopieModel] = useState('')
   const [reorganiserAlpha, setReorganiserAlpha] = useState(false)
   const [selectedRowId, setSelectedRowId] = useState('1')
@@ -517,11 +537,13 @@ function TarifsContent() {
                   onChange={(e) => setSelectedType(e.target.value)}
                   className="w-80 h-6 px-2 border border-sky-600 bg-white rounded-xs font-medium"
                 >
-                  <option value="Demi-Gros">Demi-Gros</option>
-                  <option value="Détail">Détail</option>
-                  <option value="Gros">Gros</option>
-                  <option value="s">s</option>
+                  {clientTypeOptions.map((ct) => (
+                    <option key={ct} value={ct}>{ct}</option>
+                  ))}
                 </select>
+                <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-900 hover:underline">
+                  Gérer ↗
+                </Link>
                 <button
                   onClick={() => toast.info('Liste actualisée')}
                   className="w-8 h-8 rounded-full border border-amber-500/60 flex items-center justify-center hover:bg-white/20"
@@ -546,9 +568,10 @@ function TarifsContent() {
                 onChange={(e) => setCopieModel(e.target.value)}
                 className="w-80 h-6 px-2 border border-slate-300 bg-white rounded-xs"
               >
-                <option value=""></option>
-                <option value="Gros">Modèle Gros</option>
-                <option value="Superette">Modèle Superette</option>
+                <option value="">-- Choisir Modèle --</option>
+                {modelClientTypeOptions.map((m) => (
+                  <option key={m} value={m}>Modèle {m}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -740,9 +763,13 @@ function TarifsContent() {
               onChange={(e) => setSelectedType(e.target.value)}
               className="w-80 h-6 px-2 border border-sky-600 bg-white rounded-xs"
             >
-              <option value="s">s</option>
-              <option value="Gros">Gros</option>
+              {clientTypeOptions.map((ct) => (
+                <option key={ct} value={ct}>{ct}</option>
+              ))}
             </select>
+            <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-900 hover:underline">
+              Gérer ↗
+            </Link>
           </div>
 
           <div className="flex-1 bg-white border border-slate-400 overflow-auto">
@@ -823,13 +850,18 @@ function TarifsContent() {
             <div className="flex items-center justify-center gap-4 mb-4">
               <span className="text-slate-700 font-medium">Type :</span>
               <select
-                defaultValue={currentView === 'remise_globale' ? 'Tous' : 's'}
+                value={currentView === 'remise_globale' ? 'Tous' : selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
                 className="w-96 h-7 px-2 border border-sky-600 bg-white rounded-xs font-medium"
               >
                 <option value="Tous">Tous</option>
-                <option value="s">s</option>
-                <option value="Gros">Gros</option>
+                {clientTypeOptions.map((ct) => (
+                  <option key={ct} value={ct}>{ct}</option>
+                ))}
               </select>
+              <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-700 hover:underline">
+                Gérer ↗
+              </Link>
             </div>
 
             <div className="flex-1 bg-white border border-slate-300 overflow-auto">
@@ -850,8 +882,9 @@ function TarifsContent() {
                       <td className="border-r border-slate-200 p-1">
                         <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
                           <option value=""></option>
-                          <option value="LAIT">LAIT</option>
-                          <option value="YAOURT">YAOURT</option>
+                          {familyOptions.map((f) => (
+                            <option key={f} value={f}>{f}</option>
+                          ))}
                         </select>
                       </td>
                       <td className="border-r border-slate-200 p-1">
@@ -888,7 +921,9 @@ function TarifsContent() {
                       <td className="border-r border-slate-200 p-1">
                         <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
                           <option value=""></option>
-                          <option value="LAIT">LAIT</option>
+                          {familyOptions.map((f) => (
+                            <option key={f} value={f}>{f}</option>
+                          ))}
                         </select>
                       </td>
                     </tr>
@@ -925,10 +960,18 @@ function TarifsContent() {
             <div className="flex items-center gap-6 mb-4">
               <div className="flex items-center gap-3">
                 <span className="text-slate-700">Types :</span>
-                <select className="w-96 h-7 px-2 border border-sky-600 bg-white rounded-xs">
-                  <option value="s">s</option>
-                  <option value="Gros">Gros</option>
+                <select
+                  value={selectedType}
+                  onChange={(e) => setSelectedType(e.target.value)}
+                  className="w-96 h-7 px-2 border border-sky-600 bg-white rounded-xs"
+                >
+                  {clientTypeOptions.map((ct) => (
+                    <option key={ct} value={ct}>{ct}</option>
+                  ))}
                 </select>
+                <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-700 hover:underline">
+                  Gérer ↗
+                </Link>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-slate-700">N° :</span>
@@ -960,8 +1003,9 @@ function TarifsContent() {
                     </td>
                     <td className="border-r border-slate-200 p-1">
                       <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
-                        {rows.map((r) => (
-                          <option key={r.id} value={r.nom}>{r.nom}</option>
+                        <option value="">(Choisir Article)</option>
+                        {promoProductOptions.map((p) => (
+                          <option key={p} value={p}>{p}</option>
                         ))}
                       </select>
                     </td>
@@ -991,10 +1035,18 @@ function TarifsContent() {
           <div className="flex items-center gap-8 mb-4">
             <div className="flex items-center gap-2">
               <span className="text-slate-900 font-medium">Type :</span>
-              <select className="w-72 h-6 px-2 border border-sky-600 bg-white rounded-xs">
-                <option value="s">s</option>
-                <option value="Gros">Gros</option>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="w-72 h-6 px-2 border border-sky-600 bg-white rounded-xs"
+              >
+                {clientTypeOptions.map((ct) => (
+                  <option key={ct} value={ct}>{ct}</option>
+                ))}
               </select>
+              <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-900 hover:underline">
+                Gérer ↗
+              </Link>
             </div>
             <span className="text-slate-800 font-medium">
               QT &gt; QT gratuit + Remise, mais les Valeurs &gt; Remise
@@ -1023,14 +1075,18 @@ function TarifsContent() {
                   <td className="border-r border-slate-200 p-1 text-center">✳</td>
                   <td className="border-r border-slate-200 p-1 text-center"><input type="checkbox" /></td>
                   <td className="border-r border-slate-200 p-1">
-                    <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400"><option>GROUPE DANONE</option></select>
+                    <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
+                      {familyOptions.map((f) => (
+                        <option key={f} value={f}>{f}</option>
+                      ))}
+                    </select>
                   </td>
                   <td className="border-r border-slate-200 p-1"><input type="text" className="w-full h-6 px-1" /></td>
                   <td className="border-r border-slate-200 p-1"><input type="text" className="w-full h-6 px-1" /></td>
                   <td className="border-r border-slate-200 p-1"><input type="text" className="w-full h-6 px-1" /></td>
                   <td className="border-r border-slate-200 p-1">
                     <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
-                      {rows.map((r) => <option key={r.id}>{r.nom}</option>)}
+                      {promoProductOptions.map((p) => <option key={p} value={p}>{p}</option>)}
                     </select>
                   </td>
                   <td className="border-r border-slate-200 p-1"><input type="text" className="w-full h-6 px-1" /></td>
@@ -1064,10 +1120,18 @@ function TarifsContent() {
         <div className="bg-[#88a8c7] border border-[#6586a6] shadow-md flex-1 flex flex-col overflow-hidden p-4">
           <div className="flex items-center gap-4 mb-4">
             <span className="text-slate-900 font-medium">Type :</span>
-            <select className="w-80 h-6 px-2 border border-sky-600 bg-white rounded-xs">
-              <option value="s">s</option>
-              <option value="Gros">Gros</option>
+            <select
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="w-80 h-6 px-2 border border-sky-600 bg-white rounded-xs"
+            >
+              {clientTypeOptions.map((ct) => (
+                <option key={ct} value={ct}>{ct}</option>
+              ))}
             </select>
+            <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-900 hover:underline">
+              Gérer ↗
+            </Link>
             <button className="w-8 h-8 rounded-full border border-amber-500/60 flex items-center justify-center">
               <RotateCcw className="w-4 h-4 text-slate-800" />
             </button>
@@ -1092,7 +1156,7 @@ function TarifsContent() {
                     <td className="border-r border-slate-200 p-1 text-center">✳</td>
                     <td className="border-r border-slate-200 p-1">
                       <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
-                        {rows.map((r) => <option key={r.id}>{r.nom}</option>)}
+                        {promoProductOptions.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </td>
                     <td className="border-r border-slate-200 p-1"><input type="text" className="w-full h-6 px-1" /></td>
@@ -1132,10 +1196,18 @@ function TarifsContent() {
           <div className="w-[520px] bg-[#88a8c7] border border-white/40 p-6 space-y-6">
             <div className="flex items-center gap-4">
               <span className="w-28 text-slate-900 font-medium">Type :</span>
-              <select className="flex-1 h-7 px-2 border border-sky-700 bg-white rounded-xs">
-                <option value="s">s</option>
-                <option value="Gros">Gros</option>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="flex-1 h-7 px-2 border border-sky-700 bg-white rounded-xs"
+              >
+                {clientTypeOptions.map((ct) => (
+                  <option key={ct} value={ct}>{ct}</option>
+                ))}
               </select>
+              <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-900 hover:underline">
+                Gérer ↗
+              </Link>
             </div>
             <div className="flex items-center gap-4 pl-16">
               <span className="w-28 text-slate-900 font-medium">Objectif :</span>
@@ -1179,10 +1251,18 @@ function TarifsContent() {
           <div className="space-y-3 mb-4">
             <div className="flex items-center gap-4">
               <span className="w-20 text-slate-900 font-medium">Type :</span>
-              <select className="w-80 h-7 px-2 border border-sky-700 bg-white rounded-xs">
-                <option value="s">s</option>
-                <option value="Gros">Gros</option>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="w-80 h-7 px-2 border border-sky-700 bg-white rounded-xs"
+              >
+                {clientTypeOptions.map((ct) => (
+                  <option key={ct} value={ct}>{ct}</option>
+                ))}
               </select>
+              <Link href="/admin/finance/types-clients" className="text-[11px] font-semibold text-sky-900 hover:underline">
+                Gérer ↗
+              </Link>
             </div>
             <div className="flex items-center gap-4">
               <span className="w-20 text-slate-900 font-medium">Objectif :</span>
@@ -1213,7 +1293,7 @@ function TarifsContent() {
                     <td className="border-r border-slate-200 p-1 text-center">✳</td>
                     <td className="border-r border-slate-200 p-1">
                       <select className="w-full h-6 bg-[#e2e8f0] border border-slate-400">
-                        {rows.map((r) => <option key={r.id}>{r.nom}</option>)}
+                        {promoProductOptions.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </td>
                     <td className="border-r border-slate-200 p-1"><input type="text" className="w-full h-6 px-1" /></td>

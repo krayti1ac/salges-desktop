@@ -2,9 +2,10 @@
 
 import React, { useState, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
-import { useLiveClients, useLiveBanks, useLiveCaisses, useLiveAgencies, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveClients, useLiveBanks, useLiveCaisses, useLiveAgencies, useLivePaymentModes, mergeStringOptions } from '@/lib/use-live-master-data'
 
 interface ImpayeRow {
   id: string
@@ -85,6 +86,11 @@ function RegImpayeContent() {
   const liveBanks = useLiveBanks(true)
   const liveCaisses = useLiveCaisses(true)
   const { salesTournees } = useLiveAgencies()
+  const livePaymentModes = useLivePaymentModes()
+  const modesPaiementOptions = useMemo(
+    () => mergeStringOptions(livePaymentModes, MODES_PAIEMENT),
+    [livePaymentModes]
+  )
 
   const clientOptions = useMemo(
     () =>
@@ -324,12 +330,16 @@ function RegImpayeContent() {
                 <select
                   value={modePaiement}
                   onChange={e => setModePaiement(e.target.value)}
-                  className="h-6 w-72 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs font-semibold"
+                  className="h-6 w-64 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs font-semibold"
                 >
-                  {MODES_PAIEMENT.map(m => (
+                  {modesPaiementOptions.map(m => (
                     <option key={m} value={m}>{m}</option>
                   ))}
+                  {modePaiement && !modesPaiementOptions.includes(modePaiement) && (
+                    <option value={modePaiement}>{modePaiement}</option>
+                  )}
                 </select>
+                <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-sky-700 hover:underline ml-1">Gérer ↗</Link>
               </div>
 
               <div className="flex items-center">

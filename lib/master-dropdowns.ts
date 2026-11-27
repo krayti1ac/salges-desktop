@@ -129,3 +129,31 @@ export {
   restoreSalgesBackup,
 } from '@/lib/salges-backup-service'
 
+// 11. المصاريف، العمليات البنكية وطرق الأداء، الملاحظات والأعطاب، وأنواع الزبناء
+export {
+  getChargesList,
+  getActiveCharges,
+  saveChargesListAsync,
+  type ChargeRecord,
+} from '@/lib/user-charges'
+
+export {
+  getOpsBanqueList,
+  getPaymentModesList,
+  saveOpsBanqueAndModesAsync,
+} from '@/lib/user-ops-banque'
+
+export {
+  getRemarquesList,
+  getMotifsAvariesList,
+  saveRemarquesAndAvariesAsync,
+} from '@/lib/user-remarques'
+
+export {
+  getClientTypesList,
+  getActiveClientTypes,
+  saveClientTypesListAsync,
+  resolveDisplayClientType,
+  type ClientTypeRecord,
+} from '@/lib/user-client-types'
+

@@ -52,6 +52,20 @@ export async function getAgenciesForLogin() {
     console.error('Error fetching agencies for login:', err)
   }
 
+  for (const p of getCandidateFilePaths('shared-agencies.json')) {
+    const sharedAgencies = await readJsonSafely<any[]>(p, [])
+    if (Array.isArray(sharedAgencies) && sharedAgencies.length > 0) {
+      return sharedAgencies
+        .filter((a: any) => a && a.active !== false && (a.nom || a.name))
+        .map((a: any) => {
+          const nom = String(a.nom || a.name || '')
+          const code = String(a.code || (nom.includes(':') ? nom.split(':')[0].trim() : nom))
+          return { id: String(a.id || code), code, name: nom }
+        })
+        .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }))
+    }
+  }
+
   return [...FALLBACK_AGENCIES].sort((a, b) =>
     a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' })
   )

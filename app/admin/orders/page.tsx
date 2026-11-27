@@ -14,6 +14,7 @@ import {
 } from '@/lib/actions/admin'
 import { getClientsForSelect } from '@/lib/actions/clients'
 import { DANONE_SUPPLIER_CATALOG } from '@/lib/danone-supplier-catalog'
+import { useLiveVendeurs, useLiveClients } from '@/lib/use-live-master-data'
 import {
   Card,
   CardContent,
@@ -76,9 +77,34 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export default function AdminOrdersPage() {
+  const liveVendeurs = useLiveVendeurs()
+  const liveClients = useLiveClients(true)
   const [orders, setOrders] = useState<AdminPreOrder[]>([])
   const [sellers, setSellers] = useState<SellerForSelect[]>([])
   const [clients, setClients] = useState<{ id: string; code: string; name: string }[]>([])
+
+  const effectiveSellers = useMemo<SellerForSelect[]>(() => {
+    const map = new Map<string, SellerForSelect>()
+    for (const s of sellers) map.set(s.id || s.seller_code, s)
+    for (const v of liveVendeurs) {
+      const vCode = String(v.code || v.id || '')
+      if (!map.has(v.id) && !map.has(vCode)) {
+        map.set(v.id || vCode, { id: v.id || vCode, seller_code: vCode, full_name: v.nom })
+      }
+    }
+    return Array.from(map.values())
+  }, [sellers, liveVendeurs])
+
+  const effectiveClients = useMemo(() => {
+    const map = new Map<string, { id: string; code: string; name: string }>()
+    for (const c of clients) map.set(c.id || c.code, c)
+    for (const c of liveClients) {
+      if (!map.has(c.id) && !map.has(c.code)) {
+        map.set(c.id || c.code, { id: c.id || c.code, code: c.code, name: c.nom })
+      }
+    }
+    return Array.from(map.values())
+  }, [clients, liveClients])
   const [loading, setLoading] = useState(true)
   const [searchInput, setSearchInput] = useState('')
   const [selectedOrder, setSelectedOrder] = useState<AdminPreOrder | null>(null)
@@ -322,7 +348,7 @@ export default function AdminOrdersPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">Tous les Vendeurs</SelectItem>
-                  {sellers.map((s) => (
+                  {effectiveSellers.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       {s.seller_code}: {s.full_name}
                     </SelectItem>
@@ -341,7 +367,7 @@ export default function AdminOrdersPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">Tous les Clients</SelectItem>
-                  {clients.map((c) => (
+                  {effectiveClients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.code}: {c.name}
                     </SelectItem>
@@ -517,7 +543,7 @@ export default function AdminOrdersPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="">Aucun</SelectItem>
-                      {sellers.map((s) => (
+                      {effectiveSellers.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
                           {s.seller_code}: {s.full_name}
                         </SelectItem>

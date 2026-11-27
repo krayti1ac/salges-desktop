@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import {
   Printer,
@@ -32,6 +33,7 @@ import {
 } from '@/lib/user-emballages'
 import { DANONE_SUPPLIER_CATALOG } from '@/lib/danone-supplier-catalog'
 import { getSharedArticlesMap, type SharedArticleRecord } from '@/lib/actions/shared-articles'
+import { useLiveMotifsAvaries, mergeStringOptions } from '@/lib/use-live-master-data'
 
 export interface AvoirLine {
   id: string
@@ -176,6 +178,15 @@ function AvoirsContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const modeParam = searchParams.get('mode') || 'modifications'
+  const liveMotifs = useLiveMotifsAvaries()
+  const motifOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveMotifs,
+        ['Périmés / Avariés', 'Erreur livraison / Manque', 'Ajustement tarifaire', 'Déconsignation emballage']
+      ),
+    [liveMotifs]
+  )
 
   const [records, setRecords] = useState<AvoirRecord[]>(SEED_AVOIRS)
 
@@ -760,26 +771,29 @@ function AvoirsContent() {
               </div>
 
               <div className="col-span-12 md:col-span-5 space-y-1.5 px-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1">
                   <label className="font-bold text-black">Motif Retour :</label>
-                  <select
-                    value={motif}
-                    onChange={(e) => setMotif(e.target.value)}
-                    className="bg-white border border-gray-600 px-1.5 py-0.5 w-60 text-black font-semibold"
-                  >
-                    <option value="Périmés / Avariés">
-                      {isAr ? 'منتهي الصلاحية (Périmés / Avariés)' : 'Périmés / Avariés'}
-                    </option>
-                    <option value="Erreur livraison / Manque">
-                      {isAr ? 'خطأ تسليم (Erreur livraison / Manque)' : 'Erreur livraison / Manque'}
-                    </option>
-                    <option value="Ajustement tarifaire">
-                      {isAr ? 'تعديل سعر (Ajustement tarifaire)' : 'Ajustement tarifaire'}
-                    </option>
-                    <option value="Déconsignation emballage">
-                      {isAr ? 'إرجاع أغلفة (Déconsignation emballage)' : 'Déconsignation emballage'}
-                    </option>
-                  </select>
+                  <div className="flex items-center gap-1">
+                    <select
+                      value={motif}
+                      onChange={(e) => setMotif(e.target.value)}
+                      className="bg-white border border-gray-600 px-1.5 py-0.5 w-52 text-black font-semibold"
+                    >
+                      {motifOptions.map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                      {motif && !motifOptions.includes(motif) && (
+                        <option value={motif}>{motif}</option>
+                      )}
+                    </select>
+                    <Link
+                      href="/admin/finance/remarques-visites?tab=avaries"
+                      className="text-[10px] font-bold text-blue-800 hover:underline whitespace-nowrap"
+                      title="Gérer les motifs"
+                    >
+                      Gérer ↗
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between">

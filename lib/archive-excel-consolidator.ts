@@ -5,6 +5,10 @@ import {
   readJsonSafely,
   writeJsonAtomically,
 } from '@/lib/shared-paths'
+import { DEFAULT_CHARGES } from '@/lib/user-charges'
+import { DEFAULT_OPS_BANQUE, DEFAULT_PAYMENT_MODES } from '@/lib/user-ops-banque'
+import { DEFAULT_MOTIFS_AVARIES, DEFAULT_REMARQUES_VISITES } from '@/lib/user-remarques'
+import { DEFAULT_CLIENT_TYPES } from '@/lib/user-client-types'
 
 const xlsxMod: any = (XLSX as any).default || XLSX
 
@@ -231,6 +235,10 @@ export async function ensureAllRemainingSharedFilesOnDisk(): Promise<string[]> {
     ['shared-achats-avoirs.json', []],
     ['shared-ventes-commandes.json', []],
     ['shared-ventes-devis.json', []],
+    ['shared-charges.json', DEFAULT_CHARGES],
+    ['shared-operations-bancaires.json', { operations: DEFAULT_OPS_BANQUE, paymentModes: DEFAULT_PAYMENT_MODES }],
+    ['shared-remarques-visites.json', { visiteRemarques: DEFAULT_REMARQUES_VISITES, motifsAvaries: DEFAULT_MOTIFS_AVARIES }],
+    ['shared-client-types.json', DEFAULT_CLIENT_TYPES],
     ['danone-suivi-09-2026.json', {}],
   ]
 

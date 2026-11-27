@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +25,12 @@ import {
 import { toast } from 'sonner'
 import * as XLSX from 'xlsx'
 import { formatAmount } from '@/lib/utils'
+import {
+  useLiveClients,
+  useLiveAgencies,
+  useLivePaymentModes,
+  mergeStringOptions,
+} from '@/lib/use-live-master-data'
 import {
   getFacturationFormData,
   getPendingBLs,
@@ -56,10 +63,37 @@ function FacturationContent() {
   const isModifications = modeParam === 'modifications'
 
   // Master Data
+  const liveClients = useLiveClients(true)
+  const { allAgencies: liveAgenciesList } = useLiveAgencies()
+  const livePaymentModes = useLivePaymentModes()
   const [clients, setClients] = useState<ClientOption[]>([])
   const [agencies, setAgencies] = useState<AgencyOption[]>([])
   const [loadingInitial, setLoadingInitial] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const effectiveClients = useMemo<ClientOption[]>(() => {
+    const map = new Map<string, ClientOption>()
+    for (const c of clients) map.set(c.id || c.code, c)
+    for (const c of liveClients) {
+      if (!map.has(c.id) && !map.has(c.code)) {
+        map.set(c.id || c.code, { id: c.id || c.code, code: c.code, name: c.nom })
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+  }, [clients, liveClients])
+
+  const effectiveAgencies = useMemo<AgencyOption[]>(() => {
+    const map = new Map<string, AgencyOption>()
+    for (const a of agencies) map.set(a.id || a.code, a)
+    for (const name of liveAgenciesList) {
+      const code = name.includes(':') ? name.split(':')[0].trim() : name
+      const exists = Array.from(map.values()).some((a) => a.name === name || a.code === code)
+      if (!exists) {
+        map.set(name, { id: name, code, name })
+      }
+    }
+    return Array.from(map.values())
+  }, [agencies, liveAgenciesList])
 
   // Header State (Generer Mode)
   const [selectedClientId, setSelectedClientId] = useState<string>('')
@@ -350,7 +384,7 @@ function FacturationContent() {
                       className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[200px]"
                     >
                       <option value="ALL">-- Tous les clients --</option>
-                      {clients.map(c => (
+                      {effectiveClients.map(c => (
                         <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
                       ))}
                     </select>
@@ -393,7 +427,7 @@ function FacturationContent() {
                     className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[220px]"
                   >
                     <option value="ALL">-- Toutes les agences --</option>
-                    {agencies.map(a => (
+                    {effectiveAgencies.map(a => (
                       <option key={a.id} value={a.id}>{a.code}: {a.name}</option>
                     ))}
                   </select>
@@ -672,13 +706,13 @@ function FacturationContent() {
                       value={mSearchClientId}
                       onChange={e => {
                         setMSearchClientId(e.target.value)
-                        const c = clients.find(cl => cl.id === e.target.value)
+                        const c = effectiveClients.find(cl => cl.id === e.target.value)
                         if (c) setMSearchCode(c.code)
                       }}
                       className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[180px]"
                     >
                       <option value="">-- Sélectionner --</option>
-                      {clients.map(c => (
+                      {effectiveClients.map(c => (
                         <option key={c.id} value={c.id}>{c.name}</option>
                       ))}
                     </select>
@@ -803,10 +837,11 @@ function FacturationContent() {
                       onChange={e => setModePaiement(e.target.value)}
                       className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs flex-1"
                     >
-                      <option value="CHEQUE">Chèque</option>
-                      <option value="EFFET">Effet</option>
-                      <option value="ESPECE">Espèce</option>
+                      {mergeStringOptions(livePaymentModes, ['ESPECE', 'CHEQUE', 'EFFET', 'VIREMENT'], modePaiement).map(m => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
                     </select>
+                    <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap">Gérer ↗</Link>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-slate-600">échéance (jrs) :</span>
@@ -890,7 +925,7 @@ function FacturationContent() {
                     onChange={e => handleClientChange(e.target.value)}
                     className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[200px]"
                   >
-                    {clients.map(c => (
+                    {effectiveClients.map(c => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>
@@ -923,7 +958,7 @@ function FacturationContent() {
                     onChange={e => setAgencyId(e.target.value)}
                     className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[150px]"
                   >
-                    {agencies.map(a => (
+                    {effectiveAgencies.map(a => (
                       <option key={a.id} value={a.id}>{a.code}: {a.name}</option>
                     ))}
                   </select>
@@ -1002,11 +1037,11 @@ function FacturationContent() {
                     onChange={e => setModePaiement(e.target.value)}
                     className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs flex-1"
                   >
-                    <option value="CHEQUE">Chèque</option>
-                    <option value="EFFET">Effet</option>
-                    <option value="ESPECE">Espèce</option>
-                    <option value="VIREMENT">Virement</option>
+                    {mergeStringOptions(livePaymentModes, ['ESPECE', 'CHEQUE', 'EFFET', 'VIREMENT'], modePaiement).map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
                   </select>
+                  <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap">Gérer ↗</Link>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-slate-600">échéance (jrs) :</span>

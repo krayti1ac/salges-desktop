@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { FileSpreadsheet, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowRightLeft, Filter, RotateCcw, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
@@ -9,6 +10,7 @@ import { salgesConfirm } from '@/lib/ui-dialogs'
 import * as XLSX from 'xlsx'
 import { saveAffectations } from '@/lib/actions/admin'
 import { getAllSystemAgencies, getStaticSystemAgencies } from '@/lib/user-agencies'
+import { useLiveClientTypes, mergeStringOptions } from '@/lib/use-live-master-data'
 import MS_ACCESS_CLIENTS_DATA from '@/lib/data/ms_access_clients.json'
 import { ExcelColumnHeader, type ColumnSortState, type ExcelColumnDef } from '@/components/admin/ExcelTableFilter'
 import { useLanguage } from '@/lib/context/LanguageContext'
@@ -89,6 +91,15 @@ function AffectationContent() {
         ? 'secteurs'
         : (rawViewParam as 'clients' | 'utilisateurs' | 'secteurs')
 
+  const liveClientTypes = useLiveClientTypes(true)
+  const affectationClientTypes = useMemo(
+    () =>
+      mergeStringOptions(
+        liveClientTypes.map((ct) => ct.nom),
+        ['Détail', 'Gros', 'Demi-Gros', 'BOUTIQUE', 'SUPERETTE', 'CAFÉ']
+      ),
+    [liveClientTypes]
+  )
   const [allAgencies, setAllAgencies] = useState<string[]>(() => getStaticSystemAgencies())
   useEffect(() => {
     const handleSync = () => setAllAgencies(getAllSystemAgencies())
@@ -759,14 +770,13 @@ function AffectationContent() {
                     className="flex-1 h-7 px-2 border border-slate-300 bg-white rounded-xs text-slate-800"
                   >
                     <option value="">(Sélectionner type)</option>
-                    <option value="Détail">Détail</option>
-                    <option value="Gros">Gros</option>
-                    <option value="Demi-Gros">Demi-Gros</option>
-                    <option value="BOUTIQUE">{isAr ? 'BOUTIQUE حانوت' : 'BOUTIQUE'}</option>
-                    <option value="SUPERETTE">{isAr ? 'SUPERETTE سوبيرمارشي' : 'SUPERETTE'}</option>
-                    <option value="CAFE">{isAr ? 'CAFE مقهى' : 'CAFÉ'}</option>
-                    <option value="GROS Vente Gros">GROS Vente Gros</option>
+                    {affectationClientTypes.map((ct) => (
+                      <option key={ct} value={ct}>{ct}</option>
+                    ))}
                   </select>
+                  <Link href="/admin/finance/types-clients" className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap">
+                    Gérer ↗
+                  </Link>
                   <button
                     type="button"
                     onClick={handleModifyClientType}

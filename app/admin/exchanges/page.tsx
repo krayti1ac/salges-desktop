@@ -4,8 +4,9 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Search, RotateCcw, FileSpreadsheet, Plus, Trash2, Printer, Check, X, Eye, Package } from 'lucide-react'
 import { toast } from 'sonner'
+import Link from 'next/link'
 import { getAllSystemAgencies, getStaticSystemAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
-import { useLiveAgencies, useLiveArticles, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveAgencies, useLiveArticles, useLiveMotifsAvaries, mergeStringOptions } from '@/lib/use-live-master-data'
 import { formatDate } from '@/lib/utils'
 import * as XLSX from 'xlsx'
 import {
@@ -181,6 +182,15 @@ function ExchangesContent() {
   const [agencesList, setAgencesList] = useState<string[]>(() => getStaticSystemAgencies())
   const liveAgencies = useLiveAgencies()
   const { articles: liveArticles } = useLiveArticles()
+  const liveMotifs = useLiveMotifsAvaries()
+  const motifAvarieOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveMotifs,
+        ['DLC expirée', 'Opercule fuité', 'Emballage gonflé', 'Casse transport', 'Lait caillé']
+      ),
+    [liveMotifs]
+  )
 
   useEffect(() => {
     const handleSync = () => {
@@ -235,7 +245,77 @@ function ExchangesContent() {
   const [trfDetailModalOpen, setTrfDetailModalOpen] = useState(false)
   const [selectedTrfDetail, setSelectedTrfDetail] = useState<TransferChangeRecord | null>(null)
 
-  // Load from localStorage on mount
+  const syncPosExchanges = React.useCallback(async (showToast = false) => {
+    try {
+      const res = await fetch('/api/sync-pos-operations', { cache: 'no-store' })
+      if (!res.ok) return
+      const data = await res.json()
+      const ops: Array<Record<string, any>> = Array.isArray(data?.operations) ? data.operations : []
+      const exchangeOps = ops.filter((op) => op?.opType === 'EXCHANGE')
+      if (exchangeOps.length === 0) {
+        if (showToast) toast.info(`Liste des changes actualisée (${changes.length} bons) !`)
+        return
+      }
+
+      const mappedFromPos: ChangeRecord[] = exchangeOps.map((op) => {
+        const sCode = String(op.sellerCode || '105')
+        const matchedAgence =
+          effectiveAgencies.find((ag) => ag.startsWith(`${sCode}:`)) ||
+          `${sCode}:${op.sellerName || 'VENDEUR POS'}`
+        const payloadItems = Array.isArray(op?.payload?.items) ? op.payload.items : null
+        const opItems = Array.isArray(op.items) ? op.items : []
+        const lines: ChangeItemLine[] = (payloadItems || opItems).map((it: any, idx: number) => {
+          const qt = Number(it.quantity ?? it.qt ?? 0)
+          const pmp = Number(it.unit_price ?? it.pmp ?? 0)
+          const tot = Number(it.total ?? qt * pmp)
+          return {
+            id: String(it.id || `${op.id}-${idx}`),
+            reference: String(it.ref || it.code || 'ART'),
+            nom: String(it.designation || it.nom || it.code || 'Article'),
+            qt,
+            pmp,
+            total: tot,
+            motif: String(it.reason || it.motif || op.label || 'DLC / Périmé'),
+            poidsKg: Math.round(qt * 0.25 * 100) / 100,
+          }
+        })
+        const computedVal = Number(op.amount) || lines.reduce((s, l) => s + l.total, 0)
+        const invNum = op?.payload?.invoiceNumber
+        const dateRaw = String(op.date || op.createdAt || '').slice(0, 10)
+        const dateFr = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw)
+          ? `${dateRaw.slice(8, 10)}/${dateRaw.slice(5, 7)}/${dateRaw.slice(0, 4)}`
+          : dateRaw
+        return {
+          ref: String(op.id),
+          date: dateFr,
+          agence: matchedAgence,
+          info: invNum
+            ? `[Déduit Facture ${invNum}] ${op.clientName || ''} — ${op.label || 'Change'}`.trim()
+            : String(op.label || 'Change POS Mobile'),
+          valeur: computedVal.toFixed(2),
+          saisiePar: `${sCode} (POS)`,
+          modifierPar: '',
+          lines,
+        }
+      })
+
+      setChanges((prev) => {
+        const byRef = new Map<string, ChangeRecord>()
+        for (const r of mappedFromPos) byRef.set(r.ref, r)
+        for (const r of prev) {
+          if (!byRef.has(r.ref)) byRef.set(r.ref, r)
+        }
+        return Array.from(byRef.values())
+      })
+      if (showToast) {
+        toast.success(`${mappedFromPos.length} opération(s) Change POS synchronisées !`)
+      }
+    } catch {
+      if (showToast) toast.info(`Liste des changes actualisée (${changes.length} bons) !`)
+    }
+  }, [effectiveAgencies, changes.length])
+
+  // Load from localStorage & synced POS operations on mount
   useEffect(() => {
     try {
       const storedChanges = localStorage.getItem('salges_changes_list')
@@ -249,6 +329,7 @@ function ExchangesContent() {
         if (Array.isArray(parsedTrf) && parsedTrf.length > 0) setTransferts(parsedTrf)
       }
     } catch {}
+    void syncPosExchanges(false)
   }, [])
 
   const saveChanges = (updated: ChangeRecord[]) => {
@@ -385,12 +466,12 @@ function ExchangesContent() {
   // Filtered Changes List
   const filteredChanges = useMemo(() => {
     return changes.filter((c) => {
-      if (selectedAgencies.length > 0 && !selectedAgencies.includes(c.agence)) {
+      if (!selectAllAgencies && selectedAgencies.length > 0 && !selectedAgencies.includes(c.agence)) {
         return false
       }
       return true
     })
-  }, [changes, selectedAgencies])
+  }, [changes, selectAllAgencies, selectedAgencies])
 
   return (
     <div className="flex flex-col h-full flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs overflow-y-auto">
@@ -666,7 +747,7 @@ function ExchangesContent() {
 
               <div className="flex flex-col items-end justify-between h-36 gap-2">
                 <button
-                  onClick={() => toast.info(`Liste des changes actualisée (${filteredChanges.length} bons) !`)}
+                  onClick={() => void syncPosExchanges(true)}
                   className="w-56 h-14 bg-[#1d78bd] hover:bg-[#1565a3] text-white font-semibold rounded-xs flex items-center justify-center gap-2 shadow cursor-pointer active:scale-95 transition"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -1070,17 +1151,21 @@ function ExchangesContent() {
               </div>
 
               <div>
-                <span className="text-slate-700 font-medium block mb-1">Motif Avarie :</span>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-slate-700 font-medium">Motif Avarie :</span>
+                  <Link href="/admin/finance/remarques-visites?tab=avaries" className="text-[10px] font-semibold text-sky-700 hover:underline">Gérer ↗</Link>
+                </div>
                 <select
                   value={articleMotifInput}
                   onChange={(e) => setArticleMotifInput(e.target.value)}
                   className="w-full h-7 px-1 border border-slate-300 rounded text-xs"
                 >
-                  <option value="DLC expirée">DLC expirée</option>
-                  <option value="Opercule fuité">Opercule fuité</option>
-                  <option value="Emballage gonflé">Emballage gonflé</option>
-                  <option value="Casse transport">Casse transport</option>
-                  <option value="Lait caillé">Lait caillé</option>
+                  {motifAvarieOptions.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                  {articleMotifInput && !motifAvarieOptions.includes(articleMotifInput) && (
+                    <option value={articleMotifInput}>{articleMotifInput}</option>
+                  )}
                 </select>
               </div>
             </div>

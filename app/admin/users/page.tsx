@@ -324,10 +324,11 @@ export default function AdminUsersPage() {
         seller_code: createForm.seller_code || `USR-${Date.now().toString(36).toUpperCase()}`,
         phone: createForm.phone || null,
         agency_id: createForm.agency_id || '',
-        pin: createForm.pin || undefined,
+        pin: createForm.pin || createForm.password || undefined,
+        role: createForm.role,
       })
 
-      if (result.success || true) {
+      if (result.success) {
         try {
           const saved = localStorage.getItem('salges_users_list')
           const list = saved ? JSON.parse(saved) : []
@@ -359,24 +360,40 @@ export default function AdminUsersPage() {
 
   const handleUpdate = async () => {
     if (!selectedUser) return
+    const nextPass = editForm.password.trim()
+    const nextConfirm = editForm.confirmPassword.trim()
+    if ((nextPass || nextConfirm) && nextPass !== nextConfirm) {
+      toast.error('Les mots de passe ne correspondent pas')
+      return
+    }
+
     setSubmitting(true)
     try {
-      const result = await updateSeller(selectedUser.id, {
-        full_name: editForm.full_name,
-        phone: editForm.phone || null,
-      })
-
-      // Persist authorized agencies across all user aliases
+      const agMap: Record<string, boolean> = {}
       if (agencies.length > 0) {
-        const agMap: Record<string, boolean> = {}
         agencies.forEach((a) => {
           const fullLabel = `${a.code}:${a.name}`
           const isAuth = editForm.authorizedAgencies.includes(a.id)
           agMap[fullLabel] = isAuth
           agMap[a.code] = isAuth
         })
-        const userCode = selectedUser.seller_code || selectedUser.full_name
-        saveUserAuthorizedAgencies(userCode, agMap)
+      }
+
+      const resolvedCode = editForm.seller_code.trim() || selectedUser.seller_code || selectedUser.full_name
+      const targetRole = (editForm.role || selectedUser.role) as 'admin' | 'seller' | 'operator'
+
+      const result = await updateSeller(selectedUser.id, {
+        seller_code: resolvedCode,
+        full_name: editForm.full_name,
+        phone: editForm.phone || null,
+        role: targetRole,
+        password: nextPass || editForm.pin.trim() || undefined,
+        authorizedAgencies: Object.keys(agMap).length > 0 ? agMap : undefined,
+      })
+
+      // Persist authorized agencies across all user aliases
+      if (Object.keys(agMap).length > 0) {
+        saveUserAuthorizedAgencies(resolvedCode, agMap)
       }
 
       if (result.success) {
@@ -745,45 +762,46 @@ export default function AdminUsersPage() {
                 </div>
               </div>
 
+              <div className="rounded-lg border border-border p-4 space-y-3">
+                <div className="flex items-center gap-2 border-b border-border pb-2">
+                  <Key className="h-4 w-4" />
+                  <Label className="text-sm font-semibold">Données de connexion</Label>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-username">Utilisateur</Label>
+                    <Input
+                      id="edit-username"
+                      value={selectedUser.seller_code || selectedUser.full_name || ''}
+                      disabled
+                      className="bg-muted"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-password">Mot de passe</Label>
+                    <Input
+                      id="edit-password"
+                      type="password"
+                      value={editForm.password}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, password: e.target.value }))}
+                      placeholder="Nouveau mot de passe"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-confirm-password">Vérification</Label>
+                    <Input
+                      id="edit-confirm-password"
+                      type="password"
+                      value={editForm.confirmPassword}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
+                      placeholder="Confirmer le mot de passe"
+                    />
+                  </div>
+                </div>
+              </div>
+
               {selectedUser.role === 'seller' && (
                 <>
-                  <div className="rounded-lg border border-border p-4 space-y-3">
-                    <div className="flex items-center gap-2 border-b border-border pb-2">
-                      <Key className="h-4 w-4" />
-                      <Label className="text-sm font-semibold">Données de connexion</Label>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <div className="grid gap-2">
-                        <Label htmlFor="edit-username">Utilisateur</Label>
-                        <Input
-                          id="edit-username"
-                          value={selectedUser.seller_code || ''}
-                          disabled
-                          className="bg-muted"
-                        />
-                      </div>
-                      <div className="grid gap-2">
-                        <Label htmlFor="edit-password">Mot de passe</Label>
-                        <Input
-                          id="edit-password"
-                          type="password"
-                          value={editForm.password}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, password: e.target.value }))}
-                          placeholder="Nouveau mot de passe"
-                        />
-                      </div>
-                      <div className="grid gap-2">
-                        <Label htmlFor="edit-confirm-password">Vérification</Label>
-                        <Input
-                          id="edit-confirm-password"
-                          type="password"
-                          value={editForm.confirmPassword}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
-                          placeholder="Confirmer le mot de passe"
-                        />
-                      </div>
-                    </div>
-                  </div>
 
                   <div className="rounded-lg border border-border p-4 space-y-3">
                     <div className="flex items-center gap-2 border-b border-border pb-2">

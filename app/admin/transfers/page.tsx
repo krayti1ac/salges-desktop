@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { Search, Plus, Trash2, Printer, RotateCcw, Loader2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import { formatAmount, formatDate } from '@/lib/utils'
 import { getAgenciesTable } from '@/lib/user-agencies'
-import { useLiveSuppliers } from '@/lib/use-live-master-data'
+import { useLiveSuppliers, useLiveMotifsAvaries, mergeStringOptions } from '@/lib/use-live-master-data'
 import {
   getTransfersFormData,
   createTransferDocument,
@@ -83,6 +84,20 @@ function TransfersContent() {
   const [matricule, setMatricule] = useState('')
   const [transportFournisseur, setTransportFournisseur] = useState('')
   const liveSuppliers = useLiveSuppliers(true)
+  const liveMotifs = useLiveMotifsAvaries()
+  const motifRetourOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveMotifs,
+        [
+          'Périmés DLC & Casse Manutention',
+          'Défaut Qualité / Briques Gonflées',
+          'Casse Transporteur Usine',
+          'Fuite Opercule / Déclassement',
+        ]
+      ),
+    [liveMotifs]
+  )
   const [transportInfo, setTransportInfo] = useState('')
   const [valeur, setValeur] = useState('')
   const [lines, setLines] = useState<TransferLineState[]>([])
@@ -1459,11 +1474,14 @@ function TransfersContent() {
                   onChange={e => setBruCause(e.target.value)}
                   className="flex-1 h-7 px-2 border border-slate-300 rounded-xs bg-white"
                 >
-                  <option value="Périmés DLC & Casse Manutention">Périmés DLC & Casse Manutention</option>
-                  <option value="Défaut Qualité / Briques Gonflées">Défaut Qualité / Briques Gonflées</option>
-                  <option value="Casse Transporteur Usine">Casse Transporteur Usine</option>
-                  <option value="Fuite Opercule / Déclassement">Fuite Opercule / Déclassement</option>
+                  {motifRetourOptions.map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                  {bruCause && !motifRetourOptions.includes(bruCause) && (
+                    <option value={bruCause}>{bruCause}</option>
+                  )}
                 </select>
+                <Link href="/admin/finance/remarques-visites?tab=avaries" className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap ml-1">Gérer ↗</Link>
               </div>
             </div>
 

@@ -1,10 +1,12 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { toast } from 'sonner'
 import { X, Trash2 } from 'lucide-react'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 import { useLanguage } from '@/lib/context/LanguageContext'
+import { useLiveClientTypes, useLiveArticles, mergeStringOptions } from '@/lib/use-live-master-data'
 
 export interface FicheTarifRow {
   id: string
@@ -78,6 +80,20 @@ export default function FicheTarifsModal({
   onSave,
 }: FicheTarifsModalProps) {
   const { isAr } = useLanguage()
+  const liveClientTypes = useLiveClientTypes(true)
+  const { articles: liveArticles } = useLiveArticles()
+  const effectiveClientTypes = React.useMemo(
+    () =>
+      mergeStringOptions(
+        liveClientTypes.map((ct) => ct.nom),
+        CLIENT_TYPES
+      ),
+    [liveClientTypes]
+  )
+  const effectiveArticlesList = React.useMemo(() => {
+    if (articlesList.length > 0) return articlesList
+    return liveArticles.map((a) => ({ ref: a.ref, nom: a.designation }))
+  }, [articlesList, liveArticles])
   const [pvInput, setPvInput] = useState(prixVente || '3.7')
   const [rows, setRows] = useState<FicheTarifRow[]>([])
   const [activeRowId, setActiveRowId] = useState<string | null>(null)
@@ -307,7 +323,16 @@ export default function FicheTarifsModal({
               <tr className="bg-[#f2f6fa] text-slate-700 font-semibold text-[11px] border-b border-[#c7d5e2]">
                 <th className="w-7 border-r border-[#c7d5e2] py-1 px-0.5 text-center bg-[#e4ecf4]"></th>
                 <th className="border-r border-[#c7d5e2] py-1 px-2 text-left w-48">
-                  Type Client <span className="text-[9px]">▲</span>
+                  <div className="flex items-center justify-between gap-1">
+                    <span>Type Client <span className="text-[9px]">▲</span></span>
+                    <Link
+                      href="/admin/finance/types-clients"
+                      target="_blank"
+                      className="text-[10px] font-semibold text-sky-700 hover:underline"
+                    >
+                      Gérer ↗
+                    </Link>
+                  </div>
                 </th>
                 <th className="border-r border-[#c7d5e2] py-1 px-2 text-center w-16">
                   Qte
@@ -362,11 +387,14 @@ export default function FicheTarifsModal({
                         className="w-full h-6 px-1 bg-transparent border-0 text-slate-800 font-medium focus:ring-0 focus:outline-none"
                       >
                         <option value="">(Sélectionner...)</option>
-                        {CLIENT_TYPES.map((t) => (
+                        {effectiveClientTypes.map((t) => (
                           <option key={t} value={t}>
                             {formatTarifClientType(t, isAr)}
                           </option>
                         ))}
+                        {row.typeClient && !effectiveClientTypes.includes(row.typeClient) && (
+                          <option value={row.typeClient}>{row.typeClient}</option>
+                        )}
                       </select>
                     </td>
 
@@ -418,7 +446,7 @@ export default function FicheTarifsModal({
                         className="w-full h-6 px-1 bg-transparent border-0 text-slate-800 text-[11px] focus:ring-0 focus:outline-none"
                       >
                         <option value="">(Aucun)</option>
-                        {articlesList.slice(0, 50).map((a) => (
+                        {effectiveArticlesList.slice(0, 120).map((a) => (
                           <option key={a.ref} value={a.ref}>
                             {a.ref} - {a.nom}
                           </option>
@@ -499,7 +527,7 @@ export default function FicheTarifsModal({
                     className="w-full h-6 px-1 bg-transparent border-0 text-slate-600 focus:ring-0 focus:outline-none"
                   >
                     <option value="">(Nouveau Type Client...)</option>
-                    {CLIENT_TYPES.map((t) => (
+                    {effectiveClientTypes.map((t) => (
                       <option key={t} value={t}>
                         {formatTarifClientType(t, isAr)}
                       </option>
@@ -544,7 +572,7 @@ export default function FicheTarifsModal({
                     className="w-full h-6 px-1 bg-transparent border-0 text-slate-600 text-[11px] focus:ring-0 focus:outline-none"
                   >
                     <option value="">(Aucun)</option>
-                    {articlesList.slice(0, 50).map((a) => (
+                    {effectiveArticlesList.slice(0, 120).map((a) => (
                       <option key={a.ref} value={a.ref}>
                         {a.ref} - {a.nom}
                       </option>

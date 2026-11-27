@@ -30,6 +30,10 @@ test('Desktop and POS SHARED_DATA_FILES stay in exact parity', () => {
     'shared-truck-inventory.json',
     'shared-stock-daily.json',
     'shared-clotures-vendeurs.json',
+    'shared-charges.json',
+    'shared-operations-bancaires.json',
+    'shared-remarques-visites.json',
+    'shared-client-types.json',
   ]) {
     assert.ok(desktopSharedFiles.includes(requiredFile), `Missing ${requiredFile}`)
   }
@@ -55,12 +59,16 @@ test('Menu permissions tree enforces section & submenu visibility while protecti
   )
 })
 
-test('POS system-settings API requires seller session & legacy import path redirects cleanly', () => {
-  const posSettingsRoute = fs.readFileSync(
-    path.resolve('../SALGES_pos/app/api/sync-system-settings/route.ts'),
-    'utf8'
-  )
-  assert.match(posSettingsRoute, /requireSellerSessionApi\s*\(\)/)
+test('POS system-settings and master-data APIs require seller session & legacy import path redirects cleanly', () => {
+  for (const posApi of [
+    '../SALGES_pos/app/api/sync-system-settings/route.ts',
+    '../SALGES_pos/app/api/sync-charges/route.ts',
+    '../SALGES_pos/app/api/sync-remarques/route.ts',
+    '../SALGES_pos/app/api/sync-client-types/route.ts',
+  ]) {
+    const src = fs.readFileSync(path.resolve(posApi), 'utf8')
+    assert.match(src, /requireSellerSessionApi\s*\(\)/, `${posApi} must enforce requireSellerSessionApi()`)
+  }
 
   const redirectPage = fs.readFileSync(
     path.resolve('app/admin/tools/access-migration/page.tsx'),

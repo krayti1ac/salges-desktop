@@ -2,6 +2,11 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { BASE_SYSTEM_USERS, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
+import { getCandidateFilePaths, readJsonSafely } from '@/lib/shared-paths'
+import {
+  readUserCredentialsDoc,
+  upsertUserCredentialRecord,
+} from '@/lib/user-credentials-store'
 import { revalidatePath } from 'next/cache'
 import type {
   AdminDashboardStats,
@@ -699,7 +704,23 @@ export async function getSellersForSelect(): Promise<SellerForSelect[]> {
     console.error('Error fetching sellers for select:', err)
   }
 
-  return [...FALLBACK_SELLERS_SELECT].sort((a, b) => a.seller_code.localeCompare(b.seller_code, undefined, { numeric: true, sensitivity: "base" }))
+  for (const p of getCandidateFilePaths('shared-chauffeurs.json')) {
+    const raw = await readJsonSafely<any[]>(p, [])
+    if (Array.isArray(raw) && raw.length > 0) {
+      const activeSellers = raw
+        .filter((s: any) => s && s.active !== false && (s.nom || s.name || s.code))
+        .map((s: any) => ({
+          id: String(s.id || s.code || ''),
+          seller_code: String(s.code || s.id || ''),
+          full_name: String(s.nom || s.name || s.code || ''),
+        }))
+      if (activeSellers.length > 0) {
+        return activeSellers.sort((a, b) => a.seller_code.localeCompare(b.seller_code, undefined, { numeric: true, sensitivity: 'base' }))
+      }
+    }
+  }
+
+  return [...FALLBACK_SELLERS_SELECT].sort((a, b) => a.seller_code.localeCompare(b.seller_code, undefined, { numeric: true, sensitivity: 'base' }))
 }
 
 export async function receiveFactoryShipment(items: { productId: string; quantity: number }[], notes?: string): Promise<{ success: boolean; error?: string }> {
@@ -1413,54 +1434,87 @@ export async function getProductsForAdmin(): Promise<AdminProduct[]> {
 }
 
 export async function getSellerById(id: string): Promise<AdminSeller | null> {
-  const supabase = await createClient()
+  try {
+    const supabase = await createClient()
 
-  const { data: seller, error } = await supabase
-    .from('profiles')
-    .select('id, agency_id, full_name, seller_code, phone, rest_day')
-    .eq('id', id)
-    .maybeSingle()
+    const { data: seller, error } = await supabase
+      .from('profiles')
+      .select('id, agency_id, full_name, seller_code, phone, rest_day')
+      .eq('id', id)
+      .maybeSingle()
 
-  if (error || !seller) {
-    console.error('Error fetching seller:', error)
-    return null
-  }
+    if (!error && seller) {
+      const { data: clients } = await supabase
+        .from('clients')
+        .select('sector_id, sector:sectors!sector_id(id, name, code)')
+        .eq('seller_id', id)
+        .not('sector_id', 'is', null)
 
-  const { data: clients } = await supabase
-    .from('clients')
-    .select('sector_id, sector:sectors!sector_id(id, name, code)')
-    .eq('seller_id', id)
-    .not('sector_id', 'is', null)
-
-  const uniqueSectors = new Map<string, { id: string; name: string; code: string }>()
-  if (clients) {
-    clients.forEach((c: Record<string, unknown>) => {
-      const sector = c.sector as Record<string, unknown> | null
-      if (sector && !uniqueSectors.has(asString(sector.id))) {
-        uniqueSectors.set(asString(sector.id), {
-          id: asString(sector.id),
-          name: asString(sector.name),
-          code: asString(sector.code),
+      const uniqueSectors = new Map<string, { id: string; name: string; code: string }>()
+      if (clients) {
+        clients.forEach((c: Record<string, unknown>) => {
+          const sector = c.sector as Record<string, unknown> | null
+          if (sector && !uniqueSectors.has(asString(sector.id))) {
+            uniqueSectors.set(asString(sector.id), {
+              id: asString(sector.id),
+              name: asString(sector.name),
+              code: asString(sector.code),
+            })
+          }
         })
       }
-    })
+
+      return {
+        id: asString(seller.id),
+        agency_id: asString(seller.agency_id),
+        full_name: asString(seller.full_name),
+        seller_code: asString(seller.seller_code),
+        phone: seller.phone ? asString(seller.phone) : null,
+        sectors: Array.from(uniqueSectors.values()),
+        todayInvoices: 0,
+        todayRevenue: 0,
+        todayCash: 0,
+        truckStockValue: 0,
+        lastSaleAt: null,
+        status: 'idle',
+        rest_day: typeof (seller as Record<string, unknown>).rest_day === 'number' ? ((seller as Record<string, unknown>).rest_day as number) : 0,
+      }
+    }
+  } catch (err) {
+    console.warn('Error fetching seller from Supabase, using fallback/credentials store:', err)
   }
 
-  return {
-    id: asString(seller.id),
-    agency_id: asString(seller.agency_id),
-    full_name: asString(seller.full_name),
-    seller_code: asString(seller.seller_code),
-    phone: seller.phone ? asString(seller.phone) : null,
-    sectors: Array.from(uniqueSectors.values()),
-    todayInvoices: 0,
-    todayRevenue: 0,
-    todayCash: 0,
-    truckStockValue: 0,
-    lastSaleAt: null,
-    status: 'idle',
-    rest_day: typeof (seller as Record<string, unknown>).rest_day === 'number' ? ((seller as Record<string, unknown>).rest_day as number) : 0,
+  const fbSeller = FALLBACK_ADMIN_SELLERS.find(
+    (s) => s.id === id || s.seller_code.toLowerCase() === id.toLowerCase()
+  )
+  const doc = await readUserCredentialsDoc()
+  const cleanId = id.replace(/^usr-sys-/i, '').replace(/^cred-/i, '').toLowerCase()
+  const credMatch = Object.values(doc.users || {}).find(
+    (u) =>
+      u.username.toLowerCase() === cleanId ||
+      (u.sellerCode && u.sellerCode.toLowerCase() === cleanId) ||
+      (fbSeller && u.username.toLowerCase() === fbSeller.seller_code.toLowerCase())
+  )
+
+  if (fbSeller || credMatch) {
+    return {
+      id: fbSeller?.id || `cred-${credMatch!.username}`,
+      agency_id: credMatch?.defaultAgency || fbSeller?.agency_id || '',
+      full_name: credMatch?.fullName || fbSeller?.full_name || credMatch?.username || '',
+      seller_code: credMatch?.sellerCode || fbSeller?.seller_code || credMatch?.username || '',
+      phone: credMatch?.phone ?? fbSeller?.phone ?? null,
+      sectors: fbSeller?.sectors || [],
+      todayInvoices: fbSeller?.todayInvoices ?? 0,
+      todayRevenue: fbSeller?.todayRevenue ?? 0,
+      todayCash: fbSeller?.todayCash ?? 0,
+      truckStockValue: fbSeller?.truckStockValue ?? 0,
+      lastSaleAt: fbSeller?.lastSaleAt ?? null,
+      status: fbSeller?.status ?? 'idle',
+      rest_day: fbSeller?.rest_day ?? 0,
+    }
   }
+
+  return null
 }
 
 export async function createSeller(input: {
@@ -1469,132 +1523,205 @@ export async function createSeller(input: {
   phone?: string | null
   agency_id: string
   pin?: string
+  password?: string
+  role?: 'admin' | 'seller' | 'operator'
+  authorizedAgencies?: Record<string, boolean>
   sectors?: string[]
   rest_day?: number
 }): Promise<{ success: boolean; error?: string; id?: string }> {
-  const supabase = await createClient()
+  const cleanName = (input.full_name || '').trim()
+  const cleanCode = (input.seller_code || '').trim()
 
-  if (!input.full_name.trim() || !input.seller_code.trim() || !input.agency_id) {
-    return { success: false, error: 'Nom, code vendeur et agence sont requis' }
+  if (!cleanName || !cleanCode) {
+    return { success: false, error: 'Nom et code utilisateur sont requis' }
   }
 
-  const { data: existing, error: checkError } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('seller_code', input.seller_code.trim())
-    .maybeSingle()
+  const cleanPass = (input.password || input.pin || '').trim() || undefined
+  const resolvedRole: 'admin' | 'seller' | 'operator' = input.role || 'seller'
+  const resolvedType =
+    resolvedRole === 'admin' ? 'ADMIN' : resolvedRole === 'seller' ? 'VENDEUR' : 'OPERATEUR'
 
-  if (checkError) {
-    return { success: false, error: 'Erreur lors de la vérification' }
-  }
-  if (existing) {
-    return { success: false, error: 'Ce code vendeur existe déjà' }
-  }
-
-  const password = input.pin && input.pin.length >= 4 ? input.pin : Math.random().toString(36).slice(-8)
-
-  const { data, error } = await supabase.auth.admin.createUser({
-    email: `seller-${input.seller_code.trim()}@depot.rif`,
-    password,
-    email_confirm: true,
-    user_metadata: {
-      full_name: input.full_name.trim(),
-      seller_code: input.seller_code.trim(),
-    },
-  })
-
-  if (error || !data.user) {
-    console.error('Error creating seller auth user:', error)
-    return { success: false, error: error?.message || 'Erreur lors de la création du compte' }
-  }
-
-  const { error: profileError } = await supabase.from('profiles').insert({
-    id: data.user.id,
-    agency_id: input.agency_id,
-    full_name: input.full_name.trim(),
-    seller_code: input.seller_code.trim(),
+  // Always persist in shared credentials store (works both locally and on Vercel Blob)
+  await upsertUserCredentialRecord({
+    username: cleanCode,
+    fullName: cleanName,
+    sellerCode: resolvedRole === 'seller' ? cleanCode : undefined,
+    role: resolvedRole,
+    type: resolvedType,
+    defaultAgency: input.agency_id || undefined,
+    authorizedAgencies: input.authorizedAgencies,
     phone: input.phone || null,
-    rest_day: input.rest_day ?? 0,
+    password: cleanPass,
+    active: true,
+    updatedBy: 'desktop-admin',
   })
 
-  if (profileError) {
-    await supabase.auth.admin.deleteUser(data.user.id)
-    return { success: false, error: 'Erreur lors de la création du profil vendeur' }
-  }
+  let createdId = `usr-sys-${cleanCode.toLowerCase().replace(/[^a-z0-9]/g, '-')}`
 
-  if (input.sectors && input.sectors.length > 0) {
-    const { data: sectorClients } = await supabase
-      .from('clients')
+  // Best-effort sync to Supabase if configured & reachable
+  try {
+    const supabase = await createClient()
+    const { data: existing, error: checkError } = await supabase
+      .from('profiles')
       .select('id')
-      .in('sector_id', input.sectors)
+      .eq('seller_code', cleanCode)
+      .maybeSingle()
 
-    if (sectorClients && sectorClients.length > 0) {
-      await supabase
-        .from('clients')
-        .update({ seller_id: data.user.id })
-        .in('id', sectorClients.map((c) => c.id))
+    if (!checkError && !existing && input.agency_id) {
+      const password = cleanPass && cleanPass.length >= 4 ? cleanPass : Math.random().toString(36).slice(-8)
+      const { data, error } = await supabase.auth.admin.createUser({
+        email: `seller-${cleanCode}@depot.rif`,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          full_name: cleanName,
+          seller_code: cleanCode,
+        },
+      })
+
+      if (!error && data?.user) {
+        const { error: profileError } = await supabase.from('profiles').insert({
+          id: data.user.id,
+          agency_id: input.agency_id,
+          full_name: cleanName,
+          seller_code: cleanCode,
+          phone: input.phone || null,
+          rest_day: input.rest_day ?? 0,
+        })
+
+        if (!profileError) {
+          createdId = data.user.id
+          if (input.sectors && input.sectors.length > 0) {
+            const { data: sectorClients } = await supabase
+              .from('clients')
+              .select('id')
+              .in('sector_id', input.sectors)
+
+            if (sectorClients && sectorClients.length > 0) {
+              await supabase
+                .from('clients')
+                .update({ seller_id: data.user.id })
+                .in('id', sectorClients.map((c) => c.id))
+            }
+          }
+        } else {
+          await supabase.auth.admin.deleteUser(data.user.id).catch(() => {})
+        }
+      }
     }
+  } catch (err) {
+    console.warn('Supabase createSeller skipped/offline (saved in shared store):', err)
   }
 
-  return { success: true, id: data.user.id }
+  revalidatePath('/admin/users')
+  revalidatePath('/admin/sellers')
+  return { success: true, id: createdId }
 }
 
 export async function updateSeller(
   id: string,
   input: {
+    seller_code?: string
     full_name?: string
     phone?: string | null
+    agency_id?: string | null
+    role?: 'admin' | 'seller' | 'operator'
+    password?: string
+    pin?: string
+    authorizedAgencies?: Record<string, boolean>
     sectors?: string[]
     rest_day?: number
   }
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
+  const cleanPass = (input.password || input.pin || '').trim() || undefined
 
-  const updates: Record<string, unknown> = {}
-  if (input.full_name !== undefined) updates.full_name = input.full_name.trim()
-  if (input.phone !== undefined) updates.phone = input.phone || null
-  if (input.rest_day !== undefined) updates.rest_day = input.rest_day
-
-  if (Object.keys(updates).length > 0) {
-    const { error } = await supabase.from('profiles').update(updates).eq('id', id)
-    if (error) {
-      console.error('Error updating seller:', error)
-      return { success: false, error: 'Erreur lors de la mise à jour' }
-    }
+  let resolvedSellerCode = (input.seller_code || '').trim()
+  if (!resolvedSellerCode) {
+    const fbSeller = FALLBACK_ADMIN_SELLERS.find((s) => s.id === id)
+    const fbUser = FALLBACK_ADMIN_USERS.find((u) => u.id === id)
+    resolvedSellerCode = fbSeller?.seller_code || fbUser?.seller_code || fbUser?.full_name || ''
   }
 
-  if (input.sectors !== undefined) {
-    const { data: currentClients } = await supabase
-      .from('clients')
-      .select('id, sector_id')
-      .eq('seller_id', id)
-
-    if (currentClients) {
-      const currentSectors = new Set(currentClients.map((c) => c.sector_id).filter(Boolean))
-      const newSectors = new Set(input.sectors)
-
-      const toUnassign = currentClients.filter((c) => c.sector_id && !newSectors.has(c.sector_id))
-      const toAssign = input.sectors.filter((s) => !currentSectors.has(s))
-
-      if (toUnassign.length > 0) {
-        await supabase.from('clients').update({ seller_id: null }).in('id', toUnassign.map((c) => c.id))
+  let supabaseProfileFound = false
+  try {
+    const supabase = await createClient()
+    if (!resolvedSellerCode && id && !id.startsWith('usr-sys-') && !id.startsWith('cred-') && !id.startsWith('local-')) {
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('seller_code, full_name')
+        .eq('id', id)
+        .maybeSingle()
+      if (prof) {
+        supabaseProfileFound = true
+        resolvedSellerCode = asString(prof.seller_code) || asString(prof.full_name)
       }
-      if (toAssign.length > 0) {
-        const { data: assignableClients } = await supabase
-          .from('clients')
-          .select('id, sector_id')
-          .in('sector_id', toAssign)
+    }
 
-        if (assignableClients) {
-          await supabase
+    const updates: Record<string, unknown> = {}
+    if (input.full_name !== undefined) updates.full_name = input.full_name.trim()
+    if (input.phone !== undefined) updates.phone = input.phone || null
+    if (input.rest_day !== undefined) updates.rest_day = input.rest_day
+
+    if (Object.keys(updates).length > 0 && !id.startsWith('usr-sys-') && !id.startsWith('cred-') && !id.startsWith('local-')) {
+      const { error } = await supabase.from('profiles').update(updates).eq('id', id)
+      if (!error) {
+        supabaseProfileFound = true
+      }
+    }
+
+    if (input.sectors !== undefined && supabaseProfileFound) {
+      const { data: currentClients } = await supabase
+        .from('clients')
+        .select('id, sector_id')
+        .eq('seller_id', id)
+
+      if (currentClients) {
+        const currentSectors = new Set(currentClients.map((c) => c.sector_id).filter(Boolean))
+        const newSectors = new Set(input.sectors)
+
+        const toUnassign = currentClients.filter((c) => c.sector_id && !newSectors.has(c.sector_id))
+        const toAssign = input.sectors.filter((s) => !currentSectors.has(s))
+
+        if (toUnassign.length > 0) {
+          await supabase.from('clients').update({ seller_id: null }).in('id', toUnassign.map((c) => c.id))
+        }
+        if (toAssign.length > 0) {
+          const { data: assignableClients } = await supabase
             .from('clients')
-            .update({ seller_id: id })
-            .in('id', assignableClients.map((c) => c.id))
+            .select('id, sector_id')
+            .in('sector_id', toAssign)
+
+          if (assignableClients) {
+            await supabase
+              .from('clients')
+              .update({ seller_id: id })
+              .in('id', assignableClients.map((c) => c.id))
+          }
         }
       }
     }
+  } catch (err) {
+    console.warn('Supabase updateSeller skipped/offline (continuing with shared store):', err)
   }
 
+  const fallbackKey = id.replace(/^usr-sys-/i, '').replace(/^cred-/i, '').replace(/^local-/i, '').trim()
+  const finalUsername = resolvedSellerCode || fallbackKey || input.full_name?.trim() || id
+
+  await upsertUserCredentialRecord({
+    username: finalUsername,
+    fullName: input.full_name?.trim() || undefined,
+    sellerCode: input.seller_code?.trim() || resolvedSellerCode || undefined,
+    role: input.role,
+    defaultAgency: input.agency_id || undefined,
+    authorizedAgencies: input.authorizedAgencies,
+    phone: input.phone,
+    password: cleanPass,
+    active: true,
+    updatedBy: 'desktop-admin',
+  })
+
+  revalidatePath('/admin/users')
+  revalidatePath('/admin/sellers')
   return { success: true }
 }
 
@@ -1670,44 +1797,84 @@ export async function deleteProduct(id: string): Promise<{ success: boolean; err
 }
 
 export async function getAgenciesForSelect(): Promise<{ id: string; code: string; name: string }[]> {
-  const supabase = await createClient()
+  try {
+    const supabase = await createClient()
 
-  const { data, error } = await supabase
-    .from('agencies')
-    .select('id, code, name')
-    .order('code', { ascending: true })
+    const { data, error } = await supabase
+      .from('agencies')
+      .select('id, code, name')
+      .order('code', { ascending: true })
 
-  if (error) {
-    console.error('Error fetching agencies:', error)
-    return []
+    if (!error && data && data.length > 0) {
+      return data.map((row: Record<string, unknown>) => ({
+        id: asString(row.id),
+        code: asString(row.code),
+        name: asString(row.name),
+      }))
+    }
+  } catch (err) {
+    console.error('Error fetching agencies:', err)
   }
 
-  return (data || []).map((row: Record<string, unknown>) => ({
-    id: asString(row.id),
-    code: asString(row.code),
-    name: asString(row.name),
+  for (const p of getCandidateFilePaths('shared-agencies.json')) {
+    const raw = await readJsonSafely<any[]>(p, [])
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw
+        .filter((a: any) => a && a.active !== false && (a.nom || a.name))
+        .map((a: any) => {
+          const nom = String(a.nom || a.name || '')
+          const code = String(a.code || (nom.includes(':') ? nom.split(':')[0].trim() : nom))
+          return { id: String(a.id || code), code, name: nom }
+        })
+        .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }))
+    }
+  }
+
+  return ALL_SALGES_AGENCIES.map((label, idx) => ({
+    id: `ag-fallback-${idx}`,
+    code: label.includes(':') ? label.split(':')[0].trim() : label,
+    name: label,
   }))
 }
 
 export async function getSectorsForAdmin(): Promise<{ id: string; agency_id: string; code: string; name: string }[]> {
-  const supabase = await createClient()
+  try {
+    const supabase = await createClient()
 
-  const { data, error } = await supabase
-    .from('sectors')
-    .select('id, agency_id, code, name')
-    .order('code', { ascending: true })
+    const { data, error } = await supabase
+      .from('sectors')
+      .select('id, agency_id, code, name')
+      .order('code', { ascending: true })
 
-  if (error) {
-    console.error('Error fetching sectors:', error)
-    return []
+    if (!error && data && data.length > 0) {
+      return data.map((row: Record<string, unknown>) => ({
+        id: asString(row.id),
+        agency_id: asString(row.agency_id),
+        code: asString(row.code),
+        name: asString(row.name),
+      }))
+    }
+  } catch (err) {
+    console.error('Error fetching sectors:', err)
   }
 
-  return (data || []).map((row: Record<string, unknown>) => ({
-    id: asString(row.id),
-    agency_id: asString(row.agency_id),
-    code: asString(row.code),
-    name: asString(row.name),
-  }))
+  for (const p of getCandidateFilePaths('shared-sectors.json')) {
+    const raw = await readJsonSafely<any>(p, null)
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.sectors) ? raw.sectors : []
+    if (list.length > 0) {
+      return list
+        .filter((s: any) => s && s.active !== false && (s.name || s.nom || s.code))
+        .map((s: any) => ({
+          id: String(s.id || s.code || ''),
+          agency_id: String(s.agency_id || s.agencyId || ''),
+          code: String(s.code || s.id || ''),
+          name: String(s.name || s.nom || s.code || ''),
+        }))
+        .sort((a: any, b: any) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }))
+    }
+  }
+
+  return []
 }
 
 export async function validateSellerDailyCloture(
@@ -3791,6 +3958,8 @@ export async function updatePdaPermissions(
 }
 
 export async function getUsersForAdmin(): Promise<AdminUser[]> {
+  let baseUsers: AdminUser[] = [...FALLBACK_ADMIN_USERS]
+
   try {
     const supabase = await createClient()
 
@@ -3828,13 +3997,55 @@ export async function getUsersForAdmin(): Promise<AdminUser[]> {
           seen.add(key)
         }
       }
-      return sortAdminUsers(merged)
+      baseUsers = merged
     }
   } catch (err) {
     console.error('Error fetching users for admin:', err)
   }
 
-  return sortAdminUsers(FALLBACK_ADMIN_USERS)
+  // Merge shared credential records (works across Desktop, POS, Local & Vercel Blob)
+  try {
+    const doc = await readUserCredentialsDoc()
+    const mergedMap = new Map<string, AdminUser>()
+    for (const u of baseUsers) {
+      const key = (u.seller_code || u.full_name).trim().toLowerCase()
+      if (key) mergedMap.set(key, { ...u })
+    }
+
+    for (const rec of Object.values(doc.users || {})) {
+      if (!rec || !rec.username) continue
+      const key = (rec.sellerCode || rec.username).trim().toLowerCase()
+      const existing = mergedMap.get(key) || mergedMap.get(rec.username.trim().toLowerCase())
+      const agencyCode = rec.defaultAgency ? rec.defaultAgency.split(':')[0]?.trim() || null : existing?.agency_code || null
+      if (existing) {
+        existing.full_name = rec.fullName || existing.full_name
+        existing.phone = rec.phone !== undefined ? rec.phone : existing.phone
+        existing.role = rec.role || existing.role
+        existing.seller_code = rec.sellerCode || existing.seller_code
+        existing.agency_name = rec.defaultAgency || existing.agency_name
+        existing.agency_code = agencyCode
+        existing.is_active = rec.active !== false
+      } else {
+        mergedMap.set(key, {
+          id: `cred-${rec.username.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+          agency_id: rec.defaultAgency || null,
+          agency_name: rec.defaultAgency || null,
+          agency_code: agencyCode,
+          full_name: rec.fullName || rec.username,
+          email: `${rec.username.toLowerCase()}@salges.ma`,
+          phone: rec.phone || null,
+          seller_code: rec.sellerCode || (rec.role === 'seller' ? rec.username : null),
+          role: rec.role || 'seller',
+          is_active: rec.active !== false,
+          created_at: rec.updatedAt || new Date().toISOString(),
+        })
+      }
+    }
+
+    return sortAdminUsers(Array.from(mergedMap.values()))
+  } catch {
+    return sortAdminUsers(baseUsers)
+  }
 }
 
 // ============================================================

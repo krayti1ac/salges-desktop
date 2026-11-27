@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,6 +24,7 @@ import {
 import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
 import { getActiveSectors, type SectorRecord } from '@/lib/user-sectors'
+import { useLiveSystemUsers, mergeStringOptions } from '@/lib/use-live-master-data'
 import {
   getClientAvoirsFormData,
   createClientAvoir,
@@ -86,6 +88,15 @@ function AvoirsContent() {
   const isModifications = modeParam === 'modifications'
 
   // Master Data
+  const liveUsers = useLiveSystemUsers()
+  const userFilterOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveUsers.map((u) => u.username || u.fullName),
+        ['ADMIN']
+      ),
+    [liveUsers]
+  )
   const [clients, setClients] = useState<ClientOption[]>([])
   const [products, setProducts] = useState<ProductOption[]>([])
   const [agencies, setAgencies] = useState<AgencyOption[]>([])
@@ -493,8 +504,11 @@ function AvoirsContent() {
                     className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[120px]"
                   >
                     <option value="">-- Tous --</option>
-                    <option value="ADMIN">ADMIN</option>
+                    {userFilterOptions.map((u) => (
+                      <option key={u} value={u}>{u}</option>
+                    ))}
                   </select>
+                  <Link href="/admin/users/edit" className="text-[10px] font-semibold text-sky-700 hover:underline">Gérer ↗</Link>
                 </div>
               </div>
 

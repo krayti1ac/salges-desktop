@@ -25,6 +25,7 @@ import {
 
 import React, { useState, useMemo, Suspense, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { toast } from 'sonner'
 import {
   Search,
@@ -44,7 +45,7 @@ import {
   KeyRound,
 } from 'lucide-react'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
-import { useLiveAgencies, useLiveArticles, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveAgencies, useLiveArticles, useLiveClientTypes, mergeStringOptions } from '@/lib/use-live-master-data'
 import { useLanguage } from '@/lib/context/LanguageContext'
 
 
@@ -628,6 +629,15 @@ function EditUserContent() {
   const [usersList, setUsersList] = useState(getSavedUsersList)
   const liveAgencies = useLiveAgencies()
   const { families: liveFamilies } = useLiveArticles()
+  const liveClientTypes = useLiveClientTypes(true)
+  const liveClientTypeOptions = useMemo(
+    () =>
+      mergeStringOptions(
+        liveClientTypes.map((ct) => ct.code || ct.nom),
+        ['DETAIL', 'GROS', 'DEMI_GROS']
+      ),
+    [liveClientTypes]
+  )
   const liveAgenciesOptions = useMemo(
     () => mergeStringOptions(liveAgencies.allAgencies, Array.from(AGENCIES)),
     [liveAgencies.allAgencies]
@@ -681,15 +691,65 @@ function EditUserContent() {
       } catch {}
     }
   }, [initialUserFromUrl])
-  const [password, setPassword] = useState('••••')
-  const [confirmPassword, setConfirmPassword] = useState('••••')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [hasSavedPassword, setHasSavedPassword] = useState(false)
   const [clientTypeDefault, setClientTypeDefault] = useState('')
   const [agencyCmds, setAgencyCmds] = useState('')
   const [transferLimit, setTransferLimit] = useState('-1')
   const [quotaChangeLimit, setQuotaChangeLimit] = useState('350')
   const [activeTemplate, setActiveTemplate] = useState<string>('ADMIN')
-  const [rfid, setRfid] = useState('••••')
+  const [rfid, setRfid] = useState('')
   const [posType, setPosType] = useState('VENDEUR')
+
+  // Sync user list & saved password indicator from shared server/Blob store
+  useEffect(() => {
+    setPassword('')
+    setConfirmPassword('')
+    let cancelled = false
+    fetch(`/api/sync-user-credentials?user=${encodeURIComponent(selectedUser)}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json) return
+        setHasSavedPassword(Boolean(json?.user?.hasPassword))
+        if (json?.users && typeof json.users === 'object') {
+          const cloudUsers = Object.values(json.users) as Array<{
+            username: string
+            fullName?: string
+            sellerCode?: string
+            role?: 'admin' | 'seller' | 'operator'
+            type?: string
+            defaultAgency?: string
+            phone?: string | null
+          }>
+          if (cloudUsers.length > 0) {
+            setUsersList((prev) => {
+              const names = new Set(prev.map((u) => u.username.toLowerCase()))
+              const updated = [...prev]
+              for (const cu of cloudUsers) {
+                if (cu?.username && !names.has(cu.username.toLowerCase())) {
+                  updated.push({
+                    username: cu.username,
+                    fullName: cu.fullName || cu.username,
+                    type: cu.type || (cu.role === 'admin' ? 'ADMIN' : cu.role === 'seller' ? 'VENDEUR' : 'OPERATEUR'),
+                    defaultAgency: cu.defaultAgency || '027:ABDELAILAH BOUKATCHA',
+                    role: cu.role || 'seller',
+                    sellerCode: cu.sellerCode,
+                    phone: cu.phone || undefined,
+                  })
+                  names.add(cu.username.toLowerCase())
+                }
+              }
+              return updated
+            })
+          }
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [selectedUser])
   const [selectedAgencyAuth, setSelectedAgencyAuth] = useState('Toutes les agences')
   const [permSearchQuery, setPermSearchQuery] = useState('')
   const [agencySearchQuery, setAgencySearchQuery] = useState('')
@@ -1276,6 +1336,9 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
   const handleUserChange = (u: string) => {
     setSelectedUser(u)
     setUsername(u)
+    setPassword('')
+    setConfirmPassword('')
+    setHasSavedPassword(false)
     try {
       safeLocalStorageSetItem('salges_last_edited_user', u)
     } catch {}
@@ -1396,7 +1459,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     })
   }
 
-  const handleCreateNewUser = () => {
+  const handleCreateNewUser = async () => {
     const clean = newUsername.trim()
     if (!clean) {
       toast.error("Le nom d'utilisateur est obligatoire")
@@ -1420,20 +1483,51 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
       return
     }
 
-    if (newPassword && newPassword !== newConfirmPassword) {
+    const cleanNewPass = newPassword.trim()
+    const cleanNewConfirm = newConfirmPassword.trim()
+    if ((cleanNewPass || cleanNewConfirm) && cleanNewPass !== cleanNewConfirm) {
       toast.error('Les mots de passe ne correspondent pas')
       return
     }
 
     const firstAgency = selectedNewAgenciesList[0] || AGENCIES[0]
+    const createdRole: 'admin' | 'seller' | 'operator' =
+      newPosType === 'ADMIN' ? 'admin' : newPosType === 'VENDEUR' ? 'seller' : 'operator'
     const created: SystemUser = {
       username: clean,
       fullName: clean,
       type: newPosType,
       defaultAgency: firstAgency,
-      role: newPosType === 'ADMIN' ? 'admin' : newPosType === 'VENDEUR' ? 'seller' : 'operator',
+      role: createdRole,
       sellerCode: newPosType === 'VENDEUR' ? clean : undefined,
       active: true,
+    }
+
+    try {
+      const credRes = await fetch('/api/sync-user-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: clean,
+          fullName: clean,
+          sellerCode: created.sellerCode,
+          role: createdRole,
+          type: newPosType,
+          defaultAgency: firstAgency,
+          authorizedAgencies: newAuthorizedAgencies,
+          rfid: newRfid.trim() || undefined,
+          password: cleanNewPass || undefined,
+          active: true,
+          updatedBy: 'desktop-edit-create',
+        }),
+      })
+      if (!credRes.ok) {
+        toast.error("Erreur lors de l'enregistrement des identifiants sur le serveur")
+        return
+      }
+    } catch {
+      toast.error("Erreur réseau lors de la création de l'utilisateur")
+      return
     }
 
     const updated = [...usersList, created]
@@ -1451,6 +1545,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     setUsername(created.username)
     setPosType(newPosType)
     setAuthorizedAgencies(newAuthorizedAgencies)
+    setHasSavedPassword(Boolean(cleanNewPass))
     setNewUsername('')
     setNewPassword('')
     setNewConfirmPassword('')
@@ -1482,9 +1577,17 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     setMenuTree((prev) => setAllMenuPermissions(prev, val))
   }
 
-  const handleSave = () => {
-    setSaving(true)
+  const handleSave = async () => {
     const targetUser = (username || '').trim() || selectedUser
+    const nextPass = password.trim()
+    const nextConfirm = confirmPassword.trim()
+
+    if ((nextPass || nextConfirm) && nextPass !== nextConfirm) {
+      toast.error('Les mots de passe ne correspondent pas !')
+      return
+    }
+
+    setSaving(true)
 
     // 1. Save authorized agencies for selectedUser AND targetUser across all aliases
     saveUserAuthorizedAgencies(selectedUser, authorizedAgencies)
@@ -1511,8 +1614,48 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     })
 
     try {
-      safeLocalStorageSetItem('salges_last_edited_user', selectedUser)
+      safeLocalStorageSetItem('salges_last_edited_user', targetUser)
     } catch {}
+
+    // 3. Persist credentials & authorized agencies to shared server/Blob store (Desktop + Mobile sync)
+    const authorizedList = AGENCIES.filter((ag: string) => Boolean(authorizedAgencies[ag]))
+    const primaryAg = authorizedList[0] || '027:ABDELAILAH BOUKATCHA'
+    const matchedUser = usersList.find((usr) => {
+      const uVars = getUserIdentifierVariants(usr.username)
+      return Array.from(variants).some((v) => uVars.includes(v))
+    })
+    const resolvedRole: 'admin' | 'seller' | 'operator' =
+      posType === 'ADMIN' ? 'admin' : posType === 'VENDEUR' ? 'seller' : 'operator'
+
+    try {
+      const credRes = await fetch('/api/sync-user-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: targetUser,
+          previousUsername: selectedUser,
+          fullName: matchedUser?.fullName || targetUser,
+          sellerCode: posType === 'VENDEUR' ? targetUser : matchedUser?.sellerCode,
+          role: resolvedRole,
+          type: posType,
+          defaultAgency: primaryAg,
+          authorizedAgencies,
+          rfid: rfid.trim() || undefined,
+          password: nextPass || undefined,
+          active: true,
+          updatedBy: 'desktop-edit',
+        }),
+      })
+      if (!credRes.ok) {
+        toast.error("Erreur lors de l'enregistrement du mot de passe sur le serveur")
+        setSaving(false)
+        return
+      }
+    } catch {
+      toast.error("Erreur réseau lors de l'enregistrement du mot de passe")
+      setSaving(false)
+      return
+    }
 
     const syncUsersPayload: Record<string, MenuItemNode[]> = {}
     variants.forEach((v) => {
@@ -1521,25 +1664,20 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     if (selectedUser) syncUsersPayload[selectedUser] = menuTree
     if (targetUser) syncUsersPayload[targetUser] = menuTree
 
-    fetch('/api/sync-permissions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ users: syncUsersPayload, updatedBy: selectedUser }),
-    })
-      .then(() => {
-        try {
-          window.dispatchEvent(
-            new CustomEvent('salges_permissions_updated', {
-              detail: { user: selectedUser, menuTree },
-            })
-          )
-        } catch {}
+    try {
+      await fetch('/api/sync-permissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ users: syncUsersPayload, updatedBy: targetUser }),
       })
-      .catch(() => {})
+      window.dispatchEvent(
+        new CustomEvent('salges_permissions_updated', {
+          detail: { user: targetUser, menuTree },
+        })
+      )
+    } catch {}
 
-    // 3. Update local usersList state immediately and broadcast
-    const authorizedList = AGENCIES.filter((ag: string) => Boolean(authorizedAgencies[ag]))
-    const primaryAg = authorizedList[0] || '027:ABDELAILAH BOUKATCHA'
+    // 4. Update local usersList state immediately and broadcast
     setUsersList((prev) => {
       const nextUsers = prev.map((usr) => {
         const uVars = getUserIdentifierVariants(usr.username)
@@ -1562,13 +1700,19 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
       return nextUsers
     })
 
-    setTimeout(() => {
-      setSaving(false)
-      const count = authorizedList.length
-      toast.success(
-        `✓ ${count} agence(s) autorisée(s) et permissions enregistrées avec succès pour "${selectedUser}" !`
-      )
-    }, 300)
+    if (nextPass) {
+      setHasSavedPassword(true)
+    }
+    setPassword('')
+    setConfirmPassword('')
+    setSaving(false)
+
+    const count = authorizedList.length
+    toast.success(
+      nextPass
+        ? `✓ Mot de passe mis à jour, ${count} agence(s) et permissions enregistrés pour "${targetUser}" (synchronisé avec Mobile) !`
+        : `✓ ${count} agence(s) autorisée(s) et permissions enregistrées avec succès pour "${targetUser}" !`
+    )
   }
 
   const openPermissionModal = (target?: PermissionOptionItem['modalTarget'], label?: string) => {
@@ -2308,11 +2452,19 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
 
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex flex-col gap-1">
-                      <label className="text-[11px] font-semibold text-slate-700">Mot de Passe :</label>
+                      <div className="flex items-center justify-between gap-1">
+                        <label className="text-[11px] font-semibold text-slate-700">Mot de Passe :</label>
+                        {hasSavedPassword && (
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold">
+                            Actif
+                          </span>
+                        )}
+                      </div>
                       <input
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        placeholder={hasSavedPassword ? '•••• (modifier)' : 'Nouveau mot de passe'}
                         className="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
                       />
                     </div>
@@ -2322,13 +2474,17 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                         type="password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Confirmer"
                         className="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
                       />
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold text-slate-700">Client Type par défaut :</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-semibold text-slate-700">Client Type par défaut :</label>
+                      <Link href="/admin/finance/types-clients" className="text-[10px] font-semibold text-sky-700 hover:underline">Gérer ↗</Link>
+                    </div>
                     <div className="flex items-center gap-1.5">
                       <select
                         value={clientTypeDefault}
@@ -2336,9 +2492,17 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                         className="flex-1 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs text-slate-800"
                       >
                         <option value="">(Tous types)</option>
-                        <option value="DETAIL">Détail</option>
-                        <option value="GROS">Gros</option>
-                        <option value="DEMI_GROS">Demi-Gros</option>
+                        {liveClientTypeOptions.map((ct) => {
+                          const found = liveClientTypes.find((t) => (t.code || t.nom) === ct)
+                          return (
+                            <option key={ct} value={ct}>
+                              {found ? found.nom : ct}
+                            </option>
+                          )
+                        })}
+                        {clientTypeDefault && !liveClientTypeOptions.includes(clientTypeDefault) && (
+                          <option value={clientTypeDefault}>{clientTypeDefault}</option>
+                        )}
                       </select>
                       <button
                         type="button"

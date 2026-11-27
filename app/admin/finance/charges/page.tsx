@@ -19,30 +19,15 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { safeLocalStorageSetItem } from '@/lib/safe-storage'
+import {
+  DEFAULT_CHARGES,
+  getChargesList,
+  initChargesAutoSync,
+  saveChargesListAsync,
+  type ChargeRecord,
+} from '@/lib/user-charges'
 
-export interface ChargeRecord {
-  id: string
-  nom: string
-  compte: string
-  isChargeAchat: boolean
-  active: boolean
-}
-
-const DEFAULT_CHARGES: ChargeRecord[] = [
-  { id: 'ch-2', nom: 'LAVAGE', compte: '6002', isChargeAchat: true, active: true },
-  { id: 'ch-3', nom: 'Gasoil & Carburant', compte: '60221', isChargeAchat: true, active: true },
-  { id: 'ch-4', nom: 'Electricite Depot', compte: '61251', isChargeAchat: false, active: true },
-  { id: 'ch-5', nom: 'Loyer Depots & Magasins', compte: '6131', isChargeAchat: false, active: true },
-  { id: 'ch-6', nom: 'Reparation & Entretien Frigos', compte: '61335', isChargeAchat: true, active: true },
-  { id: 'ch-7', nom: 'Assurance Flotte Camions', compte: '61341', isChargeAchat: true, active: true },
-  { id: 'ch-8', nom: "Main d'oeuvre Manutention", compte: '6135', isChargeAchat: false, active: true },
-  { id: 'ch-9', nom: 'Transport & Fret Usine', compte: '6142', isChargeAchat: false, active: true },
-  { id: 'ch-10', nom: 'Internet & Connexions PDA', compte: '61451', isChargeAchat: true, active: true },
-  { id: 'ch-11', nom: 'GSM Flotte Chauffeurs', compte: '61455', isChargeAchat: false, active: true },
-  { id: 'ch-12', nom: 'Ligne Fixe Siege', compte: '614559', isChargeAchat: false, active: true },
-  { id: 'ch-13', nom: 'Autres Charges Generales', compte: '61768', isChargeAchat: true, active: true },
-]
+export type { ChargeRecord }
 
 export default function ChargesManagementPage() {
   const [charges, setCharges] = useState<ChargeRecord[]>(DEFAULT_CHARGES)
@@ -59,24 +44,20 @@ export default function ChargesManagementPage() {
   const [editingCharge, setEditingCharge] = useState<ChargeRecord | null>(null)
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('salges_quick_charges')
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setCharges(parsed)
-        }
-      }
-    } catch {}
+    initChargesAutoSync()
+    const sync = () => setCharges(getChargesList())
+    sync()
+    window.addEventListener('salges_charges_updated', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('salges_charges_updated', sync)
+      window.removeEventListener('storage', sync)
+    }
   }, [])
 
   const persistCharges = (list: ChargeRecord[]) => {
     setCharges(list)
-    try {
-      safeLocalStorageSetItem('salges_quick_charges', JSON.stringify(list))
-      window.dispatchEvent(new CustomEvent('salges_charges_updated', { detail: list }))
-      window.dispatchEvent(new Event('storage'))
-    } catch {}
+    void saveChargesListAsync(list)
   }
 
   const handleToggleAchat = (id: string) => {

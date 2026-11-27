@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   RotateCcw,
   Search,
@@ -20,7 +21,7 @@ import * as XLSX from 'xlsx'
 import { formatAmount } from '@/lib/utils'
 import { getCurrentUserAgencies } from '@/lib/user-agencies'
 import { getActiveClients, type ClientRecord } from '@/lib/user-clients'
-import { useLiveArticles, useLiveSectors, useLiveSystemUsers, useLiveAgencies, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveArticles, useLiveSectors, useLiveSystemUsers, useLiveAgencies, useLiveRemarques, useLivePaymentModes, mergeStringOptions } from '@/lib/use-live-master-data'
 
 interface CommandLine {
   id: string
@@ -184,6 +185,16 @@ function CommandesContent() {
   const liveSectors = useLiveSectors(true)
   const liveUsers = useLiveSystemUsers()
   const { allAgencies } = useLiveAgencies()
+  const liveRemarques = useLiveRemarques()
+  const livePaymentModes = useLivePaymentModes()
+  const motifAnuOptions = useMemo(
+    () => mergeStringOptions(liveRemarques, ['Client absent', 'Rupture stock']),
+    [liveRemarques]
+  )
+  const paymentModeOptions = useMemo(
+    () => mergeStringOptions(livePaymentModes, ['ESPECE', 'CHEQUE', 'EFFET', 'VIREMENT']),
+    [livePaymentModes]
+  )
 
   const catalogOptions = useMemo(() => {
     const map = new Map<string, { ref: string; codeBarre: string; nom: string; pu: number; tva: number; colis: number }>()
@@ -490,9 +501,11 @@ function CommandesContent() {
                       className="h-6 flex-1 px-1 border border-[#7fa2c4] rounded-xs bg-white text-[11px]"
                     >
                       <option value="Tous">Tous</option>
-                      <option value="Client absent">Client absent</option>
-                      <option value="Rupture stock">Rupture stock</option>
+                      {motifAnuOptions.map(m => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
                     </select>
+                    <Link href="/admin/finance/remarques-visites" className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap">Gérer ↗</Link>
                   </div>
                 </div>
 
@@ -1025,10 +1038,14 @@ function CommandesContent() {
                   className="h-6 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs min-w-[120px]"
                 >
                   <option value="">(Vide)</option>
-                  <option value="Espece">Espece</option>
-                  <option value="Cheque">Cheque</option>
-                  <option value="Effet">Effet</option>
+                  {paymentModeOptions.map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                  {mModModePaiement && !paymentModeOptions.includes(mModModePaiement) && (
+                    <option value={mModModePaiement}>{mModModePaiement}</option>
+                  )}
                 </select>
+                <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-sky-700 hover:underline whitespace-nowrap">Gérer ↗</Link>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-slate-800">Date :</span>

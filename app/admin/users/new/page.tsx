@@ -76,7 +76,7 @@ export default function NewUserDesktopPage() {
       })
     : null
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!cleanUsername) {
       toast.error('Le nom d\'utilisateur est obligatoire')
       return
@@ -93,7 +93,9 @@ export default function NewUserDesktopPage() {
       toast.error('Veuillez autoriser au moins une agence SALGES pour cet utilisateur.')
       return
     }
-    if (password && password !== confirmPassword) {
+    const cleanPass = password.trim()
+    const cleanConfirm = confirmPassword.trim()
+    if ((cleanPass || cleanConfirm) && cleanPass !== cleanConfirm) {
       toast.error('Les mots de passe ne correspondent pas')
       return
     }
@@ -121,6 +123,42 @@ export default function NewUserDesktopPage() {
       active: true,
     }
 
+    const agMap: Record<string, boolean> = {}
+    agenciesList.forEach((a) => {
+      const allowed = Boolean(authorizedAgencies[a.code])
+      agMap[a.label] = allowed
+      agMap[a.code] = allowed
+    })
+
+    try {
+      const credRes = await fetch('/api/sync-user-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: cleanUsername,
+          fullName: cleanUsername,
+          sellerCode: resolvedRole === 'seller' ? cleanUsername : undefined,
+          role: resolvedRole,
+          type: isAdmin ? 'ADMIN' : normalizedType,
+          defaultAgency: primaryAgency,
+          authorizedAgencies: agMap,
+          rfid: rfid.trim() || undefined,
+          password: cleanPass || undefined,
+          active: true,
+          updatedBy: 'desktop-new',
+        }),
+      })
+      if (!credRes.ok) {
+        toast.error("Erreur lors de l'enregistrement des identifiants sur le serveur")
+        setSaving(false)
+        return
+      }
+    } catch {
+      toast.error("Erreur réseau lors de l'enregistrement des identifiants")
+      setSaving(false)
+      return
+    }
+
     try {
       const saved = safeLocalStorageGetItem('salges_users_list')
       const parsed = saved ? JSON.parse(saved) : []
@@ -128,12 +166,6 @@ export default function NewUserDesktopPage() {
       list.push(newUser)
       safeLocalStorageSetItem('salges_users_list', JSON.stringify(list))
 
-      const agMap: Record<string, boolean> = {}
-      agenciesList.forEach((a) => {
-        const allowed = Boolean(authorizedAgencies[a.code])
-        agMap[a.label] = allowed
-        agMap[a.code] = allowed
-      })
       saveUserAuthorizedAgencies(cleanUsername, agMap)
 
       window.dispatchEvent(new CustomEvent('salges_users_updated', { detail: list }))
@@ -142,11 +174,9 @@ export default function NewUserDesktopPage() {
       window.dispatchEvent(new Event('storage'))
     } catch {}
 
-    setTimeout(() => {
-      setSaving(false)
-      toast.success(`Utilisateur "${cleanUsername}" ajouté avec succès !`)
-      router.push('/admin/users')
-    }, 300)
+    setSaving(false)
+    toast.success(`Utilisateur "${cleanUsername}" ajouté avec succès !`)
+    router.push('/admin/users')
   }
 
   return (

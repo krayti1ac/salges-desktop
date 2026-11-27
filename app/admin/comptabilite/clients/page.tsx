@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   RotateCcw,
   Search,
@@ -18,7 +19,7 @@ import {
 import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
 import { getActiveClients, type ClientRecord } from '@/lib/user-clients'
-import { useLiveBanks, useLiveCaisses, useLiveAgencies, mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveBanks, useLiveCaisses, useLiveAgencies, useLivePaymentModes, mergeStringOptions } from '@/lib/use-live-master-data'
 
 interface BlToRegler {
   id: string
@@ -98,6 +99,11 @@ function ComptabiliteClientsContent() {
   const liveBanks = useLiveBanks(true)
   const liveCaisses = useLiveCaisses(true)
   const { salesTournees } = useLiveAgencies()
+  const livePaymentModes = useLivePaymentModes()
+  const paymentModeOptions = useMemo(
+    () => mergeStringOptions(livePaymentModes, ['ESPECE', 'CHEQUE', 'EFFET', 'VIREMENT']),
+    [livePaymentModes]
+  )
 
   const comptesTresorerieOptions = useMemo(
     () =>
@@ -590,13 +596,16 @@ function ComptabiliteClientsContent() {
                   <select
                     value={reg1Mode}
                     onChange={e => setReg1Mode(e.target.value)}
-                    className="h-6 w-72 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                    className="h-6 w-64 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                   >
-                    <option value="Espece">Espece</option>
-                    <option value="Cheque">Cheque</option>
-                    <option value="Effet">Effet</option>
-                    <option value="Virement">Virement</option>
+                    {paymentModeOptions.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                    {reg1Mode && !paymentModeOptions.includes(reg1Mode) && (
+                      <option value={reg1Mode}>{reg1Mode}</option>
+                    )}
                   </select>
+                  <Link href="/admin/finance/operations-bancaires?tab=modes" className="text-[10px] font-semibold text-sky-700 hover:underline ml-1">Gérer ↗</Link>
                 </div>
 
                 <div className="flex items-center">
@@ -682,9 +691,12 @@ function ComptabiliteClientsContent() {
                     className="h-6 w-72 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                   >
                     <option value="">(Vide)</option>
-                    <option value="Cheque">Cheque</option>
-                    <option value="Effet">Effet</option>
-                    <option value="Espece">Espece</option>
+                    {paymentModeOptions.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                    {reg2Mode && !paymentModeOptions.includes(reg2Mode) && (
+                      <option value={reg2Mode}>{reg2Mode}</option>
+                    )}
                   </select>
                 </div>
                 <div className="flex items-center">
@@ -710,9 +722,12 @@ function ComptabiliteClientsContent() {
                     className="h-6 w-72 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                   >
                     <option value="">(Vide)</option>
-                    <option value="Cheque">Cheque</option>
-                    <option value="Effet">Effet</option>
-                    <option value="Espece">Espece</option>
+                    {paymentModeOptions.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                    {reg3Mode && !paymentModeOptions.includes(reg3Mode) && (
+                      <option value={reg3Mode}>{reg3Mode}</option>
+                    )}
                   </select>
                 </div>
                 <div className="flex items-center">
