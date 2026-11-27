@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { X, ShieldCheck, CheckCircle2, Headphones, Wifi } from 'lucide-react'
 import { getAgenciesForLogin } from '@/lib/actions/clients'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
+import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
 
 const DEVICE_ID = '316c89244619853dcdbd0bc52edf27df'
 
@@ -115,14 +116,12 @@ export default function DesktopLoginPage() {
         {/* LEFT COLUMN: Deep Sky Blue Banner (#0284c7 / #0078d7) */}
         <div className="w-[340px] shrink-0 bg-[#0284c7] text-white flex flex-col items-center justify-between p-6 relative">
           <div className="flex flex-col items-center mt-8">
-            {/* Circular White Badge with SALGES Emblem */}
-            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-md p-4">
+            {/* Circular White Badge with SALGES Desktop Emblem */}
+            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-md p-3">
               <div className="flex flex-col items-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0284c7] to-indigo-700 text-white text-3xl font-black shadow-xs">
-                  S
-                </div>
-                <span className="text-sm font-black tracking-wider text-[#0284c7] mt-2">
-                  SALGES
+                <SalgesDesktopIcon className="h-20 w-20 drop-shadow-xs" />
+                <span className="text-[11px] font-black tracking-wider text-[#0f766e] mt-1.5">
+                  SALGES BUREAU
                 </span>
               </div>
             </div>

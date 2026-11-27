@@ -4,6 +4,7 @@ import { SupabaseProvider } from "@/components/supabase-provider";
 import { LanguageProvider } from "@/lib/context/LanguageContext";
 import { Toaster } from "sonner";
 import SalgesDialogHost from "@/components/ui/salges-dialog-host";
+import { APP_VERSION } from "@/lib/app-version";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,6 +20,16 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "SALGES ERP Bureau — Système de Gestion & Distribution",
   description: "SALGES ERP Desktop — Système de Gestion Commerciale, Comptabilité, Logistique & Distribution",
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: `/icon.svg?v=${APP_VERSION}`, type: "image/svg+xml" },
+      { url: `/icon-192.png?v=${APP_VERSION}`, sizes: "192x192", type: "image/png" },
+      { url: `/icon-512.png?v=${APP_VERSION}`, sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: `/favicon.ico?v=${APP_VERSION}`,
+    apple: `/apple-touch-icon.png?v=${APP_VERSION}`,
+  },
 };
 
 export default function RootLayout({

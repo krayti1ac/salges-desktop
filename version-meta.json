@@ -1,8 +1,16 @@
 {
-  "version": "3.0.1",
-  "build": 2,
+  "version": "3.0.3",
+  "build": 4,
   "updatedAt": "2026-11-27",
   "history": [
+    {
+      "version": "3.0.3",
+      "build": 4,
+      "bumpType": "patch",
+      "date": "2026-11-27",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
     {
       "version": "3.0.1",
       "build": 2,
@@ -202,8 +210,8 @@
       "lines": 26
     },
     "app/admin/login/page.tsx": {
-      "hash": "b1548e80bedab64ad1a98a29ffed8c97366347c8282e8e03f5fd41f0a5ac4804",
-      "lines": 312
+      "hash": "7aca9a3354afcd269745776847ff03faccc358ceff74196fbe56acf735016861",
+      "lines": 311
     },
     "app/admin/marches/page.tsx": {
       "hash": "87c8e3cd7c8ede7f3c0cda5e2d392c01fe03d3813efd620f7127b870af3605f3",
@@ -562,8 +570,8 @@
       "lines": 1057
     },
     "app/layout.tsx": {
-      "hash": "d521e40bc8203e9b40b5797de98e4601e0a7c8b5a125d932dff1b192eebf9a35",
-      "lines": 42
+      "hash": "5f33dfe7aefa4eb8d7ea69b968cf97b01aa38e1e740291053ff556a381d9e9dc",
+      "lines": 53
     },
     "app/page.tsx": {
       "hash": "5bb0e4eda9c781728174bf7e037496c73db867efa13bb7a5e255a06914f26318",
@@ -822,8 +830,8 @@
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "f8f0385803d9093e1b16605cf7a9cae3c49153400cd2dc541e61f2a49677ea47",
-      "lines": 2096
+      "hash": "86bab0b5257a85ffe49f747321105be0529ab4e0e4bc215ba50637ff794fd0a3",
+      "lines": 2098
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "b60d60ee66e4018ee094488e7d25525191a06eaedf99ce73f238af5fcea69f32",
@@ -836,6 +844,10 @@
     "components/common/LanguageToggle.tsx": {
       "hash": "f40916c7383074b3723576c60a88451cb18a0d178a6bb8b334edeaa2f86dcb97",
       "lines": 52
+    },
+    "components/common/SalgesDesktopIcon.tsx": {
+      "hash": "4700c0280bc5ffaee936460ec4ee477f553c760b51f79d79cbcbc2e6ef24dced",
+      "lines": 51
     },
     "components/print/ThermalReceipt.tsx": {
       "hash": "0e73e97e98e829dd3264e655d448e7de75850845e271873548697d31032e09f0",
@@ -1266,7 +1278,7 @@
       "lines": 22
     },
     "package.json#config": {
-      "hash": "70fd8c8c2ca89afa0fdef3b4a26fc44fed78fbb71a526c7081c72c4301f4f4a4",
+      "hash": "a30843e814a557c7e3472d28784ebed72656f6fca3c2d31340e6500b37d9aba5",
       "lines": 1
     }
   }

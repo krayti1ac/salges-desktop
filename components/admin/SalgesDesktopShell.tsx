@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { getAllSystemAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
 import { safeLocalStorageGetItem, safeLocalStorageSetItem } from '@/lib/safe-storage'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
+import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
 import {
   isSectionAllowedByMenuTree,
   isSubMenuAllowedByMenuTree,
@@ -1661,9 +1662,9 @@ export default function SalgesDesktopShell({
             <Link
               href="/admin"
               title={isAr ? 'SALGES ERP — الرئيسية ولوحات الأدوار' : 'SALGES ERP — Accueil & Cockpits'}
-              className="mb-1.5 flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0284c7] to-indigo-700 text-white font-black text-sm shadow-xs hover:scale-105 transition"
+              className="mb-1.5 flex items-center justify-center shrink-0 hover:scale-105 transition"
             >
-              S
+              <SalgesDesktopIcon className="h-8 w-8 xl:h-9 xl:w-9 shrink-0 drop-shadow-2xs" />
             </Link>
 
             {localizedSections.map((sec) => {
@@ -1774,7 +1775,8 @@ export default function SalgesDesktopShell({
                 href="/admin"
                 className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900 text-white text-[11px] font-black tracking-wide"
               >
-                <span className="text-sky-400">SALGES</span>
+                <SalgesDesktopIcon className="h-4 w-4 shrink-0" />
+                <span className="text-emerald-400">SALGES</span>
                 <span
                   className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300"
                   title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
