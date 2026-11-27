@@ -99,6 +99,8 @@ export interface ClientRow {
   selected: boolean
   nomArabe?: string
   soldeActuel?: number
+  soldeCasiers?: number
+  updated_at?: string
   photoUrl?: string
   latitude?: number
   longitude?: number
@@ -909,8 +911,8 @@ export default function AdminClientsPage() {
     }
   }, [])
 
-  // Persist clients list to localStorage
-  const saveClientsToStorage = (updated: ClientRow[]) => {
+  // Persist clients list to localStorage & shared cloud store
+  const saveClientsToStorage = (updated: ClientRow[], deletedId?: string) => {
     setClients(updated)
     try {
       const payload = JSON.stringify(updated)
@@ -924,7 +926,7 @@ export default function AdminClientsPage() {
     fetch('/api/sync-clients', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clients: updated }),
+      body: JSON.stringify({ clients: updated, ...(deletedId ? { deletedId } : {}) }),
     }).catch(() => {})
   }
 
@@ -1047,6 +1049,8 @@ export default function AdminClientsPage() {
       dateCreation: new Date().toLocaleDateString('fr-FR'),
       selected: true,
       soldeActuel: 0,
+      soldeCasiers: 0,
+      updated_at: new Date().toISOString(),
       photoUrl: formPhotoUrl,
       latitude: parseFloat(formLatitude) || 35.1687,
       longitude: parseFloat(formLongitude) || -2.9335,
@@ -1094,6 +1098,7 @@ export default function AdminClientsPage() {
                 ? formDateFermeture || new Date().toLocaleDateString('fr-FR')
                 : '',
             photoUrl: formPhotoUrl,
+            updated_at: new Date().toISOString(),
             latitude: parseFloat(formLatitude) || c.latitude,
             longitude: parseFloat(formLongitude) || c.longitude,
           }
@@ -1121,6 +1126,7 @@ export default function AdminClientsPage() {
             active: !nextClosed,
             motifFermeture: motifVal,
             dateFermeture: nextClosed ? dateFr : '',
+            updated_at: new Date().toISOString(),
           }
         : item
     )
@@ -1149,7 +1155,7 @@ export default function AdminClientsPage() {
     }
     if (await salgesConfirm(`Voulez-vous vraiment supprimer le client ${formNom} (#${selectedClient.code}) ?`, { variant: 'danger' })) {
       const updated = clients.filter((c) => c.id !== selectedId)
-      saveClientsToStorage(updated)
+      saveClientsToStorage(updated, selectedId)
       if (updated.length > 0) {
         handleSelectClient(updated[0])
       } else {

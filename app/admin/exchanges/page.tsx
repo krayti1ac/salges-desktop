@@ -249,8 +249,25 @@ function ExchangesContent() {
     try {
       const res = await fetch('/api/sync-pos-operations', { cache: 'no-store' })
       if (!res.ok) return
-      const data = await res.json()
-      const ops: Array<Record<string, any>> = Array.isArray(data?.operations) ? data.operations : []
+      const data = (await res.json()) as {
+        operations?: Array<{
+          id?: string
+          opType?: string
+          sellerCode?: string
+          sellerName?: string
+          clientName?: string
+          label?: string
+          amount?: number
+          date?: string
+          createdAt?: string
+          items?: Array<Record<string, unknown>>
+          payload?: {
+            invoiceNumber?: string
+            items?: Array<Record<string, unknown>>
+          }
+        }>
+      }
+      const ops = Array.isArray(data?.operations) ? data.operations : []
       const exchangeOps = ops.filter((op) => op?.opType === 'EXCHANGE')
       if (exchangeOps.length === 0) {
         if (showToast) toast.info(`Liste des changes actualisée (${changes.length} bons) !`)
@@ -264,7 +281,7 @@ function ExchangesContent() {
           `${sCode}:${op.sellerName || 'VENDEUR POS'}`
         const payloadItems = Array.isArray(op?.payload?.items) ? op.payload.items : null
         const opItems = Array.isArray(op.items) ? op.items : []
-        const lines: ChangeItemLine[] = (payloadItems || opItems).map((it: any, idx: number) => {
+        const lines: ChangeItemLine[] = (payloadItems || opItems).map((it, idx) => {
           const qt = Number(it.quantity ?? it.qt ?? 0)
           const pmp = Number(it.unit_price ?? it.pmp ?? 0)
           const tot = Number(it.total ?? qt * pmp)
@@ -464,14 +481,10 @@ function ExchangesContent() {
   }
 
   // Filtered Changes List
-  const filteredChanges = useMemo(() => {
-    return changes.filter((c) => {
-      if (!selectAllAgencies && selectedAgencies.length > 0 && !selectedAgencies.includes(c.agence)) {
-        return false
-      }
-      return true
-    })
-  }, [changes, selectAllAgencies, selectedAgencies])
+  const filteredChanges =
+    selectAllAgencies || selectedAgencies.length === 0
+      ? changes
+      : changes.filter((c) => selectedAgencies.includes(c.agence))
 
   return (
     <div className="flex flex-col h-full flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs overflow-y-auto">

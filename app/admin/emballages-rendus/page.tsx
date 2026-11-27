@@ -71,6 +71,61 @@ function EmballagesRendusHubContent() {
   const [bonsList, setBonsList] = useState<T15CommandeEntete[]>(SEED_T15_COMMANDES_ENTETES)
   const [currentBonIndex, setCurrentBonIndex] = useState<number>(0)
 
+  // Live POS Casiers Field Movements synced from SALGES_pos
+  const [posCasiersRows, setPosCasiersRows] = useState<
+    Array<{ sellerCode: string; agency: string; ticketsCount: number; delivered: number; returned: number; net: number }>
+  >([])
+  const [loadingPosCasiers, setLoadingPosCasiers] = useState(false)
+
+  const refreshPosCasiers = React.useCallback(async () => {
+    setLoadingPosCasiers(true)
+    try {
+      const res = await fetch('/api/sync-pos-sales', { cache: 'no-store' })
+      if (!res.ok) return
+      const data = (await res.json()) as {
+        tickets?: Array<{
+          sellerCode?: string
+          agency?: string
+          casiersDelivered?: number
+          casiersReturned?: number
+        }>
+      }
+      const tickets = Array.isArray(data?.tickets) ? data.tickets : []
+      const bySeller = new Map<
+        string,
+        { sellerCode: string; agency: string; ticketsCount: number; delivered: number; returned: number; net: number }
+      >()
+      for (const t of tickets) {
+        const deliv = Number(t?.casiersDelivered || 0)
+        const ret = Number(t?.casiersReturned || 0)
+        if (deliv === 0 && ret === 0) continue
+        const sCode = String(t?.sellerCode || '105')
+        const cur = bySeller.get(sCode) || {
+          sellerCode: sCode,
+          agency: String(t?.agency || sCode),
+          ticketsCount: 0,
+          delivered: 0,
+          returned: 0,
+          net: 0,
+        }
+        cur.ticketsCount += 1
+        cur.delivered += deliv
+        cur.returned += ret
+        cur.net = cur.delivered - cur.returned
+        bySeller.set(sCode, cur)
+      }
+      setPosCasiersRows(Array.from(bySeller.values()))
+    } catch {
+      // ignore network error
+    } finally {
+      setLoadingPosCasiers(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshPosCasiers()
+  }, [refreshPosCasiers])
+
   useEffect(() => {
     const tab = searchParams.get('tab') as EmballagesRendusTab
     if (tab && ['f_general_saisie', 'f33_controle', 'f16_rendus', 'f181_journal', 'f182_analyse', 't02_emballages'].includes(tab)) {
@@ -243,6 +298,69 @@ function EmballagesRendusHubContent() {
             <span>{isAr ? '⚙️ دليل وتعريفات التغليف' : '⚙️ Répertoire & Tarifs Emballages'}</span>
           </button>
         </div>
+      </div>
+
+      {/* ================= LIVE POS CASIERS FIELD RECONCILIATION ================= */}
+      <div className="border border-slate-200 bg-white p-3">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+          <div className="flex items-center gap-2">
+            <Truck className="h-4 w-4 text-sky-700" />
+            <span className="text-xs font-bold text-slate-900">
+              {isAr
+                ? 'حركة الصناديق الميدانية المتزامنة من الموبايل (POS Casiers)'
+                : 'Mouvements Casiers Terrain Synchronisés (POS Mobile)'}
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refreshPosCasiers()}
+            disabled={loadingPosCasiers}
+            className="h-7 text-[11px]"
+          >
+            {loadingPosCasiers ? '...' : isAr ? 'تحديث' : 'Actualiser'}
+          </Button>
+        </div>
+
+        {posCasiersRows.length === 0 ? (
+          <p className="text-xs text-slate-500">
+            {isAr
+              ? 'لا توجد حركات صناديق مسجلة من الموبايل بعد.'
+              : 'Aucun mouvement de casiers enregistré depuis le POS mobile pour le moment.'}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs font-mono">
+              <thead className="bg-slate-100 border-b border-slate-300 font-sans text-slate-700">
+                <tr>
+                  <th className="px-2 py-1">{isAr ? 'البائع / الوكالة' : 'Vendeur / Tournée'}</th>
+                  <th className="px-2 py-1 text-center">{isAr ? 'فواتير' : 'Factures'}</th>
+                  <th className="px-2 py-1 text-center">{isAr ? 'مسلّمة للزبناء' : 'Livrés Clients'}</th>
+                  <th className="px-2 py-1 text-center">{isAr ? 'مسترجعة فارغة' : 'Rendus Vides'}</th>
+                  <th className="px-2 py-1 text-center">{isAr ? 'الصافي بذمة الزبناء' : 'Solde Net Clients'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {posCasiersRows.map((row) => (
+                  <tr key={row.sellerCode}>
+                    <td className="px-2 py-1 font-sans font-bold text-slate-800">{row.agency}</td>
+                    <td className="px-2 py-1 text-center">{row.ticketsCount}</td>
+                    <td className="px-2 py-1 text-center text-sky-700 font-bold">{row.delivered}</td>
+                    <td className="px-2 py-1 text-center text-emerald-700 font-bold">{row.returned}</td>
+                    <td
+                      className={`px-2 py-1 text-center font-bold ${
+                        row.net > 0 ? 'text-amber-700' : row.net < 0 ? 'text-emerald-700' : 'text-slate-700'
+                      }`}
+                    >
+                      {row.net > 0 ? `+${row.net}` : row.net}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* ================= TAB 0: [F-EMB] SAISIE RETOUR CAMIONS NAJAH ================= */}

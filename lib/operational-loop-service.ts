@@ -166,6 +166,12 @@ export interface SellerClotureLiveSnapshot {
   ventesEspeceAttendu: number
   ventesCheque: number
   ventesCredit: number
+  recouvrementsEspece: number
+  recouvrementsCheque: number
+  exchangesTotalDH: number
+  casiersLivresPos: number
+  casiersRendusPos: number
+  casiersSoldeNetPos: number
   salesCount: number
   submittedActualCash?: number | null
   dechargementValidated?: boolean
@@ -645,6 +651,11 @@ export async function computeSellerClotureLiveSnapshot(
   let ventesEspeceAttendu = 0
   let ventesCheque = 0
   let ventesCredit = 0
+  let recouvrementsEspece = 0
+  let recouvrementsCheque = 0
+  let exchangesTotalDH = 0
+  let casiersLivresPos = 0
+  let casiersRendusPos = 0
   const soldQtyByCode = new Map<string, number>()
   const chequesList: SellerClotureLiveSnapshot['chequesList'] = []
 
@@ -652,6 +663,9 @@ export async function computeSellerClotureLiveSnapshot(
     const total = Number(t?.total || 0)
     const received = Number(t?.received ?? t?.regAmount ?? total)
     const mode = String(t?.paymentMode || t?.paymentMethod || 'ESPECE').toUpperCase()
+    exchangesTotalDH += Math.max(0, Number(t?.exchangeTotal || 0))
+    casiersLivresPos += Math.max(0, Number(t?.casiersDelivered ?? t?.casiers_delivered ?? 0))
+    casiersRendusPos += Math.max(0, Number(t?.casiersReturned ?? t?.casiers_returned ?? 0))
     if (mode.includes('CHEQ') || mode.includes('EFF')) {
       ventesCheque += total
       chequesList.push({
@@ -685,6 +699,45 @@ export async function computeSellerClotureLiveSnapshot(
   const sellerOps = (Array.isArray(posOps) ? posOps : []).filter((op) =>
     sellerCodesMatch(op?.sellerCode || op?.sellerId, sellerCode)
   )
+
+  // Reconcile debt collections (Quittances Caisse POS) into cash/cheques expected at Clôture
+  const quittancesOps = sellerOps.filter(
+    (op) => op.opType === 'QUITTANCE' && (!dateISO || normalizeDateToISO(op.date || op.createdAt) === targetISO)
+  )
+  for (const op of quittancesOps) {
+    const amt = Math.max(0, Number(op.amount || 0))
+    if (amt <= 0) continue
+    const qMode = String(op.category || op.payload?.paymentMethod || 'ESPECE').toUpperCase()
+    if (qMode.includes('CHEQ') || qMode.includes('EFF')) {
+      recouvrementsCheque += amt
+      ventesCheque += amt
+      chequesList.push({
+        id: `CHQ-${op.id}`,
+        numero: String(op.payload?.checkNumber || op.id || 'QUITTANCE'),
+        clientCode: String(op.clientCode || '999'),
+        clientName: String(op.clientName || op.label || 'Recouvrement Client'),
+        vendeur: `${sellerCode}: ${ledger?.sellerName || 'VENDEUR'}`,
+        banque: 'Banque Client (Quittance POS)',
+        montant: amt,
+        echeance: targetISO,
+        hoursLeft: 24,
+        status: 'a_deposer_48h',
+        creditBlocked: false,
+        clientSolde: Number(op.payload?.newBalance || 0),
+      })
+    } else {
+      recouvrementsEspece += amt
+      ventesEspeceAttendu += amt
+    }
+  }
+
+  // Standalone exchanges (avoid double-counting invoice-deducted ones already summed from tickets)
+  for (const op of sellerOps) {
+    if (op.opType !== 'EXCHANGE') continue
+    if (dateISO && normalizeDateToISO(op.date || op.createdAt) !== targetISO) continue
+    if (op.payload?.deductedFromInvoice) continue
+    exchangesTotalDH += Math.max(0, Number(op.amount || 0))
+  }
 
   const expenses: SellerClotureLiveSnapshot['expenses'] = sellerOps
     .filter((op) => op.opType === 'EXPENSE' && (!dateISO || normalizeDateToISO(op.date || op.createdAt) === targetISO))
@@ -804,8 +857,15 @@ export async function computeSellerClotureLiveSnapshot(
     })
   }
 
+  const casiersSoldeNetPos = casiersLivresPos - casiersRendusPos
+
   const hasLiveData = Boolean(
-    ledger || sellerTickets.length > 0 || expenses.length > 0 || latestDechargement || latestClotureZ
+    ledger ||
+      sellerTickets.length > 0 ||
+      quittancesOps.length > 0 ||
+      expenses.length > 0 ||
+      latestDechargement ||
+      latestClotureZ
   )
 
   return {
@@ -815,6 +875,12 @@ export async function computeSellerClotureLiveSnapshot(
     ventesEspeceAttendu: Number(ventesEspeceAttendu.toFixed(2)),
     ventesCheque: Number(ventesCheque.toFixed(2)),
     ventesCredit: Number(ventesCredit.toFixed(2)),
+    recouvrementsEspece: Number(recouvrementsEspece.toFixed(2)),
+    recouvrementsCheque: Number(recouvrementsCheque.toFixed(2)),
+    exchangesTotalDH: Number(exchangesTotalDH.toFixed(2)),
+    casiersLivresPos,
+    casiersRendusPos,
+    casiersSoldeNetPos,
     salesCount: sellerTickets.length,
     submittedActualCash,
     dechargementValidated: Boolean(latestDechargement),
