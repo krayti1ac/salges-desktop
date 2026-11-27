@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { APP_VERSION } from '@/lib/app-version'
 import { getSharedFilePath, readJsonSafely, writeJsonAtomically } from '@/lib/shared-paths'
 
 const BACKUP_FILES: Record<string, string> = {
@@ -54,7 +55,7 @@ export async function GET() {
   try {
     const backupData: BackupPayload = {
       app: 'SALGES ERP',
-      version: '3.0',
+      version: APP_VERSION,
       exportedAt: new Date().toISOString(),
       tables: {},
     }

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { X, ShieldCheck, CheckCircle2, Headphones, Wifi } from 'lucide-react'
 import { getAgenciesForLogin } from '@/lib/actions/clients'
+import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 
 const DEVICE_ID = '316c89244619853dcdbd0bc52edf27df'
 
@@ -146,9 +147,17 @@ export default function DesktopLoginPage() {
 
         {/* RIGHT COLUMN: Form & Tabs */}
         <div className="flex-1 flex flex-col p-8 pt-6">
-          <h1 className="text-3xl font-normal text-slate-800 mb-4 tracking-tight">
-            Bienvenue
-          </h1>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h1 className="text-3xl font-normal text-slate-800 tracking-tight">
+              Bienvenue
+            </h1>
+            <span
+              className="rounded bg-sky-50 border border-sky-200 px-2 py-0.5 font-mono text-xs font-semibold text-[#0284c7]"
+              title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
+            >
+              v{APP_VERSION}
+            </span>
+          </div>
 
           {/* Navigation Tabs */}
           <div className="flex border-b border-slate-200">
@@ -268,7 +277,9 @@ export default function DesktopLoginPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-700">Version du logiciel :</span>
-                  <span className="font-mono text-slate-500">v2.8.5.5</span>
+                  <span className="font-mono text-slate-500">
+                    v{APP_VERSION} (Build #{APP_BUILD_NUMBER} • {APP_VERSION_UPDATED_AT})
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-700">Identifiant Machine :</span>

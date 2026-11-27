@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { getAllSystemAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
 import { safeLocalStorageGetItem, safeLocalStorageSetItem } from '@/lib/safe-storage'
+import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import {
   isSectionAllowedByMenuTree,
   isSubMenuAllowedByMenuTree,
@@ -1774,6 +1775,12 @@ export default function SalgesDesktopShell({
                 className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900 text-white text-[11px] font-black tracking-wide"
               >
                 <span className="text-sky-400">SALGES</span>
+                <span
+                  className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300"
+                  title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
+                >
+                  v{APP_VERSION}
+                </span>
                 <span className="font-semibold text-slate-300 hidden 2xl:inline">
                   {isAr
                     ? 'ERP — نظام التدبير والتوزيع'
@@ -2160,7 +2167,12 @@ export default function SalgesDesktopShell({
           <span className="hidden sm:inline">&nbsp;·&nbsp;</span>
           <span className="hidden sm:inline">{currentAgency}</span>
           <span className="hidden md:inline">&nbsp;·&nbsp;</span>
-          <span className="hidden md:inline">v3.0 Smart Role</span>
+          <span
+            className="hidden md:inline font-mono text-slate-600"
+            title={`Updated ${APP_VERSION_UPDATED_AT}`}
+          >
+            v{APP_VERSION} (#{APP_BUILD_NUMBER})
+          </span>
           <span className="hidden lg:inline">&nbsp;·&nbsp;</span>
           <span className="font-bold text-slate-700 hidden lg:inline">admin@salges.ma</span>
         </div>

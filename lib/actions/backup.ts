@@ -4,6 +4,7 @@ import fs from 'fs'
 import fsPromises from 'fs/promises'
 import path from 'path'
 import { getSalgesRootDir, SHARED_DATA_FILES, writeJsonAtomically } from '@/lib/shared-paths'
+import { APP_VERSION } from '@/lib/app-version'
 
 export interface BackupItem {
   id: string
@@ -123,7 +124,7 @@ export async function createSystemBackup(): Promise<{ success: boolean; backup?:
       filesCount: copiedFiles.length,
       totalBytes: totalSize,
       files: copiedFiles,
-      salgesVersion: '3.0.0',
+      salgesVersion: APP_VERSION,
     }
 
     await fsPromises.writeFile(
@@ -143,9 +144,9 @@ export async function createSystemBackup(): Promise<{ success: boolean; backup?:
     }
 
     return { success: true, backup: result }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error creating backup:', err)
-    return { success: false, error: err?.message || 'Erreur inconnue lors de la sauvegarde' }
+    return { success: false, error: err instanceof Error ? err.message : 'Erreur inconnue lors de la sauvegarde' }
   }
 }
 
