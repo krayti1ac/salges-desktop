@@ -1,0 +1,15 @@
+[
+  {
+    "id": "sup-danone",
+    "code": "Cen_Dan",
+    "name": "CENTRALE DANONE",
+    "phone": "0654051029",
+    "address": "Mekness",
+    "email": "contact@danone.ma",
+    "ice": "001524856000045",
+    "is_cash": false,
+    "balance": 0,
+    "updated_at": "2026-10-28T16:49:45.317Z",
+    "created_at": "2026-10-28T16:49:45.317Z"
+  }
+]

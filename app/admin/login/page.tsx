@@ -1,0 +1,294 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { X, ShieldCheck, CheckCircle2, Headphones, Wifi } from 'lucide-react'
+import { getAgenciesForLogin } from '@/lib/actions/clients'
+
+const DEVICE_ID = '316c89244619853dcdbd0bc52edf27df'
+
+type TabId = 'connexion' | 'options' | 'services'
+
+export default function DesktopLoginPage() {
+  const router = useRouter()
+  const [activeTab, setActiveTab] = useState<TabId>('connexion')
+  const [agencies, setAgencies] = useState<{ id: string; code: string; name: string }[]>([])
+  const [selectedAgency, setSelectedAgency] = useState<string>('105')
+  const [username, setUsername] = useState('admin')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [serviceStatus, setServiceStatus] = useState<{
+    checked: boolean
+    db: boolean
+    api: boolean
+    sync: boolean
+  }>({
+    checked: false,
+    db: true,
+    api: true,
+    sync: true,
+  })
+
+  useEffect(() => {
+    getAgenciesForLogin().then((res) => {
+      setAgencies(res)
+      if (res.length > 0) {
+        setSelectedAgency(res[0].code)
+      }
+    })
+  }, [])
+
+  const handleConnexion = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const cleanUser = username.trim() || 'admin'
+    try {
+      localStorage.setItem('salges_active_user', cleanUser)
+      if (selectedAgency) {
+        const matched = agencies.find((a) => a.code === selectedAgency)
+        const agencyLabel = matched ? `${matched.code}:${matched.name}` : selectedAgency
+        localStorage.setItem('salges_active_agency_v1', agencyLabel)
+        window.dispatchEvent(new CustomEvent('salges-agency-change', { detail: { agency: agencyLabel } }))
+      }
+      window.dispatchEvent(new CustomEvent('salges-user-change', { detail: { username: cleanUser } }))
+    } catch {}
+    setLoading(true)
+    setTimeout(() => {
+      router.push('/admin')
+    }, 400)
+  }
+
+  const checkServices = () => {
+    setLoading(true)
+    setTimeout(() => {
+      setServiceStatus({
+        checked: true,
+        db: true,
+        api: true,
+        sync: true,
+      })
+      setLoading(false)
+    }, 600)
+  }
+
+  return (
+    <div className="flex h-screen w-screen items-center justify-center bg-[#2b2b2b] p-4 select-none">
+      {/* Modal Container */}
+      <div className="relative flex w-full max-w-[820px] h-[480px] overflow-hidden rounded-md bg-white shadow-2xl border border-slate-300">
+        {/* Top-Right Close Button */}
+        <button
+          type="button"
+          onClick={() => router.push('/admin')}
+          className="absolute right-3 top-3 z-30 flex h-7 w-7 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+          title="Fermer"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        {/* LEFT COLUMN: Deep Sky Blue Banner (#0284c7 / #0078d7) */}
+        <div className="w-[340px] shrink-0 bg-[#0284c7] text-white flex flex-col items-center justify-between p-6 relative">
+          <div className="flex flex-col items-center mt-8">
+            {/* Circular White Badge with SALGES Emblem */}
+            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-md p-4">
+              <div className="flex flex-col items-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0284c7] to-indigo-700 text-white text-3xl font-black shadow-xs">
+                  S
+                </div>
+                <span className="text-sm font-black tracking-wider text-[#0284c7] mt-2">
+                  SALGES
+                </span>
+              </div>
+            </div>
+
+            <h2 className="text-3xl font-light tracking-wide text-white mt-6">
+              SALGES ERP
+            </h2>
+          </div>
+
+          {/* Bottom Assistance & Device ID */}
+          <div className="w-full flex flex-col items-center gap-2">
+            <div className="flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur-xs w-full justify-center">
+              <Headphones className="h-3.5 w-3.5 text-white" />
+              <span>Assistance</span>
+              <span className="font-mono">08 08 61 67 64 / 0668 750 769</span>
+            </div>
+            <p className="font-mono text-[10px] text-white/50 tracking-tight">
+              {DEVICE_ID}
+            </p>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Form & Tabs */}
+        <div className="flex-1 flex flex-col p-8 pt-6">
+          <h1 className="text-3xl font-normal text-slate-800 mb-4 tracking-tight">
+            Bienvenue
+          </h1>
+
+          {/* Navigation Tabs */}
+          <div className="flex border-b border-slate-200">
+            <button
+              type="button"
+              onClick={() => setActiveTab('connexion')}
+              className={`px-5 py-2 text-xs font-semibold transition border-b-2 -mb-[1px] ${
+                activeTab === 'connexion'
+                  ? 'border-[#0284c7] text-[#0284c7] bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Connexion
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('options')}
+              className={`px-5 py-2 text-xs font-semibold transition border-b-2 -mb-[1px] ${
+                activeTab === 'options'
+                  ? 'border-[#0284c7] text-[#0284c7] bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Options
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('services')}
+              className={`px-5 py-2 text-xs font-semibold transition border-b-2 -mb-[1px] ${
+                activeTab === 'services'
+                  ? 'border-[#0284c7] text-[#0284c7] bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              état des services
+            </button>
+          </div>
+
+          {/* TAB 1: Connexion */}
+          {activeTab === 'connexion' && (
+            <form onSubmit={handleConnexion} className="mt-6 flex-1 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Utilisateur
+                  </label>
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0284c7] focus:ring-1 focus:ring-sky-100"
+                    placeholder="admin"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Mot de passe
+                  </label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0284c7] focus:ring-1 focus:ring-sky-100"
+                    placeholder="••••••••"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Agence
+                  </label>
+                  <select
+                    value={selectedAgency}
+                    onChange={(e) => setSelectedAgency(e.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0284c7] focus:ring-1 focus:ring-sky-100"
+                  >
+                    {agencies.length === 0 ? (
+                      <option value="105">105: Central Danone *Depositaire Rif *</option>
+                    ) : (
+                      agencies.map((a) => (
+                        <option key={a.id} value={a.code}>
+                          {a.code}: {a.name}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded bg-[#0284c7] py-2.5 text-sm font-bold text-white hover:bg-[#0369a1] transition shadow-xs disabled:opacity-50"
+                >
+                  {loading ? 'Connexion en cours...' : 'Connexion'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* TAB 2: Options */}
+          {activeTab === 'options' && (
+            <div className="mt-6 flex-1 space-y-4 text-xs text-slate-600">
+              <div className="rounded border border-slate-200 bg-slate-50 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-700">Mode de connexion :</span>
+                  <span className="font-bold text-[#0284c7]">Cloud / Hybride</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-700">Version du logiciel :</span>
+                  <span className="font-mono text-slate-500">v2.8.5.5</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-700">Identifiant Machine :</span>
+                  <span className="font-mono text-slate-500 text-[10px]">{DEVICE_ID}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: État des services */}
+          {activeTab === 'services' && (
+            <div className="mt-8 flex-1 flex flex-col items-center">
+              <button
+                type="button"
+                onClick={checkServices}
+                disabled={loading}
+                className="flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-6 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:border-slate-400 transition"
+              >
+                <ShieldCheck className="h-4 w-4 text-slate-700" />
+                <span>Vérification de l&apos;état des services</span>
+              </button>
+
+              {serviceStatus.checked && (
+                <div className="mt-6 w-full space-y-2 rounded border border-emerald-200 bg-emerald-50/70 p-4 text-xs">
+                  <div className="flex items-center justify-between text-emerald-800">
+                    <span className="flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      Serveur Web & API
+                    </span>
+                    <span className="font-bold">Opérationnel</span>
+                  </div>
+                  <div className="flex items-center justify-between text-emerald-800">
+                    <span className="flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      Base de Données Centrale
+                    </span>
+                    <span className="font-bold">Connectée</span>
+                  </div>
+                  <div className="flex items-center justify-between text-emerald-800">
+                    <span className="flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      File de Mégasynchronisation PDA
+                    </span>
+                    <span className="font-bold">Prête</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+

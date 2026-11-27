@@ -1,0 +1,686 @@
+'use client'
+
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import { toast } from 'sonner'
+import { formatAmount } from '@/lib/utils'
+import { DAY_NAMES_FR, DAY_NAMES_AR, type DayOfWeek } from '@/lib/visit-scheduler'
+import type { AdminSeller, AdminClotureResult } from '@/lib/types/admin'
+import {
+  getSellersForAdmin,
+  getAgenciesForSelect,
+  getSectorsForAdmin,
+  createSeller,
+  updateSeller,
+  validateSellerDailyCloture,
+  getSellerById,
+} from '@/lib/actions/admin'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Plus,
+  Receipt,
+  Calendar,
+  Phone,
+  MapPin,
+  Edit3,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  ClipboardList,
+} from 'lucide-react'
+
+interface SellerFormInput {
+  full_name: string
+  seller_code: string
+  phone: string
+  agency_id: string
+  pin: string
+  sector_ids: string[]
+  rest_day?: number
+}
+
+interface ClotureState {
+  open: boolean
+  sellerId: string
+  sellerName: string
+  sellerCode: string
+  actualCash: string
+  result: AdminClotureResult | null
+  submitting: boolean
+}
+
+const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
+  active: { label: 'Actif', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400', icon: CheckCircle2 },
+  idle: { label: 'Inactif', color: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400', icon: Clock },
+  offline: { label: 'Hors ligne', color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', icon: XCircle },
+}
+
+export default function AdminSellersPage() {
+  const [sellers, setSellers] = useState<AdminSeller[]>([])
+  const [agencies, setAgencies] = useState<{ id: string; code: string; name: string }[]>([])
+  const [allSectors, setAllSectors] = useState<{ id: string; agency_id: string; code: string; name: string }[]>([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+
+  const [createOpen, setCreateOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [selectedSeller, setSelectedSeller] = useState<AdminSeller | null>(null)
+
+  const [form, setForm] = useState<SellerFormInput>({
+    full_name: '',
+    seller_code: '',
+    phone: '',
+    agency_id: '',
+    pin: '',
+    sector_ids: [],
+    rest_day: 0,
+  })
+
+  const [cloture, setCloture] = useState<ClotureState>({
+    open: false,
+    sellerId: '',
+    sellerName: '',
+    sellerCode: '',
+    actualCash: '',
+    result: null,
+    submitting: false,
+  })
+
+  const fetchAll = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [sellersData, agenciesData, sectorsData] = await Promise.all([
+        getSellersForAdmin(),
+        getAgenciesForSelect(),
+        getSectorsForAdmin(),
+      ])
+      sellersData.sort((a, b) => a.seller_code.localeCompare(b.seller_code, undefined, { numeric: true, sensitivity: 'base' }))
+      agenciesData.sort((a, b) => (a.code || a.name).localeCompare(b.code || b.name, undefined, { numeric: true, sensitivity: 'base' }))
+      sectorsData.sort((a, b) => (a.code || a.name).localeCompare(b.code || b.name, undefined, { numeric: true, sensitivity: 'base' }))
+      setSellers(sellersData)
+      setAgencies(agenciesData)
+      setAllSectors(sectorsData)
+    } catch {
+      toast.error('Erreur lors du chargement des données')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchAll()
+  }, [fetchAll])
+
+  const openCreateModal = () => {
+    setForm({ full_name: '', seller_code: '', phone: '', agency_id: agencies[0]?.id || '', pin: '', sector_ids: [], rest_day: 0 })
+    setCreateOpen(true)
+  }
+
+  const openEditModal = async (seller: AdminSeller) => {
+    const fullSeller = await getSellerById(seller.id)
+    if (!fullSeller) {
+      toast.error('Erreur lors du chargement du vendeur')
+      return
+    }
+    setSelectedSeller(fullSeller)
+    setForm({
+      full_name: fullSeller.full_name,
+      seller_code: fullSeller.seller_code,
+      phone: fullSeller.phone || '',
+      agency_id: fullSeller.agency_id,
+      pin: '',
+      sector_ids: fullSeller.sectors.map((s) => s.id),
+      rest_day: fullSeller.rest_day ?? 0,
+    })
+    setEditOpen(true)
+  }
+
+  const handleCreate = async () => {
+    setSubmitting(true)
+    try {
+      const result = await createSeller({
+        full_name: form.full_name,
+        seller_code: form.seller_code,
+        phone: form.phone || null,
+        agency_id: form.agency_id,
+        pin: form.pin || undefined,
+        sectors: form.sector_ids,
+        rest_day: form.rest_day,
+      })
+      if (result.success) {
+        toast.success('Vendeur créé avec succès')
+        setCreateOpen(false)
+        fetchAll()
+      } else {
+        toast.error(result.error || 'Erreur lors de la création')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleUpdate = async () => {
+    if (!selectedSeller) return
+    setSubmitting(true)
+    try {
+      const result = await updateSeller(selectedSeller.id, {
+        full_name: form.full_name,
+        phone: form.phone || null,
+        sectors: form.sector_ids,
+        rest_day: form.rest_day,
+      })
+      if (result.success) {
+        toast.success('Vendeur mis à jour')
+        setEditOpen(false)
+        fetchAll()
+      } else {
+        toast.error(result.error || 'Erreur lors de la mise à jour')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const openClotureModal = (seller: AdminSeller) => {
+    setCloture({
+      open: true,
+      sellerId: seller.id,
+      sellerName: seller.full_name,
+      sellerCode: seller.seller_code,
+      actualCash: '',
+      result: null,
+      submitting: false,
+    })
+  }
+
+  const handleCloture = async () => {
+    if (!cloture.sellerId) return
+    const amount = parseFloat(cloture.actualCash)
+    if (isNaN(amount) || amount < 0) {
+      toast.error('Veuillez saisir un montant valide')
+      return
+    }
+    setCloture((prev) => ({ ...prev, submitting: true }))
+    try {
+      const result = await validateSellerDailyCloture(cloture.sellerId, amount)
+      setCloture((prev) => ({ ...prev, result, submitting: false }))
+      if (result.success) {
+        toast.success('Clôture validée avec succès')
+      } else {
+        toast.error(result.error || 'Erreur lors de la clôture')
+      }
+    } catch {
+      setCloture((prev) => ({ ...prev, submitting: false }))
+      toast.error('Erreur lors de la validation')
+    }
+  }
+
+  const filteredSectors = useMemo(
+    () => allSectors.filter((s) => s.agency_id === form.agency_id),
+    [allSectors, form.agency_id]
+  )
+
+  const activeSellers = useMemo(() => sellers.filter((s) => s.status === 'active').length, [sellers])
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Gestion des Vendeurs</h1>
+          <p className="text-muted-foreground">
+            {sellers.length} vendeurs enregistrés ({activeSellers} actifs)
+          </p>
+        </div>
+        <Button onClick={openCreateModal}>
+          <Plus className="mr-2 h-4 w-4" />
+          Nouveau Vendeur
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i}>
+              <CardContent className="p-4 space-y-3">
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-20" />
+                <div className="flex gap-2 pt-2">
+                  <Skeleton className="h-8 w-20" />
+                  <Skeleton className="h-8 w-20" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {sellers.map((seller) => {
+            const statusCfg = STATUS_CONFIG[seller.status] || STATUS_CONFIG.idle
+            const StatusIcon = statusCfg.icon
+            return (
+              <Card key={seller.id} className="transition-shadow hover:shadow-md">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-base font-semibold">{seller.full_name}</CardTitle>
+                      <p className="text-xs text-muted-foreground font-mono">Code: {seller.seller_code}</p>
+                    </div>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${statusCfg.color}`}>
+                      <StatusIcon className="h-3 w-3" />
+                      {statusCfg.label}
+                    </span>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Phone className="h-3 w-3" />
+                      {seller.phone || '-'}
+                    </div>
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <MapPin className="h-3 w-3" />
+                      {agencies.find((a) => a.id === seller.agency_id)?.name || '-'}
+                    </div>
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Receipt className="h-3 w-3" />
+                      {seller.todayInvoices} factures
+                    </div>
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Clock className="h-3 w-3 text-sky-700" />
+                      <span className="font-semibold text-sky-800">Repos: {DAY_NAMES_FR[(seller.rest_day ?? 0) as DayOfWeek]}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Calendar className="h-3 w-3" />
+                      {seller.lastSaleAt
+                        ? new Date(seller.lastSaleAt).toLocaleDateString('fr-FR')
+                        : 'Aucune vente'}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-2 text-center">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Ventes</p>
+                      <p className="text-sm font-semibold font-mono">{formatAmount(seller.todayRevenue)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Espèce</p>
+                      <p className="text-sm font-semibold font-mono text-green-600">{formatAmount(seller.todayCash)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Camion</p>
+                      <p className="text-sm font-semibold font-mono">{formatAmount(seller.truckStockValue)}</p>
+                    </div>
+                  </div>
+
+                  {seller.sectors.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {seller.sectors.map((s) => (
+                        <Badge key={s.id} variant="outline" className="text-xs">
+                          {s.code} - {s.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex gap-2 pt-1">
+                    <Button variant="outline" size="sm" className="flex-1" onClick={() => openEditModal(seller)}>
+                      <Edit3 className="mr-1 h-3.5 w-3.5" />
+                      Modifier
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => openClotureModal(seller)}
+                    >
+                      <ClipboardList className="mr-1 h-3.5 w-3.5" />
+                      Clôture
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      )}
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Nouveau Vendeur</DialogTitle>
+            <DialogDescription>Créer un compte vendeur avec accès PDA</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="create-name">Nom complet</Label>
+              <Input
+                id="create-name"
+                value={form.full_name}
+                onChange={(e) => setForm((prev) => ({ ...prev, full_name: e.target.value }))}
+                placeholder="Ex: SAID ALI"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="create-code">Code vendeur</Label>
+              <Input
+                id="create-code"
+                value={form.seller_code}
+                onChange={(e) => setForm((prev) => ({ ...prev, seller_code: e.target.value.toUpperCase() }))}
+                placeholder="Ex: 105"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="create-phone">Téléphone</Label>
+              <Input
+                id="create-phone"
+                value={form.phone}
+                onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
+                placeholder="06XXXXXXXX"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="create-agency">Agence</Label>
+              <Select
+                value={form.agency_id}
+                onValueChange={(v) => v && setForm((prev) => ({ ...prev, agency_id: v, sector_ids: [] }))}
+              >
+                <SelectTrigger id="create-agency">
+                  <SelectValue placeholder="Sélectionner une agence" />
+                </SelectTrigger>
+                <SelectContent>
+                  {agencies.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.code} - {a.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="create-rest-day">Jour de Repos Vendeur</Label>
+              <Select value={String(form.rest_day ?? 0)} onValueChange={(val) => setForm((prev) => ({ ...prev, rest_day: parseInt(val || '0', 10) }))}>
+                <SelectTrigger id="create-rest-day">
+                  <SelectValue placeholder="Choisir le jour de repos" />
+                </SelectTrigger>
+                <SelectContent>
+                  {([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).map((d) => (
+                    <SelectItem key={d} value={String(d)}>
+                      {DAY_NAMES_FR[d]} ({DAY_NAMES_AR[d]})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="create-pin">PIN (optionnel, min. 4 caractères)</Label>
+              <Input
+                id="create-pin"
+                type="password"
+                value={form.pin}
+                onChange={(e) => setForm((prev) => ({ ...prev, pin: e.target.value }))}
+                placeholder="PIN de connexion PDA"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Secteurs assignés</Label>
+              <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-lg border border-border p-2">
+                {filteredSectors.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Sélectionnez une agence d&apos;abord</p>
+                ) : (
+                  filteredSectors.map((s) => {
+                    const checked = form.sector_ids.includes(s.id)
+                    return (
+                      <label
+                        key={s.id}
+                        className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs transition-colors ${
+                          checked ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="rounded"
+                          checked={checked}
+                          onChange={(e) => {
+                            setForm((prev) => ({
+                              ...prev,
+                              sector_ids: e.target.checked
+                                ? [...prev.sector_ids, s.id]
+                                : prev.sector_ids.filter((id) => id !== s.id),
+                            }))
+                          }}
+                        />
+                        <span>
+                          {s.code} - {s.name}
+                        </span>
+                      </label>
+                    )
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={submitting}>
+              Annuler
+            </Button>
+            <Button onClick={handleCreate} disabled={submitting}>
+              {submitting ? 'Création...' : 'Créer le vendeur'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Modifier le vendeur</DialogTitle>
+            <DialogDescription>
+              {selectedSeller?.seller_code} - {selectedSeller?.full_name}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedSeller && (
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="edit-name">Nom complet</Label>
+                <Input
+                  id="edit-name"
+                  value={form.full_name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, full_name: e.target.value }))}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-phone">Téléphone</Label>
+                <Input
+                  id="edit-phone"
+                  value={form.phone}
+                  onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-rest-day">Jour de Repos Vendeur</Label>
+                <Select value={String(form.rest_day ?? 0)} onValueChange={(val) => setForm((prev) => ({ ...prev, rest_day: parseInt(val || '0', 10) }))}>
+                  <SelectTrigger id="edit-rest-day">
+                    <SelectValue placeholder="Choisir le jour de repos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).map((d) => (
+                      <SelectItem key={d} value={String(d)}>
+                        {DAY_NAMES_FR[d]} ({DAY_NAMES_AR[d]})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>Secteurs assignés</Label>
+                <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-lg border border-border p-2">
+                  {allSectors
+                    .filter((s) => s.agency_id === selectedSeller.agency_id)
+                    .map((s) => {
+                      const checked = form.sector_ids.includes(s.id)
+                      return (
+                        <label
+                          key={s.id}
+                          className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs transition-colors ${
+                            checked ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="rounded"
+                            checked={checked}
+                            onChange={(e) => {
+                              setForm((prev) => ({
+                                ...prev,
+                                sector_ids: e.target.checked
+                                  ? [...prev.sector_ids, s.id]
+                                  : prev.sector_ids.filter((id) => id !== s.id),
+                              }))
+                            }}
+                          />
+                          <span>
+                            {s.code} - {s.name}
+                          </span>
+                        </label>
+                      )
+                    })}
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)} disabled={submitting}>
+              Annuler
+            </Button>
+            <Button onClick={handleUpdate} disabled={submitting}>
+              {submitting ? 'Enregistrement...' : 'Enregistrer'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={cloture.open} onOpenChange={(open) => setCloture((prev) => ({ ...prev, open }))}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Clôture & Validation Caisse</DialogTitle>
+            <DialogDescription>
+              {cloture.sellerCode} - {cloture.sellerName}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {!cloture.result ? (
+              <>
+                <div className="grid gap-2">
+                  <Label htmlFor="cloture-cash">Montant espèces reçu (MAD)</Label>
+                  <Input
+                    id="cloture-cash"
+                    type="number"
+                    step="0.01"
+                    value={cloture.actualCash}
+                    onChange={(e) => setCloture((prev) => ({ ...prev, actualCash: e.target.value }))}
+                    placeholder="0.00"
+                  />
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setCloture((prev) => ({ ...prev, open: false }))}>
+                    Annuler
+                  </Button>
+                  <Button onClick={handleCloture} disabled={cloture.submitting}>
+                    {cloture.submitting ? 'Validation...' : 'Valider la clôture'}
+                  </Button>
+                </DialogFooter>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <div className="rounded-lg border border-border p-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Vendeur</span>
+                    <span className="font-medium">
+                      {cloture.result.sellerCode} - {cloture.result.sellerName}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Date</span>
+                    <span className="font-mono text-xs">
+                      {cloture.result.receiptDate ? new Date(cloture.result.receiptDate).toLocaleString('fr-FR') : '-'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>N° Reçu</span>
+                    <span className="font-mono">{cloture.result.receiptNumber}</span>
+                  </div>
+                </div>
+                <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Espèces attendues</span>
+                    <span className="font-mono font-semibold">{formatAmount(cloture.result.expectedCash)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Espèces reçues</span>
+                    <span className="font-mono font-semibold">{formatAmount(cloture.result.actualCashReceived)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Écart</span>
+                    <span
+                      className={`font-mono font-bold ${
+                        (cloture.result.difference ?? 0) === 0
+                          ? 'text-green-600'
+                          : (cloture.result.difference ?? 0) > 0
+                          ? 'text-orange-600'
+                          : 'text-destructive'
+                      }`}
+                    >
+                      {(cloture.result.difference ?? 0) === 0
+                        ? '0,00'
+                        : (cloture.result.difference ?? 0) > 0
+                        ? `+${formatAmount(cloture.result.difference ?? 0)}`
+                        : formatAmount(cloture.result.difference ?? 0)}
+                    </span>
+                  </div>
+                </div>
+                <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-center text-sm text-green-700 dark:text-green-400">
+                  <CheckCircle2 className="mx-auto mb-1 h-5 w-5" />
+                  Clôture journalière validée avec succès
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setCloture((prev) => ({ ...prev, open: false, result: null }))}>
+                    Fermer
+                  </Button>
+                  <Button onClick={() => window.print()}>
+                    <Receipt className="mr-2 h-4 w-4" />
+                    Imprimer Bon de Décharge
+                  </Button>
+                </DialogFooter>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

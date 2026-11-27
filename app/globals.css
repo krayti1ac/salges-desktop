@@ -1,0 +1,1167 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-pda: var(--pda-bg);
+  --color-pda-green: var(--pda-green);
+  --color-pda-green-hover: var(--pda-green-hover);
+  --color-pda-blue: var(--pda-blue);
+  --color-pda-blue-hover: var(--pda-blue-hover);
+  --color-pda-text: var(--pda-text);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-pda: "Courier New", Courier, "JetBrains Mono", var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #fafafa;
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --pda-bg: #0d2b0d;
+  --pda-green: #0d4f0d;
+  --pda-green-hover: #0a3a0a;
+  --pda-blue: #0d2b46;
+  --pda-blue-hover: #081e30;
+  --pda-text: #e8f5e9;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+@layer base {
+  .font-pda {
+    font-family: "Courier New", Courier, "JetBrains Mono", var(--font-geist-mono),
+      monospace;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer components {
+  .btn-pda {
+    @apply rounded-lg px-6 py-3 font-medium text-white transition-opacity hover:opacity-90;
+    background-color: var(--pda-green);
+  }
+
+  .btn-pda-blue {
+    @apply rounded-lg px-6 py-3 font-medium text-white transition-opacity hover:opacity-90;
+    background-color: var(--pda-blue);
+  }
+
+  .btn-pda:hover {
+    background-color: var(--pda-green-hover);
+  }
+
+  .btn-pda-blue:hover {
+    background-color: var(--pda-blue-hover);
+  }
+
+  .invoice-table {
+    @apply w-full border-collapse text-xs;
+    font-family: "Courier New", Courier, "JetBrains Mono", monospace;
+  }
+
+  .invoice-table th,
+  .invoice-table td {
+    @apply border border-zinc-300 px-2 py-1 text-right;
+  }
+
+  .invoice-table th {
+    @apply bg-zinc-100 font-bold;
+  }
+
+  .card-pda {
+    @apply rounded-lg border border-zinc-200 bg-white p-6 shadow-sm;
+  }
+
+  .input-pda {
+    @apply w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-foreground focus:border-foreground focus:outline-none;
+  }
+
+  .navbar-pda {
+    background-color: var(--pda-bg);
+    color: var(--pda-text);
+  }
+}
+
+@layer utilities {
+  .pda-shadow {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .pda-text-shadow {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ========================================================= */
+/* CLASSIC WINDOWS DESKTOP SCROLLBAR (BARRE DE DÉFILEMENT)  */
+/* ========================================================= */
+.win-scrollbar::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+
+.win-scrollbar::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border: 1px solid #dcdcdc;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.win-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cdcdcd;
+  border: 1px solid #ababab;
+  box-shadow: inset 1px 1px 0px #ffffff, inset -1px -1px 0px #9e9e9e;
+  border-radius: 0px;
+}
+
+.win-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #bcbcbc;
+  box-shadow: inset 1px 1px 0px #ffffff, inset -1px -1px 0px #8e8e8e;
+}
+
+.win-scrollbar::-webkit-scrollbar-thumb:active {
+  background-color: #a8a8a8;
+  box-shadow: inset 1px 1px 1px #707070;
+}
+
+.win-scrollbar::-webkit-scrollbar-thumb:horizontal {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent calc(50% - 7px),
+    #888888 calc(50% - 6px),
+    #888888 calc(50% - 5px),
+    transparent calc(50% - 4px),
+    transparent calc(50% - 1px),
+    #888888 50%,
+    #888888 calc(50% + 1px),
+    transparent calc(50% + 2px),
+    transparent calc(50% + 5px),
+    #888888 calc(50% + 6px),
+    #888888 calc(50% + 7px),
+    transparent calc(50% + 8px),
+    transparent 100%
+  );
+}
+
+.win-scrollbar::-webkit-scrollbar-thumb:vertical {
+  background-image: linear-gradient(
+    0deg,
+    transparent 0%,
+    transparent calc(50% - 7px),
+    #888888 calc(50% - 6px),
+    #888888 calc(50% - 5px),
+    transparent calc(50% - 4px),
+    transparent calc(50% - 1px),
+    #888888 50%,
+    #888888 calc(50% + 1px),
+    transparent calc(50% + 2px),
+    transparent calc(50% + 5px),
+    #888888 calc(50% + 6px),
+    #888888 calc(50% + 7px),
+    transparent calc(50% + 8px),
+    transparent 100%
+  );
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button {
+  background-color: #e6e6e6;
+  display: block;
+  border: 1px solid #adadad;
+  box-shadow: inset 1px 1px 0px #ffffff, inset -1px -1px 0px #b0b0b0;
+  height: 17px;
+  width: 17px;
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button:hover {
+  background-color: #d6d6d6;
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button:active {
+  background-color: #c0c0c0;
+  box-shadow: inset 1px 1px 1px #707070;
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><polygon points='10,4 5,8 10,12' fill='%23444444'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><polygon points='6,4 11,8 6,12' fill='%23444444'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><polygon points='4,10 8,5 12,10' fill='%23444444'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.win-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><polygon points='4,6 8,11 12,6' fill='%23444444'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.win-scrollbar::-webkit-scrollbar-corner {
+  background-color: #ececec;
+  border: 1px solid #dcdcdc;
+}
+
+/* ========================================================================= */
+/* THÈME MS ACCESS CLASSIQUE INTÉGRAL (TOUS LES ÉCRANS SALGES DESKTOP)       */
+/* ========================================================================= */
+.ms-access-classic-shell {
+  font-family: Tahoma, "MS Sans Serif", Arial, sans-serif !important;
+  background-color: #c0c0c0 !important;
+  color: #000000 !important;
+}
+
+.ms-access-classic-shell * {
+  border-radius: 0px !important;
+  font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
+}
+
+/* 1. Panneaux latéraux (Volet de navigation MS Access), En-têtes et Pieds */
+.ms-access-classic-shell > div > aside,
+.ms-access-classic-shell > div > aside > div,
+.ms-access-classic-shell header,
+.ms-access-classic-shell footer {
+  background-color: #d4d0c8 !important;
+  border-color: #808080 !important;
+  box-shadow: inset 1px 1px 0px #ffffff !important;
+  color: #000000 !important;
+}
+
+/* Liens et boutons du menu latéral MS Access */
+.ms-access-classic-shell aside a,
+.ms-access-classic-shell aside button {
+  background-color: #d4d0c8 !important;
+  color: #000000 !important;
+  border-top: 1px solid #ffffff !important;
+  border-left: 1px solid #ffffff !important;
+  border-right: 1px solid #808080 !important;
+  border-bottom: 1px solid #808080 !important;
+  margin-bottom: 1px;
+}
+
+.ms-access-classic-shell aside a:hover,
+.ms-access-classic-shell aside button:hover {
+  background-color: #ffffcc !important;
+  color: #000080 !important;
+}
+
+.ms-access-classic-shell aside a[class*="bg-[#e0f2fe]"],
+.ms-access-classic-shell aside button[class*="bg-[#e0f2fe]"] {
+  background-color: #000080 !important;
+  color: #ffff99 !important;
+  border-top: 1px solid #404040 !important;
+  border-left: 1px solid #404040 !important;
+  border-right: 1px solid #ffffff !important;
+  border-bottom: 1px solid #ffffff !important;
+}
+
+.ms-access-classic-shell aside a[class*="bg-[#e0f2fe]"] *,
+.ms-access-classic-shell aside button[class*="bg-[#e0f2fe]"] * {
+  color: #ffff99 !important;
+}
+
+/* 2. Zone centrale de travail et conteneurs de tous les écrans (/admin/*) */
+.ms-access-classic-shell main,
+.ms-access-classic-shell main > div,
+.ms-access-classic-shell main > div > div,
+.ms-access-classic-shell main [class*="bg-[#c9dbe9]"],
+.ms-access-classic-shell main [class*="bg-[#9ab5ce]"],
+.ms-access-classic-shell main [class*="bg-[#cbd5e1]"],
+.ms-access-classic-shell main [class*="bg-[#f0f4f8]"],
+.ms-access-classic-shell main [class*="bg-[#edf2f7]"],
+.ms-access-classic-shell main [class*="bg-[#e2ecf5]"],
+.ms-access-classic-shell main [class*="bg-[#e4edf5]"],
+.ms-access-classic-shell main [class*="bg-[#d8e4f0]"],
+.ms-access-classic-shell main [class*="bg-[#dbe8f4]"],
+.ms-access-classic-shell main [class*="bg-[#f1f5f9]"],
+.ms-access-classic-shell main [class*="bg-[#f8fafc]"],
+.ms-access-classic-shell main [class*="bg-[#eaedf1]"],
+.ms-access-classic-shell main [class*="bg-[#e9eff5]"],
+.ms-access-classic-shell main [class*="bg-[#ffe4e6]"],
+.ms-access-classic-shell main [class*="bg-[#fecdd3]"],
+.ms-access-classic-shell main .bg-slate-50,
+.ms-access-classic-shell main .bg-slate-100,
+.ms-access-classic-shell main .bg-slate-200,
+.ms-access-classic-shell main .bg-gray-50,
+.ms-access-classic-shell main .bg-gray-100,
+.ms-access-classic-shell main .bg-zinc-50,
+.ms-access-classic-shell main .bg-zinc-100,
+.ms-access-classic-shell main .bg-sky-50,
+.ms-access-classic-shell main .bg-blue-50,
+.ms-access-classic-shell main .bg-indigo-50 {
+  background-color: #c0c0c0 !important;
+  color: #000000 !important;
+  border-color: #808080 !important;
+}
+
+/* 3. Cartes, Panneaux, Modales et Boîtes de dialogue style Win32 / MS Access */
+.ms-access-classic-shell main [data-slot="card"],
+.ms-access-classic-shell [role="dialog"],
+.ms-access-classic-shell .card-pda,
+.ms-access-classic-shell main div.bg-white.border,
+.ms-access-classic-shell main div.bg-white.shadow-sm,
+.ms-access-classic-shell main div.bg-white.shadow,
+.ms-access-classic-shell main div.bg-white.shadow-xs,
+.ms-access-classic-shell main div.bg-white.shadow-2xs {
+  background-color: #d4d0c8 !important;
+  color: #000000 !important;
+  border-top: 2px solid #ffffff !important;
+  border-left: 2px solid #ffffff !important;
+  border-right: 2px solid #404040 !important;
+  border-bottom: 2px solid #404040 !important;
+  box-shadow: inset -1px -1px 0px #808080, inset 1px 1px 0px #dfdfdf !important;
+}
+
+/* 4. Barres de titre internes (Bandeau Bleu Royal MS Access #0000ff / #000080) */
+.ms-access-classic-shell main [class*="from-[#d2e3f3]"],
+.ms-access-classic-shell main [class*="from-[#1e3a8a]"],
+.ms-access-classic-shell main [class*="from-[#0284c7]"],
+.ms-access-classic-shell main .bg-slate-900,
+.ms-access-classic-shell main .bg-slate-800,
+.ms-access-classic-shell main .bg-sky-900,
+.ms-access-classic-shell main .bg-sky-950,
+.ms-access-classic-shell main .bg-blue-900,
+.ms-access-classic-shell main .bg-blue-950,
+.ms-access-classic-shell main .bg-indigo-900,
+.ms-access-classic-shell main .bg-indigo-950,
+.ms-access-classic-shell main .bg-emerald-950,
+.ms-access-classic-shell [role="dialog"] > div:first-child {
+  background: #0000ff !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-top: 1px solid #8080ff !important;
+  border-left: 1px solid #8080ff !important;
+  border-right: 1px solid #000080 !important;
+  border-bottom: 2px solid #000080 !important;
+}
+
+.ms-access-classic-shell main .bg-slate-900 *,
+.ms-access-classic-shell main .bg-slate-800 *,
+.ms-access-classic-shell main [class*="from-[#d2e3f3]"] *,
+.ms-access-classic-shell [role="dialog"] > div:first-child * {
+  color: #ffffff !important;
+}
+
+/* Titres H1 internes en mode MS Access Classique (sans casser les flex headers) */
+.ms-access-classic-shell main h1 {
+  color: #000080 !important;
+  font-weight: 700 !important;
+  font-family: Tahoma, "MS Sans Serif", Arial, sans-serif !important;
+}
+
+/* 5. Cadres (fieldsets) et groupes de contrôles style MS Access */
+.ms-access-classic-shell fieldset {
+  background-color: #c0c0c0 !important;
+  border-top: 1px solid #808080 !important;
+  border-left: 1px solid #808080 !important;
+  border-right: 1px solid #ffffff !important;
+  border-bottom: 1px solid #ffffff !important;
+  box-shadow: inset 1px 1px 0px #ffffff, 1px 1px 0px #808080 !important;
+}
+
+.ms-access-classic-shell fieldset > legend {
+  color: #000080 !important;
+  font-weight: 700 !important;
+  background-color: #c0c0c0 !important;
+  padding: 0 5px !important;
+}
+
+/* 6. Boutons de commande 3D MS Access (CommandButton Win32) */
+.ms-access-classic-shell main button,
+.ms-access-classic-shell [role="dialog"] button {
+  background-color: #d4d0c8 !important;
+  background-image: none !important;
+  color: #000000 !important;
+  border-top: 2px solid #ffffff !important;
+  border-left: 2px solid #ffffff !important;
+  border-right: 2px solid #404040 !important;
+  border-bottom: 2px solid #404040 !important;
+  box-shadow: inset -1px -1px 0px #808080, inset 1px 1px 0px #dfdfdf !important;
+  font-family: Tahoma, "MS Sans Serif", sans-serif !important;
+  font-weight: 700 !important;
+}
+
+.ms-access-classic-shell main button *,
+.ms-access-classic-shell [role="dialog"] button * {
+  color: inherit !important;
+}
+
+.ms-access-classic-shell main button:hover,
+.ms-access-classic-shell [role="dialog"] button:hover {
+  background-color: #e4e2dc !important;
+}
+
+.ms-access-classic-shell main button:active,
+.ms-access-classic-shell [role="dialog"] button:active {
+  border-top: 2px solid #404040 !important;
+  border-left: 2px solid #404040 !important;
+  border-right: 2px solid #ffffff !important;
+  border-bottom: 2px solid #ffffff !important;
+  box-shadow: inset 1px 1px 0px #808080 !important;
+}
+
+/* Onglets actifs et boutons principaux en Bleu MS Access (#0000ff / texte jaune #ffff99) */
+.ms-access-classic-shell main button[class*="bg-[#0284c7]"],
+.ms-access-classic-shell main button[class*="bg-[#0000ff]"],
+.ms-access-classic-shell main button[class*="bg-[#000080]"],
+.ms-access-classic-shell main button.bg-sky-600,
+.ms-access-classic-shell main button.bg-blue-600,
+.ms-access-classic-shell main button.bg-indigo-600,
+.ms-access-classic-shell main button[data-state="active"] {
+  background-color: #0000ff !important;
+  color: #ffff99 !important;
+  border-top: 2px solid #8080ff !important;
+  border-left: 2px solid #8080ff !important;
+  border-right: 2px solid #000040 !important;
+  border-bottom: 2px solid #000040 !important;
+}
+
+/* 7. Champs de saisie enfoncés 3D (Sunken TextBox / ComboBox MS Access) */
+.ms-access-classic-shell main input[type="text"],
+.ms-access-classic-shell main input[type="number"],
+.ms-access-classic-shell main input[type="date"],
+.ms-access-classic-shell main input[type="search"],
+.ms-access-classic-shell main input[type="password"],
+.ms-access-classic-shell main input[type="email"],
+.ms-access-classic-shell main input[type="tel"],
+.ms-access-classic-shell main input:not([type]),
+.ms-access-classic-shell main select,
+.ms-access-classic-shell main textarea,
+.ms-access-classic-shell [role="dialog"] input,
+.ms-access-classic-shell [role="dialog"] select,
+.ms-access-classic-shell [role="dialog"] textarea {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-top: 2px solid #404040 !important;
+  border-left: 2px solid #404040 !important;
+  border-right: 1px solid #ffffff !important;
+  border-bottom: 1px solid #ffffff !important;
+  box-shadow: inset 1px 1px 0px #808080 !important;
+  font-family: Tahoma, "MS Sans Serif", sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* Conserver les champs Code Cyan (#00ffff) et Ordre Jaune (#ffff99) typiques de MS Access */
+.ms-access-classic-shell main input[class*="bg-[#00ffff]"],
+.ms-access-classic-shell main div[class*="bg-[#00ffff]"] {
+  background-color: #00ffff !important;
+  color: #000000 !important;
+}
+
+.ms-access-classic-shell main input[class*="bg-[#ffff99]"],
+.ms-access-classic-shell main select[class*="bg-[#ffff99]"],
+.ms-access-classic-shell main div[class*="bg-[#ffff99]"] {
+  background-color: #ffff99 !important;
+  color: #000000 !important;
+}
+
+.ms-access-classic-shell main input[readonly],
+.ms-access-classic-shell main input:disabled {
+  background-color: #ffffcc !important;
+  color: #000080 !important;
+}
+
+/* Focus jaune pâle MS Access sur les champs de saisie */
+.ms-access-classic-shell main input:focus,
+.ms-access-classic-shell main select:focus,
+.ms-access-classic-shell main textarea:focus {
+  background-color: #ffff99 !important;
+  color: #000000 !important;
+  outline: 1px dotted #000080 !important;
+}
+
+/* 8. Feuilles de données (Datasheets / Tables) style MS Access */
+.ms-access-classic-shell main table,
+.ms-access-classic-shell [role="dialog"] table {
+  background-color: #ffffff !important;
+  border: 2px solid #404040 !important;
+  border-collapse: collapse !important;
+  font-family: Tahoma, "MS Sans Serif", sans-serif !important;
+}
+
+.ms-access-classic-shell main thead th,
+.ms-access-classic-shell [role="dialog"] thead th {
+  background-color: #d4d0c8 !important;
+  color: #000000 !important;
+  border-top: 2px solid #ffffff !important;
+  border-left: 2px solid #ffffff !important;
+  border-right: 1px solid #404040 !important;
+  border-bottom: 2px solid #404040 !important;
+  box-shadow: inset -1px -1px 0px #808080 !important;
+  font-weight: 700 !important;
+}
+
+.ms-access-classic-shell main tbody tr {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.ms-access-classic-shell main tbody tr:nth-child(even) {
+  background-color: #f4f4f0 !important;
+}
+
+.ms-access-classic-shell main tbody tr:hover {
+  background-color: #ffff99 !important;
+  color: #000080 !important;
+}
+
+.ms-access-classic-shell main tbody tr[class*="bg-[#cce2f5]"],
+.ms-access-classic-shell main tbody tr[class*="bg-[#dbeafe]"],
+.ms-access-classic-shell main tbody tr[class*="bg-sky-"],
+.ms-access-classic-shell main tbody tr[class*="bg-blue-"] {
+  background-color: #00ffff !important;
+  color: #000080 !important;
+  font-weight: 700 !important;
+}
+
+.ms-access-classic-shell main tbody td,
+.ms-access-classic-shell [role="dialog"] tbody td {
+  border: 1px solid #808080 !important;
+  color: #000000 !important;
+}
+
+/* Sélecteur d'enregistrement MS Access (uniquement les colonnes sélecteurs étroites) */
+.ms-access-classic-shell main tbody td[data-row-selector],
+.ms-access-classic-shell main tbody td.w-4:first-child,
+.ms-access-classic-shell main tbody td.w-5:first-child,
+.ms-access-classic-shell main tbody td.w-6:first-child,
+.ms-access-classic-shell main tbody td.w-7:first-child,
+.ms-access-classic-shell main tbody td.w-8:first-child,
+.ms-access-classic-shell main tbody td.w-9:first-child,
+.ms-access-classic-shell main tbody td[class*="w-[2"]:first-child,
+.ms-access-classic-shell main tbody td[class*="w-[3"]:first-child {
+  background-color: #d4d0c8 !important;
+  border-top: 1px solid #ffffff !important;
+  border-left: 1px solid #ffffff !important;
+  border-right: 1px solid #404040 !important;
+  border-bottom: 1px solid #404040 !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+.ms-access-classic-shell main button:disabled,
+.ms-access-classic-shell [role="dialog"] button:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+/* Pieds de table (Totaux MS Access en Bleu Royal #0000ff et Texte Jaune #ffff99) */
+.ms-access-classic-shell main tfoot tr,
+.ms-access-classic-shell main tfoot td {
+  background-color: #0000ff !important;
+  color: #ffff99 !important;
+  font-weight: 700 !important;
+  border: 1px solid #000080 !important;
+}
+
+/* ========================================================================= */
+/* NORMALISATION ÉCRANS YOCOM / ACCESS LEGACY (couleurs hors palette)         */
+/* Appliqué à tous les écrans SALGES en mode classique MS Access             */
+/* ========================================================================= */
+
+/* En-têtes de tableaux violets Yocom -> Bleu royal MS Access, texte blanc */
+.ms-access-classic-shell main thead [class*="bg-[#6b7be8]"],
+.ms-access-classic-shell main thead tr[class*="bg-[#6b7be8]"],
+.ms-access-classic-shell main tr[class*="bg-[#6b7be8]"] th,
+.ms-access-classic-shell main th[class*="bg-[#6b7be8]"],
+.ms-access-classic-shell [role="dialog"] thead [class*="bg-[#6b7be8]"],
+.ms-access-classic-shell [role="dialog"] th[class*="bg-[#6b7be8]"] {
+  background-color: #0000ff !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-top: 1px solid #8080ff !important;
+  border-left: 1px solid #8080ff !important;
+  border-right: 1px solid #000080 !important;
+  border-bottom: 2px solid #000080 !important;
+}
+
+.ms-access-classic-shell main thead [class*="bg-[#6b7be8]"] *,
+.ms-access-classic-shell main th[class*="bg-[#6b7be8]"] *,
+.ms-access-classic-shell [role="dialog"] th[class*="bg-[#6b7be8]"] * {
+  color: #ffffff !important;
+}
+
+/* Barres de titre navy Yocom/legacy -> Bleu royal MS Access */
+.ms-access-classic-shell main [class*="bg-[#000080]"],
+.ms-access-classic-shell [role="dialog"] [class*="bg-[#000080]"] {
+  background-color: #0000ff !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+.ms-access-classic-shell main [class*="bg-[#000080]"] *,
+.ms-access-classic-shell [role="dialog"] [class*="bg-[#000080]"] * {
+  color: inherit !important;
+}
+
+/* Beige XP/Access variant (#ece9d8) -> Gris 3D MS Access (#d4d0c8) */
+.ms-access-classic-shell main [class*="bg-[#ece9d8]"],
+.ms-access-classic-shell [role="dialog"] [class*="bg-[#ece9d8]"] {
+  background-color: #d4d0c8 !important;
+  color: #000000 !important;
+}
+
+/* Masquer les anciennes barres de titre internes lorsque SalgesScreenTemplate encadre l'écran */
+.ms-access-classic-shell main [data-legacy-window-bar="true"],
+.ms-access-classic-shell main .salges-legacy-window-bar,
+.ms-access-modern-shell main [data-legacy-window-bar="true"],
+.ms-access-modern-shell main .salges-legacy-window-bar {
+  display: none !important;
+}
+
+/* Fonds de formulaires legacy Yocom & Tailwind en mode classique MS Access */
+.ms-access-classic-shell main [class*="bg-[#dfdfdf]"],
+.ms-access-classic-shell main [class*="bg-[#9ab5ce]"],
+.ms-access-classic-shell main [class*="bg-[#b4cbe0]"],
+.ms-access-classic-shell main [class*="bg-[#b8c4d8]"],
+.ms-access-classic-shell main [class*="bg-[#cddbe8]"],
+.ms-access-classic-shell main [class*="bg-[#cbd5e1]"],
+.ms-access-classic-shell main [class*="bg-[#e0dfe3]"],
+.ms-access-classic-shell main [class*="bg-[#edf2f7]"],
+.ms-access-classic-shell main [class*="bg-[#edf3f8]"],
+.ms-access-classic-shell main [class*="bg-[#d8e4f0]"],
+.ms-access-classic-shell main [class*="bg-[#e2ecf5]"],
+.ms-access-classic-shell main [class*="bg-[#c9dbe9]"],
+.ms-access-classic-shell main [class*="bg-slate-50"]:not(table):not(thead):not(tfoot):not(tr):not(td):not(th):not(button):not(input):not(select):not(textarea):not([data-salges-preserve-bg="true"]),
+.ms-access-classic-shell main [class*="bg-slate-100"]:not(table):not(thead):not(tfoot):not(tr):not(td):not(th):not(button):not(input):not(select):not(textarea):not([data-salges-preserve-bg="true"]),
+.ms-access-classic-shell main [style*="#9ab5ce"],
+.ms-access-classic-shell main [style*="rgb(154, 181, 206)"],
+.ms-access-classic-shell main [style*="#b4cbe0"],
+.ms-access-classic-shell main [style*="rgb(180, 203, 224)"],
+.ms-access-classic-shell main [style*="#b8c4d8"],
+.ms-access-classic-shell main [style*="rgb(184, 196, 216)"],
+.ms-access-classic-shell main [style*="#cddbe8"],
+.ms-access-classic-shell main [style*="rgb(205, 219, 232)"],
+.ms-access-classic-shell main [style*="#cbd5e1"],
+.ms-access-classic-shell main [style*="rgb(203, 213, 225)"],
+.ms-access-classic-shell main [class*="bg-[#f0f0f0]"]:not(table):not(tr):not(td):not(th) {
+  background-color: #c0c0c0 !important;
+  background-image: none !important;
+}
+
+/* Harmonisation des en-têtes dégradés sombres importés en mode classique MS Access */
+.ms-access-classic-shell main :where(div, header, section)[class*="from-amber-950"],
+.ms-access-classic-shell main :where(div, header, section)[class*="from-slate-900"],
+.ms-access-classic-shell main :where(div, header, section)[class*="from-indigo-900"],
+.ms-access-classic-shell main :where(div, header, section)[class*="bg-slate-900"]:not(button):not([data-salges-preserve-bg="true"]) {
+  background-color: #000080 !important;
+  background-image: none !important;
+  border-color: #0000ff !important;
+  border-radius: 0 !important;
+}
+
+/* Grilles/datasheets : bordures fines et fond blanc cohérents */
+.ms-access-classic-shell main table {
+  box-shadow: inset -1px -1px 0px #808080, inset 1px 1px 0px #ffffff !important;
+}
+
+/* Libellés et textes sur fonds gris Access */
+.ms-access-classic-shell main label,
+.ms-access-classic-shell [role="dialog"] label {
+  color: #000000 !important;
+}
+
+
+
+
+/* ========================================================================= */
+/* THÈME MODERNE SALGES (APPLICATION GLOBALE À TOUS LES ÉCRANS & MODALES)    */
+/* Modernise automatiquement tous les formulaires & supprime les styles rétro*/
+/* ========================================================================= */
+
+.ms-access-modern-shell {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Neutraliser les fonds gris/beiges/Access/Yocom dans les écrans & dialogues en mode moderne */
+.ms-access-modern-shell main [class*="bg-[#c0c0c0]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#d4d0c8]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#ece9d8]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#dfdfdf]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#e0dfe3]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#f4f3ee]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#c9dbe9]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#d8e4f0]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#e2ecf5]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#e4edf5]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#edf2f7]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#edf3f8]"]:not(button),
+.ms-access-modern-shell main [class*="bg-[#f0f0f0]"]:not(table):not(tr):not(td):not(th):not(button),
+.ms-access-modern-shell main [style*="#c0c0c0"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="rgb(192, 192, 192)"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="#d4d0c8"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="rgb(212, 208, 200)"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="#ece9d8"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="rgb(236, 233, 216)"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="#f4f3ee"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="rgb(244, 243, 238)"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="#e0dfe3"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell main [style*="rgb(224, 223, 227)"]:not(button):not(input):not(select):not(textarea),
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#c0c0c0]"]:not(button),
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#d4d0c8]"]:not(button),
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#ece9d8]"]:not(button),
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#e0dfe3]"]:not(button),
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#f4f3ee]"]:not(button),
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#edf3f8]"]:not(button) {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05) !important;
+  border-radius: 0.5rem !important;
+}
+
+/* Arrière-plans extérieurs bleutés YCOM/Access -> fond neutre moderne #f8fafc */
+.ms-access-modern-shell main [class*="bg-[#9ab5ce]"],
+.ms-access-modern-shell main [class*="bg-[#b4cbe0]"],
+.ms-access-modern-shell main [class*="bg-[#b8c4d8]"],
+.ms-access-modern-shell main [class*="bg-[#cddbe8]"],
+.ms-access-modern-shell main [class*="bg-[#cbd5e1]"],
+.ms-access-modern-shell main [style*="#9ab5ce"],
+.ms-access-modern-shell main [style*="rgb(154, 181, 206)"],
+.ms-access-modern-shell main [style*="#b4cbe0"],
+.ms-access-modern-shell main [style*="rgb(180, 203, 224)"],
+.ms-access-modern-shell main [style*="#b8c4d8"],
+.ms-access-modern-shell main [style*="rgb(184, 196, 216)"],
+.ms-access-modern-shell main [style*="#cddbe8"],
+.ms-access-modern-shell main [style*="rgb(205, 219, 232)"],
+.ms-access-modern-shell main [style*="#cbd5e1"],
+.ms-access-modern-shell main [style*="rgb(203, 213, 225)"] {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Adoucir les bordures 3D Win32 (etchedFrameStyle / bevels #404040 / #808080 / #7f9db9) en mode moderne */
+.ms-access-modern-shell main div[style*="#404040"],
+.ms-access-modern-shell main div[style*="rgb(64, 64, 64)"],
+.ms-access-modern-shell main div[style*="#808080"],
+.ms-access-modern-shell main div[style*="rgb(128, 128, 128)"],
+.ms-access-modern-shell main div[style*="#7f9db9"],
+.ms-access-modern-shell main div[style*="rgb(127, 157, 185)"],
+.ms-access-modern-shell [role="dialog"] div[style*="#404040"],
+.ms-access-modern-shell [role="dialog"] div[style*="rgb(64, 64, 64)"],
+.ms-access-modern-shell [role="dialog"] div[style*="#808080"],
+.ms-access-modern-shell [role="dialog"] div[style*="rgb(128, 128, 128)"] {
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04) !important;
+  border-radius: 0.5rem !important;
+}
+
+/* Surlignages Access (#00ffff, #ffff99, #ffffcc) adoucis en mode moderne */
+.ms-access-modern-shell main [class*="bg-[#00ffff]"],
+.ms-access-modern-shell main [style*="#00ffff"],
+.ms-access-modern-shell main [style*="rgb(0, 255, 255)"] {
+  background-color: #ecfeff !important;
+  color: #0e7490 !important;
+  border-color: #67e8f9 !important;
+}
+
+.ms-access-modern-shell main [class*="bg-[#ffff99]"],
+.ms-access-modern-shell main [class*="bg-[#ffffcc]"],
+.ms-access-modern-shell main [class*="bg-[#ffff80]"],
+.ms-access-modern-shell main [style*="#ffff99"],
+.ms-access-modern-shell main [style*="rgb(255, 255, 153)"],
+.ms-access-modern-shell main [style*="#ffffcc"],
+.ms-access-modern-shell main [style*="rgb(255, 255, 204)"] {
+  background-color: #fefce8 !important;
+  color: #854d0e !important;
+  border-color: #fde047 !important;
+}
+
+.ms-access-modern-shell [role="dialog"] {
+  border-radius: 0.75rem !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
+}
+
+/* Bandeaux de titres bleus rétro et en-têtes Yocom transformés en dégradé moderne */
+.ms-access-modern-shell main [class*="bg-[#0000ff]"],
+.ms-access-modern-shell main [class*="bg-[#000080]"],
+.ms-access-modern-shell main [class*="bg-[#6b7be8]"],
+.ms-access-modern-shell main [style*="#0000ff"],
+.ms-access-modern-shell main [style*="#000080"],
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#0000ff]"],
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#000080]"],
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#6b7be8]"] {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+  border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.ms-access-modern-shell main [class*="bg-[#0000ff]"] *,
+.ms-access-modern-shell main [class*="bg-[#000080]"] *,
+.ms-access-modern-shell main [class*="bg-[#6b7be8]"] *,
+.ms-access-modern-shell main [style*="#0000ff"] *,
+.ms-access-modern-shell main [style*="#000080"] *,
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#0000ff]"] *,
+.ms-access-modern-shell [role="dialog"] [class*="bg-[#000080]"] * {
+  color: #ffffff !important;
+}
+
+/* Fieldsets et conteneurs de formulaire modernes */
+.ms-access-modern-shell main fieldset,
+.ms-access-modern-shell [role="dialog"] fieldset {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04) !important;
+  padding: 0.75rem 1rem !important;
+}
+
+.ms-access-modern-shell main fieldset > legend,
+.ms-access-modern-shell [role="dialog"] fieldset > legend {
+  background-color: transparent !important;
+  color: #0284c7 !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  padding: 0 6px !important;
+}
+
+/* Boutons modernes (y compris boutons legacy Win32/Access gris & styles inline) */
+.ms-access-modern-shell .salges-template-body button:not([class*="bg-"]):not([style*="background"]):not([data-salges-preserve-style="true"]),
+.ms-access-modern-shell main button[class*="bg-[#d4d0c8]"],
+.ms-access-modern-shell main button[class*="bg-[#e0dfe3]"],
+.ms-access-modern-shell main button[class*="bg-[#c0c0c0]"],
+.ms-access-modern-shell main button[class*="bg-[#ece9d8]"],
+.ms-access-modern-shell main button[class*="bg-[#f4f3ee]"],
+.ms-access-modern-shell main button[class*="bg-[#e2ecf5]"],
+.ms-access-modern-shell main button[class*="bg-[#d2e3f3]"],
+.ms-access-modern-shell main button[style*="#f4f3ee"],
+.ms-access-modern-shell main button[style*="244, 243, 238"],
+.ms-access-modern-shell main button[style*="#ece9d8"],
+.ms-access-modern-shell main button[style*="236, 233, 216"],
+.ms-access-modern-shell main button[style*="#d4d0c8"],
+.ms-access-modern-shell main button[style*="212, 208, 200"],
+.ms-access-modern-shell main button[style*="#c0c0c0"],
+.ms-access-modern-shell main button[style*="192, 192, 192"],
+.ms-access-modern-shell main button[style*="#e0ded5"],
+.ms-access-modern-shell main button[style*="224, 222, 213"],
+.ms-access-modern-shell main button[style*="#e6e3da"],
+.ms-access-modern-shell main button[style*="230, 227, 218"],
+.ms-access-modern-shell main button[style*="#7f9db9"],
+.ms-access-modern-shell main button[style*="127, 157, 185"],
+.ms-access-modern-shell main button[style*="#404040"],
+.ms-access-modern-shell main button[style*="64, 64, 64"],
+.ms-access-modern-shell main button[style*="#808080"],
+.ms-access-modern-shell main button[style*="128, 128, 128"],
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#d4d0c8]"],
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#e0dfe3]"],
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#c0c0c0]"],
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#ece9d8]"],
+.ms-access-modern-shell [role="dialog"] button[style*="#f4f3ee"],
+.ms-access-modern-shell [role="dialog"] button[style*="244, 243, 238"],
+.ms-access-modern-shell [role="dialog"] button[style*="#d4d0c8"],
+.ms-access-modern-shell [role="dialog"] button[style*="212, 208, 200"],
+.ms-access-modern-shell [role="dialog"] button[style*="#e0ded5"],
+.ms-access-modern-shell [role="dialog"] button[style*="#7f9db9"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 0.45rem !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+  font-family: inherit !important;
+  transition: all 150ms ease !important;
+}
+
+.ms-access-modern-shell .salges-template-body button:not([class*="bg-"]):not([style*="background"]):not([data-salges-preserve-style="true"]):hover,
+.ms-access-modern-shell main button[class*="bg-[#d4d0c8]"]:hover,
+.ms-access-modern-shell main button[class*="bg-[#e0dfe3]"]:hover,
+.ms-access-modern-shell main button[class*="bg-[#c0c0c0]"]:hover,
+.ms-access-modern-shell main button[class*="bg-[#ece9d8]"]:hover,
+.ms-access-modern-shell main button[class*="bg-[#f4f3ee]"]:hover,
+.ms-access-modern-shell main button[style*="#f4f3ee"]:hover,
+.ms-access-modern-shell main button[style*="244, 243, 238"]:hover,
+.ms-access-modern-shell main button[style*="#d4d0c8"]:hover,
+.ms-access-modern-shell main button[style*="212, 208, 200"]:hover,
+.ms-access-modern-shell main button[style*="#e0ded5"]:hover,
+.ms-access-modern-shell main button[style*="#e6e3da"]:hover,
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#d4d0c8]"]:hover,
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#e0dfe3]"]:hover {
+  background-color: #f1f5f9 !important;
+  background-image: none !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* Boutons principaux et onglets actifs en mode moderne */
+.ms-access-modern-shell main button[class*="bg-[#0000ff]"],
+.ms-access-modern-shell main button[class*="bg-[#000080]"],
+.ms-access-modern-shell main button[data-state="active"],
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#0000ff]"],
+.ms-access-modern-shell [role="dialog"] button[class*="bg-[#000080]"] {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #0284c7 !important;
+  border-radius: 0.45rem !important;
+  box-shadow: 0 1px 3px 0 rgb(2 132 199 / 0.3) !important;
+}
+
+/* Champs de saisie modernes */
+.ms-access-modern-shell main input,
+.ms-access-modern-shell main select,
+.ms-access-modern-shell main textarea,
+.ms-access-modern-shell [role="dialog"] input,
+.ms-access-modern-shell [role="dialog"] select,
+.ms-access-modern-shell [role="dialog"] textarea {
+  border-radius: 0.45rem !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04) !important;
+  font-family: inherit !important;
+}
+
+.ms-access-modern-shell main input[style*="#00ffff"],
+.ms-access-modern-shell main input[style*="0, 255, 255"] {
+  background-color: #ecfeff !important;
+  color: #0e7490 !important;
+  border-color: #67e8f9 !important;
+}
+
+.ms-access-modern-shell main input[style*="#ffff99"],
+.ms-access-modern-shell main input[style*="255, 255, 153"],
+.ms-access-modern-shell main input[style*="#ffffcc"],
+.ms-access-modern-shell main input[style*="255, 255, 204"] {
+  background-color: #fefce8 !important;
+  color: #854d0e !important;
+  border-color: #fde047 !important;
+}
+
+.ms-access-modern-shell main input[readonly],
+.ms-access-modern-shell main input:disabled,
+.ms-access-modern-shell [role="dialog"] input[readonly],
+.ms-access-modern-shell [role="dialog"] input:disabled {
+  background-color: #f8fafc !important;
+  color: #64748b !important;
+  border-color: #e2e8f0 !important;
+}
+
+.ms-access-modern-shell main input:focus,
+.ms-access-modern-shell main select:focus,
+.ms-access-modern-shell main textarea:focus,
+.ms-access-modern-shell [role="dialog"] input:focus,
+.ms-access-modern-shell [role="dialog"] select:focus,
+.ms-access-modern-shell [role="dialog"] textarea:focus {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+  outline: none !important;
+}
+
+/* Tableaux modernes */
+.ms-access-modern-shell main table,
+.ms-access-modern-shell [role="dialog"] table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.5rem !important;
+  overflow: hidden !important;
+  font-family: inherit !important;
+}
+
+.ms-access-modern-shell main thead th,
+.ms-access-modern-shell [role="dialog"] thead th {
+  background-color: #f8fafc !important;
+  color: #334155 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  border-right: 1px solid #f1f5f9 !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.025em !important;
+}
+
+.ms-access-modern-shell main tbody tr,
+.ms-access-modern-shell [role="dialog"] tbody tr {
+  background-color: #ffffff !important;
+  transition: background-color 150ms ease !important;
+}
+
+.ms-access-modern-shell main tbody tr:nth-child(even),
+.ms-access-modern-shell [role="dialog"] tbody tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+
+.ms-access-modern-shell main tbody tr:hover,
+.ms-access-modern-shell [role="dialog"] tbody tr:hover {
+  background-color: #f0f9ff !important;
+}
+
+.ms-access-modern-shell main tbody td,
+.ms-access-modern-shell [role="dialog"] tbody td {
+  border-bottom: 1px solid #f1f5f9 !important;
+  border-right: 1px solid #f8fafc !important;
+  color: #1e293b !important;
+}
+
+.ms-access-modern-shell main tbody td:first-child,
+.ms-access-modern-shell [role="dialog"] tbody td:first-child {
+  background-color: transparent !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+.ms-access-modern-shell main tfoot tr,
+.ms-access-modern-shell main tfoot td,
+.ms-access-modern-shell [role="dialog"] tfoot tr,
+.ms-access-modern-shell [role="dialog"] tfoot td {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  border-top: 2px solid #cbd5e1 !important;
+}
+
+/* Responsive tables & print ergonomics across all screens */
+@media (max-width: 1024px) {
+  .ms-access-classic-shell main table,
+  .ms-access-modern-shell main table {
+    font-size: 11px;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  footer,
+  [data-salges-template-header],
+  [data-salges-template-footer],
+  .no-print {
+    display: none !important;
+  }
+  main,
+  .salges-template-window,
+  .salges-template-body {
+    overflow: visible !important;
+    height: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+}
