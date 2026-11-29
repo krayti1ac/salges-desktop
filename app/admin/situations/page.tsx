@@ -72,6 +72,69 @@ const SEED_STATEMENT: StatementRow[] = [
   { date: '08/10/2026', pieceNo: 'BL-105-005001', libelle: 'Facture Vente Lait UHT & Yaourt', debit: 3410.00, credit: 0.00, solde: 5910.00 },
 ]
 
+// Windows Title Bar Subcomponent with Unified Situations & Statistiques BI Switcher
+const WindowTitleBar = ({
+  title,
+  activeWindow,
+  setActiveWindow,
+  setShowResults,
+  router,
+}: {
+  title: string
+  activeWindow: string
+  setActiveWindow: (id: string) => void
+  setShowResults: (val: boolean) => void
+  router: ReturnType<typeof useRouter>
+}) => (
+  <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 select-none">
+    <div className="flex items-center gap-2 flex-wrap">
+      <span data-legacy-window-bar="true" className="text-xs font-black text-slate-800">SALGES BI ({title})</span>
+      {/* Switcher between all SALGES Situations & Statistiques windows */}
+      <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-300 overflow-x-auto max-w-[780px]">
+        {[
+          { id: 'globale', label: '📊 Tiers Globale' },
+          { id: 'tiere', label: '👤 Situation Tiers' },
+          { id: 'situation_matiere', label: '📦 Situation Matière' },
+          { id: 'redressement', label: '⚖️ Redressements' },
+          { id: 'frigo', label: '❄️ Inventaire Frigo' },
+          { id: 'abimes', label: '⚠️ Abîmés Dépôt' },
+          { id: 'caisses', label: '💵 Caisses' },
+          { id: 'etat_stock', label: '📦 État Stock' },
+          { id: 'fiche_stock', label: '📋 Fiche Stock' },
+          { id: 'valeur_stock', label: '💰 Valeur Stock' },
+          { id: 'livraisons', label: '🚚 Livraisons' },
+          { id: 'commission', label: '🎯 Commissions' },
+          { id: 'ca_clients', label: '📈 CA Clients' },
+          { id: 'encours', label: '⏳ Encours' },
+        ].map(w => (
+          <button
+            key={w.id}
+            type="button"
+            onClick={() => { setActiveWindow(w.id); setShowResults(false); }}
+            className={`px-2 py-0.5 text-[10px] rounded whitespace-nowrap cursor-pointer ${
+              activeWindow === w.id ? 'bg-[#0284c7] text-white font-bold shadow-2xs' : 'text-slate-600 hover:bg-white font-medium'
+            }`}
+          >
+            {w.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => router.push('/admin/statistiques?view=resultat')}
+          className="px-2 py-0.5 text-[10px] rounded whitespace-nowrap bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 cursor-pointer"
+        >
+          📊 Statistiques & Résultat →
+        </button>
+      </div>
+    </div>
+    <div data-legacy-window-bar="true" className="flex items-center gap-1">
+      <button type="button" className="w-5 h-4 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-100 flex items-center justify-center text-[10px]">_</button>
+      <button type="button" className="w-5 h-4 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-100 flex items-center justify-center text-[10px]">□</button>
+      <button type="button" onClick={() => router.push('/admin')} className="w-5 h-4 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[10px]">✕</button>
+    </div>
+  </div>
+)
+
 function SituationsManagerContent() {
   const danoneAccountingState = useMemo(() => loadDanoneAccountingState(), [])
   const router = useRouter()
@@ -244,57 +307,6 @@ function SituationsManagerContent() {
     toast.info('Génération de la situation...')
   }
 
-  // Windows Title Bar Subcomponent with Unified Situations & Statistiques BI Switcher
-  const WindowTitleBar = ({ title }: { title: string }) => (
-    <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 select-none">
-      <div className="flex items-center gap-2 flex-wrap">
-        <span data-legacy-window-bar="true" className="text-xs font-black text-slate-800">SALGES BI ({title})</span>
-        {/* Switcher between all SALGES Situations & Statistiques windows */}
-        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-300 overflow-x-auto max-w-[780px]">
-          {[
-            { id: 'globale', label: '📊 Tiers Globale' },
-            { id: 'tiere', label: '👤 Situation Tiers' },
-            { id: 'situation_matiere', label: '📦 Situation Matière' },
-            { id: 'redressement', label: '⚖️ Redressements' },
-            { id: 'frigo', label: '❄️ Inventaire Frigo' },
-            { id: 'abimes', label: '⚠️ Abîmés Dépôt' },
-            { id: 'caisses', label: '💵 Caisses' },
-            { id: 'etat_stock', label: '📦 État Stock' },
-            { id: 'fiche_stock', label: '📋 Fiche Stock' },
-            { id: 'valeur_stock', label: '💰 Valeur Stock' },
-            { id: 'livraisons', label: '🚚 Livraisons' },
-            { id: 'commission', label: '🎯 Commissions' },
-            { id: 'ca_clients', label: '📈 CA Clients' },
-            { id: 'encours', label: '⏳ Encours' },
-          ].map(w => (
-            <button
-              key={w.id}
-              type="button"
-              onClick={() => { setActiveWindow(w.id as any); setShowResults(false); }}
-              className={`px-2 py-0.5 text-[10px] rounded whitespace-nowrap cursor-pointer ${
-                activeWindow === w.id ? 'bg-[#0284c7] text-white font-bold shadow-2xs' : 'text-slate-600 hover:bg-white font-medium'
-              }`}
-            >
-              {w.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => router.push('/admin/statistiques?view=resultat')}
-            className="px-2 py-0.5 text-[10px] rounded whitespace-nowrap bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 cursor-pointer"
-          >
-            📊 Statistiques & Résultat →
-          </button>
-        </div>
-      </div>
-      <div data-legacy-window-bar="true" className="flex items-center gap-1">
-        <button type="button" className="w-5 h-4 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-100 flex items-center justify-center text-[10px]">_</button>
-        <button type="button" className="w-5 h-4 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-100 flex items-center justify-center text-[10px]">□</button>
-        <button type="button" onClick={() => router.push('/admin')} className="w-5 h-4 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[10px]">✕</button>
-      </div>
-    </div>
-  )
-
   return (
     <div className="flex flex-col h-full flex-1 min-h-0 bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none overflow-y-auto">
       {/* ================= 0. Situation Matière (F45 Traitement & Édition) ================= */}
@@ -332,7 +344,7 @@ function SituationsManagerContent() {
       {/* ================= 1. SituationTiereGlobale (Screenshots 1 & 2) ================= */}
       {activeWindow === 'globale' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Situation Globale des Tiers" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Situation Globale des Tiers" />
 
           <div className="p-4 flex flex-col gap-4">
             {/* Top TabControl: Comptes vs SousCompte */}
@@ -520,7 +532,7 @@ function SituationsManagerContent() {
       {/* ================= 2. Fiche de Stock (media_1791623613095_8ebdbe49.png & media_1791623390035_13d014ee.png) ================= */}
       {activeWindow === 'fiche_stock' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-5xl mx-auto my-auto">
-          <WindowTitleBar title="Fiche de Stock" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Fiche de Stock" />
 
           {/* Mode Switcher */}
           <div className="bg-[#dbe7f2] px-3 py-1 border-b border-[#a0c0dc] flex items-center justify-between text-[11px]">
@@ -867,7 +879,7 @@ function SituationsManagerContent() {
       {/* ================= 3. Valeur de Stock (Image 2: media_1791623399286_3e47da24.png) ================= */}
       {activeWindow === 'valeur_stock' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Valeur de Stock" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Valeur de Stock" />
 
           <div className="p-4 flex flex-col gap-3">
             <fieldset className="border border-slate-300 rounded-sm p-3 pt-2">
@@ -1009,7 +1021,7 @@ function SituationsManagerContent() {
       {/* ================= 4. SituationTiereGlobale (Variant: Lettrage - Image 3) ================= */}
       {activeWindow === 'globale_lettrage' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Situation Globale des Tiers" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Situation Globale des Tiers" />
 
           <div className="p-4 flex flex-col gap-4">
             <div className="border border-[#7fa2c4] bg-white rounded-xs p-3">
@@ -1093,7 +1105,7 @@ function SituationsManagerContent() {
       {/* ================= 5. S.Encours (Image 4: media_1791623424027_bc4841cb.png) ================= */}
       {activeWindow === 'encours' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="S.Encours" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="S.Encours" />
 
           <div className="p-4 flex flex-col gap-4">
             <div className="border border-[#7fa2c4] bg-white rounded-xs p-3">
@@ -1182,7 +1194,7 @@ function SituationsManagerContent() {
       {/* ================= 6. SituationLettrageReglements (Image 5: media_1791623434666_4fcd35fc.png) ================= */}
       {activeWindow === 'lettrage_reg' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="SituationLettrageReglements" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="SituationLettrageReglements" />
 
           <div className="p-4 flex flex-col gap-4">
             <div className="border border-[#7fa2c4] bg-white rounded-xs p-3">
@@ -1242,7 +1254,7 @@ function SituationsManagerContent() {
       {/* ================= 7. SituationTiere (Image 4 from previous batch) ================= */}
       {activeWindow === 'tiere' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Situation Tiers" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Situation Tiers" />
 
           <div className="p-4 flex flex-col gap-4">
             <fieldset className="border border-slate-300 rounded-sm p-3 pt-2">
@@ -1337,7 +1349,7 @@ function SituationsManagerContent() {
       {/* ================= 8. Caisses (Image 3 from previous batch) ================= */}
       {activeWindow === 'caisses' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Caisses" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Caisses" />
 
           <div className="p-4 flex flex-col gap-4">
             <div className="flex justify-center">
@@ -1435,7 +1447,7 @@ function SituationsManagerContent() {
       {/* ================= 9. Liste Livraisons (Image 5 from previous batch) ================= */}
       {activeWindow === 'livraisons' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Liste Livraisons" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Liste Livraisons" />
 
           <div className="p-4 flex flex-col gap-3">
             <div className="border border-[#7fa2c4] bg-white rounded-xs p-3">
@@ -1550,7 +1562,7 @@ function SituationsManagerContent() {
       {/* ================= 10. Etat de Stock (media_1791623581694_4c080746.png) ================= */}
       {activeWindow === 'etat_stock' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="Etat de Stock" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="Etat de Stock" />
 
           <div className="p-4 flex flex-col gap-3">
             <fieldset className="border border-[#7fa2c4] rounded-xs p-3 bg-[#e4ebf2]">
@@ -1665,7 +1677,7 @@ function SituationsManagerContent() {
       {/* ================= 11. SituationCommission (media_1791623775954_a1467b0a.png) ================= */}
       {activeWindow === 'commission' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="SituationCommission" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="SituationCommission" />
 
           <div className="p-4 flex flex-col gap-3">
             {/* Comptes Box */}
@@ -1770,7 +1782,7 @@ function SituationsManagerContent() {
       {/* ================= 12. CA Clients (media_1791623786463_07985285.png) ================= */}
       {activeWindow === 'ca_clients' && (
         <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-4xl mx-auto my-auto">
-          <WindowTitleBar title="CA Clients" />
+          <WindowTitleBar activeWindow={activeWindow} setActiveWindow={(id: string) => setActiveWindow(id as typeof activeWindow)} setShowResults={setShowResults} router={router} title="CA Clients" />
 
           <div className="p-3 flex flex-col gap-2">
             {/* Date Range Bar */}

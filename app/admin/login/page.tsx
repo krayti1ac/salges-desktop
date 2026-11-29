@@ -7,6 +7,7 @@ import { X, ShieldCheck, CheckCircle2, Headphones, Wifi } from 'lucide-react'
 import { getAgenciesForLogin } from '@/lib/actions/clients'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
+import { safeLocalStorageGetItem } from '@/lib/safe-storage'
 
 const DEVICE_ID = '316c89244619853dcdbd0bc52edf27df'
 
@@ -32,8 +33,15 @@ export default function DesktopLoginPage() {
     api: true,
     sync: true,
   })
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
+    const existingUser = safeLocalStorageGetItem('salges_active_user')
+    if (existingUser) {
+      router.push('/admin')
+      return
+    }
     getAgenciesForLogin().then((res) => {
       setAgencies(res)
       if (res.length > 0) {
@@ -41,6 +49,10 @@ export default function DesktopLoginPage() {
       }
     })
   }, [])
+
+  if (!mounted) {
+    return null
+  }
 
   const handleConnexion = async (e: React.FormEvent) => {
     e.preventDefault()

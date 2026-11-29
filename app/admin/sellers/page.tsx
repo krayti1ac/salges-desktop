@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
-import { formatAmount } from '@/lib/utils'
+import { formatAmount, formatPhone } from '@/lib/utils'
 import { DAY_NAMES_FR, DAY_NAMES_AR, type DayOfWeek } from '@/lib/visit-scheduler'
 import type { AdminSeller, AdminClotureResult } from '@/lib/types/admin'
 import { useLiveAgencies, useLiveSectors } from '@/lib/use-live-master-data'
@@ -330,7 +330,7 @@ export default function AdminSellersPage() {
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Phone className="h-3 w-3" />
-                      {seller.phone || '-'}
+                      {formatPhone(seller.phone)}
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <MapPin className="h-3 w-3" />

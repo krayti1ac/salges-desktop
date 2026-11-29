@@ -63,6 +63,8 @@ interface ProductOption {
   packagingQty: number
 }
 
+const MODULE_NOW = Date.now()
+
 function TransfersContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -245,7 +247,7 @@ function TransfersContent() {
   const handleAddProductToLines = (prod: ProductOption) => {
     const pkg = prod.packagingQty || 1
     const newLine: TransferLineState = {
-      id: `${Date.now()}_${Math.random()}`,
+      id: crypto.randomUUID(),
       productId: prod.id,
       productCode: prod.code,
       ref: prod.ref || prod.code,
@@ -286,11 +288,11 @@ function TransfersContent() {
   const handleAddProductToBru = (prod: ProductOption) => {
     const pkg = prod.packagingQty || 1
     const newBruRow = {
-      id: `bru_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: `bru_${crypto.randomUUID()}`,
       code: prod.ref || prod.code || 'PROD',
       ref: prod.ref || prod.code,
       name: prod.name,
-      dlc: new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
+      dlc: new Date(MODULE_NOW + 3 * 86400000).toISOString().split('T')[0],
       lot: `L2610-${prod.code.slice(0, 3)}`,
       motif: bruCause,
       colis: 1,

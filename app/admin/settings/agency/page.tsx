@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { salgesPrompt } from '@/lib/ui-dialogs'
 import type { AgencyDetails } from '@/lib/types/admin'
 import { getAgenciesForAdmin, getAgencyById, updateAgency } from '@/lib/actions/admin'
+import { formatPhone } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -163,7 +164,7 @@ export default function AdminAgencySettingsPage() {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="flex items-center gap-1 text-muted-foreground">
                     <Phone className="h-3 w-3" />
-                    {agency.phone || '-'}
+                    {formatPhone(agency.phone)}
                   </div>
                   <div className="flex items-center gap-1 text-muted-foreground">
                     <MapPin className="h-3 w-3" />

@@ -20,6 +20,7 @@ import {
   saveSuppliersListAsync,
 } from '@/lib/user-suppliers'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
+import { formatPhone } from '@/lib/utils'
 
 export default function FournisseursPage() {
   const router = useRouter()
@@ -485,7 +486,7 @@ export default function FournisseursPage() {
                       >
                         <td className="p-1.5 border-r border-slate-200 font-mono">{f.code || '-'}</td>
                         <td className="p-1.5 border-r border-slate-200 font-medium">{f.nom || f.name}</td>
-                        <td className="p-1.5 border-r border-slate-200">{f.phone || '-'}</td>
+                        <td className="p-1.5 border-r border-slate-200">{formatPhone(f.phone)}</td>
                         <td className="p-1.5 border-r border-slate-200">{f.address || '-'}</td>
                         <td className="p-1.5 border-r border-slate-200 font-mono">{f.ice || '-'}</td>
                         <td className={`p-1.5 border-r border-slate-200 text-right font-mono font-semibold ${
@@ -528,7 +529,7 @@ export default function FournisseursPage() {
                 </div>
                 <div>
                   <span className="text-slate-500 text-[11px] block">Téléphone :</span>
-                  <span className="font-mono text-slate-700">{selectedSupplier?.phone || 'Non renseigné'}</span>
+                  <span className="font-mono text-slate-700">{formatPhone(selectedSupplier?.phone) || 'Non renseigné'}</span>
                 </div>
               </div>
 

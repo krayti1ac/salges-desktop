@@ -51,10 +51,10 @@ export default function MarquesModal({
     try {
       const stored = localStorage.getItem('salges_marques')
       if (stored) {
-        const parsed = JSON.parse(stored)
+        const parsed = JSON.parse(stored) as MarqueItem[]
         if (Array.isArray(parsed) && parsed.length > 0) {
           setMarques(parsed)
-          if (!selectedId || !parsed.some((m: any) => m.id === selectedId)) {
+          if (!selectedId || !parsed.some((m) => m.id === selectedId)) {
             setSelectedId(parsed[0].id)
           }
           return
@@ -72,7 +72,7 @@ export default function MarquesModal({
   const handleAddMarque = () => {
     if (!newNom.trim()) return
     const newItem: MarqueItem = {
-      id: `mq-${Date.now()}`,
+      id: crypto.randomUUID(),
       nom: newNom.trim(),
       image: null,
     }
@@ -153,10 +153,10 @@ export default function MarquesModal({
   }
 
   const handleEnregistrer = () => {
-    let current = [...marques]
+    const current = [...marques]
     if (newNom.trim()) {
       const newItem: MarqueItem = {
-        id: `mq-${Date.now()}`,
+id: crypto.randomUUID(),
         nom: newNom.trim(),
         image: null,
       }

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn, formatPhone } from '@/lib/utils'
 import { getUserAuthorizedAgenciesList, saveUserAuthorizedAgencies } from '@/lib/user-agencies'
 import type { AdminUser, PdaPermission, AgencyDetails } from '@/lib/types/admin'
 import {
@@ -569,7 +569,7 @@ export default function AdminUsersPage() {
                       <TableCell>
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Phone className="h-3 w-3" />
-                          {user.phone || '-'}
+                          {formatPhone(user.phone)}
                         </div>
                       </TableCell>
                       <TableCell>

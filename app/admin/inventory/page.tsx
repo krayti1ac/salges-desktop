@@ -728,7 +728,17 @@ function InventoryManagerContent() {
   }
 
   // Barre supérieure unifiée de toutes les fenêtres du module Stock (Sans doublon Yocom / MS Access)
-  const ModeTabsBar = () => (
+  const ModeTabsBar = ({
+    activeMode,
+    onModeChange,
+    onRecalculate,
+    router,
+  }: {
+    activeMode: string
+    onModeChange: (id: string) => void
+    onRecalculate: () => void
+    router: ReturnType<typeof useRouter>
+  }) => (
     <div className="flex flex-wrap items-center justify-between gap-1.5">
       <div className="flex items-center gap-1 bg-[#d4d0c8] p-0.5 border border-[#808080] flex-wrap">
         {[
@@ -756,7 +766,7 @@ function InventoryManagerContent() {
           <button
             key={m.id}
             type="button"
-            onClick={() => setActiveMode(m.id)}
+            onClick={() => onModeChange(m.id)}
             className={`px-2.5 py-1 text-[11px] transition-colors cursor-pointer border ${
               activeMode === m.id
                 ? 'bg-[#0000ff] text-[#ffff99] font-bold border-[#000080]'
@@ -771,9 +781,7 @@ function InventoryManagerContent() {
       <div className="flex items-center gap-1 bg-[#d4d0c8] p-0.5 border border-[#808080] flex-wrap">
         <button
           type="button"
-          onClick={() => {
-            handleStartRecalcule()
-          }}
+          onClick={onRecalculate}
           className="px-2.5 py-0.5 text-[10px] bg-[#ffff99] hover:bg-white text-[#000080] border border-[#808080] font-bold cursor-pointer"
           title="Recalculer automatiquement le Stock Théorique et le Coût PMP"
         >
@@ -804,7 +812,7 @@ function InventoryManagerContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans">
         <div className="bg-white border border-slate-300 px-3 py-1.5 mb-2 rounded-xs">
-          <ModeTabsBar />
+          <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
         <H15FrigoModal isOpen={true} onClose={() => setActiveMode('reference')} />
       </div>
@@ -815,7 +823,7 @@ function InventoryManagerContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans">
         <div className="bg-white border border-slate-300 px-3 py-1.5 mb-2 rounded-xs">
-          <ModeTabsBar />
+          <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
         <F45SituationMatiereModal
           isOpen={true}
@@ -830,7 +838,7 @@ function InventoryManagerContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans">
         <div className="bg-white border border-slate-300 px-3 py-1.5 mb-2 rounded-xs">
-          <ModeTabsBar />
+          <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
         <F47RedressementModal isOpen={true} onClose={() => setActiveMode('reference')} />
       </div>
@@ -841,7 +849,7 @@ function InventoryManagerContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans">
         <div className="bg-white border border-slate-300 px-3 py-1.5 mb-2 rounded-xs">
-          <ModeTabsBar />
+          <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
         <F46AbimesModal isOpen={true} onClose={() => setActiveMode('reference')} />
       </div>
@@ -856,7 +864,7 @@ function InventoryManagerContent() {
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans overflow-auto">
         <div className="bg-white border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
           <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex items-center justify-between">
-            <ModeTabsBar />
+            <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
           </div>
 
           <div className="p-5 space-y-6 overflow-y-auto bg-slate-50 flex-1">
@@ -1035,7 +1043,7 @@ function InventoryManagerContent() {
     return (
       <div className="flex flex-col h-full bg-[#cddbe8] p-3 text-slate-800 text-xs font-sans select-none overflow-auto">
         <div className="mb-2 flex items-center justify-between bg-white p-1.5 border border-slate-300 rounded-xs">
-          <ModeTabsBar />
+          <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
 
         <div className="w-full max-w-[660px] mx-auto my-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden">
@@ -1091,7 +1099,7 @@ function InventoryManagerContent() {
     return (
       <div className="flex flex-col h-full bg-[#cddbe8] p-3 text-slate-800 text-xs font-sans select-none overflow-auto">
         <div className="mb-2 flex items-center justify-between bg-white p-1.5 border border-slate-300 rounded-xs">
-          <ModeTabsBar />
+          <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
 
         <div className="w-full max-w-[820px] mx-auto my-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden flex flex-col">
@@ -1289,7 +1297,7 @@ function InventoryManagerContent() {
                 ? 'Valorisation du Stock (PA PMP, PV & Marges)'
                 : 'Centre de Stock Unifié (Frigo × Récupérés Soir × Situation Matière)'}
             </span>
-            <ModeTabsBar />
+            <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
           </div>
           <div className="flex items-center gap-1">
             <button

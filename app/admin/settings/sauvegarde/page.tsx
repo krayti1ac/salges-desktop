@@ -172,7 +172,7 @@ export default function ParametresSauvegardePage() {
                 <div className="flex items-center gap-3 text-slate-500 text-[11px]">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3 text-slate-400" />
-                    {new Date((b as any).date || (b as any).createdAt || (b as any).timestamp || Date.now()).toLocaleString()}
+                    {new Date((b as any).date || (b as any).createdAt || (b as any).timestamp || 0).toLocaleString()}
                   </span>
                   <span>•</span>
                   <span>Taille : <strong className="text-slate-700 dark:text-slate-300">{b.totalSizeFormatted}</strong></span>

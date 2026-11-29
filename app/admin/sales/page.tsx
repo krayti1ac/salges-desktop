@@ -141,6 +141,7 @@ function SalesContent() {
   const [userAgencies, setUserAgencies] = useState<string[]>(ALL_SALGES_AGENCIES)
   const [clientsList, setClientsList] = useState<ClientRecord[]>([])
   const [sectorsList, setSectorsList] = useState<SectorRecord[]>([])
+  const [consultList, setConsultList] = useState<ConsultBL[]>(SEED_CONSULT_BLS)
 
   useEffect(() => {
     const syncAgencies = () => setUserAgencies(getCurrentUserAgencies())
@@ -512,7 +513,6 @@ function SalesContent() {
   const [consultCmdNo, setConsultCmdNo] = useState('')
   const [consultNbrCopie, setConsultNbrCopie] = useState(1)
   const [consultFilterStatus, setConsultFilterStatus] = useState<string | null>(null)
-  const [consultList, setConsultList] = useState<ConsultBL[]>(SEED_CONSULT_BLS)
   const [consultBottomTab, setConsultBottomTab] = useState<'Generale' | 'Details'>('Generale')
   const [consultDetailModalOpen, setConsultDetailModalOpen] = useState(false)
   const [consultOptionsModalOpen, setConsultOptionsModalOpen] = useState(false)

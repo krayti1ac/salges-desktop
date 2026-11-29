@@ -1335,7 +1335,11 @@ function SubMenuItemRow({
     <Link
       href={item.href || '#'}
       prefetch={false}
-      onClick={() => {
+      onClick={(e) => {
+        e.preventDefault()
+        if (item.href && item.href !== '#' && !item.href.startsWith('http')) {
+          router.push(item.href)
+        }
         if (onNavigate) onNavigate()
       }}
       onMouseEnter={() => {

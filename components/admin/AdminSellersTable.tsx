@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAmount } from '@/lib/utils'
+import { formatAmount, formatPhone } from '@/lib/utils'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import type { SellerOverview } from '@/lib/types/admin'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -73,7 +73,7 @@ export default function AdminSellersTable({ sellers }: AdminSellersTableProps) {
                         <div>
                           <div className="font-medium">{seller.full_name}</div>
                           {seller.phone && (
-                            <div className="text-xs text-muted-foreground">{seller.phone}</div>
+                            <div className="text-xs text-muted-foreground">{formatPhone(seller.phone)}</div>
                           )}
                         </div>
                       </TableCell>

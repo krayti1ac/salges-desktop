@@ -140,6 +140,8 @@ const SEED_PARC: MdfParcItem[] = [
   },
 ]
 
+const MODULE_NOW = Date.now()
+
 export default function GestionMdfPage() {
   const [activeTab, setActiveTab] = useState<'reparations' | 'parc' | 'faible_rentabilite' | 'mdf_vendeur' | 'frequa'>('reparations')
 
@@ -215,7 +217,7 @@ export default function GestionMdfPage() {
         latitude: parsedCoords?.lat,
         longitude: parsedCoords?.lng,
         gpsAlternatif: a.Localisation || a.localisation || undefined,
-        periodeJours: Math.max(1, Math.floor((Date.now() - new Date(dateAction).getTime()) / (1000 * 3600 * 24))),
+        periodeJours: Math.max(1, Math.floor((MODULE_NOW - new Date(dateAction).getTime()) / (1000 * 3600 * 24))),
       }
     })
   }, [clientsMap])

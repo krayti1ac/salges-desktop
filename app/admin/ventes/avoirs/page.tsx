@@ -78,6 +78,8 @@ interface AgencyOption {
   name: string
 }
 
+const MODULE_NOW = Date.now()
+
 function AvoirsContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -266,7 +268,7 @@ function AvoirsContent() {
   const handleAddProductToLines = (prod: ProductOption) => {
     const pkg = prod.packagingQty || 1
     const newLine: AvoirLine = {
-      id: `${Date.now()}_${Math.random()}`,
+      id: crypto.randomUUID(),
       productId: prod.id,
       codeBarre: prod.code,
       reference: prod.ref || prod.code,

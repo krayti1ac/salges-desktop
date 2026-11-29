@@ -1796,7 +1796,7 @@ export default function AdminClientsPage() {
   }, [clients, shopStatusFilter, mdfFilter, selectedAgence, searchQuery, searchSecteur, searchVendeur, clientColumnFilters, clientSortState])
 
   // Check if search query or code filter matches clients in other agencies
-  const matchingOtherAgenciesCount = useMemo(() => {
+  const matchingOtherAgenciesCount = (() => {
     if (!selectedAgence || selectedAgence === '(Toutes les agences)') return 0
     if (!searchQuery.trim() && !clientColumnFilters.code) return 0
 
@@ -1818,7 +1818,7 @@ export default function AdminClientsPage() {
       }
       return false
     }).length
-  }, [clients, selectedAgence, searchQuery, clientColumnFilters.code])
+  })()
 
   // Auto-sync selected client when agence or search filter changes
   useEffect(() => {

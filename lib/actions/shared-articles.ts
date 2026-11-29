@@ -25,7 +25,19 @@ export interface SharedArticleRecord {
 const SHARED_FILE_PATH = getSharedFilePath('shared-article-images.json')
 
 async function readSharedStore(): Promise<Record<string, SharedArticleRecord>> {
-  return await readJsonSafely<Record<string, SharedArticleRecord>>(SHARED_FILE_PATH, {})
+  const store = await readJsonSafely<Record<string, SharedArticleRecord>>(SHARED_FILE_PATH, {})
+  if (Object.keys(store || {}).length > 0) return store
+  // Fallback: public file (Vercel deployment where shared dir is /tmp)
+  try {
+    const publicPath = path.join(process.cwd(), 'public', 'shared-article-images.json')
+    const raw = await fs.readFile(publicPath, 'utf8')
+    if (raw && raw.trim()) {
+      const clean = raw.replace(/^\uFEFF/, '').trim()
+      const parsed = JSON.parse(clean) as Record<string, SharedArticleRecord>
+      if (Object.keys(parsed).length > 0) return parsed
+    }
+  } catch {}
+  return store
 }
 
 async function writeSharedStore(store: Record<string, SharedArticleRecord>): Promise<void> {

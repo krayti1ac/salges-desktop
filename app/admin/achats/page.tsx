@@ -408,7 +408,7 @@ function AchatsAccessContent() {
     return trimmed
   }
 
-  const activeEmballageColumns = useMemo(() => {
+  const activeEmballageColumns = (() => {
     const slotMap: Record<number, keyof EmballageTracking> = {
       1: 'casier24',
       2: 'd40Haut',
@@ -446,7 +446,7 @@ function AchatsAccessContent() {
         prix: docPrixEmballage[slotPriceKey] ?? (col as any).prix ?? 0,
       }
     })
-  }, [dynamicEmballages, docPrixEmballage])
+  })()
 
   const [circuitUsine, setCircuitUsine] = useState<string>('RM10020')
 

@@ -65,6 +65,15 @@ export function formatDate(value: string | Date | undefined | null): string {
   return str
 }
 
+export function formatPhone(phone: string | null | undefined): string {
+  if (!phone) return "-"
+  const digits = phone.replace(/\D/g, "")
+  if (digits.length === 9 && digits.startsWith("0")) {
+    return `${digits.slice(0, 4)} ${digits.slice(4, 6)} ${digits.slice(6, 8)} ${digits.slice(8, 10)}`
+  }
+  return phone
+}
+
 export const formatDateFr = formatDate
 export const formatDateJJMMYYYY = formatDate
 

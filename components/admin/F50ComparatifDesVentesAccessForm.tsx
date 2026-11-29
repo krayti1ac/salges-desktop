@@ -670,19 +670,16 @@ export function F50ComparatifDesVentesAccessForm({
     return { totVV1, totVV2, totV1, totV2, totEc, totEvo }
   }, [computedR52Reel])
 
-  const filteredR52Reel = useMemo(() => {
-    let list = [...computedR52Reel]
-    if (searchTerm) {
-      const q = searchTerm.toLowerCase()
-      list = list.filter(
-        (r) =>
-          r.codeTournee.toLowerCase().includes(q) ||
-          r.codeSecteur.toLowerCase().includes(q) ||
-          r.groupe.toLowerCase().includes(q)
-      )
-    }
-    return list
-  }, [computedR52Reel, searchTerm])
+  const filteredR52Reel = (() => {
+    const q = searchTerm.toLowerCase()
+    return computedR52Reel.filter(
+      (r) =>
+        !searchTerm ||
+        r.codeTournee.toLowerCase().includes(q) ||
+        r.codeSecteur.toLowerCase().includes(q) ||
+        r.groupe.toLowerCase().includes(q)
+    )
+  })()
 
   const handleExportExcelObjectif = () => {
     const rows = computedObjectifs.map((r) => ({

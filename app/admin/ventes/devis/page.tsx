@@ -220,7 +220,15 @@ function DevisContent() {
   }
 
   // Windows Title Bar Subcomponent
-  const WindowTitleBar = ({ title }: { title: string }) => {
+  const WindowTitleBar = ({
+    title,
+    modeParam,
+    router,
+  }: {
+    title: string
+    modeParam: string
+    router: ReturnType<typeof useRouter>
+  }) => {
     const modes = [
       { id: 'standard', label: '📝 Saisie Devis', href: '/admin/ventes/devis', active: !modeParam || modeParam === 'standard' || modeParam === 'designation' || modeParam === 'reference' || modeParam === 'barcode' },
       { id: 'libre', label: '✨ Devis Libre', href: '/admin/ventes/devis?mode=libre', active: modeParam === 'libre' || modeParam === 'devis_libre' },
@@ -264,7 +272,7 @@ function DevisContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
         <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-          <WindowTitleBar title="Consultations Devis Libre Client" />
+          <WindowTitleBar modeParam={modeParam} router={router} title="Consultations Devis Libre Client" />
 
           <div className="p-3 flex flex-col flex-1 gap-2 overflow-auto">
             {/* Filter Row 1 */}
@@ -415,7 +423,7 @@ function DevisContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
         <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-          <WindowTitleBar title="Consultations Devis Client" />
+          <WindowTitleBar modeParam={modeParam} router={router} title="Consultations Devis Client" />
 
           <div className="p-3 flex flex-col flex-1 gap-2 overflow-auto">
             {/* Top Filter Rows */}
@@ -567,7 +575,7 @@ function DevisContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
         <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-          <WindowTitleBar title="M Devis Client" />
+          <WindowTitleBar modeParam={modeParam} router={router} title="M Devis Client" />
 
           <div className="p-3 flex flex-col flex-1 gap-2">
             {/* Recherche Groupbox */}
@@ -776,7 +784,7 @@ function DevisContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
         <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-          <WindowTitleBar title="M Devis Client" />
+          <WindowTitleBar modeParam={modeParam} router={router} title="M Devis Client" />
 
           <div className="p-3 flex flex-col flex-1 gap-2">
             {/* Recherche Groupbox */}
@@ -972,7 +980,7 @@ function DevisContent() {
   return (
     <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
       <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-        <WindowTitleBar title="Devis Clients" />
+        <WindowTitleBar modeParam={modeParam} router={router} title="Devis Clients" />
 
         {/* GroupBox Details */}
         <div className="p-3 pb-1 flex flex-col gap-2">

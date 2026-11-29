@@ -112,7 +112,7 @@ export function F16RendusAccessForm({
   }, [currentBon?.lignes, filterOnlyActive])
 
   // Totaux calculés pour la décharge Comptoir 2030
-  const comptoirTotals = useMemo(() => {
+  const comptoirTotals = (() => {
     const lines = currentBon?.lignes || []
     const totalRecupVal = lines.reduce((acc, l) => {
       const qte = (l.qteCaisse ? l.qteCaisse * (l.uniteEmballage || 1) : 0) + (l.qteUnite || 0) || (l.rRecup || 0)
@@ -152,7 +152,7 @@ export function F16RendusAccessForm({
       tauxChangePct,
       pchangeAutorise: currentBon?.pchangeAutorise ?? 2.0,
     }
-  }, [currentBon, synthese.totalChargement])
+  })()
 
   // Mise à jour d'un champ d'une ligne (Mode standard F16)
   const handleUpdateLine = (lineId: string, field: 'rRecup' | 'rComer' | 'prixUnitaireR', rawVal: string) => {

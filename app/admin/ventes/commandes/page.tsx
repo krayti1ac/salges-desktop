@@ -429,7 +429,17 @@ function CommandesContent() {
   }
 
   // Windows Title Bar Subcomponent
-  const WindowTitleBar = ({ title }: { title: string }) => {
+  const WindowTitleBar = ({
+    title,
+    isVendeurChannel,
+    modeParam,
+    router,
+  }: {
+    title: string
+    isVendeurChannel: boolean
+    modeParam: string
+    router: ReturnType<typeof useRouter>
+  }) => {
     const ch = isVendeurChannel ? '&channel=vendeur' : ''
     const baseHref = isVendeurChannel ? '/admin/ventes/commandes?channel=vendeur' : '/admin/ventes/commandes'
     const modes = [
@@ -474,7 +484,7 @@ function CommandesContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none overflow-hidden">
         <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-          <WindowTitleBar title="Consultations CMD Client" />
+          <WindowTitleBar isVendeurChannel={isVendeurChannel} modeParam={modeParam} router={router} title="Consultations CMD Client" />
 
           <div className="p-2 flex flex-col flex-1 gap-1.5 overflow-auto">
             {/* Upper Section: Filters Left, Red Refresh, Checklists Middle, Outils Right */}
@@ -943,7 +953,7 @@ function CommandesContent() {
     return (
       <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
         <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-          <WindowTitleBar title="M CMD Client" />
+          <WindowTitleBar isVendeurChannel={isVendeurChannel} modeParam={modeParam} router={router} title="M CMD Client" />
 
           <div className="p-3 flex flex-col flex-1 gap-2">
             {/* Recherche Groupbox */}
@@ -1235,7 +1245,7 @@ function CommandesContent() {
   return (
     <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none">
       <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
-        <WindowTitleBar title={isVendeurChannel ? 'Commandes Vendeurs (Préventes)' : 'CMD Clients'} />
+        <WindowTitleBar isVendeurChannel={isVendeurChannel} modeParam={modeParam} router={router} title={isVendeurChannel ? 'Commandes Vendeurs (Préventes)' : 'CMD Clients'} />
 
         {/* GroupBox Details */}
         <div className="p-3 pb-1 flex flex-col gap-2">
