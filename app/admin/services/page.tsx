@@ -230,6 +230,15 @@ export default function ServicesPage() {
           >
             <span>supprimer</span>
           </button>
+          <button
+            type="button"
+            onClick={() => toast.success('Exportation Excel des services...')}
+            className="h-8 px-3 bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 font-bold rounded-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:translate-y-px transition"
+            title="Exporter Excel"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            <span>Excel</span>
+          </button>
           </div>
         </div>
 
@@ -393,13 +402,6 @@ export default function ServicesPage() {
                     className="flex-1 h-6 px-1.5 border border-[#8faec7] bg-white rounded-xs"
                   />
                 </div>
-                <button
-                  onClick={() => toast.success('Exportation Excel des services...')}
-                  className="hover:opacity-80 p-0.5"
-                  title="Exporter Excel"
-                >
-                  <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-                </button>
               </div>
 
               <div className="col-span-12 flex items-center gap-3">

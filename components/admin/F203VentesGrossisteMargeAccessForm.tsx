@@ -458,17 +458,6 @@ export function F203VentesGrossisteMargeAccessForm({
                   Majoration
                 </button>
               </div>
-
-              <div className="flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-slate-300">
-                <Search className="w-3 h-3 text-slate-500" />
-                <input
-                  type="text"
-                  placeholder="Rechercher article..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-36 text-xs focus:outline-none"
-                />
-              </div>
             </div>
 
             <div className="flex items-center gap-2">
@@ -499,6 +488,35 @@ export function F203VentesGrossisteMargeAccessForm({
                 Fermer
               </button>
             </div>
+          </div>
+
+          {/* Barre de recherche rapide indépendante */}
+          <div className="bg-[#f4f3ee] border-b border-[#808080] px-3 py-1.5 flex items-center justify-between gap-2 text-xs shrink-0 select-none print:hidden">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-700 text-[11px]">Recherche :</span>
+              <div className="flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-slate-300">
+                <Search className="w-3 h-3 text-slate-500" />
+                <input
+                  type="text"
+                  placeholder="Rechercher article..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-52 text-xs focus:outline-none"
+                />
+              </div>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="text-xs text-slate-600 hover:text-black font-semibold cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
+            </div>
+            <span className="text-[11px] font-mono text-slate-600">
+              {filteredData.length} article(s)
+            </span>
           </div>
 
           {/* Corps de l'état officiel MS Access (Feuille A4 Portrait) */}

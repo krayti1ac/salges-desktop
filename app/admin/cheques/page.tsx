@@ -568,8 +568,9 @@ function ChequesPortfolioContent() {
               </div>
             </div>
 
-            {/* Row 3: DateOP >>>>> Search Input, Effacer */}
-            <div className="flex items-center gap-3">
+            {/* Row 3: Barre de recherche rapide indépendante (Champ >>>>> Input Effacer) */}
+            <div className="bg-white/75 border border-[#7fa2c4] rounded-xs px-2.5 py-1.5 flex items-center gap-3">
+              <span className="text-[11px] font-bold text-slate-700">Recherche rapide :</span>
               <select
                 value={searchField}
                 onChange={e => setSearchField(e.target.value)}
@@ -588,13 +589,13 @@ function ChequesPortfolioContent() {
                   value={searchValue}
                   onChange={e => setSearchValue(e.target.value)}
                   placeholder="Valeur..."
-                  className="h-6 w-40 pl-6 pr-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                  className="h-6 w-48 pl-6 pr-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => setSearchValue('')}
-                className="h-6 px-3 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs text-xs text-slate-700 font-medium shadow-xs"
+                className="h-6 px-3 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs text-xs text-slate-700 font-medium shadow-xs cursor-pointer"
               >
                 Effacer
               </button>
@@ -1211,8 +1212,9 @@ function ChequesPortfolioContent() {
               </button>
             </div>
 
-            {/* Filter row: Type [ v ] >>>>> [🔍] [ ] [ Effacer ] */}
-            <div className="flex items-center gap-3">
+            {/* Barre de recherche rapide indépendante: Type [ v ] >>>>> [🔍] [ ] [ Effacer ] */}
+            <div className="bg-white/75 border border-[#7fa2c4] rounded-xs px-2.5 py-1.5 flex items-center gap-3">
+              <span className="text-[11px] font-bold text-slate-700">Recherche rapide :</span>
               <select
                 value={trfTypeFilter}
                 onChange={e => setTrfTypeFilter(e.target.value)}
@@ -1229,14 +1231,14 @@ function ChequesPortfolioContent() {
                   type="text"
                   value={trfSearch}
                   onChange={e => setTrfSearch(e.target.value)}
-                  placeholder=""
-                  className="h-6 w-36 pl-6 pr-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                  placeholder="Rechercher N°, source..."
+                  className="h-6 w-44 pl-6 pr-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => setTrfSearch('')}
-                className="h-6 px-3 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs text-xs text-slate-700 font-medium shadow-xs"
+                className="h-6 px-3 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs text-xs text-slate-700 font-medium shadow-xs cursor-pointer"
               >
                 Effacer
               </button>

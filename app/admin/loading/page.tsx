@@ -9,6 +9,7 @@ import {
   ArrowDown,
   Filter,
   Plus,
+  Search,
   Trash2,
   Check,
   RotateCcw,
@@ -1321,26 +1322,6 @@ function CommandesTourneesLoadingContent() {
               )}
             </div>
           </div>
-          {/* Sélecteur rapide entre les bons de chargement ORDER BY NCommande DESC */}
-          <div className="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded border border-slate-700">
-            <span className="text-[11px] text-amber-300 font-bold">
-              N° Bon de Chargement :
-            </span>
-            <select
-              value={currentBonIndex}
-              onChange={(e) => {
-                setCurrentBonIndex(Number(e.target.value))
-                setSelectedRowIndex(0)
-              }}
-              className="bg-yellow-100 text-slate-950 font-bold text-xs px-2 py-0.5 rounded border border-amber-400 cursor-pointer"
-            >
-              {bonsList.map((b, i) => (
-                <option key={b.nCommande} value={i}>
-                  N° {b.nCommande} — {b.tourneeLabel} ({b.vendeurLabel}) [{b.dateCommande}]
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -1379,6 +1360,35 @@ function CommandesTourneesLoadingContent() {
             <span>Imprimer Bon A4</span>
           </button>
         </div>
+      </div>
+
+      {/* ======================================================================================== */}
+      {/* 0.5 BARRE DE RECHERCHE RAPIDE INDÉPENDANTE (N° BON DE CHARGEMENT)                       */}
+      {/* ======================================================================================== */}
+      <div className="bg-slate-800 border-b border-slate-700 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 print:hidden">
+        <div className="flex items-center gap-2">
+          <Search className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+          <span className="text-[11px] text-amber-300 font-bold">
+            Recherche Bon — N° Bon de Chargement :
+          </span>
+          <select
+            value={currentBonIndex}
+            onChange={(e) => {
+              setCurrentBonIndex(Number(e.target.value))
+              setSelectedRowIndex(0)
+            }}
+            className="bg-yellow-100 text-slate-950 font-bold text-xs px-2 py-0.5 rounded border border-amber-400 cursor-pointer min-w-[320px]"
+          >
+            {bonsList.map((b, i) => (
+              <option key={b.nCommande} value={i}>
+                N° {b.nCommande} — {b.tourneeLabel} ({b.vendeurLabel}) [{b.dateCommande}]
+              </option>
+            ))}
+          </select>
+        </div>
+        <span className="text-[11px] text-slate-300 font-mono">
+          {bonsList.length} bon(s) disponible(s)
+        </span>
       </div>
 
       {/* ======================================================================================== */}

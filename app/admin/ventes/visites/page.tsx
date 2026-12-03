@@ -551,18 +551,6 @@ function VisitesContent() {
                   className="h-7 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 />
               </div>
-
-              {/* Search Client */}
-              <div className="flex items-center gap-1.5 border border-[#7fa2c4] bg-white rounded-xs px-2 h-7 min-w-[180px]">
-                <Search className="w-3.5 h-3.5 text-slate-500" />
-                <input
-                  type="text"
-                  value={searchClientQuery}
-                  onChange={(e) => setSearchClientQuery(e.target.value)}
-                  placeholder="Filtrer client, secteur..."
-                  className="w-full text-xs outline-none bg-transparent"
-                />
-              </div>
             </div>
 
             {/* Quick Refresh & Excel Action Buttons */}
@@ -594,6 +582,35 @@ function VisitesContent() {
                 <span>Excel</span>
               </button>
             </div>
+          </div>
+
+          {/* Barre de recherche client rapide indépendante */}
+          <div className="bg-white/85 border border-[#7fa2c4] rounded-xs px-2.5 py-1.5 flex items-center justify-between gap-2 shadow-2xs">
+            <div className="flex items-center gap-2 flex-1 max-w-md">
+              <span className="text-[11px] font-bold text-slate-700 whitespace-nowrap">Recherche Client :</span>
+              <div className="flex items-center gap-1.5 border border-[#7fa2c4] bg-white rounded-xs px-2 h-7 flex-1">
+                <Search className="w-3.5 h-3.5 text-slate-500" />
+                <input
+                  type="text"
+                  value={searchClientQuery}
+                  onChange={(e) => setSearchClientQuery(e.target.value)}
+                  placeholder="Filtrer client, secteur..."
+                  className="w-full text-xs outline-none bg-transparent"
+                />
+              </div>
+              {searchClientQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchClientQuery('')}
+                  className="h-7 px-2 border border-slate-300 bg-white hover:bg-slate-100 rounded-xs text-xs text-slate-700 cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
+            </div>
+            <span className="text-[11px] font-mono text-slate-600">
+              {filteredJournalVisites.length} visite(s) / {programmeJourList.length} client(s) du jour
+            </span>
           </div>
 
           {/* Top KPI Metric Cards Row (Green / Orange / Red / Blue) */}

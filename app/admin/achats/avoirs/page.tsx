@@ -598,9 +598,10 @@ function AvoirsContent() {
         </div>
       </div>
 
-      {/* 2. شريط البحث السريع عن وصولات الإرجاع القائمة (Recherche Avoir) */}
-      <div className="bg-[#eef2f6] text-slate-800 px-4 py-1.5 border-b border-slate-300 flex flex-wrap items-center gap-6 shadow-sm select-none">
-        <div className="flex items-center gap-2 flex-1 min-w-[280px] max-w-[500px]">
+      {/* 2. شريط البحث السريع المستقل عن وصولات الإرجاع القائمة (Recherche Avoir) */}
+      <div className="bg-[#eef2f6] text-slate-800 px-4 py-1.5 border-b border-slate-300 flex flex-wrap items-center justify-between gap-4 shadow-sm select-none">
+        <div className="flex items-center gap-2 flex-1 min-w-[280px] max-w-[540px]">
+          <Search className="w-3.5 h-3.5 text-slate-600 shrink-0" />
           <label className="font-bold text-slate-800 text-xs whitespace-nowrap">
             rech avoir :
           </label>
@@ -626,23 +627,9 @@ function AvoirsContent() {
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-white font-bold text-xs drop-shadow">Fournisseur :</span>
-          <select
-            value={resolveDisplaySupplier(fournisseur)}
-            onChange={(e) => setFournisseur(e.target.value)}
-            className="bg-white border border-gray-700 px-2 py-0.5 text-xs font-semibold h-[24px] outline-none"
-          >
-            {(() => {
-              const displaySup = resolveDisplaySupplier(fournisseur)
-              const exists = purchaseSuppliers.some((s) => s.nom === displaySup || s.name === displaySup)
-              return displaySup && !exists ? <option value={displaySup}>⚠️ {displaySup}</option> : null
-            })()}
-            {purchaseSuppliers.map((s) => (
-              <option key={s.id} value={s.nom || s.name}>{s.nom || s.name}</option>
-            ))}
-          </select>
-        </div>
+        <span className="text-[11px] font-semibold text-slate-600 font-mono">
+          {records.length} avoir(s) enregistré(s)
+        </span>
       </div>
 
       {/* 3. محتوى الشاشة: جدول الاستشارة الشامل أو نموذج الـ Access الكلاسيكي */}

@@ -823,11 +823,10 @@ const CHARGES_LIST = [
               <span className="text-xs font-bold text-sky-900">Annulation</span>
             </div>
 
-            {/* Filter Section */}
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <div className="flex flex-col gap-2 flex-1">
-                {/* Row 1: Banques, Afficher tous, Chèques endossés */}
-                <div className="flex items-center gap-6">
+            {/* Filter & Action Section */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-6 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-slate-800 font-medium">Banques :</span>
                     <select
@@ -863,41 +862,42 @@ const CHARGES_LIST = [
                   </label>
                 </div>
 
-                {/* Row 2: Search input, >>>>>, 🔍, Effacer */}
-                <div className="flex items-center gap-2">
-                  <select className="h-6 w-72 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs">
-                    <option value="">(Tous types)</option>
-                    <option value="CHEQUE">CHEQUE</option>
-                    <option value="EFFET">EFFET</option>
-                  </select>
-                  <span className="text-slate-600 font-bold">&gt;&gt;&gt;&gt;&gt;</span>
-                  <button type="button" className="w-6 h-6 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs flex items-center justify-center">
-                    <Search className="w-3.5 h-3.5 text-slate-700" />
-                  </button>
-                  <input
-                    type="text"
-                    value={impayeSearchText}
-                    onChange={e => setImpayeSearchText(e.target.value)}
-                    className="h-6 w-36 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setImpayeSearchText('')}
-                    className="h-6 px-4 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs text-[11px]"
-                  >
-                    Effacer
-                  </button>
-                </div>
+                {/* Right: Enregistrer button */}
+                <button
+                  type="button"
+                  onClick={() => toast.success('Statut impayé enregistré avec succès')}
+                  className="h-9 px-10 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer"
+                >
+                  Enregistrer
+                </button>
               </div>
 
-              {/* Right: Enregistrer button */}
-              <button
-                type="button"
-                onClick={() => toast.success('Statut impayé enregistré avec succès')}
-                className="h-10 px-14 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer"
-              >
-                Enregistrer
-              </button>
+              {/* Barre de recherche rapide indépendante */}
+              <div className="bg-white/75 border border-[#7fa2c4] rounded-xs px-2.5 py-1.5 flex items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-700">Recherche rapide :</span>
+                <select className="h-6 w-56 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs">
+                  <option value="">(Tous types)</option>
+                  <option value="CHEQUE">CHEQUE</option>
+                  <option value="EFFET">EFFET</option>
+                </select>
+                <span className="text-slate-600 font-bold">&gt;&gt;&gt;&gt;&gt;</span>
+                <button type="button" className="w-6 h-6 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs flex items-center justify-center">
+                  <Search className="w-3.5 h-3.5 text-slate-700" />
+                </button>
+                <input
+                  type="text"
+                  value={impayeSearchText}
+                  onChange={e => setImpayeSearchText(e.target.value)}
+                  className="h-6 w-48 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setImpayeSearchText('')}
+                  className="h-6 px-4 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs text-[11px]"
+                >
+                  Effacer
+                </button>
+              </div>
             </div>
 
             {/* Tabs: Clients vs Fournisseurs */}
@@ -1000,41 +1000,56 @@ const CHARGES_LIST = [
         <WindowTitleBar title="RemisCHEQUEetEFFET" />
 
         <div className="p-3 flex flex-col flex-1 gap-2 overflow-auto">
-          {/* Header Controls: Banques, Date, Search Bar, Comptabiliser */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-2 flex-1">
-              {/* Banques */}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-800 font-medium w-20">Banques :</span>
-                <select
-                  value={remisBanque}
-                  onChange={e => setRemisBanque(e.target.value)}
-                  className="h-6 w-80 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+          {/* Header Controls: Banques, Date, Comptabiliser & Search Bar */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-6 flex-1">
+                  {/* Banques */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-slate-800 font-medium w-20">Banques :</span>
+                    <select
+                      value={remisBanque}
+                      onChange={e => setRemisBanque(e.target.value)}
+                      className="h-6 w-80 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                    >
+                      <option value="S">Toutes les banques</option>
+                      {banquesOptions.map(b => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Date */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-slate-800 font-medium">Date :</span>
+                    <input
+                      type="date"
+                      value={remisDate}
+                      onChange={e => setRemisDate(e.target.value)}
+                      className="h-6 w-44 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Comptabiliser button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    toast.success(`Remise en banque comptabilisée avec succès (${formatAmount(totalRemis)} DH)`)
+                  }}
+                  className="h-9 px-10 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer mr-2"
                 >
-                  <option value="S">Toutes les banques</option>
-                  {banquesOptions.map(b => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
+                  Comptabiliser
+                </button>
               </div>
 
-              {/* Date */}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-800 font-medium w-20">Date :</span>
-                <input
-                  type="date"
-                  value={remisDate}
-                  onChange={e => setRemisDate(e.target.value)}
-                  className="h-6 w-44 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
-                />
-              </div>
-
-              {/* Search line: Type, >>>>>, 🔍, input, Effacer */}
-              <div className="flex items-center gap-2 pt-1">
+              {/* Barre de recherche rapide indépendante */}
+              <div className="bg-white/75 border border-[#7fa2c4] rounded-xs px-2.5 py-1.5 flex items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-700">Recherche rapide :</span>
                 <select
                   value={remisTypeFilter}
                   onChange={e => setRemisTypeFilter(e.target.value)}
-                  className="h-6 w-64 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                  className="h-6 w-56 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 >
                   <option value="Type">Type</option>
                   <option value="CHEQUE">CHEQUE</option>
@@ -1048,7 +1063,7 @@ const CHARGES_LIST = [
                   type="text"
                   value={remisSearchText}
                   onChange={e => setRemisSearchText(e.target.value)}
-                  className="h-6 w-36 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                  className="h-6 w-48 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 />
                 <button
                   type="button"
@@ -1059,18 +1074,6 @@ const CHARGES_LIST = [
                 </button>
               </div>
             </div>
-
-            {/* Comptabiliser button */}
-            <button
-              type="button"
-              onClick={() => {
-                toast.success(`Remise en banque comptabilisée avec succès (${formatAmount(totalRemis)} DH)`)
-              }}
-              className="h-10 px-14 bg-white hover:bg-slate-50 border border-[#7fa2c4] rounded-xs text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer mr-2"
-            >
-              Comptabiliser
-            </button>
-          </div>
 
           {/* Table DataGridView: Type | Source | Echeance | Nemuro | Montant | impayé | Remis */}
           <div className="flex-1 bg-white border border-[#7fa2c4] rounded-xs overflow-auto min-h-[260px] mt-2">

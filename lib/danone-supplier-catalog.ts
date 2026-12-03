@@ -86,6 +86,7 @@ export const T02_EMBALLAGES_ACCESS: T02EmballageRecord[] = [
 export interface DanoneSupplierCatalogItem {
   codeInterne: string
   refUsine: string
+  altRefUsine?: string
   designation: string
   puBrut: number
   codeEmballage: AccessEmballageCode
@@ -101,6 +102,21 @@ export interface DanoneSupplierCatalogItem {
 export const DANONE_SUPPLIER_CATALOG: DanoneSupplierCatalogItem[] = [
   {
     codeInterne: '1040',
+    refUsine: 'C1187',
+    altRefUsine: 'C1192',
+    designation: 'SALIM 1L ENTIER',
+    puBrut: 10.1,
+    codeEmballage: '',
+    emballageAccess: 'Pack',
+    uniteEmb: 6,
+    tva: false,
+    tauxTva: 0,
+    tauxRemiseUnitaire: 1.5655,
+    consignation: 'aucun',
+    consignationValue: 0,
+  },
+  {
+    codeInterne: '1041',
     refUsine: 'C1192',
     designation: 'LAIT UHT ENTIER SALIM 1L SQUAR',
     puBrut: 10.1,

@@ -1508,26 +1508,8 @@ function SecteursAffectationView({
                 </div>
               </div>
 
-              {/* Action Toolbar & Search */}
+              {/* Quick Bulk Action Toolbar */}
               <div className="bg-[#e9f1f7] border border-[#a8c6df] p-2 rounded-xs flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 flex-1 max-w-md">
-                  <input
-                    type="text"
-                    value={secteurSearchQuery}
-                    onChange={(e) => setSecteurSearchQuery(e.target.value)}
-                    placeholder="🔍 Filtrer les secteurs..."
-                    className="w-full h-7 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-800 placeholder-slate-400"
-                  />
-                  {secteurSearchQuery && (
-                    <button
-                      onClick={() => setSecteurSearchQuery('')}
-                      className="px-1.5 py-1 text-slate-500 hover:text-slate-800 font-bold"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-
                 {/* Quick Bulk Action Buttons */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
@@ -1576,6 +1558,31 @@ function SecteursAffectationView({
                     </button>
                   )}
                 </div>
+              </div>
+
+              {/* Barre de recherche secteurs indépendante */}
+              <div className="bg-white border border-slate-300 px-2.5 py-1.5 rounded-xs flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 flex-1 max-w-md">
+                  <span className="font-semibold text-slate-700 whitespace-nowrap">Recherche Secteur :</span>
+                  <input
+                    type="text"
+                    value={secteurSearchQuery}
+                    onChange={(e) => setSecteurSearchQuery(e.target.value)}
+                    placeholder="🔍 Filtrer les secteurs..."
+                    className="w-full h-7 px-2.5 bg-slate-50 border border-slate-300 rounded text-xs text-slate-800 placeholder-slate-400"
+                  />
+                  {secteurSearchQuery && (
+                    <button
+                      onClick={() => setSecteurSearchQuery('')}
+                      className="px-1.5 py-1 text-slate-500 hover:text-slate-800 font-bold cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+                <span className="text-[11px] font-mono text-slate-500">
+                  {filteredSchedules.length} secteur(s)
+                </span>
               </div>
 
               {/* DataGrid Matrix */}

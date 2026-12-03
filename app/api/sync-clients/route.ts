@@ -5,6 +5,7 @@ import {
   readJsonSafely,
   updateJsonAtomically,
 } from '@/lib/shared-paths'
+import { normalizeCanonicalClientRecord } from '@/lib/canonical-client-normalizer'
 
 type RawClientRecord = Record<string, unknown>
 
@@ -16,11 +17,11 @@ function mergeClientDynamicOps(
   incoming: RawClientRecord,
   existing?: RawClientRecord
 ): RawClientRecord {
-  if (!existing) return incoming
+  if (!existing) return normalizeCanonicalClientRecord(incoming)
   const inTs = incoming.updated_at ? Date.parse(String(incoming.updated_at)) : 0
   const exTs = existing.updated_at ? Date.parse(String(existing.updated_at)) : 0
   if (Number.isFinite(exTs) && exTs > (Number.isFinite(inTs) ? inTs : 0)) {
-    return {
+    return normalizeCanonicalClientRecord({
       ...incoming,
       solde: existing.solde ?? incoming.solde,
       soldeActuel: existing.soldeActuel ?? incoming.soldeActuel,
@@ -35,19 +36,22 @@ function mergeClientDynamicOps(
       statutMagasin: existing.statutMagasin ?? incoming.statutMagasin,
       shop_status: existing.shop_status ?? incoming.shop_status,
       updated_at: existing.updated_at,
-    }
+    })
   }
-  return {
+  return normalizeCanonicalClientRecord({
     ...incoming,
     soldeCasiers: incoming.soldeCasiers ?? existing.soldeCasiers ?? 0,
     casiers_balance: incoming.casiers_balance ?? existing.casiers_balance ?? 0,
-  }
+  })
 }
 
 export async function GET() {
   try {
     const paths = getClientFilePaths()
-    const clients = await readJsonSafely<RawClientRecord[]>(paths, [])
+    const rawClients = await readJsonSafely<RawClientRecord[]>(paths, [])
+    const clients = Array.isArray(rawClients)
+      ? rawClients.map((c) => normalizeCanonicalClientRecord(c))
+      : []
 
     return NextResponse.json({
       success: true,
@@ -89,7 +93,7 @@ export async function POST(req: Request) {
           next[idx] = mergeClientDynamicOps(newClient, existingList[idx])
           return next
         }
-        return [newClient, ...existingList]
+        return [normalizeCanonicalClientRecord(newClient), ...existingList]
       }
 
       const existingById = new Map<string, RawClientRecord>()

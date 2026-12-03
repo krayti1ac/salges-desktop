@@ -896,9 +896,11 @@ export default function F45SituationMatiereModal({
                   <span>Synthèse &amp; Valorisation</span>
                 </button>
               </div>
+            </div>
 
-              {/* Filtres de recherche */}
-              {activeTab === 'matiere' && (
+            {/* Barre de recherche rapide indépendante */}
+            {activeTab === 'matiere' && (
+              <div className="px-6 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-semibold text-slate-600">Famille :</span>
@@ -923,12 +925,15 @@ export default function F45SituationMatiereModal({
                       placeholder="Rechercher code ou article..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-8 pr-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md w-44 text-slate-800 outline-none focus:ring-1 focus:ring-blue-500"
+                      className="pl-8 pr-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md w-56 text-slate-800 outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                 </div>
-              )}
-            </div>
+                <span className="text-[11px] font-mono text-slate-500">
+                  {articlesAccessFiltres.length} article(s)
+                </span>
+              </div>
+            )}
 
             {/* Corps central du dashboard */}
             <div className="flex-1 min-h-0 overflow-y-auto p-4 bg-slate-50/50">

@@ -711,13 +711,13 @@ function CommandesContent() {
             <span>{showConsultations ? 'Mode Saisie CMD' : 'Liste / Consultations'}</span>
           </button>
         </div>
+      </div>
 
-        {/* rech cmd dropdown (Access navigation) */}
+      {/* 2.5 شريط البحث السريع المستقل عن الطلبية (Rechercher Commande) */}
+      <div className="bg-[#c8c4bc] border-b border-gray-500 px-3 py-1 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 bg-white border border-slate-400 text-[11px] font-mono font-bold text-sky-900">
-            CMD : {cmdNumber}
-          </span>
-          <label className="font-bold text-[11px] text-gray-800">Rechercher Commande :</label>
+          <Search className="w-3.5 h-3.5 text-blue-900 shrink-0" />
+          <label className="font-bold text-[11px] text-gray-900">Rechercher Commande :</label>
           <select
             value={cmdNumber}
             onChange={(e) => {
@@ -728,7 +728,7 @@ function CommandesContent() {
                 setCmdNumber(e.target.value)
               }
             }}
-            className="bg-[#ffffcc] border border-black px-1.5 py-0.5 text-xs font-bold font-mono h-[24px] shadow-xs"
+            className="bg-[#ffffcc] border border-black px-1.5 py-0.5 text-xs font-bold font-mono h-[24px] shadow-xs min-w-[260px]"
           >
             {savedOrders.map((o) => (
               <option key={o.id} value={o.cmdNumber}>
@@ -737,6 +737,10 @@ function CommandesContent() {
             ))}
           </select>
         </div>
+
+        <span className="px-2 py-0.5 bg-white border border-slate-400 text-[11px] font-mono font-bold text-sky-900">
+          CMD : {cmdNumber}
+        </span>
       </div>
 
       {/* 3. محتوى الشاشة الرئيسي: إما جدول الاستشارة أو نموذج الطلب MS Access */}

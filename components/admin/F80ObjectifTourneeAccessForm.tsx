@@ -555,37 +555,8 @@ export function F80ObjectifTourneeAccessForm({
           </button>
         </div>
 
-        {/* Groupe 3 : Recherche rapide [ListeParNuméro] */}
+        {/* Groupe 3 : Impression & Export */}
         <div className="flex items-center gap-2">
-          <label className="text-xs font-bold text-slate-700" htmlFor="f80_liste_par_numero">
-            Agence & Mois :
-          </label>
-          <select
-            id="f80_liste_par_numero"
-            disabled={isEditing}
-            value={selectedQuickSearch}
-            onChange={(e) => {
-              const val = e.target.value
-              setSelectedQuickSearch(val)
-              const idx = records.findIndex(
-                (r) => `${r.entete.CodeTournee}-${r.entete.Mois}` === val
-              )
-              if (idx >= 0) setCurrentIndex(idx)
-            }}
-            style={{ ...sunkenInputStyle, height: '26px', backgroundColor: '#ffffff', minWidth: '220px' }}
-            className="px-1.5 text-xs font-bold text-black cursor-pointer disabled:opacity-50"
-          >
-            {records.map((r) => (
-              <option
-                key={`${r.entete.CodeTournee}-${r.entete.Mois}`}
-                value={`${r.entete.CodeTournee}-${r.entete.Mois}`}
-              >
-                {r.entete.CodeTournee} - {r.entete.TourneeNom} ({r.entete.Mois})
-              </option>
-            ))}
-          </select>
-
-          {/* Impression & Export */}
           <button
             type="button"
             onClick={handleExportExcel}
@@ -608,6 +579,44 @@ export function F80ObjectifTourneeAccessForm({
             <span>Imprimer</span>
           </button>
         </div>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* 2.5 BARRE DE RECHERCHE RAPIDE INDÉPENDANTE [ListeParNuméro]               */}
+      {/* ========================================================================= */}
+      <div className="bg-[#f4f3ee] border-b border-[#808080] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-bold text-slate-800" htmlFor="f80_liste_par_numero">
+            Recherche rapide — Agence &amp; Mois :
+          </label>
+          <select
+            id="f80_liste_par_numero"
+            disabled={isEditing}
+            value={selectedQuickSearch}
+            onChange={(e) => {
+              const val = e.target.value
+              setSelectedQuickSearch(val)
+              const idx = records.findIndex(
+                (r) => `${r.entete.CodeTournee}-${r.entete.Mois}` === val
+              )
+              if (idx >= 0) setCurrentIndex(idx)
+            }}
+            style={{ ...sunkenInputStyle, height: '26px', backgroundColor: '#ffffff', minWidth: '260px' }}
+            className="px-1.5 text-xs font-bold text-black cursor-pointer disabled:opacity-50"
+          >
+            {records.map((r) => (
+              <option
+                key={`${r.entete.CodeTournee}-${r.entete.Mois}`}
+                value={`${r.entete.CodeTournee}-${r.entete.Mois}`}
+              >
+                {r.entete.CodeTournee} - {r.entete.TourneeNom} ({r.entete.Mois})
+              </option>
+            ))}
+          </select>
+        </div>
+        <span className="text-[11px] font-mono text-slate-600">
+          {records.length} fiche(s)
+        </span>
       </div>
 
       {/* ========================================================================= */}

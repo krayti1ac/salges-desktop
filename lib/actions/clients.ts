@@ -4,35 +4,19 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Client, Sector } from '@/lib/types/sales'
 import { getCandidateFilePaths, readJsonSafely, writeJsonAtomically } from '@/lib/shared-paths'
+import { DEFAULT_SYSTEM_AGENCES } from '@/lib/user-agencies'
 
-const FALLBACK_AGENCIES = [
-  { id: '11111111-0000-0000-0000-000000000027', code: '027', name: 'ABDELAILAH BOUKATCHA' },
-  { id: '11111111-0000-0000-0000-000000000041', code: '041', name: 'KAMAL FAYAD' },
-  { id: '11111111-0000-0000-0000-000000000082', code: '082', name: 'DAFOUNE ISSAM' },
-  { id: '11111111-0000-0000-0000-000000000088', code: '088', name: 'UTILISATEUR 088' },
-  { id: '11111111-0000-0000-0000-000000000105', code: '105', name: 'SAID KENCHOUR' },
-  { id: '11111111-0000-0000-0000-000000000110', code: '110', name: 'EL KHERCHI MOHAMED' },
-  { id: '11111111-0000-0000-0000-000000000115', code: '115', name: 'ZIDAN MOHAMED' },
-  { id: '11111111-0000-0000-0000-000000000117', code: '117', name: 'DEHBI MAHAMED' },
-  { id: '11111111-0000-0000-0000-000000000174', code: '174', name: 'MOUTIA MOHAMED' },
-  { id: '11111111-0000-0000-0000-000000000198', code: '198', name: 'BERKANI ISSAM' },
-  { id: '11111111-0000-0000-0000-000000000235', code: '235', name: 'BACHAOU MOHAMED' },
-  { id: '11111111-0000-0000-0000-000000000256', code: '256', name: 'AGHDOUM MOHAMED AMINE' },
-  { id: '11111111-0000-0000-0000-000000000262', code: '262', name: 'ALI IDAHRI' },
-  { id: '11111111-0000-0000-0000-000000000267', code: '267', name: 'AGHDOUBE MOHAMED' },
-  { id: '11111111-0000-0000-0000-000000000282', code: '282', name: 'MOHAMED ACHTATOU' },
-  { id: '11111111-0000-0000-0000-000000000301', code: '301', name: 'AGENCE 301' },
-  { id: '11111111-0000-0000-0000-000000000305', code: '305', name: 'AGENCE 305' },
-  { id: '11111111-0000-0000-0000-000000000306', code: '306', name: 'AGENCE 306' },
-  { id: '11111111-0000-0000-0000-000000000310', code: '310', name: 'AGENCE 310' },
-  { id: '11111111-0000-0000-0000-000000000315', code: '315', name: 'AGENCE 315' },
-  { id: '11111111-0000-0000-0000-000000000999', code: 'AFKIR', name: 'AFKIR' },
-  { id: '11111111-0000-0000-0000-000000000998', code: 'DAF', name: 'DAF' },
-  { id: '11111111-0000-0000-0000-000000000997', code: 'DEPOT', name: 'DEPOT' },
-  { id: '11111111-0000-0000-0000-000000000996', code: 'Gros NADOR', name: 'Gros NADOR' },
-  { id: '11111111-0000-0000-0000-000000000995', code: 'MDF', name: 'MDF' },
-  { id: '11111111-0000-0000-0000-000000000994', code: 'NAJAH CHANGE', name: 'NAJAH CHANGE' },
-]
+const FALLBACK_AGENCIES = DEFAULT_SYSTEM_AGENCES.map((ag, idx) => {
+  const colonIdx = ag.nom.indexOf(':')
+  const code = colonIdx > 0 ? ag.nom.slice(0, colonIdx).trim() : ag.nom.trim()
+  const name = colonIdx > 0 ? ag.nom.slice(colonIdx + 1).trim() : ag.nom.trim()
+  const tail = /^\d+$/.test(code) ? code.padStart(12, '0') : String(9000 + idx).padStart(12, '0')
+  return {
+    id: `11111111-0000-0000-0000-${tail}`,
+    code,
+    name,
+  }
+})
 
 export async function getAgenciesForLogin() {
   try {
@@ -129,7 +113,7 @@ export async function getUnifiedClientsFromDisk(): Promise<Client[]> {
         phone: item.tel || item.phone || null,
         ice: item.ice || null,
         address: item.adresse || item.address || null,
-        balance: Number(item.soldeActuel || item.balance || 0),
+        balance: Number(item.soldeActuel ?? item.balance ?? item.solde ?? 0),
         prix_type: (item.prixType && item.prixType.toLowerCase().includes('gros') ? 'gros' : 'detail') as any,
         notes: item.commerciale || item.notes || null,
         is_active:

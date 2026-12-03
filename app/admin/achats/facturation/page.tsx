@@ -615,22 +615,6 @@ function FacturationContent() {
                       ? 'تفاصيل فواتير المورد (Factures Fournisseur Relevé) :'
                       : 'Détails Factures Fournisseur Relevé :'}
                   </span>
-                  <input
-                    type="text"
-                    value={searchInvoiceTerm}
-                    onChange={(e) => setSearchInvoiceTerm(e.target.value)}
-                    placeholder="Recherche par n° facture, date, chèque..."
-                    className="bg-white border border-gray-500 px-2 py-0.5 text-xs font-semibold w-64 outline-none"
-                  />
-                  {searchInvoiceTerm && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchInvoiceTerm('')}
-                      className="text-gray-500 hover:text-black font-bold text-xs"
-                    >
-                      ✕
-                    </button>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-3 text-[11px] font-mono">
@@ -644,6 +628,28 @@ function FacturationContent() {
                     {suiviData.invoices.length} factures
                   </span>
                 </div>
+              </div>
+
+              {/* شريط البحث السريع المستقل للفواتير */}
+              <div className="bg-[#f1f5f9] px-2 py-1 border-b border-gray-300 flex items-center gap-2 shrink-0">
+                <Search className="w-3.5 h-3.5 text-blue-900 shrink-0" />
+                <span className="font-bold text-[11px] text-slate-700">Recherche :</span>
+                <input
+                  type="text"
+                  value={searchInvoiceTerm}
+                  onChange={(e) => setSearchInvoiceTerm(e.target.value)}
+                  placeholder="Recherche par n° facture, date, chèque..."
+                  className="bg-white border border-gray-500 px-2 py-0.5 text-xs font-semibold w-72 outline-none"
+                />
+                {searchInvoiceTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchInvoiceTerm('')}
+                    className="text-gray-500 hover:text-black font-bold text-xs cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
 
               <div className="flex-1 overflow-y-auto overflow-x-auto">
@@ -759,15 +765,30 @@ function FacturationContent() {
       {(activeTab === 'generer' || activeTab === 'consultations') && (
         <div className="flex-1 flex flex-col justify-between overflow-hidden bg-[#c0c0c0] p-2">
           {activeTab === 'consultations' && (
-            <div className="mb-2 px-3 py-1.5 bg-[#dbeafe] border border-[#1d4ed8] text-[#1e3a8a] text-xs font-bold flex items-center justify-between">
-              <span>Mode Consultation — Historique des BLs &amp; Factures Fournisseurs ({suiviData.invoices.length} facture(s) suivies)</span>
-              <input
-                type="text"
-                value={searchInvoiceTerm}
-                onChange={(e) => setSearchInvoiceTerm(e.target.value)}
-                placeholder="Filtrer par N° facture ou référence..."
-                className="bg-white border border-slate-400 px-2 py-0.5 text-xs font-normal w-56"
-              />
+            <div className="mb-2 space-y-1.5">
+              <div className="px-3 py-1.5 bg-[#dbeafe] border border-[#1d4ed8] text-[#1e3a8a] text-xs font-bold flex items-center justify-between">
+                <span>Mode Consultation — Historique des BLs &amp; Factures Fournisseurs ({suiviData.invoices.length} facture(s) suivies)</span>
+              </div>
+              <div className="px-3 py-1.5 bg-[#f1f5f9] border border-slate-300 flex items-center gap-2 text-xs">
+                <Search className="w-3.5 h-3.5 text-blue-900 shrink-0" />
+                <span className="font-bold text-slate-700">Recherche Facture :</span>
+                <input
+                  type="text"
+                  value={searchInvoiceTerm}
+                  onChange={(e) => setSearchInvoiceTerm(e.target.value)}
+                  placeholder="Filtrer par N° facture ou référence..."
+                  className="bg-white border border-slate-400 px-2 py-0.5 text-xs font-normal w-64 outline-none"
+                />
+                {searchInvoiceTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchInvoiceTerm('')}
+                    className="text-slate-500 hover:text-black font-bold text-xs cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
           )}
           {/* Header */}

@@ -40,5 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
-.env*
+# shared root bus files (canonical copies live in parent SALGES root)
+/shared-clients-data.json
+/shared-clients-data.json.bak

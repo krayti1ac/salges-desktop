@@ -522,7 +522,7 @@ export function F16RendusAccessForm({
           </div>
         </div>
 
-        {/* Combo de recherche rapide du Bon + Actions Période */}
+        {/* Actions Période & Filtre */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -542,22 +542,6 @@ export function F16RendusAccessForm({
             <span>Synthèse Manques Période</span>
           </button>
 
-          <div className="flex items-center gap-1.5 ml-2">
-            <span className="font-semibold text-xs text-white">N° Bon :</span>
-            <select
-              value={currentBonIndex}
-              onChange={(e) => onSelectBonIndex(Number(e.target.value))}
-              aria-label="Sélectionner un bon de commande"
-              className="bg-white text-black font-bold px-2 py-0.5 border border-gray-600 rounded-none text-xs focus:outline-none shadow-inner"
-            >
-              {bonsList.map((b, idx) => (
-                <option key={b.nCommande} value={idx}>
-                  {b.nCommande} - {b.tourneeLabel} ({b.dateCommande})
-                </option>
-              ))}
-            </select>
-          </div>
-
           <button
             type="button"
             onClick={() => setFilterOnlyActive(!filterOnlyActive)}
@@ -566,6 +550,28 @@ export function F16RendusAccessForm({
             {filterOnlyActive ? 'Afficher Tous' : 'Filtrer Actifs'}
           </button>
         </div>
+      </div>
+
+      {/* 1.5 BARRE DE RECHERCHE RAPIDE INDÉPENDANTE (N° Bon) */}
+      <div className="bg-[#eef2f6] border-b border-gray-400 px-3 py-1.5 flex items-center justify-between gap-2 text-slate-900">
+        <div className="flex items-center gap-2">
+          <span className="font-bold text-xs text-slate-800">Recherche N° Bon :</span>
+          <select
+            value={currentBonIndex}
+            onChange={(e) => onSelectBonIndex(Number(e.target.value))}
+            aria-label="Sélectionner un bon de commande"
+            className="bg-white text-black font-bold px-2 py-0.5 border border-gray-600 rounded-none text-xs focus:outline-none shadow-inner min-w-[280px]"
+          >
+            {bonsList.map((b, idx) => (
+              <option key={b.nCommande} value={idx}>
+                {b.nCommande} - {b.tourneeLabel} ({b.dateCommande})
+              </option>
+            ))}
+          </select>
+        </div>
+        <span className="text-[11px] font-mono text-slate-600">
+          {bonsList.length} bon(s) disponible(s)
+        </span>
       </div>
 
       {/* 2. EN-TÊTE : N° Bon, Tournée, Vendeur, Véhicule, Date */}

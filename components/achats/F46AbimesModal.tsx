@@ -635,17 +635,6 @@ export default function F46AbimesModal({
                     className="w-32 px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded shadow-xs"
                   />
                 </div>
-
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchFilter}
-                    onChange={(e) => setSearchFilter(e.target.value)}
-                    placeholder="Filtrer par article..."
-                    className="w-48 pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded shadow-xs"
-                  />
-                </div>
               </div>
 
               {/* Boutons d'action pour le rapport */}
@@ -693,6 +682,34 @@ export default function F46AbimesModal({
                   Excel
                 </button>
               </div>
+            </div>
+
+            {/* Barre de recherche rapide indépendante */}
+            <div className="px-6 py-2 bg-slate-100 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 print:hidden">
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchFilter}
+                    onChange={(e) => setSearchFilter(e.target.value)}
+                    placeholder="Filtrer par article..."
+                    className="w-64 pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded shadow-xs"
+                  />
+                </div>
+                {searchFilter && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchFilter('')}
+                    className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-300 font-semibold cursor-pointer"
+                  >
+                    Effacer
+                  </button>
+                )}
+              </div>
+              <span className="text-[11px] font-mono text-slate-500">
+                {displayedRecapLines.length} article(s)
+              </span>
             </div>
 
             {/* Zone de contenu : Mode Tableau interactif OU Aperçu A4 officiel (Image 3) */}

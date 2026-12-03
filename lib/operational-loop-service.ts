@@ -6,12 +6,16 @@ import {
   updateJsonAtomically,
   writeJsonAtomically,
 } from '@/lib/shared-paths'
-import { DANONE_SUPPLIER_CATALOG } from '@/lib/danone-supplier-catalog'
 import {
   SEED_T15_COMMANDES_ENTETES,
-  T01_ARTICLES_COMMANDE_CATALOG,
   type T15CommandeEntete,
 } from '@/lib/msAccessCommandesTourneesEngine'
+import {
+  resolveCanonicalArticle,
+  type CanonicalArticleInfo,
+} from '@/lib/canonical-articles-registry'
+
+export { resolveCanonicalArticle, type CanonicalArticleInfo }
 
 export const COMMANDES_TOURNEES_FILE = 'shared-commandes-tournees.json'
 export const TRUCK_INVENTORY_FILE = 'shared-truck-inventory.json'
@@ -22,15 +26,6 @@ export const POS_OPERATIONS_FILE = 'shared-pos-operations.json'
 export const FRIGO_H15_FILE = 'shared-frigo-h15.json'
 export const ABIMES_T46_FILE = 'shared-abimes-t46.json'
 export const REDRESSEMENTS_T47_FILE = 'shared-redressements-t47.json'
-
-export interface CanonicalArticleInfo {
-  code: string
-  ref: string
-  designation: string
-  pu: number
-  packagingQty: number
-  category: string
-}
 
 export interface SharedTruckItem {
   code: string
@@ -211,73 +206,6 @@ export interface SellerClotureLiveSnapshot {
   }>
 }
 
-const EXPLICIT_CODE_TO_REF: Record<string, { ref: string; designation: string; pu: number; packagingQty: number; category: string }> = {
-  '1010': { ref: 'C1035', designation: 'LP SALIM ELO 47CL', pu: 3.7, packagingQty: 12, category: 'LAIT' },
-  '1011': { ref: 'C1102', designation: 'LAIT DEMI-ECREME 200ML', pu: 2.25, packagingQty: 24, category: 'LAIT' },
-  '1022': { ref: 'C1180', designation: 'CENTRALE JIBI *24', pu: 3.55, packagingQty: 24, category: 'LAIT' },
-  '1030': { ref: 'C1005', designation: 'LAIT DE CROISSANCE 500ML', pu: 8.3572, packagingQty: 12, category: 'UHT' },
-  '1040': { ref: 'C1187', designation: 'SALIM 1L ENTIER', pu: 10.1, packagingQty: 6, category: 'UHT' },
-  '1050': { ref: 'C1189', designation: 'SALIM 1/2L ENTIER', pu: 5.5, packagingQty: 12, category: 'UHT' },
-  '1070': { ref: 'C1267', designation: 'DANONE MAX 250G', pu: 3.47, packagingQty: 20, category: 'YAOURT' },
-  '1080': { ref: 'C1223', designation: 'DANONE A BOIRE 170G', pu: 3.05, packagingQty: 20, category: 'YAOURT' },
-  '1160': { ref: 'C2001', designation: 'JAMILA GRENADINE 165G', pu: 2.2, packagingQty: 24, category: 'YAOURT' },
-  '1161': { ref: 'C2041', designation: 'JAMILA ELOPAK 440G', pu: 5.2, packagingQty: 12, category: 'LAIT' },
-  '1200': { ref: 'C1200', designation: 'RAIBI JAMILA 170G', pu: 2.5, packagingQty: 24, category: 'YAOURT' },
-  '1210': { ref: 'C1210', designation: 'YAWMI FRAISE 110G', pu: 2.0, packagingQty: 16, category: 'YAOURT' },
-  '1220': { ref: 'C1220', designation: 'YAWMI BANANE 110G', pu: 2.0, packagingQty: 16, category: 'YAOURT' },
-  '1230': { ref: 'C1230', designation: 'ACTIVIA 110G', pu: 2.6, packagingQty: 16, category: 'YAOURT' },
-  '1251': { ref: 'C1251', designation: 'ACTIVIA A BOIRE 240ML', pu: 4.3, packagingQty: 12, category: 'BOISSON' },
-  '1290': { ref: 'C1290', designation: 'DANETTE CREME CHOC 80G', pu: 2.2, packagingQty: 16, category: 'DESSERT' },
-  '1300': { ref: 'C1300', designation: 'DANETTE FLAN CARA 80G', pu: 2.2, packagingQty: 16, category: 'DESSERT' },
-  '1340': { ref: 'C1340', designation: 'DANINO FRAISE 45G', pu: 1.33, packagingQty: 24, category: 'YAOURT' },
-  '1380': { ref: 'C1380', designation: 'SALIM LBEN SACHET 440G', pu: 3.5, packagingQty: 20, category: 'LAIT' },
-  '1420': { ref: 'C1420', designation: 'JEBLI 190G 12', pu: 13.0, packagingQty: 12, category: 'FROMAGE' },
-}
-
-const REF_TO_CODE_MAP = new Map<string, string>()
-for (const [code, meta] of Object.entries(EXPLICIT_CODE_TO_REF)) {
-  REF_TO_CODE_MAP.set(meta.ref.toUpperCase(), code)
-}
-for (const entry of DANONE_SUPPLIER_CATALOG) {
-  if (entry.refUsine && entry.codeInterne) {
-    REF_TO_CODE_MAP.set(entry.refUsine.toUpperCase(), entry.codeInterne)
-  }
-}
-
-let loadedYocomMtime = -1
-function ensureYocomArticlesLoadedSync(): void {
-  try {
-    const filePath = getSharedFilePath('shared-articles-yocom.json')
-    if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) return
-    const stat = fs.statSync(/*turbopackIgnore: true*/ filePath)
-    if (stat.mtimeMs === loadedYocomMtime) return
-    const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf8')
-    const parsed = JSON.parse(raw.replace(/^\uFEFF/, ''))
-    if (Array.isArray(parsed)) {
-      for (const item of parsed) {
-        const code = String(item?.code || '').trim()
-        const ref = String(item?.ref || '').trim().toUpperCase()
-        if (!code || !ref) continue
-        if (!EXPLICIT_CODE_TO_REF[code]) {
-          EXPLICIT_CODE_TO_REF[code] = {
-            ref,
-            designation: String(item.designation || `Article ${code}`),
-            pu: Number(item.pu || 0),
-            packagingQty: Number(item.packagingQty || 12),
-            category: String(item.category || 'DANONE'),
-          }
-        }
-        if (!REF_TO_CODE_MAP.has(ref)) {
-          REF_TO_CODE_MAP.set(ref, code)
-        }
-      }
-      loadedYocomMtime = stat.mtimeMs
-    }
-  } catch {
-    // Non-fatal fallback to built-in catalog
-  }
-}
-
 /**
  * Normalizes any seller/agency/UUID/display label into a short canonical seller code (e.g. "105", "027", "S01").
  */
@@ -324,53 +252,6 @@ export function normalizeDateToISO(dateStr?: string | null): string {
   const dt = new Date(raw)
   if (!isNaN(dt.getTime())) return dt.toISOString().split('T')[0]
   return new Date().toISOString().split('T')[0]
-}
-
-export function resolveCanonicalArticle(codeOrRef?: string | null, designationHint?: string): CanonicalArticleInfo {
-  ensureYocomArticlesLoadedSync()
-  const clean = String(codeOrRef || '').trim().replace(/^prod-/i, '').replace(/^trk-/i, '')
-  const upper = clean.toUpperCase()
-
-  const explicit = EXPLICIT_CODE_TO_REF[clean]
-  if (explicit) {
-    return {
-      code: clean,
-      ref: explicit.ref,
-      designation: explicit.designation,
-      pu: explicit.pu,
-      packagingQty: explicit.packagingQty,
-      category: explicit.category,
-    }
-  }
-
-  const mappedCode = REF_TO_CODE_MAP.get(upper)
-  const t01Match = T01_ARTICLES_COMMANDE_CATALOG.find(
-    (a) => a.codeArticle.toUpperCase() === upper || (mappedCode && a.codeArticle === mappedCode)
-  )
-  const danoneMatch = DANONE_SUPPLIER_CATALOG.find(
-    (d) =>
-      d.codeInterne === clean ||
-      d.refUsine.toUpperCase() === upper ||
-      (mappedCode && d.codeInterne === mappedCode)
-  )
-
-  const code = mappedCode || danoneMatch?.codeInterne || (/^\d{4}$/.test(clean) ? clean : clean.replace(/^C/i, ''))
-  const ref = danoneMatch?.refUsine || t01Match?.codeArticle || (upper.startsWith('C') ? upper : `C${code}`)
-  const explicitByMapped = mappedCode ? EXPLICIT_CODE_TO_REF[mappedCode] : undefined
-
-  return {
-    code: code || ref,
-    ref: ref || code,
-    designation:
-      t01Match?.article ||
-      danoneMatch?.designation ||
-      explicitByMapped?.designation ||
-      designationHint ||
-      `Article ${clean}`,
-    pu: t01Match?.prixUnitaire ?? explicitByMapped?.pu ?? danoneMatch?.puBrut ?? 0,
-    packagingQty: t01Match?.uniteEmballage ?? explicitByMapped?.packagingQty ?? danoneMatch?.uniteEmb ?? 12,
-    category: t01Match?.nomCategorie || explicitByMapped?.category || 'DANONE',
-  }
 }
 
 export function findSellerLedger(

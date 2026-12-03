@@ -5,6 +5,7 @@
  */
 
 import { safeLocalStorageSetItem, safeLocalStorageGetItem } from '@/lib/safe-storage'
+import { normalizeCanonicalClientRecord } from '@/lib/canonical-client-normalizer'
 
 export interface ClientRecord {
   id: string
@@ -118,41 +119,44 @@ if (typeof window !== 'undefined') {
 }
 
 function mapItemToClientRecord(item: any, idx: number): ClientRecord {
-  const closed = isClosedClientRaw(item)
+  const norm = normalizeCanonicalClientRecord(item || {})
+  const closed = isClosedClientRaw(norm)
   return {
-    id: item.id || `c-${idx + 1}`,
-    code: String(item.code || idx + 1).trim(),
-    nom: item.nom || item.name || 'Client Inconnu',
-    tel: item.tel || item.phone || '',
-    adresse: item.adresse || item.address || '',
-    ice: item.ice || '',
-    email: item.email || '',
-    prixType: item.prixType || 'BOUTIQUE',
-    secteur: item.secteur || '',
-    vendeur: item.vendeur || item.agence || '',
-    agence: item.agence || item.vendeur || '',
-    plafond: Number(item.plafond || 0),
+    id: norm.id || `c-${idx + 1}`,
+    code: String(norm.code || idx + 1).trim(),
+    nom: norm.nom || norm.name || 'Client Inconnu',
+    tel: norm.tel || norm.phone || '',
+    adresse: norm.adresse || norm.address || '',
+    ice: norm.ice || '',
+    email: norm.email || '',
+    prixType: norm.prixType || 'BOUTIQUE',
+    secteur: norm.secteur || '',
+    vendeur: norm.vendeur || norm.agence || '',
+    agence: norm.agence || norm.vendeur || '',
+    plafond: Number(norm.plafond || 0),
     active: !closed,
     statutMagasin: closed ? 'FERME' : 'ACTIF',
-    motifFermeture: item.motifFermeture || item.closed_reason || '',
-    dateFermeture: item.dateFermeture || item.closed_at || '',
-    soldeActuel: Number(item.soldeActuel || 0),
+    motifFermeture: norm.motifFermeture || norm.closed_reason || '',
+    dateFermeture: norm.dateFermeture || norm.closed_at || '',
+    soldeActuel: Number(norm.soldeActuel ?? norm.balance ?? norm.solde ?? 0) || 0,
   }
 }
 
 let serverClientsCache: ClientRecord[] | null = null
+let serverClientsCacheKey = ''
 
 function getServerClientsFallback(): ClientRecord[] {
-  if (serverClientsCache && serverClientsCache.length > 0) {
+  const cwd = process.cwd()
+  const rootKey = `${process.env.SALGES_ROOT_DIR || ''}|${cwd}`
+  if (serverClientsCache && serverClientsCache.length > 0 && serverClientsCacheKey === rootKey) {
     return serverClientsCache
   }
   try {
     const fs = eval("require('fs')")
     const path = eval("require('path')")
-    const cwd = process.cwd()
     const candidates = [
-      path.join(cwd, 'shared-clients-data.json'),
       path.resolve(cwd, '..', 'shared-clients-data.json'),
+      path.join(cwd, 'shared-clients-data.json'),
       path.resolve(cwd, 'lib/data/ms_access_clients.json'),
       path.resolve(cwd, 'SALGES_Desktop/lib/data/ms_access_clients.json'),
     ]
@@ -165,6 +169,7 @@ function getServerClientsFallback(): ClientRecord[] {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
         serverClientsCache = parsed.map(mapItemToClientRecord)
+        serverClientsCacheKey = rootKey
         return serverClientsCache
       }
     }

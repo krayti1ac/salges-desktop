@@ -3726,37 +3726,45 @@ export default function AdminClientsPage() {
                   >
                     <Search className="w-5 h-5 text-slate-900" />
                   </div>
-
-                  {/* Right side utility icons */}
-                  <div className="flex items-center gap-2">
-                    <label className="flex items-center gap-1 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={isADetail}
-                        onChange={(e) => setIsADetail(e.target.checked)}
-                        className="accent-sky-600"
-                      />
-                      <span className="text-slate-700 text-[11px]">A.Detail</span>
-                    </label>
-
-                    <button
-                      onClick={() => setActiveTab('maps')}
-                      className="px-2 py-0.5 bg-white hover:bg-slate-50 border border-slate-300 rounded text-[11px] font-semibold text-slate-700 shadow-xs active:scale-95 cursor-pointer"
-                    >
-                      Carte(GPS)
-                    </button>
-
-                    <button
-                      onClick={handleExportClientsExcel}
-                      className="hover:opacity-80 p-0.5 cursor-pointer active:scale-95"
-                      title="Exporter la liste des clients vers Excel"
-                    >
-                      <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-                    </button>
-                  </div>
                 </div>
               </div>
             </fieldset>
+
+            {/* Separated Utility Action Bar (outside Recherche fieldset) */}
+            <div className="bg-[#f8fafc] border border-[#a0bcd4] px-2.5 py-1 flex items-center justify-between gap-2 flex-wrap rounded-xs text-xs">
+              <span className="text-[11px] font-semibold text-slate-600">
+                Outils &amp; Actions Liste Clients
+              </span>
+              <div className="flex items-center gap-2.5">
+                <label className="flex items-center gap-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isADetail}
+                    onChange={(e) => setIsADetail(e.target.checked)}
+                    className="accent-sky-600"
+                  />
+                  <span className="text-slate-700 text-[11px]">A.Detail</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('maps')}
+                  className="px-2 py-0.5 bg-white hover:bg-slate-50 border border-slate-300 rounded text-[11px] font-semibold text-slate-700 shadow-xs active:scale-95 cursor-pointer"
+                >
+                  Carte(GPS)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleExportClientsExcel}
+                  className="hover:opacity-80 px-2 py-0.5 bg-white hover:bg-emerald-50 border border-emerald-300 rounded flex items-center gap-1 text-[11px] font-semibold text-emerald-700 cursor-pointer active:scale-95"
+                  title="Exporter la liste des clients vers Excel"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  <span>Excel</span>
+                </button>
+              </div>
+            </div>
 
             {/* Segmented Shop Status Separation Bar (Actifs vs Fermés) */}
             <div className="bg-white border border-[#8faec7] px-2 py-1.5 flex items-center justify-between gap-2 flex-wrap rounded-xs text-xs shadow-2xs">

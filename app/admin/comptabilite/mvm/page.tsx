@@ -367,14 +367,6 @@ function HistoriqueMvmContent() {
                       <option key={m.id} value={m.id}>{m.id} - {m.utilisateur} ({m.montant} DH)</option>
                     ))}
                   </select>
-                  <button
-                    type="button"
-                    onClick={handlePrint}
-                    className="p-1 border border-slate-300 rounded-xs bg-slate-50 hover:bg-slate-100 text-slate-600"
-                    title="Imprimer"
-                  >
-                    <Printer className="w-4 h-4 text-sky-700" />
-                  </button>
                 </div>
               </div>
             </fieldset>
@@ -457,8 +449,8 @@ function HistoriqueMvmContent() {
               </div>
             </fieldset>
 
-            {/* Bottom 3D Buttons: Modifier, Supprimer, Annuler */}
-            <div className="flex items-center justify-center gap-4 pt-1">
+            {/* Bottom 3D Buttons: Modifier, Supprimer, Imprimer, Annuler */}
+            <div className="flex items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={handleSaveModification}
@@ -472,6 +464,15 @@ function HistoriqueMvmContent() {
                 className="w-24 h-8 bg-white hover:bg-red-50 border border-slate-300 rounded-xs text-xs font-semibold text-red-600 shadow-xs active:translate-y-px"
               >
                 Supprimer
+              </button>
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="h-8 px-3 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs text-xs font-semibold text-sky-700 shadow-xs active:translate-y-px flex items-center gap-1"
+                title="Imprimer"
+              >
+                <Printer className="w-3.5 h-3.5 text-sky-700" />
+                <span>Imprimer</span>
               </button>
               <button
                 type="button"

@@ -2690,39 +2690,9 @@ export default function F32RecapReceptionsModal({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 bg-slate-100 rounded-xl border border-slate-300 print:hidden">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="Filtrer par Facture, BL, Fournisseur..."
-                  value={journalSearch}
-                  onChange={(e) => setJournalSearch(e.target.value)}
-                  className="pl-8 pr-3 py-1 bg-white border border-slate-300 rounded-lg text-xs font-medium w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                />
-              </div>
-
-              <select
-                value={journalSupplierFilter}
-                onChange={(e) => setJournalSupplierFilter(e.target.value)}
-                className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold focus:outline-none"
-              >
-                <option value="">(Tous les Fournisseurs - Grand Cumul)</option>
-                {journalSupplierFilter &&
-                  !suppliersList.some((s) => (s.nom || s.name) === journalSupplierFilter) && (
-                    <option value={journalSupplierFilter}>{journalSupplierFilter} (Archivé)</option>
-                  )}
-                {suppliersList.map((s) => {
-                  const label = s.nom || s.name
-                  return (
-                    <option key={s.id} value={label}>
-                      {label}
-                    </option>
-                  )
-                })}
-              </select>
-
+          {/* Barre d'actions & statistiques du journal */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 p-2 bg-slate-50 rounded-xl border border-slate-200 print:hidden">
+            <div className="flex items-center gap-2">
               {journalAchatsData.summaryByFournisseur.length > 1 && (
                 <button
                   type="button"
@@ -2741,6 +2711,40 @@ export default function F32RecapReceptionsModal({
             <span className="text-xs font-bold text-slate-600 font-mono">
               {filteredJournalRows.length} / {journalAchatsData.totalFactures} factures affichées
             </span>
+          </div>
+
+          {/* Barre de recherche rapide indépendante */}
+          <div className="flex flex-wrap items-center gap-2.5 p-2.5 bg-slate-100 rounded-xl border border-slate-300 print:hidden">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Filtrer par Facture, BL, Fournisseur..."
+                value={journalSearch}
+                onChange={(e) => setJournalSearch(e.target.value)}
+                className="pl-8 pr-3 py-1 bg-white border border-slate-300 rounded-lg text-xs font-medium w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+            </div>
+
+            <select
+              value={journalSupplierFilter}
+              onChange={(e) => setJournalSupplierFilter(e.target.value)}
+              className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold focus:outline-none"
+            >
+              <option value="">(Tous les Fournisseurs - Grand Cumul)</option>
+              {journalSupplierFilter &&
+                !suppliersList.some((s) => (s.nom || s.name) === journalSupplierFilter) && (
+                  <option value={journalSupplierFilter}>{journalSupplierFilter} (Archivé)</option>
+                )}
+              {suppliersList.map((s) => {
+                const label = s.nom || s.name
+                return (
+                  <option key={s.id} value={label}>
+                    {label}
+                  </option>
+                )
+              })}
+            </select>
           </div>
 
           {showFournisseurSummary && journalAchatsData.summaryByFournisseur.length > 0 && (

@@ -1067,17 +1067,6 @@ export function F50ComparatifDesVentesAccessForm({
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-2 top-1.5 text-gray-500" />
-                <input
-                  type="text"
-                  placeholder="Rechercher agence..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-7 pr-2 py-0.5 text-xs border border-gray-400 bg-white rounded-none"
-                />
-              </div>
-
               <button
                 type="button"
                 onClick={onClose}
@@ -1087,6 +1076,30 @@ export function F50ComparatifDesVentesAccessForm({
                 Fermer
               </button>
             </div>
+          </div>
+
+          {/* Barre de recherche rapide indépendante */}
+          <div className="bg-[#f4f3ee] border-b border-[#808080] px-3 py-1.5 flex items-center gap-2 text-xs shrink-0 select-none print:hidden">
+            <span className="font-bold text-slate-700">Recherche :</span>
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-2 top-1.5 text-gray-500" />
+              <input
+                type="text"
+                placeholder="Rechercher agence..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-7 pr-2 py-0.5 text-xs border border-gray-400 bg-white rounded-none w-56"
+              />
+            </div>
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="text-xs text-slate-600 hover:text-black font-semibold cursor-pointer"
+              >
+                Effacer
+              </button>
+            )}
           </div>
 
           {/* Canvas d'impression A4 */}

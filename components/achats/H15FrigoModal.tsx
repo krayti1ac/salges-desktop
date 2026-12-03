@@ -296,8 +296,10 @@ export default function H15FrigoModal({
                   />
                 </div>
               </div>
+            </div>
 
-              {/* Recherche rapide */}
+            {/* Barre de recherche rapide indépendante */}
+            <div className="bg-slate-100 border-b border-slate-200 px-6 py-2 flex items-center justify-between gap-3 shrink-0">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
                 <input
@@ -305,9 +307,18 @@ export default function H15FrigoModal({
                   placeholder="Rechercher article..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md w-48 outline-none focus:ring-1 focus:ring-blue-500"
+                  className="pl-8 pr-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md w-64 outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs text-slate-600 hover:text-slate-900 font-semibold cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
             </div>
 
             {/* Tableau principal des articles en stock physique dans le FRIGO */}

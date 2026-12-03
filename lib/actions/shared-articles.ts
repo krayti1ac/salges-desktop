@@ -4,6 +4,7 @@ import fs from 'fs/promises'
 import path from 'path'
 import { createClient } from '@/lib/supabase/server'
 import { getSharedFilePath, readJsonSafely, writeJsonAtomically } from '@/lib/shared-paths'
+import { resolveCanonicalArticle } from '@/lib/canonical-articles-registry'
 
 export interface SharedArticleRecord {
   code: string
@@ -162,20 +163,22 @@ export async function ensureArticleExistsFromPurchaseLine(
     return { created: false, code: store[existingKey].code }
   }
 
-  // 2. صنف جديد تماماً: إضافة الصنف تلقائياً إلى جدول المواد
-  const newCode = articleCode || (supplierRef ? supplierRef.replace(/^C/i, '') : `10${Math.floor(10 + Math.random() * 89)}`)
-  const packagingQty = Number(line.uniteEmb) || 1
-  const pu = Number(line.prixUnitaire) || 0
+  // 2. صنف جديد تماماً: إضافة الصنف تلقائياً إلى جدول المواد بالاعتماد على المرجع الموحد
+  const canonical = resolveCanonicalArticle(articleCode || supplierRef, articleName)
+  const newCode = articleCode || canonical.code || (supplierRef ? supplierRef.replace(/^C/i, '') : `10${Math.floor(10 + Math.random() * 89)}`)
+  const linePkg = Number(line.uniteEmb) || 0
+  const packagingQty = linePkg > 1 ? linePkg : (canonical.packagingQty > 1 ? canonical.packagingQty : 1)
+  const pu = Number(line.prixUnitaire) || canonical.pu || 0
   const stock = Number(line.qteTotal) || 0
 
   await saveSharedArticle({
     code: newCode,
-    ref: supplierRef || `C${newCode}`,
+    ref: supplierRef || canonical.ref || `C${newCode}`,
     ordre: parseFloat(newCode) || 999999,
-    designation: articleName || `Article ${newCode}`,
+    designation: articleName || canonical.designation || `Article ${newCode}`,
     pu,
     packaging_qty: packagingQty,
-    category: articleName.toUpperCase().includes('LAIT') ? 'LAIT' : 'FROMAGE',
+    category: articleName.toUpperCase().includes('LAIT') ? 'LAIT' : (canonical.category || 'FROMAGE'),
     stock,
     supplierName: supplierName || 'Centrale laitiére',
   })

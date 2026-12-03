@@ -149,30 +149,33 @@ export default function DanoneSuiviRapprochementView({
       </div>
 
       {/* 2. بطاقات الخلاصة المالية الشهرية (KPIs) */}
-      <div className="grid grid-cols-12 gap-2">
-        <div className="col-span-6 md:col-span-3 bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs">
           <div className="text-[10px] text-gray-700 font-bold">TOTAL FACTURES DANONE ({data.factures.length})</div>
           <div className="text-sm font-mono font-bold text-[#800000] mt-0.5">
             {formatAmount(data.totalDebitFactures)} DH
           </div>
         </div>
 
-        <div className="col-span-6 md:col-span-3 bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs">
+        <div className="bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs">
           <div className="text-[10px] text-gray-700 font-bold">TOTAL PAIEMENTS CHÈQUES BP ({data.reglements.length})</div>
           <div className="text-sm font-mono font-bold text-blue-900 mt-0.5">
             {formatAmount(data.totalCreditPaiements)} DH
           </div>
         </div>
 
-        <div className="col-span-6 md:col-span-3 bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs">
+        <div className="bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs">
           <div className="text-[10px] text-gray-700 font-bold">SOLDE CLÔTURE &amp; LETTRAGE</div>
           <div className="text-sm font-mono font-bold text-emerald-800 mt-0.5">
             {formatAmount(data.soldeActuel)} DH ({data.tauxLettragePct}% Lettré ✓)
           </div>
         </div>
+      </div>
 
-        <div className="col-span-6 md:col-span-3 bg-[#c0c0c0] border border-gray-600 p-2 shadow-2xs flex flex-col justify-center">
-          <label className="text-[10px] font-bold text-black mb-0.5">
+      {/* 2.5 شريط البحث المستقل (N° Facture / Chèque BP / Code) */}
+      <div className="bg-[#d4d0c8] border border-gray-600 px-3 py-1.5 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-[11px] font-bold text-black">
             🔍 Recherche (N° Facture / Chèque BP / Code):
           </label>
           <input
@@ -180,9 +183,21 @@ export default function DanoneSuiviRapprochementView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ex: BP_2101597 ou AA..."
-            className="bg-[#ffffcc] border border-gray-700 px-2 py-0.5 font-mono font-bold text-black outline-none"
+            className="bg-[#ffffcc] border border-gray-700 px-2 py-0.5 font-mono font-bold text-black outline-none w-64"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="px-2 py-0.5 bg-white border border-gray-500 text-xs font-semibold text-black hover:bg-gray-100 cursor-pointer"
+            >
+              Effacer
+            </button>
+          )}
         </div>
+        <span className="text-[11px] font-mono text-gray-700">
+          {filteredPayments.length} chèque(s) / {filteredInvoices.length} facture(s)
+        </span>
       </div>
 
       {/* 3. أوضاع العرض الثلاثة */}

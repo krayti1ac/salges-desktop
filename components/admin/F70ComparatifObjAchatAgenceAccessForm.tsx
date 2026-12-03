@@ -506,17 +506,6 @@ export function F70ComparatifObjAchatAgenceAccessForm({
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-2 top-1.5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher gamme..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-7 pr-2 py-0.5 text-xs bg-white border border-[#7f9db9] focus:outline-none"
-                />
-              </div>
-
               <button
                 type="button"
                 onClick={onClose}
@@ -526,6 +515,35 @@ export function F70ComparatifObjAchatAgenceAccessForm({
                 ✕ Fermer
               </button>
             </div>
+          </div>
+
+          {/* Barre de recherche rapide indépendante */}
+          <div className="bg-[#f4f3ee] border-b border-[#808080] px-3 py-1.5 flex items-center justify-between gap-2 text-xs shrink-0 select-none print:hidden">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-700">Recherche :</span>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-2 top-1.5 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Rechercher gamme..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-7 pr-2 py-0.5 text-xs bg-white border border-[#7f9db9] focus:outline-none w-56"
+                />
+              </div>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="text-xs text-slate-600 hover:text-black font-semibold cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
+            </div>
+            <span className="text-[11px] font-mono text-slate-600">
+              {filteredRows.length} gamme(s)
+            </span>
           </div>
 
           {/* Feuille de Rapport A4 Blanche Imprimable */}

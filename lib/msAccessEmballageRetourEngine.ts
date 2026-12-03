@@ -22,6 +22,7 @@ import {
   getEmballagesTable,
   type EmballageRecord,
 } from '@/lib/user-emballages'
+import { getChauffeursList } from '@/lib/user-chauffeurs'
 
 export interface EmballageCamionRef {
   id: number
@@ -1356,4 +1357,61 @@ export function readNajahEmballageBridge(): NajahBridgeSnapshot | null {
     }
   } catch {}
   return null
+}
+
+/**
+ * Resolves live packaging unit prices from the unified T02 master table (`user-emballages`),
+ * falling back cleanly to `DEFAULT_EMBALLAGE_PRICES` when offline or uninitialized.
+ */
+export function getLiveEmballagePriceMap(): EmballagePriceMap {
+  const prices: EmballagePriceMap = { ...DEFAULT_EMBALLAGE_PRICES }
+  try {
+    const table = getEmballagesTable()
+    if (Array.isArray(table) && table.length > 0) {
+      const slotMap: Record<number, keyof EmballagePriceMap> = {
+        1: 'c32',
+        2: 'ter',
+        3: 'tHaut',
+        4: 'cPois',
+        5: 'pa',
+        7: 'cLait',
+      }
+      for (const rec of table) {
+        const key = slotMap[rec.slotIndex]
+        if (key && Number(rec.prix) > 0) {
+          prices[key] = Number(rec.prix)
+        }
+      }
+    }
+  } catch {}
+  return prices
+}
+
+/**
+ * Merges legacy EMBALAGE2025 convoyeurs with active chauffeurs from the unified `utilisateur` master table
+ * without duplicate entries.
+ */
+export function getLiveEmballageConvoyeurs(): EmballageConvoyeurRef[] {
+  const result: EmballageConvoyeurRef[] = [...EMBALLAGE_CONVOYEURS]
+  const seenNames = new Set(
+    result.map((c) => String(c.nom || '').trim().toUpperCase()).filter(Boolean)
+  )
+  try {
+    const liveChauffeurs = getChauffeursList()
+    let nextId = result.reduce((max, c) => Math.max(max, Number(c.id) || 0), 0) + 1
+    for (const ch of liveChauffeurs || []) {
+      if (!ch || ch.active === false) continue
+      const nom = String(ch.nom || ch.displayLabel || '').trim()
+      if (!nom) continue
+      const key = nom.toUpperCase()
+      if (seenNames.has(key)) continue
+      seenNames.add(key)
+      result.push({
+        id: nextId++,
+        nom,
+        camionId: 0,
+      })
+    }
+  } catch {}
+  return result
 }

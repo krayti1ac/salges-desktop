@@ -1115,31 +1115,33 @@ function InventoryManagerContent() {
           </div>
 
           <div className="p-5 bg-[#edf3f8] space-y-4">
-            <div className="flex items-center justify-center gap-5">
-              <div className="flex items-center gap-3">
-                <label className="text-[12px] text-slate-800">N :</label>
-                <select
-                  value={selectedInvNumber}
-                  onChange={(e) => {
-                    setSelectedInvNumber(e.target.value)
-                    setInvNumberInput(e.target.value)
-                  }}
-                  className="w-[210px] h-7 px-2 bg-white border border-slate-300 rounded-xs text-[12px] text-slate-800 outline-none"
-                >
-                  {(savedInventories.length > 0
-                    ? savedInventories
-                    : [
-                        { id: 'INV-6172', label: '6172 - INVENTAIRE FRIGO (04/11/2026)' },
-                        { id: 'INV-2026-001', label: 'INV-2026-001 (03/11/2026)' },
-                      ]
-                  ).map((inv) => (
-                    <option key={inv.id} value={inv.id}>
-                      {inv.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Barre de recherche rapide par N° d'inventaire */}
+            <div className="bg-white/80 border border-[#7fa2c4] rounded-xs px-3 py-2 flex items-center justify-center gap-3">
+              <Search className="w-3.5 h-3.5 text-slate-600" />
+              <label className="text-[12px] font-semibold text-slate-800">N° Inventaire :</label>
+              <select
+                value={selectedInvNumber}
+                onChange={(e) => {
+                  setSelectedInvNumber(e.target.value)
+                  setInvNumberInput(e.target.value)
+                }}
+                className="w-[260px] h-7 px-2 bg-white border border-slate-300 rounded-xs text-[12px] text-slate-800 outline-none"
+              >
+                {(savedInventories.length > 0
+                  ? savedInventories
+                  : [
+                      { id: 'INV-6172', label: '6172 - INVENTAIRE FRIGO (04/11/2026)' },
+                      { id: 'INV-2026-001', label: 'INV-2026-001 (03/11/2026)' },
+                    ]
+                ).map((inv) => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
+            <div className="flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => {
@@ -1456,22 +1458,6 @@ function InventoryManagerContent() {
                   {cycleInfo.jourVeilleNom}
                 </span>
               </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs text-slate-700 font-semibold">Famille :</span>
-                <select
-                  value={selectedFamilleFilter}
-                  onChange={(e) => setSelectedFamilleFilter(e.target.value)}
-                  className="h-6 w-44 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
-                >
-                  <option value="ALL">-- Toutes ({items.length}) --</option>
-                  {famillesList.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1517,8 +1503,8 @@ function InventoryManagerContent() {
             </div>
           </div>
 
-          {/* Barre de recherche + Sélecteur Caisses/Qté (STOCKACT_uniteF / STOCKACT_qteF) + Formule */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          {/* Barre de recherche et filtrage indépendante (Code/Article + Famille + Écarts) */}
+          <div className="bg-white/75 border border-[#a8c6df] px-2.5 py-1.5 rounded-xs flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 absolute left-2 top-1.5 text-slate-400" />
@@ -1527,10 +1513,59 @@ function InventoryManagerContent() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Rechercher code (C1010...), désignation, famille..."
-                  className="h-6 w-56 pl-7 pr-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                  className="h-6 w-60 pl-7 pr-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
                 />
               </div>
 
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs text-slate-700 font-semibold">Famille :</span>
+                <select
+                  value={selectedFamilleFilter}
+                  onChange={(e) => setSelectedFamilleFilter(e.target.value)}
+                  className="h-6 w-44 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
+                >
+                  <option value="ALL">-- Toutes ({items.length}) --</option>
+                  {famillesList.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <label className="flex items-center gap-1.5 cursor-pointer bg-white px-2 py-0.5 rounded-xs border border-[#7fa2c4] text-[11px] font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={onlyDiscrepancies}
+                  onChange={(e) => setOnlyDiscrepancies(e.target.checked)}
+                  className="w-3.5 h-3.5 text-amber-600 rounded-xs"
+                />
+                <span>Écarts seuls ({summaryStats.nbEcarts})</span>
+              </label>
+
+              {(searchTerm || selectedFamilleFilter !== 'ALL' || onlyDiscrepancies) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('')
+                    setSelectedFamilleFilter('ALL')
+                    setOnlyDiscrepancies(false)
+                  }}
+                  className="h-6 px-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xs text-[11px] font-semibold text-slate-700 cursor-pointer"
+                >
+                  Réinitialiser
+                </button>
+              )}
+            </div>
+
+            <span className="text-[11px] font-mono font-semibold text-slate-600">
+              {filteredItems.length} article(s) affiché(s)
+            </span>
+          </div>
+
+          {/* Sélecteur d'unité d'affichage Caisses/Qté + Formules */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               {/* Sélecteur Caisses / Qté (STOCKACT_uniteF / STOCKACT_qteF) vs Unités Seules */}
               <div className="flex items-center gap-0.5 bg-white p-0.5 rounded-xs border border-[#0284c7] shadow-2xs">
                 <button
@@ -1570,16 +1605,6 @@ function InventoryManagerContent() {
                   🔢 Unités Seules
                 </button>
               </div>
-
-              <label className="flex items-center gap-1.5 cursor-pointer bg-white px-2 py-0.5 rounded-xs border border-[#7fa2c4] text-[11px] font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={onlyDiscrepancies}
-                  onChange={(e) => setOnlyDiscrepancies(e.target.checked)}
-                  className="w-3.5 h-3.5 text-amber-600 rounded-xs"
-                />
-                <span>Écarts seuls ({summaryStats.nbEcarts})</span>
-              </label>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">

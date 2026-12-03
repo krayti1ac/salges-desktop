@@ -316,18 +316,35 @@ export function F181JournalDesRendusAccessForm({ onClose }: F181JournalDesRendus
               </button>
 
               </div>
+          </div>
 
-            {/* Barre de recherche d'article */}
-            <div className="flex items-center gap-1 bg-white border border-[#7f9db9] px-2 py-0.5">
-              <Search className="w-3.5 h-3.5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Filtrer article..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="text-xs outline-none w-36 bg-transparent"
-              />
+          {/* Barre de recherche rapide indépendante */}
+          <div className="print:hidden bg-[#f4f3ee] border border-[#808080] px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-700">Recherche :</span>
+              <div className="flex items-center gap-1 bg-white border border-[#7f9db9] px-2 py-0.5">
+                <Search className="w-3.5 h-3.5 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Filtrer article..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="text-xs outline-none w-52 bg-transparent"
+                />
+              </div>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="text-xs text-slate-600 hover:text-black font-semibold cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
             </div>
+            <span className="text-[11px] font-mono text-slate-600">
+              {filteredArticles.length} article(s)
+            </span>
           </div>
 
           {/* Feuille de rapport A4 - Fidèle à la Capture 2 */}

@@ -648,8 +648,8 @@ function AvoirsContent() {
               </div>
             </div>
 
-            {/* Imprimer & Search Bar */}
-            <div className="flex items-center gap-3 pt-1 border-t border-slate-300">
+            {/* Action Toolbar & Separated Quick Search Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-300">
               <Button
                 onClick={() => toast.success(`Impression de la liste (${consultList.length} avoirs)`)}
                 className="h-6 px-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs shadow-2xs"
@@ -657,10 +657,19 @@ function AvoirsContent() {
                 <Printer className="w-3.5 h-3.5 mr-1" />
                 Imprimer
               </Button>
-              <span className="font-bold text-slate-500 text-sm">&gt;&gt;&gt;&gt;&gt;</span>
+              <span className="text-[11px] font-mono text-slate-600">
+                {consultList.length} avoir(s) affiché(s)
+              </span>
+            </div>
+
+            {/* Barre de recherche rapide indépendante */}
+            <div className="bg-white/75 border border-slate-300 rounded-xs px-2.5 py-1.5 flex items-center gap-2.5">
+              <span className="text-[11px] font-bold text-slate-700">Recherche rapide :</span>
               <button
+                type="button"
                 onClick={fetchConsultAvoirs}
-                className="w-7 h-7 rounded-full border border-slate-400 bg-white hover:bg-slate-50 flex items-center justify-center shadow-2xs"
+                className="w-7 h-7 rounded-full border border-slate-400 bg-white hover:bg-slate-50 flex items-center justify-center shadow-2xs cursor-pointer"
+                title="Rechercher"
               >
                 <Search className="w-4 h-4 text-slate-700" />
               </button>
@@ -670,7 +679,7 @@ function AvoirsContent() {
                 value={consultSearchText}
                 onChange={e => setConsultSearchText(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && fetchConsultAvoirs()}
-                className="h-6 w-60 px-2 border border-slate-400 rounded-xs bg-white text-xs"
+                className="h-6 w-72 px-2 border border-slate-400 rounded-xs bg-white text-xs"
               />
               <Button
                 onClick={() => {

@@ -955,12 +955,16 @@ export default function F32RendusAgenceView({
             </div>
           </div>
 
-          {/* القسم الأيمن (3 أعمدة): لوحة البحث CtlTab264 (rech fac / rech com / Valider_ / Non Valider) */}
+          {/* القسم الأيمن (3 أعمدة): لوحة البحث المستقلة + تبويبا CtlTab264 */}
           <div className="col-span-12 lg:col-span-3 bg-[#c0c0c0] border-2 border-white border-r-gray-700 border-b-gray-700 p-1.5 flex flex-col justify-between">
             <div>
-              <div className="space-y-1.5 mb-2">
+              {/* شريط البحث السريع المستقل (rech fac / rech com) */}
+              <div className="bg-[#d4d0c8] border border-gray-600 p-1.5 mb-2 space-y-1.5">
+                <div className="text-[10px] font-bold uppercase text-slate-800 border-b border-gray-400 pb-0.5">
+                  Recherche Rapide (Facture / BL)
+                </div>
                 <div className="flex items-center justify-between gap-1.5">
-                  <label className="font-bold text-white text-[11px] drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] whitespace-nowrap">
+                  <label className="font-bold text-slate-900 text-[11px] whitespace-nowrap">
                     rech fac
                   </label>
                   <select
@@ -992,7 +996,7 @@ export default function F32RendusAgenceView({
                   </select>
                 </div>
                 <div className="flex items-center justify-between gap-1.5">
-                  <label className="font-bold text-white text-[11px] drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] whitespace-nowrap">
+                  <label className="font-bold text-slate-900 text-[11px] whitespace-nowrap">
                     rech com
                   </label>
                   <select

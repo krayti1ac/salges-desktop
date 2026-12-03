@@ -510,8 +510,13 @@ export function F20VenteParTourneeAccessForm({ onClose }: F20VenteParTourneeAcce
                   Par Article (4 438 946,09 DH)
                 </button>
               </div>
+            </div>
+          </div>
 
-              {/* Recherche rapide */}
+          {/* Barre de recherche rapide indépendante */}
+          <div className="print:hidden bg-[#f4f3ee] border border-[#808080] px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-700">Recherche :</span>
               <div className="flex items-center gap-1 bg-white border border-[#7f9db9] px-2 py-0.5">
                 <Search className="w-3.5 h-3.5 text-gray-400" />
                 <input
@@ -519,10 +524,22 @@ export function F20VenteParTourneeAccessForm({ onClose }: F20VenteParTourneeAcce
                   placeholder="Filtrer article / gamme..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="text-xs outline-none w-44 bg-transparent"
+                  className="text-xs outline-none w-56 bg-transparent"
                 />
               </div>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="text-xs text-slate-600 hover:text-black font-semibold cursor-pointer"
+                >
+                  Effacer
+                </button>
+              )}
             </div>
+            <span className="text-[11px] font-mono text-slate-600">
+              {filteredData.length} ligne(s)
+            </span>
           </div>
 
           {/* Feuille de rapport A4 - Fidèle aux Captures 2 et 3 */}
