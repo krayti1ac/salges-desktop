@@ -6,6 +6,7 @@ import { X, ShieldCheck, CheckCircle2, Headphones } from 'lucide-react'
 import { getAgenciesForLogin } from '@/lib/actions/clients'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
+import { NoSavePasswordInput } from '@/components/common/NoSavePasswordInput'
 import { safeLocalStorageGetItem } from '@/lib/safe-storage'
 
 const DEVICE_ID = '316c89244619853dcdbd0bc52edf27df'
@@ -53,8 +54,9 @@ export default function DesktopLoginPage() {
     return null
   }
 
-  const handleConnexion = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleConnexion = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (loading) return
     const cleanUser = username.trim() || 'admin'
     setError('')
     setLoading(true)
@@ -208,17 +210,36 @@ export default function DesktopLoginPage() {
 
           {/* TAB 1: Connexion */}
           {activeTab === 'connexion' && (
-            <form onSubmit={handleConnexion} className="mt-6 flex-1 flex flex-col justify-between">
+            <div
+              role="region"
+              aria-label="Connexion"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  void handleConnexion()
+                }
+              }}
+              className="mt-6 flex-1 flex flex-col justify-between"
+            >
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="login-username" className="block text-xs font-medium text-slate-600 mb-1">
+                  <label htmlFor="salges-agent-id" className="block text-xs font-medium text-slate-600 mb-1">
                     Utilisateur
                   </label>
                   <input
-                    id="login-username"
+                    id="salges-agent-id"
+                    name="salges_agent_ref"
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
                     className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0284c7] focus:ring-1 focus:ring-sky-100"
                     placeholder="admin"
                     required
@@ -226,12 +247,12 @@ export default function DesktopLoginPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="login-password" className="block text-xs font-medium text-slate-600 mb-1">
+                  <label htmlFor="salges-access-code" className="block text-xs font-medium text-slate-600 mb-1">
                     Mot de passe
                   </label>
-                  <input
-                    id="login-password"
-                    type="password"
+                  <NoSavePasswordInput
+                    id="salges-access-code"
+                    name="salges_access_key"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0284c7] focus:ring-1 focus:ring-sky-100"
@@ -271,14 +292,15 @@ export default function DesktopLoginPage() {
 
               <div className="pt-4">
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={() => void handleConnexion()}
                   disabled={loading}
-                  className="w-full rounded bg-[#0284c7] py-2.5 text-sm font-bold text-white hover:bg-[#0369a1] transition shadow-xs disabled:opacity-50"
+                  className="w-full rounded bg-[#0284c7] py-2.5 text-sm font-bold text-white hover:bg-[#0369a1] transition shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {loading ? 'Connexion en cours...' : 'Connexion'}
                 </button>
               </div>
-            </form>
+            </div>
           )}
 
           {/* TAB 2: Options */}

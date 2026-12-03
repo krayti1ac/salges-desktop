@@ -14,6 +14,7 @@ import {
 import { safeLocalStorageGetItem, safeLocalStorageSetItem } from '@/lib/safe-storage'
 import { useEffect } from 'react'
 import { useLanguage } from '@/lib/context/LanguageContext'
+import { NoSavePasswordInput } from '@/components/common/NoSavePasswordInput'
 
 const formatAgencyItem = (ag: string) => {
   const parts = ag.split(':')
@@ -266,8 +267,8 @@ export default function NewUserDesktopPage() {
           {/* Mot de Passe */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-slate-800">Mot de Passe :</label>
-            <input
-              type="password"
+            <NoSavePasswordInput
+              name="salges_new_key_a"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full bg-white border border-slate-400 rounded px-2.5 py-1 text-xs text-slate-900 shadow-2xs focus:outline-none focus:ring-1 focus:ring-sky-600"
@@ -277,8 +278,8 @@ export default function NewUserDesktopPage() {
           {/* Verification Mot de Passe */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-slate-800">Vérification de mot de passe :</label>
-            <input
-              type="password"
+            <NoSavePasswordInput
+              name="salges_new_key_b"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full bg-white border border-slate-400 rounded px-2.5 py-1 text-xs text-slate-900 shadow-2xs focus:outline-none focus:ring-1 focus:ring-sky-600"

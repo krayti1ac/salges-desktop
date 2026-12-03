@@ -11,6 +11,7 @@ import {
   type SystemUser,
 } from '@/lib/user-agencies'
 import { getUsersForAdmin } from '@/lib/actions/admin'
+import { NoSavePasswordInput } from '@/components/common/NoSavePasswordInput'
 import {
   MenuItemNode,
   SALGES_MENU_PERMISSIONS_TREE,
@@ -2092,8 +2093,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="font-semibold text-slate-800">Mot de Passe :</label>
-                  <input
-                    type="password"
+                  <NoSavePasswordInput
+                    name="salges_create_key_a"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="••••••"
@@ -2102,8 +2103,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                 </div>
                 <div className="flex flex-col gap-1">
                   <label className="font-semibold text-slate-800">Vérification Mot de Passe :</label>
-                  <input
-                    type="password"
+                  <NoSavePasswordInput
+                    name="salges_create_key_b"
                     value={newConfirmPassword}
                     onChange={(e) => setNewConfirmPassword(e.target.value)}
                     placeholder="••••••"
@@ -2460,8 +2461,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                           </span>
                         )}
                       </div>
-                      <input
-                        type="password"
+                      <NoSavePasswordInput
+                        name="salges_edit_key_a"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={hasSavedPassword ? '•••• (modifier)' : 'Nouveau mot de passe'}
@@ -2470,8 +2471,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                     </div>
                     <div className="flex flex-col gap-1">
                       <label className="text-[11px] font-semibold text-slate-700">Vérification :</label>
-                      <input
-                        type="password"
+                      <NoSavePasswordInput
+                        name="salges_edit_key_b"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Confirmer"
@@ -2673,8 +2674,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                     </div>
                     <div className="flex flex-col gap-1">
                       <label className="text-[11px] font-semibold text-slate-700">Badge RFID :</label>
-                      <input
-                        type="password"
+                      <NoSavePasswordInput
+                        name="salges_rfid_code"
                         value={rfid}
                         onChange={(e) => setRfid(e.target.value)}
                         className="w-full bg-white border border-slate-300 rounded-md px-2 py-1 text-xs text-slate-800"

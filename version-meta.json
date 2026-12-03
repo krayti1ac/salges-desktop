@@ -1,8 +1,16 @@
 {
-  "version": "3.0.23",
-  "build": 24,
+  "version": "3.0.25",
+  "build": 26,
   "updatedAt": "2026-12-03",
   "history": [
+    {
+      "version": "3.0.25",
+      "build": 26,
+      "bumpType": "patch",
+      "date": "2026-12-03",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (6 ملف)"
+    },
     {
       "version": "3.0.23",
       "build": 24,
@@ -242,8 +250,8 @@
       "lines": 26
     },
     "app/admin/login/page.tsx": {
-      "hash": "04ce6c49682fd8858891c1515285357a318a05bd7a2b1008991edfba87a79e91",
-      "lines": 325
+      "hash": "7a69948bcfefb48ad83f1a8113f18386e4f0c3bd07de49eb6238679e77eeb32f",
+      "lines": 347
     },
     "app/admin/marches/page.tsx": {
       "hash": "87c8e3cd7c8ede7f3c0cda5e2d392c01fe03d3813efd620f7127b870af3605f3",
@@ -390,12 +398,12 @@
       "lines": 1557
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "5cd60010c5a3e8c4360e1d2f9f2d759e8f7a4df31588766fa571740c3afdbe8c",
-      "lines": 3336
+      "hash": "f066c7a08c4f4a6699262c460475bbb704ae5efefb308f024817014d7ec953ca",
+      "lines": 3337
     },
     "app/admin/users/new/page.tsx": {
-      "hash": "d3cd3f9c7c1ce9a3fc1d5c6d2cf48f2f6d2cc781267249f7a41ef1958c9ae6e8",
-      "lines": 385
+      "hash": "25708f46d559c4c15cd586f96e241c350183b86db620ec711efd8e9c8b912bd3",
+      "lines": 386
     },
     "app/admin/users/page.tsx": {
       "hash": "8cd9b1945060a980eda39a45e94f00c5d1771697a693519475f63d6bd9ca9794",
@@ -610,8 +618,8 @@
       "lines": 24
     },
     "app/globals.css": {
-      "hash": "6a27475700bef9c0b8c98942b7152e9f18486840a247605f05b4763362c1d8be",
-      "lines": 1193
+      "hash": "357f9dd7b375ccbc04820846cd223e00037a7c540627e86b5c3cc1945201654a",
+      "lines": 1198
     },
     "app/layout.tsx": {
       "hash": "5f33dfe7aefa4eb8d7ea69b968cf97b01aa38e1e740291053ff556a381d9e9dc",
@@ -893,6 +901,10 @@
       "hash": "f40916c7383074b3723576c60a88451cb18a0d178a6bb8b334edeaa2f86dcb97",
       "lines": 52
     },
+    "components/common/NoSavePasswordInput.tsx": {
+      "hash": "66b4934078032ee89ca0dbb9a0501a86bd2819757bd16b2fc4605e9f80da96de",
+      "lines": 52
+    },
     "components/common/SalgesDesktopIcon.tsx": {
       "hash": "4700c0280bc5ffaee936460ec4ee477f553c760b51f79d79cbcbc2e6ef24dced",
       "lines": 51
@@ -926,8 +938,8 @@
       "lines": 118
     },
     "components/ui/input.tsx": {
-      "hash": "5890322da1a96d85889896bcfd7503bf42543ea03015cd04382678a25e6e82af",
-      "lines": 17
+      "hash": "76fcfb26bbfb922dffb8486326ba04ef1d50f5e0319230517436f35630677bd4",
+      "lines": 53
     },
     "components/ui/label.tsx": {
       "hash": "4beea74dedead24b58bd42a1fc0429b0078368f96c76a8806514f2984d24fcf6",
