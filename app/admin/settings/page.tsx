@@ -21,6 +21,7 @@ import {
   Building,
   ShieldCheck,
   Zap,
+  RotateCcw,
 } from 'lucide-react'
 import {
   ALL_SYSTEM_PARAM_DEFS,
@@ -58,6 +59,17 @@ export default function SettingsHubPage() {
       color: 'indigo',
       badge: 'Ventes',
       count: ALL_SYSTEM_PARAM_DEFS.filter((d) => d.category === 'ventes').length,
+    },
+    {
+      id: 'retours',
+      title: 'Politique & Contrôle des Retours',
+      titleAr: 'سياسة وضوابط المرتجعات والاستثناء العام',
+      desc: 'Ratio retour client, cumul mensuel client, plafond journalier vendeur, articles exclus (beurre) et dérogation globale Desktop/POS.',
+      href: '/admin/settings/retours',
+      icon: RotateCcw,
+      color: 'rose',
+      badge: 'Retours',
+      count: 5,
     },
     {
       id: 'stock',

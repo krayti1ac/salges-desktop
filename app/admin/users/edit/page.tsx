@@ -1837,7 +1837,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
         {/* Title Bar + Unified Screen Switcher */}
         <div className="bg-[#f0f4f8] border-b border-slate-300 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-xs font-black text-slate-800">
+            <span data-legacy-window-bar="true" className="text-xs font-black text-slate-800">
               SALGES — Centre Unifié Utilisateurs & Autorisations
             </span>
             <div className="flex items-center gap-1 bg-slate-200/80 p-0.5 rounded border border-slate-300">
@@ -1887,7 +1887,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
               </button>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
             <span

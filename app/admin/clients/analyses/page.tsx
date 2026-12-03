@@ -290,10 +290,10 @@ export default function ClientsAnalysesPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-100 text-slate-800 text-xs">
+    <div className="flex flex-col flex-1 min-h-0 bg-slate-100 text-slate-800 text-xs">
       {/* Title Bar matching YOCOM WinForms */}
-      <div className="bg-[#7ba2c7] px-4 py-2 flex items-center justify-between text-white border-b border-[#638ba8] shadow-xs">
-        <div className="flex items-center gap-2">
+      <div className="bg-[#7ba2c7] px-4 py-1.5 flex items-center justify-between text-white border-b border-[#638ba8] shadow-xs">
+        <div data-legacy-window-bar="true" className="flex items-center gap-2">
           <Award className="w-5 h-5 text-amber-200" />
           <h1 className="font-bold text-sm tracking-wide">
             Évaluation, Scoring & Analyses Ventes Clients (Danone & Salim)
@@ -302,7 +302,7 @@ export default function ClientsAnalysesPage() {
             Calcul des Ratios Commerciaux
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           <button
             onClick={handleExportExcel}
             className="px-2.5 py-1 bg-white/20 hover:bg-white/30 rounded text-xs flex items-center gap-1.5 font-medium transition cursor-pointer"

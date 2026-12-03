@@ -249,7 +249,7 @@ function TarifsContent() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] bg-[#c9dbe9] p-1 select-none font-sans text-xs">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs">
       {/* Top Quick Switcher Bar */}
       <div className="bg-[#e2edf7] border border-[#8faec7] px-2 py-1 mb-1 flex flex-wrap items-center gap-1 text-[11px]">
         <span className="font-bold text-slate-700 mr-1">Tarifs Client:</span>
@@ -1193,7 +1193,7 @@ function TarifsContent() {
       {/* ================= VIEW 13: RECOMPENSES DE VENTE (OBJECTIF VALEUR) (Screenshot 491806) ================= */}
       {currentView === 'objectif_mois' && (
         <div className="bg-[#88a8c7] border border-[#6586a6] shadow-md flex-1 flex items-center justify-center p-4">
-          <div className="w-[520px] bg-[#88a8c7] border border-white/40 p-6 space-y-6">
+          <div className="w-full max-w-2xl rounded-md bg-[#88a8c7] border border-white/40 p-6 space-y-6">
             <div className="flex items-center gap-4">
               <span className="w-28 text-slate-900 font-medium">Type :</span>
               <select

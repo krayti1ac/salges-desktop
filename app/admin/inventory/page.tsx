@@ -1046,7 +1046,7 @@ function InventoryManagerContent() {
           <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
 
-        <div className="w-full max-w-[660px] mx-auto my-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden">
+        <div className="w-full max-w-3xl mx-auto my-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden">
           <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex items-center justify-between">
             <span className="text-[12px] font-bold text-slate-800">
               Recalcul de Stock &amp; Synchronisation Frigo / Récupérés Soir / PMP
@@ -1102,7 +1102,7 @@ function InventoryManagerContent() {
           <ModeTabsBar activeMode={activeMode} onModeChange={setActiveMode} onRecalculate={handleStartRecalcule} router={router} />
         </div>
 
-        <div className="w-full max-w-[820px] mx-auto my-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden flex flex-col">
+        <div className="w-full max-w-5xl mx-auto my-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden flex flex-col">
           <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex items-center justify-between">
             <span className="text-[12px] font-bold text-slate-800">Modifications d&apos;Inventaire</span>
             <button

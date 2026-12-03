@@ -57,11 +57,11 @@ function ConverterStockContent() {
   return (
     <div className="flex flex-col h-full bg-[#cddbe8] p-3 text-slate-800 text-xs font-sans select-none overflow-auto">
       {/* Classic WinForms Window: ConverterStock */}
-      <div className="w-full max-w-[720px] bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden">
+      <div className="w-full max-w-5xl mx-auto bg-[#edf3f8] border border-[#7fa2c4] rounded-xs shadow-md overflow-hidden">
         {/* Title Bar */}
         <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-[12px] font-normal text-slate-800">ConverterStock</span>
+            <span data-legacy-window-bar="true" className="text-[12px] font-normal text-slate-800">ConverterStock</span>
             <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-300 text-[10px]">
               <button
                 type="button"
@@ -88,7 +88,7 @@ function ConverterStockContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <button
               type="button"
               className="w-6 h-5 rounded-xs border border-slate-300 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-[10px]"

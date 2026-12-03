@@ -149,9 +149,9 @@ export default function UserPermissionsPage() {
   return (
     <div className="w-full flex justify-center items-start pt-1 pb-6 font-sans select-none text-slate-800">
       {/* Desktop Window Frame */}
-      <div className="w-full max-w-5xl rounded-md border border-slate-300 bg-white shadow-md overflow-hidden">
+      <div className="w-full max-w-7xl rounded-md border border-slate-300 bg-white shadow-md overflow-hidden">
         {/* Title Bar */}
-        <div className="bg-[#f0f4f8] border-b border-slate-300 px-4 py-1.5 flex items-center justify-between">
+        <div data-legacy-window-bar="true" className="bg-[#f0f4f8] border-b border-slate-300 px-4 py-1.5 flex items-center justify-between">
           <span className="text-xs font-bold text-slate-800">Autorisations Utilisateurs</span>
           <div className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>

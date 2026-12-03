@@ -2,16 +2,19 @@
 
 import React, { useMemo, useRef } from 'react'
 import {
+  ArrowDown,
+  ArrowUp,
   Building2,
   Layers,
   Maximize2,
+  Minimize2,
   Monitor,
   PanelLeft,
+  SlidersHorizontal,
   Sparkles,
-  User,
   X,
 } from 'lucide-react'
-import { WorkspaceUiMode } from '@/lib/smart-alerts'
+import { WorkspaceDensity, WorkspaceUiMode } from '@/lib/smart-alerts'
 import { resolveScreenHeaderMeta } from '@/lib/salges-ui-template'
 
 export interface SalgesScreenTemplateProps {
@@ -19,6 +22,8 @@ export interface SalgesScreenTemplateProps {
   searchQuery: string
   isAr: boolean
   workspaceMode: WorkspaceUiMode
+  density?: WorkspaceDensity
+  focusMode?: boolean
   activeUsername: string
   currentAgency: string
   currentTime: string
@@ -28,6 +33,8 @@ export interface SalgesScreenTemplateProps {
   onMaximizePane: () => void
   onCloseToHome: () => void
   onToggleWorkspaceMode: () => void
+  onToggleDensity?: () => void
+  onToggleFocusMode?: () => void
   children: React.ReactNode
 }
 
@@ -36,6 +43,8 @@ export default function SalgesScreenTemplate({
   searchQuery,
   isAr,
   workspaceMode,
+  density = 'compact',
+  focusMode = false,
   activeUsername,
   currentAgency,
   currentTime,
@@ -45,6 +54,8 @@ export default function SalgesScreenTemplate({
   onMaximizePane,
   onCloseToHome,
   onToggleWorkspaceMode,
+  onToggleDensity,
+  onToggleFocusMode,
   children,
 }: SalgesScreenTemplateProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -113,6 +124,23 @@ export default function SalgesScreenTemplate({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {onToggleFocusMode && (
+              <button
+                type="button"
+                onClick={onToggleFocusMode}
+                title={isAr ? 'تبديل وضع ملء المساحة (Alt+F)' : 'Basculer le mode Plein Espace (Alt+F)'}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold text-black cursor-pointer"
+                style={{
+                  backgroundColor: focusMode ? '#ffff99' : '#d4d0c8',
+                  borderTop: '1px solid #ffffff',
+                  borderLeft: '1px solid #ffffff',
+                  borderRight: '1px solid #404040',
+                  borderBottom: '1px solid #404040',
+                }}
+              >
+                <span>{focusMode ? (isAr ? 'إنهاء التركيز' : 'Quitter Focus') : (isAr ? 'تركيز' : 'Focus')}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggleWorkspaceMode}
@@ -208,7 +236,7 @@ export default function SalgesScreenTemplate({
         {/* Barre inférieure unifiée Mode Bureau Classique */}
         <div
           data-salges-template-footer="classic"
-          className="no-print print:hidden shrink-0 px-2 py-0.5 flex items-center justify-between text-[11px] select-none"
+          className="no-print print:hidden shrink-0 px-2 py-0.5 flex items-center justify-between gap-2 text-[11px] select-none"
           style={{
             backgroundColor: '#d4d0c8',
             borderTop: '1px solid #ffffff',
@@ -216,68 +244,68 @@ export default function SalgesScreenTemplate({
             color: '#000000',
           }}
         >
-          <div className="flex items-center gap-1 min-w-0">
-            <span className="font-semibold mr-1">{isAr ? 'سجل :' : 'Enr :'}</span>
-            {['|◀', '◀'].map((lbl, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => scrollBodyTo('top')}
-                className="px-1.5 h-4 text-[9px] font-bold flex items-center justify-center cursor-pointer"
-                style={{
-                  backgroundColor: '#d4d0c8',
-                  borderTop: '1px solid #ffffff',
-                  borderLeft: '1px solid #ffffff',
-                  borderRight: '1px solid #404040',
-                  borderBottom: '1px solid #404040',
-                }}
-              >
-                {lbl}
-              </button>
-            ))}
-            <input
-              type="text"
-              readOnly
-              value="1"
-              aria-label="Enregistrement courant"
-              className="w-10 h-4 text-center font-mono text-[10px] font-bold"
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className="px-1.5 py-0.2 text-[10px] font-bold shrink-0"
               style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: '#c0c0c0',
+                color: '#000080',
                 borderTop: '1px solid #404040',
                 borderLeft: '1px solid #404040',
                 borderRight: '1px solid #ffffff',
                 borderBottom: '1px solid #ffffff',
               }}
-            />
-            {['▶', '▶|', '▶*'].map((lbl, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => scrollBodyTo('bottom')}
-                className="px-1.5 h-4 text-[9px] font-bold flex items-center justify-center cursor-pointer"
-                style={{
-                  backgroundColor: '#d4d0c8',
-                  borderTop: '1px solid #ffffff',
-                  borderLeft: '1px solid #ffffff',
-                  borderRight: '1px solid #404040',
-                  borderBottom: '1px solid #404040',
-                }}
-              >
-                {lbl}
-              </button>
-            ))}
-            <span className="ml-2 text-[10px] font-semibold truncate" style={{ color: '#000080' }}>
+            >
+              {headerMeta.code} · {headerMeta.sectionBadge}
+            </span>
+            <button
+              type="button"
+              onClick={() => scrollBodyTo('top')}
+              title={isAr ? 'أعلى الصفحة' : 'Haut de page'}
+              className="px-1.5 h-4 text-[9px] font-bold flex items-center justify-center cursor-pointer"
+              style={{
+                backgroundColor: '#d4d0c8',
+                borderTop: '1px solid #ffffff',
+                borderLeft: '1px solid #ffffff',
+                borderRight: '1px solid #404040',
+                borderBottom: '1px solid #404040',
+              }}
+            >
+              <ArrowUp className="h-2.5 w-2.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollBodyTo('bottom')}
+              title={isAr ? 'أسفل الصفحة' : 'Bas de page'}
+              className="px-1.5 h-4 text-[9px] font-bold flex items-center justify-center cursor-pointer"
+              style={{
+                backgroundColor: '#d4d0c8',
+                borderTop: '1px solid #ffffff',
+                borderLeft: '1px solid #ffffff',
+                borderRight: '1px solid #404040',
+                borderBottom: '1px solid #404040',
+              }}
+            >
+              <ArrowDown className="h-2.5 w-2.5" />
+            </button>
+            <span className="ml-1 text-[10px] font-semibold truncate" style={{ color: '#000080' }}>
               {isAr
-                ? `النمط المكتبي الكلاسيكي · ${headerMeta.sectionBadge} · مستودع دانون`
-                : `Mode Bureau Classique · ${headerMeta.sectionBadge} · Dépositaire Centrale Danone`}
+                ? 'النمط المكتبي الكلاسيكي · مستودع دانون'
+                : 'Mode Bureau Classique · Dépositaire Centrale Danone'}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-bold shrink-0">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold shrink-0">
+            <span
+              className="px-1.5 hidden md:inline truncate max-w-[180px]"
+              style={{ border: '1px inset #808080', color: '#000000' }}
+            >
+              {currentAgency}
+            </span>
             <span className="px-1.5" style={{ border: '1px inset #808080' }}>
               {currentTime || '08:00'}
             </span>
             <span className="px-1.5 hidden sm:inline" style={{ border: '1px inset #808080', color: '#000080' }}>
-              NUM
+              {isAr ? 'جاهز' : 'PRÊT'}
             </span>
           </div>
         </div>
@@ -291,50 +319,101 @@ export default function SalgesScreenTemplate({
       data-salges-template="smart"
       className="salges-template-window flex-1 flex flex-col min-h-0 min-w-0 rounded-xl border border-slate-200/90 bg-white shadow-sm overflow-hidden print:border-0 print:shadow-none print:rounded-none print:overflow-visible"
     >
-      {/* En-tête unifié Mode Moderne */}
+      {/* En-tête unifié Mode Moderne (Allégé) */}
       <header
         data-salges-template-header="smart"
-        className="no-print print:hidden shrink-0 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-sky-900 text-white border-b border-slate-700/80 select-none"
+        className="no-print print:hidden shrink-0 px-3.5 py-1.5 flex items-center justify-between gap-2 bg-gradient-to-r from-slate-900 via-slate-800 to-[#0c4a6e] text-white border-b border-slate-700/80 select-none"
       >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-sky-200 shrink-0">
             <Layers className="h-3 w-3 text-sky-300" />
             {headerMeta.code}
           </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-xs sm:text-[13px] font-bold tracking-tight text-white truncate">
-                {headerMeta.title}
-              </h2>
-              <span className="hidden md:inline-flex items-center rounded-full bg-white/10 px-2 py-0.2 text-[10px] font-semibold text-sky-200 shrink-0">
-                {headerMeta.sectionBadge}
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-300/90 truncate hidden sm:block">
-              {headerMeta.subtitle}
-            </p>
-          </div>
+          <h2 className="text-xs sm:text-[13px] font-bold tracking-tight text-white truncate">
+            {headerMeta.title}
+          </h2>
+          <span className="hidden md:inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200 shrink-0">
+            {headerMeta.sectionBadge}
+          </span>
+          {density !== 'compact' && (
+            <span className="hidden 2xl:inline text-[11px] text-slate-300/85 truncate">
+              — {headerMeta.subtitle}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="hidden xl:inline-flex items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-1 text-[10px] font-semibold text-sky-100">
-            <Building2 className="h-3 w-3 text-sky-300" />
-            {currentAgency}
-          </span>
-          <span className="hidden lg:inline-flex items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-1 text-[10px] font-semibold text-slate-200">
-            <User className="h-3 w-3 text-emerald-300" />
-            {activeUsername}
-          </span>
+          {focusMode && (
+            <span className="hidden md:inline-flex items-center gap-1 rounded-md bg-white/10 border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-sky-100 max-w-[180px] truncate">
+              <Building2 className="h-3 w-3 text-sky-300 shrink-0" />
+              <span className="truncate">{currentAgency}</span>
+            </span>
+          )}
 
           <button
             type="button"
             onClick={onToggleWorkspaceMode}
             title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Bureau Classique'}
-            className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 text-[10px] font-bold text-amber-200 transition cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 transition cursor-pointer"
           >
             <Monitor className="h-3 w-3" />
             <span className="hidden sm:inline">{isAr ? 'كلاسيكي' : 'Classique'}</span>
           </button>
+          {onToggleDensity && (
+            <button
+              type="button"
+              onClick={onToggleDensity}
+              title={
+                density === 'compact'
+                  ? isAr
+                    ? 'الانتقال للعرض المريح'
+                    : 'Passer en affichage Confort'
+                  : isAr
+                  ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
+                  : 'Passer en affichage Compact (écrans denses)'
+              }
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                density === 'compact'
+                  ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
+                  : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
+              }`}
+            >
+              <SlidersHorizontal className="h-3 w-3" />
+              <span className="hidden sm:inline">
+                {density === 'compact'
+                  ? isAr
+                    ? 'مضغوط'
+                    : 'Compact'
+                  : isAr
+                  ? 'مريح'
+                  : 'Confort'}
+              </span>
+            </button>
+          )}
+
+          {onToggleFocusMode && (
+            <button
+              type="button"
+              onClick={onToggleFocusMode}
+              title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                focusMode
+                  ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
+                  : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
+              }`}
+            >
+              {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+              <span className="hidden sm:inline">
+                {focusMode
+                  ? isAr
+                    ? 'إنهاء التركيز'
+                    : 'Quitter focus'
+                  : isAr
+                  ? 'ملء المساحة'
+                  : 'Plein espace'}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -353,14 +432,16 @@ export default function SalgesScreenTemplate({
             <PanelLeft className="h-3.5 w-3.5" />
           </button>
 
-          <button
-            type="button"
-            onClick={onMaximizePane}
-            title={isAr ? 'توسيع الشاشة' : 'Mode plein écran'}
-            className="hidden sm:inline-flex h-6 w-6 items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition cursor-pointer"
-          >
-            <Maximize2 className="h-3 w-3" />
-          </button>
+          {!onToggleFocusMode && (
+            <button
+              type="button"
+              onClick={onMaximizePane}
+              title={isAr ? 'توسيع الشاشة' : 'Mode plein écran'}
+              className="hidden sm:inline-flex h-6 w-6 items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition cursor-pointer"
+            >
+              <Maximize2 className="h-3 w-3" />
+            </button>
+          )}
 
           {pathname !== '/admin' && (
             <button
@@ -379,52 +460,12 @@ export default function SalgesScreenTemplate({
       <div
         ref={bodyRef}
         data-salges-template-body="smart"
-        className="salges-template-body flex-1 flex flex-col min-h-0 min-w-0 overflow-y-auto p-2.5 sm:p-3.5 bg-[#f8fafc] print:overflow-visible print:p-0 print:bg-white"
+        className={`salges-template-body flex-1 flex flex-col min-h-0 min-w-0 overflow-y-auto bg-[#f8fafc] print:overflow-visible print:p-0 print:bg-white ${
+          density === 'compact' ? 'p-1.5 sm:p-2' : 'p-2.5 sm:p-3.5'
+        }`}
       >
         {children}
       </div>
-
-      {/* Pied de page unifié Mode Moderne */}
-      <footer
-        data-salges-template-footer="smart"
-        className="no-print print:hidden shrink-0 px-3.5 py-1 flex items-center justify-between gap-2 text-[10px] bg-slate-50 border-t border-slate-200 text-slate-500 select-none"
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center gap-1 font-bold text-sky-700 shrink-0">
-            <Sparkles className="h-3 w-3 text-[#0284c7]" />
-            SALGES UI
-          </span>
-          <span className="text-slate-300">·</span>
-          <span className="truncate font-medium text-slate-600">
-            {headerMeta.sectionBadge} — {headerMeta.code}
-          </span>
-          <div className="hidden sm:inline-flex items-center gap-1 ml-1">
-            <button
-              type="button"
-              onClick={() => scrollBodyTo('top')}
-              className="rounded border border-slate-200 bg-white hover:bg-slate-100 px-1.5 py-0.2 text-[9px] font-semibold text-slate-600 cursor-pointer"
-            >
-              {isAr ? 'أعلى' : 'Haut'}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollBodyTo('bottom')}
-              className="rounded border border-slate-200 bg-white hover:bg-slate-100 px-1.5 py-0.2 text-[9px] font-semibold text-slate-600 cursor-pointer"
-            >
-              {isAr ? 'أسفل' : 'Bas'}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden md:inline font-medium text-slate-500">
-            {isAr ? 'الواجهة العصرية الموحدة' : 'Style Moderne Unifié'}
-          </span>
-          <span className="rounded bg-slate-200/70 px-1.5 py-0.2 font-mono font-bold text-slate-700">
-            {currentTime || '08:00'}
-          </span>
-        </div>
-      </footer>
     </div>
   )
 }

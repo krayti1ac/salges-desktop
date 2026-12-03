@@ -18,6 +18,7 @@ const menuSections = [
     label: 'Achats',
     children: [
       { label: 'Bons de Réception Fournisseurs', href: '/admin/achats' },
+      { label: 'Articles : Fournisseurs, Prix Achat & Coûts', href: '/admin/products/achats-stock' },
       { label: 'Facturation & Rapprochement Achats', href: '/admin/achats/facturation' },
       { label: 'Avoirs & Retours Fournisseurs', href: '/admin/achats/avoirs' },
       { label: 'Bons de Commande Fournisseurs', href: '/admin/achats/commandes' },
@@ -83,6 +84,7 @@ const menuSections = [
     label: 'Stock',
     children: [
       { label: 'État du Stock Global', href: '/admin/situations?view=etat_stock' },
+      { label: 'Articles : Stock Min, PMP & Coûts', href: '/admin/products/achats-stock' },
       { label: 'Fiche de Stock', href: '/admin/situations?view=fiche_stock' },
       { label: 'Valorisation du Stock', href: '/admin/situations?view=valeur_stock' },
       { label: 'Saisie Inventaire', href: '/admin/inventory' },
@@ -93,7 +95,8 @@ const menuSections = [
   {
     label: 'Articles',
     children: [
-      { label: 'Répertoire & Fiches Articles', href: '/admin/products' },
+      { label: 'Articles — Commerce & Tarifs Vente', href: '/admin/products' },
+      { label: 'Articles — Achats, Coûts & Stock', href: '/admin/products/achats-stock' },
       { label: 'Impression Codes-barres (EAN13)', href: '/admin/barcodes' },
       { label: 'Importation Articles (Excel / CSV)', href: '/admin/import' },
       { label: 'Fiche de Stock par Article', href: '/admin/situations?view=fiche_stock' },

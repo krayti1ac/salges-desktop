@@ -305,7 +305,7 @@ function FacturationContent() {
   return (
     <div className="flex flex-col h-full bg-[#d4d0c8] text-black font-sans text-xs select-none p-1 overflow-hidden">
       {/* 1. ترويسة نافذة MS Access الكلاسيكية */}
-      <div className="bg-[#000080] text-white px-2 py-1 flex items-center justify-between font-bold text-xs shadow select-none">
+      <div data-legacy-window-bar="true" className="bg-[#000080] text-white px-2 py-1 flex items-center justify-between font-bold text-xs shadow select-none">
         <div className="flex items-center gap-2">
           <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
           <span>

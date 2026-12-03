@@ -176,7 +176,7 @@ export default function AgencyDetailsPage() {
       {/* Window Card Frame */}
       <div className="rounded-xs border border-slate-300 bg-[#f4f7fa] shadow-sm overflow-hidden flex flex-col">
         {/* Title Bar matching Windows Desktop style */}
-        <div className="bg-gradient-to-r from-[#d2e3f3] to-[#bed7ee] border-b border-[#9bbbd9] px-3 py-1.5 flex items-center justify-between select-none">
+        <div data-legacy-window-bar="true" className="bg-gradient-to-r from-[#d2e3f3] to-[#bed7ee] border-b border-[#9bbbd9] px-3 py-1.5 flex items-center justify-between select-none">
           <span className="text-xs font-bold text-slate-800">Agence Details</span>
           <div className="flex items-center space-x-1">
             <button

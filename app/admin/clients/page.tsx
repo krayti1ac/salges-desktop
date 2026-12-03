@@ -137,7 +137,7 @@ export interface ClientRow {
   dateFermeture?: string
 }
 
-export function isClientClosed(c?: Partial<ClientRow> | null): boolean {
+function isClientClosed(c?: Partial<ClientRow> | null): boolean {
   if (!c) return false
   return (
     c.statutMagasin === 'FERME' ||
@@ -161,7 +161,7 @@ export interface ClientVisitStats {
   sourceLabel: string
 }
 
-export function formatVisitDateDisplay(val?: string | null): string {
+function formatVisitDateDisplay(val?: string | null): string {
   if (!val || val === '-' || val === 'null' || val === 'undefined') return '-'
   const trimmed = String(val).trim()
   if (!trimmed) return '-'
@@ -223,7 +223,7 @@ if (accessRawData && Array.isArray((accessRawData as any).clients)) {
 const VISIT_STATS_CACHE = new WeakMap<ClientRow, ClientVisitStats>()
 const VISIT_EVAL_CACHE = new WeakMap<ClientRow, ReturnType<typeof evaluateClientVisitStatus>>()
 
-export function getCachedClientVisitEval(c: ClientRow) {
+function getCachedClientVisitEval(c: ClientRow) {
   const cached = VISIT_EVAL_CACHE.get(c)
   if (cached) return cached
   const res = evaluateClientVisitStatus({
@@ -234,7 +234,7 @@ export function getCachedClientVisitEval(c: ClientRow) {
   return res
 }
 
-export function computeClientVisitStats(c?: ClientRow | null, isAr = false): ClientVisitStats {
+function computeClientVisitStats(c?: ClientRow | null, isAr = false): ClientVisitStats {
   if (!c) {
     return {
       dernierVisite: '-',
@@ -1904,7 +1904,7 @@ export default function AdminClientsPage() {
   }, [selectedClient])
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] bg-[#c9dbe9] p-1 select-none font-sans text-xs">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs">
       {/* Hidden File Input for Client Photo */}
       <input
         type="file"
@@ -1917,7 +1917,7 @@ export default function AdminClientsPage() {
       {/* Main Window Frame */}
       <div className="bg-[#f0f4f8] border border-[#7ba0bf] shadow-md flex-1 flex flex-col overflow-hidden">
         {/* Title Bar */}
-        <div className="bg-white border-b border-[#a8c6df] px-3 py-1.5 flex items-center justify-between">
+        <div data-legacy-window-bar="true" className="bg-white border-b border-[#a8c6df] px-3 py-1.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-800 text-sm">Clients</span>
             <span className="text-[11px] text-slate-500 font-mono">
@@ -1939,8 +1939,23 @@ export default function AdminClientsPage() {
           </div>
         </div>
 
-        {/* Top Utility Button Bar (Exact layout from YOCOM screenshot) */}
-        <div className="bg-[#f8fafc] p-1.5 border-b border-[#c2d7ea] flex items-center justify-center gap-3 flex-wrap">
+        {/* Top Utility Button Bar */}
+        <div className="bg-[#f8fafc] p-1.5 border-b border-[#c2d7ea] flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleNouveau}
+              className="h-8 px-3 bg-[#e0f2fe] hover:bg-[#bae6fd] text-sky-900 border border-sky-300 rounded-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition"
+              title="Réinitialiser le formulaire pour un nouveau client"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Nouveau</span>
+            </button>
+            <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] text-slate-600 font-mono font-semibold">
+              {clients.length} clients
+            </span>
+          </div>
+          <div className="flex items-center justify-center gap-2.5 flex-wrap">
           <button
             onClick={() => setLivraisonsModalOpen(true)}
             className="h-8 px-4 bg-white hover:bg-amber-50 active:scale-95 border border-slate-300 rounded-xs flex items-center gap-2 font-semibold text-slate-800 shadow-xs cursor-pointer transition"
@@ -2003,6 +2018,7 @@ export default function AdminClientsPage() {
             <ClipboardPaste className="w-4 h-4 text-sky-600" />
             <span>Coller Lien GPS</span>
           </button>
+          </div>
         </div>
 
         {/* Tab Strip */}

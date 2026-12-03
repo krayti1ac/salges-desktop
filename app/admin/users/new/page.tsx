@@ -182,11 +182,11 @@ export default function NewUserDesktopPage() {
   return (
     <div className="w-full flex justify-center items-start pt-2 font-sans select-none">
       {/* Desktop Modal Window Frame */}
-      <div className="w-full max-w-md rounded-md border border-slate-400 bg-[#9ab5ce] shadow-md overflow-hidden">
+      <div className="w-full max-w-2xl mx-auto my-2 rounded-md border border-slate-400 bg-[#9ab5ce] shadow-md overflow-hidden">
         {/* Title Bar */}
         <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-800">SALGES — Utilisateur</span>
+            <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">SALGES — Utilisateur</span>
             <button
               type="button"
               onClick={() => router.push('/admin/users/edit')}
@@ -195,7 +195,7 @@ export default function NewUserDesktopPage() {
               ⚡ Centre Unifié (Modifier & Permissions)
             </button>
           </div>
-          <div className="flex items-center gap-1">
+          <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
             <span

@@ -236,11 +236,11 @@ function UsersCommissionsContent() {
   return (
     <div className="w-full flex justify-center items-start pt-1 pb-6 font-sans select-none text-slate-800">
       {/* Desktop Window Frame */}
-      <div className="w-full max-w-6xl rounded-md border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col">
+      <div className="w-full rounded-md border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col">
         {/* Title Bar */}
         <div className="bg-[#f0f4f8] border-b border-slate-300 px-4 py-1.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-800">Commissions Vendeurs</span>
+            <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">Commissions Vendeurs</span>
             {/* Mode Tabs */}
             <div className="flex items-center gap-1 bg-slate-200 p-0.5 rounded text-[11px]">
               <button
@@ -273,7 +273,7 @@ function UsersCommissionsContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
             <span

@@ -127,20 +127,54 @@ export function resolveScreenHeaderMeta(
         }
   }
 
-  // Produits & Articles
+  // Produits & Articles — Écran Achats & Stock (doit précéder /products)
+  if (pathname.includes('/products/achats-stock')) {
+    return isAr
+      ? {
+          code: 'T01-STK',
+          title: 'المواد — الشراء، التكلفة والمخزون',
+          subtitle: 'الموردون، أثمنة الشراء، الخصومات، PMP والمخزون',
+          sectionBadge: 'الشراء والمخزون',
+        }
+      : {
+          code: 'T01-STK',
+          title: 'ARTICLES — Achats, Coûts & Stock',
+          subtitle: 'Fournisseurs, Prix d’Achat, Ristournes, Colisage & Stock/PMP',
+          sectionBadge: 'Achats & Stock',
+        }
+  }
+
+  // Produits & Articles — Écran Commerce & Tarifs Vente
   if (pathname.includes('/products')) {
     return isAr
       ? {
-          code: 'T01',
-          title: 'المواد والأصناف — دليل المنتجات',
-          subtitle: 'البطاقات التقنية، الأسعار، التعليب، والضرائب',
-          sectionBadge: 'الكتالوج',
+          code: 'T01-COM',
+          title: 'المواد — التجارة، التسعير والعروض',
+          subtitle: 'التسعيرات التجارية، التعيين POS، الباركود والعروض',
+          sectionBadge: 'التجارة والمبيعات',
         }
       : {
-          code: 'T01',
-          title: 'ARTICLES & FAMILLES — Répertoire Produits',
-          subtitle: 'Fiches Articles, Tarification, Colisage & TVA',
-          sectionBadge: 'Catalogue',
+          code: 'T01-COM',
+          title: 'ARTICLES — Commerce & Tarifs Vente',
+          subtitle: 'Tarifs Secteur/Grossiste/POS, Codes-barres, Arabe & Promotions',
+          sectionBadge: 'Commerce',
+        }
+  }
+
+  // Clients & Analyses (sub-route first)
+  if (pathname.includes('/clients/analyses')) {
+    return isAr
+      ? {
+          code: 'CLI-ANL',
+          title: 'تحليلات وتقييم مؤشرات الزبناء',
+          subtitle: 'معدلات السحب، الثلاجات، وجودة المتابعة التجارية',
+          sectionBadge: 'الزبناء',
+        }
+      : {
+          code: 'CLI-ANL',
+          title: 'ANALYSES, SCORING & RATIOS CLIENTS',
+          subtitle: 'Indicateurs de Prélèvement, Frigos & Ratios Commerciaux',
+          sectionBadge: 'Clients',
         }
   }
 
@@ -158,6 +192,87 @@ export function resolveScreenHeaderMeta(
           title: 'CLIENTS & AGENCES — Répertoire Clients',
           subtitle: 'Fiches Clients, Grilles Tarifaires, Secteurs & Plafonds',
           sectionBadge: 'Clients',
+        }
+  }
+
+  // Achats sub-routes (before broad /achats)
+  if (pathname.includes('/achats/avoirs')) {
+    return isAr
+      ? {
+          code: 'ACH-AVR',
+          title: 'مرتجعات وإشعارات الموردين',
+          subtitle: 'إدارة إشعارات الدائن ومرتجعات المصنع والمستودعات',
+          sectionBadge: 'المشتريات',
+        }
+      : {
+          code: 'ACH-AVR',
+          title: 'AVOIRS & RETOURS FOURNISSEURS',
+          subtitle: 'Saisie, Consultation & Rapprochement des Avoirs Usine',
+          sectionBadge: 'Achats',
+        }
+  }
+
+  if (pathname.includes('/achats/facturation')) {
+    return isAr
+      ? {
+          code: 'ACH-FAC',
+          title: 'فوترة ومطابقة المشتريات',
+          subtitle: 'تجميع وصولات الاستلام وتتبع أداءات المصنع',
+          sectionBadge: 'المشتريات',
+        }
+      : {
+          code: 'ACH-FAC',
+          title: 'FACTURATION & RAPPROCHEMENT ACHATS',
+          subtitle: 'Regroupement BLs Usine, Factures & Suivi des Paiements',
+          sectionBadge: 'Achats',
+        }
+  }
+
+  if (pathname.includes('/achats/recap') || pathname.includes('/achats/reception-par-mois')) {
+    return isAr
+      ? {
+          code: 'F32',
+          title: 'مركز تقارير وملخصات المشتريات',
+          subtitle: 'الاستلامات الدورية، المقارنات الشهرية، والتوالف',
+          sectionBadge: 'المشتريات',
+        }
+      : {
+          code: 'F32',
+          title: 'ÉTATS & RÉCAPITULATIFS DES ACHATS',
+          subtitle: 'Hub Périodique F32, Matrice 12 Mois, Comparatifs & Audit',
+          sectionBadge: 'Achats',
+        }
+  }
+
+  if (pathname.includes('/achats/manquants')) {
+    return isAr
+      ? {
+          code: 'F32-MNQ',
+          title: 'كشف النواقص وفوارق المصنع',
+          subtitle: 'حصر الفوارق حسب السائق ووصولات الاستلام',
+          sectionBadge: 'المشتريات',
+        }
+      : {
+          code: 'F32-MNQ',
+          title: 'ÉTAT DES MANQUANTS & ÉCARTS USINE',
+          subtitle: 'Contrôle des Manquants Livraison par Chauffeur & Période',
+          sectionBadge: 'Achats',
+        }
+  }
+
+  if (pathname.includes('/achats/importation')) {
+    return isAr
+      ? {
+          code: 'ACH-IMP',
+          title: 'استيراد وصولات المشتريات',
+          subtitle: 'معالجة ملفات المشتريات والواردات التجارية',
+          sectionBadge: 'المشتريات',
+        }
+      : {
+          code: 'ACH-IMP',
+          title: 'IMPORTATION BONS D’ACHAT',
+          subtitle: 'Saisie Importation & Réceptions Commerciales',
+          sectionBadge: 'Achats',
         }
   }
 
@@ -209,7 +324,39 @@ export function resolveScreenHeaderMeta(
         }
   }
 
-  // Inventaire & Stock
+  // Inventaire & Stock (sub-routes first)
+  if (pathname.includes('/inventory/conversion')) {
+    return isAr
+      ? {
+          code: 'STK-CNV',
+          title: 'تحويل وحدات وتعبئة المخزون',
+          subtitle: 'التحويل بين الصناديق والوحدات حسب المرجع والتسمية',
+          sectionBadge: 'المخزون',
+        }
+      : {
+          code: 'STK-CNV',
+          title: 'CONVERSION D’UNITÉS & COLISAGE STOCK',
+          subtitle: 'Conversion Caisses / Unités par Référence & Désignation',
+          sectionBadge: 'Stock',
+        }
+  }
+
+  if (pathname.includes('/stock/fiche')) {
+    return isAr
+      ? {
+          code: 'STK-FCH',
+          title: 'بطاقة حركة المخزون لكل مادة',
+          subtitle: 'سجل المدخلات والمخرجات والرصيد التراكمي',
+          sectionBadge: 'المخزون',
+        }
+      : {
+          code: 'STK-FCH',
+          title: 'FICHE DE STOCK PAR ARTICLE',
+          subtitle: 'Traçabilité Détaillée Entrées / Sorties & Solde Cumulé',
+          sectionBadge: 'Stock',
+        }
+  }
+
   if (pathname.includes('/inventory') || pathname.includes('/stock')) {
     return isAr
       ? {
@@ -226,7 +373,55 @@ export function resolveScreenHeaderMeta(
         }
   }
 
-  // Ventes & BLs + Devis / Commandes Ventes
+  // Ventes & BLs + sous-modules (spécifiques avant /ventes)
+  if (pathname.includes('/ventes/avoirs')) {
+    return isAr
+      ? {
+          code: 'VTE-AVR',
+          title: 'مرتجعات وإشعارات الزبناء',
+          subtitle: 'تسجيل ومراجعة وإلغاء إشعارات الدائن للزبناء',
+          sectionBadge: 'المبيعات',
+        }
+      : {
+          code: 'VTE-AVR',
+          title: 'AVOIRS & RETOURS CLIENTS',
+          subtitle: 'Saisie, Consultation & Régularisation des Avoirs Clients',
+          sectionBadge: 'Ventes',
+        }
+  }
+
+  if (pathname.includes('/ventes/facturation')) {
+    return isAr
+      ? {
+          code: 'VTE-FAC',
+          title: 'فوترة الزبناء وتجميع الوصولات',
+          subtitle: 'توليد الفواتير انطلاقاً من وصولات التسليم واستشارتها',
+          sectionBadge: 'المبيعات',
+        }
+      : {
+          code: 'VTE-FAC',
+          title: 'FACTURATION CLIENTS & REGROUPEMENT BL',
+          subtitle: 'Génération de Factures, Consultations & Modifications',
+          sectionBadge: 'Ventes',
+        }
+  }
+
+  if (pathname.includes('/ventes/visites')) {
+    return isAr
+      ? {
+          code: 'VTE-GPS',
+          title: 'تتبع الزيارات والخريطة الحية GPS',
+          subtitle: 'مراقبة جولات المندوبين وكشف التأخرات الميدانية',
+          sectionBadge: 'المبيعات',
+        }
+      : {
+          code: 'VTE-GPS',
+          title: 'SUIVI DES VISITES & CARTE GPS LIVE',
+          subtitle: 'Planification Commerciale, Retards & Géolocalisation',
+          sectionBadge: 'Ventes',
+        }
+  }
+
   if (pathname.includes('/ventes/commandes')) {
     return isAr
       ? {
@@ -618,7 +813,39 @@ export function resolveScreenHeaderMeta(
         }
   }
 
-  // Statistiques & Rapports
+  // Statistiques & Rapports (spécifiques avant /statistiques)
+  if (pathname.includes('/statistiques/achats')) {
+    return isAr
+      ? {
+          code: 'STA-ACH',
+          title: 'إحصائيات وتحليلات المشتريات',
+          subtitle: 'تطور الاستلامات، الموردين، والخصومات الصناعية',
+          sectionBadge: 'المشتريات',
+        }
+      : {
+          code: 'STA-ACH',
+          title: 'STATISTIQUES & ANALYSES DES ACHATS',
+          subtitle: 'Évolution Réceptions Usine, Fournisseurs & Remises',
+          sectionBadge: 'Achats',
+        }
+  }
+
+  if (pathname.includes('/statistiques/ventes')) {
+    return isAr
+      ? {
+          code: 'STA-VTE',
+          title: 'إحصائيات وتحليلات المبيعات',
+          subtitle: 'أداء البائعين، القطاعات، الزبناء والأصناف المباعة',
+          sectionBadge: 'المبيعات',
+        }
+      : {
+          code: 'STA-VTE',
+          title: 'STATISTIQUES & ANALYSES DES VENTES',
+          subtitle: 'Performance Commerciale, Secteurs, Clients & Articles',
+          sectionBadge: 'Ventes',
+        }
+  }
+
   if (pathname.includes('/statistiques') || pathname.includes('/reports')) {
     return isAr
       ? {
@@ -635,7 +862,184 @@ export function resolveScreenHeaderMeta(
         }
   }
 
-  // Paramètres & Synchronisation
+  // Parc Frigos MDF, Tarifs, Commissions, Services, Marchés, Utilisateurs, Agences, Référentiels
+  if (pathname.includes('/mdf')) {
+    return isAr
+      ? {
+          code: 'MDF-01',
+          title: 'حظيرة ثلاجات دانون والصيانة',
+          subtitle: 'توزيع ثلاجات EVR و UGUR، العقود، وتتبع الأعطال',
+          sectionBadge: 'المراقبة',
+        }
+      : {
+          code: 'MDF-01',
+          title: 'PARC FRIGOS DANONE (MDF) & SAV',
+          subtitle: 'Suivi EVR/UGUR, Contrats Dépositaire & Réparations',
+          sectionBadge: 'Contrôle',
+        }
+  }
+
+  if (pathname.includes('/tarifs')) {
+    return isAr
+      ? {
+          code: 'TRF-CLI',
+          title: 'جداول التسعيرات والأسعار الخاصة',
+          subtitle: 'تخصيص الأثمنة حسب الزبون والفئة والمادة',
+          sectionBadge: 'التجارة',
+        }
+      : {
+          code: 'TRF-CLI',
+          title: 'GRILLES TARIFAIRES & PRIX SPÉCIAUX',
+          subtitle: 'Tarification Personnalisée par Client, Type & Article',
+          sectionBadge: 'Commerce',
+        }
+  }
+
+  if (pathname.includes('/commissions')) {
+    return isAr
+      ? {
+          code: 'COM-VND',
+          title: 'عمولات وحوافز البائعين',
+          subtitle: 'ضبط نسب العمولة حسب الأصناف والمندوبين',
+          sectionBadge: 'الفرق',
+        }
+      : {
+          code: 'COM-VND',
+          title: 'COMMISSIONS & PRIMES VENDEURS',
+          subtitle: 'Paramétrage des Taux de Commission par Article & Vendeur',
+          sectionBadge: 'Équipes',
+        }
+  }
+
+  if (pathname.includes('/services')) {
+    return isAr
+      ? {
+          code: 'SRV-01',
+          title: 'تدبير الخدمات والعمليات',
+          subtitle: 'تعريف وتسعير الخدمات الملحقة والفوترة',
+          sectionBadge: 'الأدوات',
+        }
+      : {
+          code: 'SRV-01',
+          title: 'GESTION DES SERVICES & PRESTATIONS',
+          subtitle: 'Référentiel Services, Tarifs & Affectations Comptables',
+          sectionBadge: 'Outils',
+        }
+  }
+
+  if (pathname.includes('/marches')) {
+    return isAr
+      ? {
+          code: 'MRC-01',
+          title: 'تدبير الصفقات والعقود',
+          subtitle: 'متابعة صفقات التوريد والشروط التجارية',
+          sectionBadge: 'التجارة',
+        }
+      : {
+          code: 'MRC-01',
+          title: 'GESTION DES MARCHÉS & CONTRATS',
+          subtitle: 'Suivi des Marchés Publics, Conditions & Engagements',
+          sectionBadge: 'Commerce',
+        }
+  }
+
+  if (pathname.includes('/users/edit') || pathname.includes('/users/new') || pathname.includes('/permissions')) {
+    return isAr
+      ? {
+          code: 'USR-01',
+          title: 'المستخدمون والأدوار والصلاحيات',
+          subtitle: 'إدارة حسابات المكتب و POS وصلاحيات القوائم والكوطا',
+          sectionBadge: 'الإدارة',
+        }
+      : {
+          code: 'USR-01',
+          title: 'UTILISATEURS, RÔLES & AUTORISATIONS',
+          subtitle: 'Gestion Comptes Bureau/POS, Permissions Menus & Quotas',
+          sectionBadge: 'Gestion',
+        }
+  }
+
+  if (pathname.includes('/agencies/details') || pathname.includes('/finance/agences')) {
+    return isAr
+      ? {
+          code: 'AGC-01',
+          title: 'الوكالات والمستودعات والهوية',
+          subtitle: 'معلومات الوكالة، الترويسة الرسمية، ونقاط التوزيع',
+          sectionBadge: 'الإدارة',
+        }
+      : {
+          code: 'AGC-01',
+          title: 'AGENCES, DÉPÔTS & IDENTITÉ',
+          subtitle: 'Paramétrage Dépôts, En-têtes Officiels & Points de Vente',
+          sectionBadge: 'Gestion',
+        }
+  }
+
+  if (pathname.includes('/finance/') || pathname.includes('/articles/emballages') || pathname.includes('/personnel')) {
+    return isAr
+      ? {
+          code: 'REF-01',
+          title: 'الجداول المرجعية والإعدادات',
+          subtitle: 'البنوك، الصناديق، التغليف، المصاريف والأصناف المرجعية',
+          sectionBadge: 'المراجع',
+        }
+      : {
+          code: 'REF-01',
+          title: 'TABLES DE RÉFÉRENCE & PARAMÉTRAGE',
+          subtitle: 'Banques, Caisses, Emballages, Charges & Référentiels Maîtres',
+          sectionBadge: 'Référentiels',
+        }
+  }
+
+  if (pathname.includes('/barcodes')) {
+    return isAr
+      ? {
+          code: 'BAR-01',
+          title: 'طباعة الباركود والملصقات',
+          subtitle: 'توليد وطباعة ملصقات A4 وحرارية للأصناف',
+          sectionBadge: 'الأدوات',
+        }
+      : {
+          code: 'BAR-01',
+          title: 'IMPRESSION CODES-BARRES & ÉTIQUETTES',
+          subtitle: 'Génération & Impression Étiquettes A4 / Thermiques',
+          sectionBadge: 'Outils',
+        }
+  }
+
+  if (pathname.includes('/import') || pathname.includes('/tools/data-import')) {
+    return isAr
+      ? {
+          code: 'IMP-01',
+          title: 'استيراد واسترجاع البيانات',
+          subtitle: 'استيراد ملفات Excel و CSV ومعالجة البيانات المرجعية',
+          sectionBadge: 'الأدوات',
+        }
+      : {
+          code: 'IMP-01',
+          title: 'IMPORTATION & REPRISE DES DONNÉES',
+          subtitle: 'Import Excel / CSV & Synchronisation Bases Externes',
+          sectionBadge: 'Outils',
+        }
+  }
+
+  // Paramètres & Synchronisation (spécifiques avant /settings)
+  if (pathname.includes('/settings/retours')) {
+    return isAr
+      ? {
+          code: 'CFG-RET',
+          title: 'سياسة وضبط المرتجعات',
+          subtitle: 'قواعد قبول المرتجعات والتوالف بين المكتب و POS',
+          sectionBadge: 'الإعدادات',
+        }
+      : {
+          code: 'CFG-RET',
+          title: 'POLITIQUE & CONTRÔLE DES RETOURS',
+          subtitle: 'Règles de Validation, Seuils & Contrôle Retours Desktop/POS',
+          sectionBadge: 'Paramètres',
+        }
+  }
+
   if (pathname.includes('/settings')) {
     if (view === 'telegram') {
       return isAr

@@ -34,6 +34,15 @@ import {
   ClientAvoirSummary,
   ClientAvoirDetail,
 } from '@/lib/actions/avoirs'
+import {
+  DEFAULT_RETURN_POLICY,
+  checkArticleExclusion,
+  evaluateReturnRequest,
+  isGlobalOverrideActive,
+  normalizeReturnPolicy,
+  type ReturnMetricsContext,
+  type ReturnPolicyConfig,
+} from '@/lib/return-policy'
 
 interface AvoirLine {
   id: string
@@ -157,6 +166,15 @@ function AvoirsContent() {
   // Table Lines
   const [lines, setLines] = useState<AvoirLine[]>([])
 
+  // Return Policy & Live Client/Seller Metrics (Rules 1..5)
+  const [returnPolicy, setReturnPolicy] = useState<ReturnPolicyConfig>(DEFAULT_RETURN_POLICY)
+  const [returnContext, setReturnContext] = useState<ReturnMetricsContext>({
+    clientTotalSalesDH: 0,
+    clientTotalReturnsDH: 0,
+    clientMonthlyReturnsDH: 0,
+    sellerDailyReturnsDH: 0,
+  })
+
   // Charger les données de référence
   const loadMasterData = useCallback(async () => {
     try {
@@ -216,6 +234,32 @@ function AvoirsContent() {
     return clients.find(c => c.id === selectedClientId)
   }, [clients, selectedClientId])
 
+  const selectedAgency = useMemo(() => {
+    return agencies.find(a => a.id === selectedAgencyId)
+  }, [agencies, selectedAgencyId])
+
+  useEffect(() => {
+    let cancelled = false
+    const qs = new URLSearchParams()
+    if (selectedClientId) qs.set('clientId', selectedClientId)
+    if (selectedClient?.code) qs.set('clientCode', selectedClient.code)
+    if (selectedAgency?.code) qs.set('sellerCode', selectedAgency.code)
+    if (date) qs.set('date', date)
+
+    fetch(`/api/return-policy?${qs.toString()}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json) return
+        if (json.policy) setReturnPolicy(normalizeReturnPolicy(json.policy))
+        if (json.context) setReturnContext(json.context)
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [selectedClientId, selectedClient?.code, selectedAgency?.code, date])
+
   // Consultations fetch
   const fetchConsultAvoirs = useCallback(async () => {
     try {
@@ -261,11 +305,51 @@ function AvoirsContent() {
   const totalHt = useMemo(() => lines.reduce((acc, l) => acc + l.ht, 0), [lines])
   const totalTtc = useMemo(() => lines.reduce((acc, l) => acc + l.total, 0), [lines])
 
+  const returnEvaluation = useMemo(
+    () =>
+      evaluateReturnRequest({
+        policy: returnPolicy,
+        clientId: selectedClientId || null,
+        clientCode: selectedClient?.code || selectedClientCode || null,
+        sellerCode: selectedAgency?.code || null,
+        pendingReturnAmountDH: totalTtc,
+        items: lines.map((l) => ({
+          code: l.codeBarre || l.reference,
+          designation: l.nom,
+          quantity: l.qt,
+          amountDH: l.total,
+        })),
+        context: returnContext,
+      }),
+    [
+      returnPolicy,
+      selectedClientId,
+      selectedClient?.code,
+      selectedClientCode,
+      selectedAgency?.code,
+      totalTtc,
+      lines,
+      returnContext,
+    ]
+  )
+
+  const globalOverrideActive = isGlobalOverrideActive(returnPolicy)
+
   const consultTotalHt = useMemo(() => consultList.reduce((acc, c) => acc + c.totalHt, 0), [consultList])
   const consultTotalTtc = useMemo(() => consultList.reduce((acc, c) => acc + c.totalTtc, 0), [consultList])
 
   // Ajouter un produit dans les lignes
   const handleAddProductToLines = (prod: ProductOption) => {
+    const excl = checkArticleExclusion(
+      { code: prod.code || prod.ref, designation: prod.name },
+      returnPolicy
+    )
+    if (returnPolicy.enabled && excl.excluded && !globalOverrideActive) {
+      toast.error(
+        `Article exclu du droit de retour : ${prod.name} (${excl.matchedRule}). Activez la dérogation globale dans Paramètres Retours.`
+      )
+      return
+    }
     const pkg = prod.packagingQty || 1
     const newLine: AvoirLine = {
       id: crypto.randomUUID(),
@@ -333,6 +417,10 @@ function AvoirsContent() {
       toast.error('Veuillez ajouter au moins un article dans l\'avoir')
       return
     }
+    if (!returnEvaluation.allowed) {
+      toast.error(returnEvaluation.violations.map((v) => v.messageFr).join(' — '))
+      return
+    }
 
     try {
       setIsSubmitting(true)
@@ -340,7 +428,9 @@ function AvoirsContent() {
         avoirNumber: avoirNumber.trim(),
         date,
         clientId: selectedClientId,
+        clientCode: selectedClient?.code || selectedClientCode || undefined,
         agencyId: selectedAgencyId || undefined,
+        sellerCode: selectedAgency?.code || undefined,
         blRef: blRef.trim() || undefined,
         motif: motif.trim() || undefined,
         totalHt,
@@ -348,6 +438,8 @@ function AvoirsContent() {
         totalTtc,
         items: lines.map(l => ({
           productId: l.productId,
+          productCode: l.codeBarre || l.reference,
+          productName: l.nom,
           packagingQty: l.unitsPerCarton,
           cartonsQty: l.qtCarton,
           quantity: l.qt,
@@ -418,7 +510,7 @@ function AvoirsContent() {
         <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
           {/* Title Bar */}
           <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-800">Consultations Avoirs Clients</span>
+            <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">Consultations Avoirs Clients</span>
             <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
               {[
                 { label: '➕ Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
@@ -437,7 +529,7 @@ function AvoirsContent() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1">
+            <div data-legacy-window-bar="true" className="flex items-center gap-1">
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
               <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
@@ -696,7 +788,7 @@ function AvoirsContent() {
         <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
           {/* Title Bar */}
           <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-800">Avoirs Clients - Modifications / Annulation</span>
+            <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">Avoirs Clients - Modifications / Annulation</span>
             <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
               {[
                 { label: '➕ Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
@@ -715,7 +807,7 @@ function AvoirsContent() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1">
+            <div data-legacy-window-bar="true" className="flex items-center gap-1">
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
               <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
@@ -913,7 +1005,7 @@ function AvoirsContent() {
       <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
         {/* Title Bar */}
         <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-slate-800">
+          <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">
             Avoirs Clients - {modeParam === 'barcode' ? 'Saisie Code-Barre' : (modeParam === 'designation' ? 'Saisie Désignation' : 'Saisie Référence')}
           </span>
           <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
@@ -934,7 +1026,7 @@ function AvoirsContent() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-1">
+          <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
             <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
@@ -1034,6 +1126,88 @@ function AvoirsContent() {
               />
             </div>
           </fieldset>
+
+          {/* Live Return Policy Control Strip (Rules 1..5) */}
+          <div
+            className={`mx-1 rounded-sm border px-3 py-2 text-[11px] space-y-1.5 ${
+              !returnEvaluation.allowed
+                ? 'bg-rose-50 border-rose-300 text-rose-900'
+                : globalOverrideActive
+                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : 'bg-sky-50/80 border-sky-200 text-slate-700'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-3 font-mono">
+                <span>
+                  <b>Ratio client :</b>{' '}
+                  <span
+                    className={
+                      returnEvaluation.metrics.clientProjectedRatioPct >
+                      returnEvaluation.metrics.clientMaxRatioPct
+                        ? 'text-rose-700 font-bold'
+                        : 'text-emerald-700 font-bold'
+                    }
+                  >
+                    {returnEvaluation.metrics.clientCurrentRatioPct.toFixed(2)}% →{' '}
+                    {returnEvaluation.metrics.clientProjectedRatioPct.toFixed(2)}%
+                  </span>{' '}
+                  / Seuil {returnEvaluation.metrics.clientMaxRatioPct}%
+                </span>
+                <span>
+                  <b>Cumul mois :</b>{' '}
+                  <span
+                    className={
+                      returnEvaluation.metrics.clientProjectedMonthlyReturnsDH >
+                      returnEvaluation.metrics.clientMonthlyCapDH
+                        ? 'text-rose-700 font-bold'
+                        : 'text-emerald-700 font-bold'
+                    }
+                  >
+                    {formatAmount(returnEvaluation.metrics.clientProjectedMonthlyReturnsDH)}
+                  </span>{' '}
+                  / {formatAmount(returnEvaluation.metrics.clientMonthlyCapDH)} DH
+                </span>
+                <span>
+                  <b>Plafond/jour vendeur :</b>{' '}
+                  <span
+                    className={
+                      returnEvaluation.metrics.sellerProjectedDailyReturnsDH >
+                      returnEvaluation.metrics.sellerDailyCapDH
+                        ? 'text-rose-700 font-bold'
+                        : 'text-emerald-700 font-bold'
+                    }
+                  >
+                    {formatAmount(returnEvaluation.metrics.sellerProjectedDailyReturnsDH)}
+                  </span>{' '}
+                  / {formatAmount(returnEvaluation.metrics.sellerDailyCapDH)} DH
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {globalOverrideActive && (
+                  <span className="rounded bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                    Dérogation Globale Active
+                  </span>
+                )}
+                <Link
+                  href="/admin/settings/retours"
+                  className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:bg-slate-100"
+                >
+                  ⚙️ Politique Retours
+                </Link>
+              </div>
+            </div>
+            {!returnEvaluation.allowed && (
+              <div className="space-y-0.5 border-t border-rose-200 pt-1">
+                {returnEvaluation.violations.map((v, idx) => (
+                  <div key={idx} className="flex items-center gap-1.5 font-semibold text-rose-700">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{v.messageFr}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Table Area */}
           <div className="flex-1 mx-1 flex gap-2 relative min-h-[220px] overflow-hidden bg-white border border-slate-300 mt-1">

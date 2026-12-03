@@ -67,8 +67,16 @@ test('articles, families, POS caisse, and sales consultations stay coordinated',
   assert.match(masterData, /export function notifyArticlesUpdated/)
 
   const productsPage = readRepoFile('app/admin/products/page.tsx')
-  assert.match(productsPage, /notifyArticlesUpdated/)
-  assert.match(productsPage, /salges_familles_updated/)
+  assert.match(productsPage, /ArticlesCatalogWorkspace/)
+  assert.match(productsPage, /screenMode="commerce"/)
+
+  const achatsStockPage = readRepoFile('app/admin/products/achats-stock/page.tsx')
+  assert.match(achatsStockPage, /ArticlesCatalogWorkspace/)
+  assert.match(achatsStockPage, /screenMode="achats_stock"/)
+
+  const articlesWorkspace = readRepoFile('components/admin/ArticlesCatalogWorkspace.tsx')
+  assert.match(articlesWorkspace, /notifyArticlesUpdated/)
+  assert.match(articlesWorkspace, /salges_familles_updated/)
 
   const marquesModal = readRepoFile('components/admin/MarquesModal.tsx')
   assert.match(marquesModal, /salges_marques_updated/)

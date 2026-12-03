@@ -682,7 +682,7 @@ function AffectationContent() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] bg-[#c9dbe9] p-1 select-none font-sans text-xs">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs">
       {/* Top Switcher Bar */}
       <div className="bg-[#e2edf7] border border-[#8faec7] px-2 py-1 mb-1 flex items-center gap-2 text-[11px]">
         <span className="font-bold text-slate-700">Affectations:</span>

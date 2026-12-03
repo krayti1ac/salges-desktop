@@ -2,6 +2,8 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { validateReturnAgainstPolicy } from '@/lib/return-policy-server'
+import type { ReturnViolation } from '@/lib/return-policy'
 
 export interface ClientAvoirFormData {
   clients: {
@@ -32,6 +34,9 @@ export interface ClientAvoirFormData {
 
 export interface ClientAvoirLineInput {
   productId: string
+  productCode?: string | null
+  productName?: string | null
+  category?: string | null
   packagingQty: number
   cartonsQty: number
   quantity: number // total pieces (cartonsQty * packagingQty)
@@ -46,7 +51,9 @@ export interface CreateClientAvoirInput {
   avoirNumber: string
   date: string
   clientId: string
+  clientCode?: string | null
   agencyId?: string | null
+  sellerCode?: string | null
   blRef?: string | null
   motif?: string | null
   items: ClientAvoirLineInput[]
@@ -172,7 +179,9 @@ export async function getClientAvoirsFormData(): Promise<ClientAvoirFormData> {
  * 3. Réintègre le stock dans `products.stock` et enregistre le mouvement dans `stock_movements`
  * 4. Décrémente la dette du client (`clients.balance`)
  */
-export async function createClientAvoir(input: CreateClientAvoirInput): Promise<{ success: boolean; avoirId?: string; error?: string }> {
+export async function createClientAvoir(
+  input: CreateClientAvoirInput
+): Promise<{ success: boolean; avoirId?: string; error?: string; violations?: ReturnViolation[] }> {
   try {
     if (!input.avoirNumber?.trim()) {
       return { success: false, error: 'Numéro d\'avoir obligatoire' }
@@ -185,6 +194,67 @@ export async function createClientAvoir(input: CreateClientAvoirInput): Promise<
     }
 
     const supabase = await createClient()
+
+    // Contrôle Politique Retours (Règles 1..5 : ratio client, cumul mensuel, plafond vendeur, exclusions, dérogation)
+    let resolvedClientCode = input.clientCode || null
+    if (!resolvedClientCode) {
+      const { data: clRow } = await supabase
+        .from('clients')
+        .select('code')
+        .eq('id', input.clientId)
+        .maybeSingle()
+      resolvedClientCode = clRow?.code || null
+    }
+
+    let resolvedSellerCode = input.sellerCode || null
+    if (!resolvedSellerCode && input.agencyId) {
+      const { data: agRow } = await supabase
+        .from('agencies')
+        .select('code')
+        .eq('id', input.agencyId)
+        .maybeSingle()
+      resolvedSellerCode = agRow?.code || null
+    }
+
+    const missingMetaIds = input.items
+      .filter((it) => !it.productCode || !it.productName)
+      .map((it) => it.productId)
+    const prodMetaMap = new Map<string, { code: string; name: string }>()
+    if (missingMetaIds.length > 0) {
+      const { data: pRows } = await supabase
+        .from('products')
+        .select('id, code, name')
+        .in('id', missingMetaIds)
+      for (const p of pRows || []) {
+        prodMetaMap.set(p.id, { code: p.code || '', name: p.name || '' })
+      }
+    }
+
+    const { evaluation } = await validateReturnAgainstPolicy({
+      clientId: input.clientId,
+      clientCode: resolvedClientCode,
+      sellerCode: resolvedSellerCode,
+      pendingReturnAmountDH: Number(input.totalTtc || 0),
+      referenceDate: input.date,
+      items: input.items.map((it) => {
+        const meta = prodMetaMap.get(it.productId)
+        return {
+          code: it.productCode || meta?.code || it.productId,
+          designation: it.productName || meta?.name || '',
+          category: it.category || null,
+          quantity: it.quantity,
+          amountDH: it.totalTtc,
+        }
+      }),
+    })
+
+    if (!evaluation.allowed) {
+      return {
+        success: false,
+        error: evaluation.violations.map((v) => v.messageFr).join(' | '),
+        violations: evaluation.violations,
+      }
+    }
 
     // 1. Insertion de l'entête Avoir
     const { data: avoir, error: avoirErr } = await supabase

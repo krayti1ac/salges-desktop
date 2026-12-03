@@ -12,7 +12,7 @@ function RecapManquantsContent() {
   const [modalOpen, setModalOpen] = useState(true)
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
+    <div className="min-h-full flex-1 bg-slate-100 flex flex-col">
       <F32RecapManquantsModal
         isOpen={modalOpen}
         onClose={() => {

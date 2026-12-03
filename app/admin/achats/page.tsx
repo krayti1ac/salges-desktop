@@ -3319,7 +3319,7 @@ export default function AchatsAccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center p-8 text-sm font-semibold text-slate-600">
+        <div className="min-h-full flex-1 flex items-center justify-center p-8 text-sm font-semibold text-slate-600">
           Chargement des achats et réceptions...
         </div>
       }

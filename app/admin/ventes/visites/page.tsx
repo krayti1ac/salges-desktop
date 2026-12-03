@@ -491,7 +491,7 @@ function VisitesContent() {
     <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none overflow-hidden">
       <div className="bg-[#b4cbe0] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col flex-1">
         {/* Windows Title Bar */}
-        <div className="bg-white border-b border-slate-300 px-3 py-1 flex items-center justify-between select-none">
+        <div data-legacy-window-bar="true" className="bg-white border-b border-slate-300 px-3 py-1 flex items-center justify-between select-none">
           <div className="flex items-center gap-2">
             <Calendar className="w-3.5 h-3.5 text-sky-800" />
             <span className="text-xs font-bold text-slate-800">

@@ -445,7 +445,8 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
         allowed: true,
         children: [
           { id: 'o-clients', label: 'Fichier Clients', allowed: true },
-          { id: 'o-articles', label: 'Catalogue Articles & Produits', allowed: true },
+          { id: 'o-articles', label: 'Articles — Commerce, Tarifs & POS', allowed: true },
+          { id: 'o-articles-achats-stock', label: 'Articles — Achats, Coûts & Stock', allowed: true },
           { id: 'o-fournisseurs', label: 'Fichier Fournisseurs', allowed: true },
           { id: 'o-services', label: 'Services', allowed: true },
           { id: 'ot-ref', label: 'Tarifs Clients, Promotions & Simulateur Marge', allowed: true },
@@ -720,8 +721,8 @@ const SECTION_PERMISSION_MAP: Record<string, string[]> = {
   achats: ['achats'],
   ventes: ['ventes'],
   commandes: ['a-cmd', 'v-cmd', 'v-devis', 'otr-prep'],
-  stock: ['s-stock', 'o-transferts', 'oi-ref'],
-  articles: ['o-articles', 'ot-ref'],
+  stock: ['s-stock', 'o-transferts', 'oi-ref', 'o-articles-achats-stock'],
+  articles: ['o-articles', 'o-articles-achats-stock', 'ot-ref'],
   clients: ['o-clients', 'c-clients', 's-tiers-hub'],
   fournisseurs: ['o-fournisseurs', 'c-fournisseurs', 'achats'],
   vendeurs: ['o-affect-cv', 'c-cloture-vendeur', 'v-visites', 'v-pos'],
@@ -747,6 +748,19 @@ const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => bool
   { test: (id, href) => href.includes('/marches'), nodeIds: ['o-marches-hub'] },
   { test: (id, href) => href.includes('/barcodes'), nodeIds: ['o-barcodes-hub'] },
   { test: (id, href) => href.includes('/mdf'), nodeIds: ['o-mdf-parc'] },
+  {
+    test: (id, href) =>
+      id.includes('achats-stock') ||
+      id.includes('articles-stock') ||
+      id.includes('articles-achats') ||
+      href.includes('/products/achats-stock'),
+    nodeIds: ['o-articles-achats-stock'],
+  },
+  {
+    test: (id, href) =>
+      (id === 'art-liste' || href === '/admin/products') && !href.includes('/achats-stock'),
+    nodeIds: ['o-articles'],
+  },
 ]
 
 function findPermissionNode(nodes: MenuItemNode[], id: string): MenuItemNode | null {

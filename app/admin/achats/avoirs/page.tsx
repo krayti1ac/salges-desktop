@@ -572,19 +572,19 @@ function AvoirsContent() {
   return (
     <div
       dir="ltr"
-      className="bg-[#c0c0c0] font-sans text-xs select-none flex-1 flex flex-col min-h-[calc(100vh-80px)] border-2 border-white shadow-inner"
+      className="bg-[#c0c0c0] font-sans text-xs select-none flex-1 flex flex-col min-h-0 border-2 border-white shadow-inner"
     >
       {/* 1. الشريط العلوي الأزرق الكلاسيكي لـ MS Access */}
       <div className="bg-[#5a6be6] text-white px-3 py-1 flex flex-wrap justify-between items-center border-b-2 border-gray-700 gap-2">
-        <div className="flex flex-wrap items-center gap-3">
+        <div data-legacy-window-bar="true" className="flex flex-wrap items-center gap-3">
           <CheckSquare className="w-5 h-5 text-yellow-300" />
           <h1 className="text-xl font-bold tracking-wider">AVOIRS FOURNISSEURS</h1>
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto">
           <span className="text-xs font-semibold bg-blue-900/60 px-2 py-0.5 rounded border border-white/30">
             {showConsultations ? 'Consultation & Recherche' : 'Saisie & Modifications'}
           </span>
-        </div>
-
-        <div className="flex items-center gap-2">
           <span className="text-[11px] bg-blue-900/60 px-2 py-0.5 border border-white/30">
             Document {records.length > 0 ? currentIdx + 1 : 1} / {Math.max(1, records.length)}
           </span>
@@ -599,9 +599,9 @@ function AvoirsContent() {
       </div>
 
       {/* 2. شريط البحث السريع عن وصولات الإرجاع القائمة (Recherche Avoir) */}
-      <div className="bg-[#a8a8a8] px-4 py-1.5 border-b border-t border-gray-600 flex flex-wrap items-center gap-6 shadow-sm select-none">
+      <div className="bg-[#eef2f6] text-slate-800 px-4 py-1.5 border-b border-slate-300 flex flex-wrap items-center gap-6 shadow-sm select-none">
         <div className="flex items-center gap-2 flex-1 min-w-[280px] max-w-[500px]">
-          <label className="font-bold text-white text-xs drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] whitespace-nowrap">
+          <label className="font-bold text-slate-800 text-xs whitespace-nowrap">
             rech avoir :
           </label>
           <select

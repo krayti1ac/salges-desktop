@@ -606,7 +606,7 @@ function CommandesContent() {
   return (
     <div className="flex flex-col h-full bg-[#d4d0c8] text-black font-sans text-xs select-none p-1 overflow-hidden">
       {/* 1. ترويسة نافذة MS Access الكلاسيكية مع أزرار التحكم */}
-      <div className="bg-[#0000ff] text-white px-2 py-1 flex items-center justify-between font-bold text-xs shadow select-none">
+      <div data-legacy-window-bar="true" className="bg-[#0000ff] text-white px-2 py-1 flex items-center justify-between font-bold text-xs shadow select-none">
         <div className="flex items-center gap-2">
           <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
           <span>
@@ -714,6 +714,9 @@ function CommandesContent() {
 
         {/* rech cmd dropdown (Access navigation) */}
         <div className="flex items-center gap-2">
+          <span className="px-2 py-0.5 bg-white border border-slate-400 text-[11px] font-mono font-bold text-sky-900">
+            CMD : {cmdNumber}
+          </span>
           <label className="font-bold text-[11px] text-gray-800">Rechercher Commande :</label>
           <select
             value={cmdNumber}

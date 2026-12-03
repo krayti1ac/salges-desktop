@@ -191,11 +191,11 @@ export default function ServicesPage() {
   })
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] bg-[#c9dbe9] p-1 select-none font-sans text-xs">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs">
       {/* Window Frame (media_1791627880644_c7852447.png) */}
       <div className="bg-[#f0f4f8] border border-[#7ba0bf] shadow-md flex-1 flex flex-col overflow-hidden">
         {/* Title Bar */}
-        <div className="bg-white border-b border-[#a8c6df] px-3 py-1.5 flex items-center justify-between">
+        <div data-legacy-window-bar="true" className="bg-white border-b border-[#a8c6df] px-3 py-1.5 flex items-center justify-between">
           <span className="font-semibold text-slate-800 text-sm">
             {services.length} Services En cours
           </span>
@@ -206,26 +206,31 @@ export default function ServicesPage() {
           </div>
         </div>
 
-        {/* Top Action Buttons (Exact colors from Screenshot) */}
-        <div className="bg-[#edf2f7] p-2 border-b border-[#c2d7ea] flex items-center justify-center gap-4">
+        {/* Top Action Buttons */}
+        <div className="bg-[#edf2f7] p-2 border-b border-[#c2d7ea] flex flex-wrap items-center justify-between gap-2">
+          <span className="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-bold text-slate-700 font-mono">
+            {services.length} Services En cours
+          </span>
+          <div className="flex items-center justify-center gap-3 flex-wrap">
           <button
             onClick={handleAjouter}
-            className="w-36 h-8 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer active:translate-y-px transition"
+            className="w-32 h-8 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer active:translate-y-px transition"
           >
             <span>Ajouter</span>
           </button>
           <button
             onClick={handleModifier}
-            className="w-36 h-8 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer active:translate-y-px transition"
+            className="w-32 h-8 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer active:translate-y-px transition"
           >
             <span>Modifier</span>
           </button>
           <button
             onClick={handleSupprimer}
-            className="w-36 h-8 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer active:translate-y-px transition"
+            className="w-32 h-8 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer active:translate-y-px transition"
           >
             <span>supprimer</span>
           </button>
+          </div>
         </div>
 
         {/* Tab: Services */}
@@ -241,9 +246,9 @@ export default function ServicesPage() {
           <fieldset className="border border-[#a0bcd4] bg-[#f8fafc] p-3 rounded-xs">
             <legend className="px-1 text-xs font-semibold text-slate-800">Ajouter/Modifier</legend>
 
-            <div className="grid grid-cols-12 gap-x-6 gap-y-2 text-xs">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-2 text-xs">
               {/* Left Column */}
-              <div className="col-span-7 space-y-2">
+              <div className="lg:col-span-7 space-y-2 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="w-24 text-slate-700">REF:</span>
                   <input
@@ -286,7 +291,7 @@ export default function ServicesPage() {
               </div>
 
               {/* Right Column */}
-              <div className="col-span-5 space-y-2">
+              <div className="lg:col-span-5 space-y-2 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="w-28 text-slate-700">Famille:</span>
                   <select

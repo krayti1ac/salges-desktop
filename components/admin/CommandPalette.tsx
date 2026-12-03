@@ -281,12 +281,22 @@ export default function CommandPalette({
 
       // Invoices & Products
       {
+        id: 'art-achats-stock-screen',
+        category: 'Factures BL & Articles',
+        title: 'Articles — Achats, Fournisseurs, Coûts & Stock',
+        subtitle: 'Fournisseurs, Prix d’achat HT/TTC, Remises, Ristournes, Emballages, PMP & Stock Min',
+        keywords: 'achats stock article fournisseur prix achat tva marge pmp stock min rupture الشراء المخزون المورد',
+        badge: 'Achats & Stock',
+        href: '/admin/products/achats-stock',
+        icon: Boxes,
+      },
+      {
         id: 'art-1022',
         category: 'Factures BL & Articles',
-        title: '1022 CENTRALE JIBI *24 (Réf: ART-1022)',
-        subtitle: 'Colisage ×24 · PU Détail: 2,60 DH · PU Gros: 2,35 DH · Stock Dépôt: 1 440 u.',
-        keywords: '1022 centrale jibi 24 article produit حليبي سنترال',
-        badge: 'Colis ×24',
+        title: '1022 CENTRALE JIBI *24 (Commerce & Tarifs)',
+        subtitle: 'PU Secteur / Grossiste / POS · Promotions · Code-barres · Arabe',
+        keywords: '1022 centrale jibi 24 article produit commerce tarif حليبي سنترال',
+        badge: 'Commerce',
         href: '/admin/products',
         icon: Boxes,
       },

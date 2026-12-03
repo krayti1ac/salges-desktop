@@ -19,7 +19,7 @@ function ReceptionParMoisRedirectContent() {
   }, [router, searchParams])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-8 text-center text-slate-600 font-bold">
+    <div className="min-h-full flex-1 flex items-center justify-center bg-slate-50 p-8 text-center text-slate-600 font-bold">
       Redirection vers le Hub Unifié des États d&apos;Achats (Matrice 12 Mois)...
     </div>
   )
@@ -29,7 +29,7 @@ export default function ReceptionParMoisRedirectPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-8 text-center text-slate-600 font-bold">
+        <div className="min-h-full flex-1 flex items-center justify-center bg-slate-50 p-8 text-center text-slate-600 font-bold">
           Chargement...
         </div>
       }

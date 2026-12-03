@@ -25,7 +25,7 @@ function RecapReceptionsContent() {
   }, [searchParams])
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#090d16] p-3 sm:p-4 space-y-3 print:p-0 print:bg-white print:space-y-0">
+    <div className="min-h-full flex-1 bg-slate-50 dark:bg-[#090d16] p-3 sm:p-4 space-y-3 print:p-0 print:bg-white print:space-y-0">
       {/* Compact Top Navigation Bar */}
       <div className="print:hidden flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-[#0f172a] px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -109,7 +109,7 @@ export default function AdminAchatsRecapPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-8 text-center text-slate-600 font-bold">
+        <div className="min-h-full flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-8 text-center text-slate-600 font-bold">
           Chargement du Hub des États d'Achats...
         </div>
       }

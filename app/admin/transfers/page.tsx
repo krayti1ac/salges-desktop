@@ -531,7 +531,7 @@ function TransfersContent() {
   }, [products, productSearch])
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] bg-[#c9dbe9] p-1 select-none font-sans text-xs">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#c9dbe9] p-1 select-none font-sans text-xs">
       {/* Top Switcher Bar */}
       <div className="bg-[#e2edf7] border border-[#8faec7] px-2 py-1 mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className="font-bold text-slate-700 mr-1">Transferts de Stock:</span>
@@ -1109,7 +1109,7 @@ function TransfersContent() {
       {/* ================= VIEW 5: CONSULTATION TOTAL DES TRANSFERTS ================= */}
       {currentMode === 'total' && (
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-[720px] bg-[#eef4f8] border border-[#7ba0bf] shadow-lg rounded-xs overflow-hidden">
+          <div className="w-full max-w-4xl bg-[#eef4f8] border border-[#7ba0bf] shadow-lg rounded-xs overflow-hidden">
             <div className="bg-white border-b border-[#a8c6df] px-3 py-1.5">
               <span className="font-semibold text-slate-800 text-sm">Consultation Total Des Transferts</span>
             </div>

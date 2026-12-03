@@ -375,7 +375,7 @@ function StatistiquesAchatsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-3 sm:p-5 flex flex-col space-y-4">
+    <div className="min-h-full flex-1 bg-slate-50 dark:bg-slate-900 p-3 sm:p-5 flex flex-col space-y-4">
       {/* 1. Header & Navigation Breadcrumb */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
@@ -2272,7 +2272,7 @@ export default function StatistiquesAchatsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-6 flex items-center justify-center text-slate-500 font-bold">
+        <div className="min-h-full flex-1 bg-slate-50 dark:bg-slate-900 p-6 flex items-center justify-center text-slate-500 font-bold">
           Chargement des statistiques d&apos;achats...
         </div>
       }

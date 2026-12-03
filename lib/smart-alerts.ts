@@ -11,6 +11,7 @@ export type SmartRoleId =
   | 'vendeur_pda'
 
 export type WorkspaceUiMode = 'smart' | 'classic'
+export type WorkspaceDensity = 'compact' | 'comfortable'
 
 export interface TelegramAlertEvent {
   id: string
@@ -28,6 +29,7 @@ export const ALERTS_STORAGE_KEY = 'salges_telegram_smart_alerts_v1'
 export const ROLE_STORAGE_KEY = 'salges_active_smart_role_v1'
 export const LEGACY_MODE_STORAGE_KEY = 'salges_workspace_ui_mode_v2_msaccess'
 export const MODE_STORAGE_KEY = 'salges_workspace_ui_mode_v3'
+export const DENSITY_STORAGE_KEY = 'salges_workspace_density_v1'
 
 export const SEED_TELEGRAM_ALERTS: TelegramAlertEvent[] = [
   {
@@ -169,6 +171,22 @@ export function setSavedWorkspaceMode(mode: WorkspaceUiMode) {
   window.dispatchEvent(
     new CustomEvent('salges-role-change', {
       detail: { role: getSavedSmartRole(), mode },
+    })
+  )
+}
+
+export function getSavedWorkspaceDensity(): WorkspaceDensity {
+  if (typeof window === 'undefined') return 'compact'
+  const raw = window.localStorage.getItem(DENSITY_STORAGE_KEY)
+  return raw === 'comfortable' ? 'comfortable' : 'compact'
+}
+
+export function setSavedWorkspaceDensity(density: WorkspaceDensity) {
+  if (typeof window === 'undefined') return
+  safeLocalStorageSetItem(DENSITY_STORAGE_KEY, density)
+  window.dispatchEvent(
+    new CustomEvent('salges-density-change', {
+      detail: { density },
     })
   )
 }

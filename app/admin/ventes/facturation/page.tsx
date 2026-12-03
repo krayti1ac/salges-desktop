@@ -345,7 +345,7 @@ function FacturationContent() {
         <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
           {/* Title Bar */}
           <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-800">Consultations Factures</span>
+            <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">Consultations Factures</span>
             <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
               {[
                 { label: '🧾 Facturation (BLs)', href: `/admin/ventes/facturation${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
@@ -364,7 +364,7 @@ function FacturationContent() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1">
+            <div data-legacy-window-bar="true" className="flex items-center gap-1">
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
               <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
@@ -655,7 +655,7 @@ function FacturationContent() {
         <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
           {/* Title Bar */}
           <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-800">FacturationClient - Modifications</span>
+            <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">FacturationClient - Modifications</span>
             <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
               {[
                 { label: '🧾 Facturation (BLs)', href: `/admin/ventes/facturation${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
@@ -674,7 +674,7 @@ function FacturationContent() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1">
+            <div data-legacy-window-bar="true" className="flex items-center gap-1">
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
               <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
@@ -885,7 +885,7 @@ function FacturationContent() {
       <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
         {/* Title Bar */}
         <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-slate-800">FacturationClient - Génération Facture</span>
+          <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">FacturationClient - Génération Facture</span>
           <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
             {[
               { label: '🧾 Facturation (BLs)', href: `/admin/ventes/facturation${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
@@ -904,7 +904,7 @@ function FacturationContent() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-1">
+          <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
             <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>

@@ -20,7 +20,6 @@ import {
   ShoppingBag,
   ShoppingCart,
   Banknote,
-  PieChart,
   Settings,
   Search,
   ChevronRight,
@@ -29,29 +28,22 @@ import {
   Lock,
   FileText,
   FileBarChart2,
-  Printer,
-  Calendar,
   RotateCcw,
   CheckSquare,
   FileSpreadsheet,
   Truck,
   Users,
-  Layers,
   ArrowLeftRight,
   MapPin,
-  CreditCard,
   Building,
-  Send,
   Boxes,
   Package,
   Wallet,
   Tag,
   Zap,
   Link as LinkIcon,
-  Unlink,
   AlertCircle,
   Landmark,
-  Edit3,
   BarChart3,
   TrendingUp,
   Command,
@@ -61,18 +53,16 @@ import {
   Calculator,
   Target,
   Radar,
-  Smartphone,
   Bell,
   Factory,
   Briefcase,
   Barcode,
-  Globe,
-  BookOpen,
   UserCheck,
   Building2,
   Receipt,
   MessageSquare,
   PanelLeft,
+  X,
 } from 'lucide-react'
 import CommandPalette from '@/components/admin/CommandPalette'
 import SalgesScreenTemplate from '@/components/admin/SalgesScreenTemplate'
@@ -82,9 +72,12 @@ import {
   setSavedSmartRole,
   getSavedWorkspaceMode,
   setSavedWorkspaceMode,
+  getSavedWorkspaceDensity,
+  setSavedWorkspaceDensity,
   getTelegramAlerts,
   type SmartRoleId,
   type WorkspaceUiMode,
+  type WorkspaceDensity,
 } from '@/lib/smart-alerts'
 
 export type MainSectionId =
@@ -210,6 +203,12 @@ const SECTIONS: MainSection[] = [
         label: 'Statistiques & Analyses des Achats',
         icon: BarChart3,
         href: '/admin/statistiques/achats',
+      },
+      {
+        id: 'a-articles-achats',
+        label: 'Articles : Fournisseurs, Prix Achat & Marges',
+        icon: Boxes,
+        href: '/admin/products/achats-stock',
       },
       {
         id: 'a-param-achats',
@@ -381,6 +380,7 @@ const SECTIONS: MainSection[] = [
         label: 'Fiche de Stock & Mouvements',
         icon: FileBarChart2,
         children: [
+          { id: 'stk-articles-stock', label: 'Articles : Stock, Min Alerte & PMP', href: '/admin/products/achats-stock' },
           { id: 'stk-fiche-art', label: 'Fiche de Stock par Article (Mouvements)', href: '/admin/stock/fiche' },
           { id: 'stk-etat-global', label: 'État de Stock Global & Vendeurs', href: '/admin/situations?view=etat_stock' },
           { id: 'stk-rapports', label: 'Rapports & Mouvements Journaliers', href: '/admin/reports' },
@@ -407,7 +407,8 @@ const SECTIONS: MainSection[] = [
         label: 'Catalogue, Tarifs & Fiches Articles',
         icon: Boxes,
         children: [
-          { id: 'art-liste', label: 'Fiches Articles, Tarifs & Répertoire', href: '/admin/products' },
+          { id: 'art-liste', label: 'Articles — Commerce & Tarifs Vente', href: '/admin/products' },
+          { id: 'art-achats-stock', label: 'Articles — Achats, Coûts & Stock', href: '/admin/products/achats-stock' },
           { id: 'art-familles-t00', label: 'Gestion des Familles d’Articles', href: '/admin/products?modal=familles' },
           { id: 'art-import', label: 'Importation Articles (Excel / CSV)', href: '/admin/import' },
           { id: 'art-barcodes', label: 'Impression Codes-barres (A4 / Thermique)', href: '/admin/barcodes' },
@@ -813,6 +814,7 @@ const SECTIONS: MainSection[] = [
         children: [
           { id: 'op-hub', label: 'Hub Paramètres (Vue Générale)', href: '/admin/settings' },
           { id: 'op-ventes', label: 'Paramètres Ventes & POS', href: '/admin/settings/ventes' },
+          { id: 'op-retours', label: 'Politique & Contrôle des Retours', href: '/admin/settings/retours' },
           { id: 'op-stock', label: 'Paramètres Stock & PMP', href: '/admin/settings/stock' },
           { id: 'op-achats', label: 'Paramètres Achats & Fournisseurs', href: '/admin/settings/achats' },
           { id: 'op-agences', label: 'Paramètres Agences & Sécurité', href: '/admin/settings/agences' },
@@ -1008,7 +1010,8 @@ const AR_MENU_LABELS: Record<string, string> = {
 
   // Articles & Statistiques
   'art-catalogue-hub': 'دليل وملفات المواد والتسعيرات',
-  'art-liste': 'قائمة وبطاقات المواد والأسعار',
+  'art-liste': 'المواد — التجارة والتسعيرات والباركود',
+  'art-achats-stock': 'المواد — الشراء، التكلفة والمخزون',
   'art-familles-t00': 'تدبير عائلات وأصناف المواد',
   'art-import': 'استيراد المواد (Excel / CSV)',
   'art-barcodes': 'طباعة وتوليد الباركود (A4 وحراري)',
@@ -1031,6 +1034,7 @@ const AR_MENU_LABELS: Record<string, string> = {
 
   // Stock
   'stk-etat-hub': 'حالة المخزون',
+  'stk-articles-stock': 'المواد : المخزون، الحد الأدنى و PMP',
   'stk-etat-global': 'حالة المخزون الشاملة',
   'stk-fiche-art': 'بطاقة المخزون لكل مادة',
   'stk-valeur': 'تقييم المخزون (PMP)',
@@ -1063,6 +1067,7 @@ const AR_MENU_LABELS: Record<string, string> = {
   'a-ristournes-f32': 'كشف الحسومات والمكافآت حسب العائلة',
   'a-comparatif-obj-f70': 'مقارنة الأهداف مع مشتريات الوكالة',
   'a-stats-hub': 'إحصائيات وتحليلات المشتريات',
+  'a-articles-achats': 'المواد : الموردون، أثمنة الشراء والهوامش',
   'a-param-achats': 'إعدادات المشتريات والموردين',
   'ast-av-global': 'المشتريات مقابل المبيعات',
   'ast-av-famille': 'المشتريات حسب عائلات المواد',
@@ -1131,7 +1136,8 @@ const AR_MENU_LABELS: Record<string, string> = {
 
   // Outils
   'o-fournisseurs': 'الموردون',
-  'o-articles': 'المواد',
+  'o-articles': 'المواد — التجارة والتسعير',
+  'o-articles-achats-stock': 'المواد — الشراء والمخزون',
   'o-services': 'الخدمات',
   'o-clients': 'الزبناء',
   'o-compteurs': 'العدادات',
@@ -1393,6 +1399,8 @@ export default function SalgesDesktopShell({
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [activeSmartRole, setActiveSmartRole] = useState<SmartRoleId>('admin')
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceUiMode>('classic')
+  const [density, setDensity] = useState<WorkspaceDensity>('compact')
+  const [focusMode, setFocusMode] = useState<boolean>(false)
   const [telegramAlertCount, setTelegramAlertCount] = useState<number>(4)
   const [activeUsername, setActiveUsername] = useState<string>('admin')
   const [userMenuPermissions, setUserMenuPermissions] = useState<MenuItemNode[] | null>(null)
@@ -1538,6 +1546,7 @@ export default function SalgesDesktopShell({
   useEffect(() => {
     setActiveSmartRole(getSavedSmartRole())
     setWorkspaceMode(getSavedWorkspaceMode())
+    setDensity(getSavedWorkspaceDensity())
     setTelegramAlertCount(getTelegramAlerts().length)
 
     const onRoleChange = (e: Event) => {
@@ -1545,12 +1554,28 @@ export default function SalgesDesktopShell({
       if (custom.detail?.role) setActiveSmartRole(custom.detail.role)
       if (custom.detail?.mode) setWorkspaceMode(custom.detail.mode)
     }
+    const onDensityChange = (e: Event) => {
+      const custom = e as CustomEvent<{ density?: WorkspaceDensity }>
+      if (custom.detail?.density) setDensity(custom.detail.density)
+    }
     const onTelegramAlert = () => {
       setTelegramAlertCount(getTelegramAlerts().length)
     }
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault()
+        setFocusMode((prev) => {
+          const next = !prev
+          if (next) setSecondaryCollapsed(true)
+          return next
+        })
+      }
+    }
 
     window.addEventListener('salges-role-change', onRoleChange)
+    window.addEventListener('salges-density-change', onDensityChange)
     window.addEventListener('salges-telegram-alert', onTelegramAlert)
+    window.addEventListener('keydown', onGlobalKeyDown)
 
     const updateTime = () => {
       const now = new Date()
@@ -1563,7 +1588,9 @@ export default function SalgesDesktopShell({
     return () => {
       clearInterval(timer)
       window.removeEventListener('salges-role-change', onRoleChange)
+      window.removeEventListener('salges-density-change', onDensityChange)
       window.removeEventListener('salges-telegram-alert', onTelegramAlert)
+      window.removeEventListener('keydown', onGlobalKeyDown)
     }
   }, [])
 
@@ -1594,6 +1621,20 @@ export default function SalgesDesktopShell({
         ? 'SALGES — تم تفعيل النمط المكتبي الكلاسيكي'
         : 'SALGES — Mode Bureau Classique activé (Interface dense multi-fenêtres)'
     )
+  }
+
+  const handleToggleDensity = () => {
+    const next: WorkspaceDensity = density === 'compact' ? 'comfortable' : 'compact'
+    setDensity(next)
+    setSavedWorkspaceDensity(next)
+  }
+
+  const handleToggleFocusMode = () => {
+    setFocusMode((prev) => {
+      const next = !prev
+      if (next) setSecondaryCollapsed(true)
+      return next
+    })
   }
 
   const localizedSections = useMemo(() => {
@@ -1653,7 +1694,7 @@ export default function SalgesDesktopShell({
   const showClassicHomeBanner = pathname === '/admin' && workspaceMode === 'classic'
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-screen w-screen overflow-hidden bg-[#f0f4f8] font-sans text-slate-800 antialiased select-none ${isAr ? 'text-right' : 'text-left'} ${workspaceMode === 'classic' ? 'ms-access-classic-shell' : 'ms-access-modern-shell'}`}>
+    <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-screen w-screen overflow-hidden bg-[#f0f4f8] font-sans text-slate-800 antialiased select-none ${isAr ? 'text-right' : 'text-left'} ${workspaceMode === 'classic' ? 'ms-access-classic-shell' : 'ms-access-modern-shell'} ${density === 'compact' ? 'salges-density-compact' : ''}`}>
       <Suspense fallback={null}>
         <ShellSearchObserver onQueryChange={setCurrentQuery} />
       </Suspense>
@@ -1738,7 +1779,7 @@ export default function SalgesDesktopShell({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-1.5 py-1.5 space-y-0.5">
+            <div className="flex-1 overflow-y-auto win-scrollbar px-1.5 py-1.5 space-y-0.5">
               {filteredItems.map((item) => (
                 <SubMenuItemRow
                   key={item.id}
@@ -1764,6 +1805,7 @@ export default function SalgesDesktopShell({
         {/* ================= MAIN CONTENT PANE ================= */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[#f1f5f9]">
           {/* ================= SALGES ERP TOP SMART BAR ================= */}
+          {!focusMode && (
           <header className="shrink-0 bg-white border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 z-20 shadow-2xs">
             {/* Left: Sidebar toggle + SALGES ERP Badge + Mode Switcher + Role Workspace Switcher */}
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1935,6 +1977,7 @@ export default function SalgesDesktopShell({
               </button>
             </div>
           </header>
+          )}
 
           {/* Scrollable Center Pane */}
           <main ref={mainRef} className="flex-1 min-h-0 min-w-0 overflow-y-auto bg-[#f1f5f9] flex flex-col relative">
@@ -1984,8 +2027,8 @@ export default function SalgesDesktopShell({
                         <Boxes className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-slate-800 truncate">{isAr ? 'المواد والمنتجات' : 'Articles'}</p>
-                        <p className="text-[10px] text-slate-400 truncate">{isAr ? 'دليل SALGES' : 'Catalogue SALGES'}</p>
+                        <p className="text-xs font-bold text-slate-800 truncate">{isAr ? 'المواد — التجارة والتسعير' : 'Articles (Commerce)'}</p>
+                        <p className="text-[10px] text-slate-400 truncate">{isAr ? 'التسعيرات والعروض' : 'Tarifs & Promotions'}</p>
                       </div>
                     </button>
 
@@ -2086,6 +2129,8 @@ export default function SalgesDesktopShell({
                 searchQuery={currentQuery}
                 isAr={isAr}
                 workspaceMode={workspaceMode}
+                density={density}
+                focusMode={focusMode}
                 activeUsername={activeUsername}
                 currentAgency={currentAgency}
                 currentTime={currentTime}
@@ -2095,6 +2140,8 @@ export default function SalgesDesktopShell({
                 onMaximizePane={() => setSecondaryCollapsed(true)}
                 onCloseToHome={() => router.push('/admin')}
                 onToggleWorkspaceMode={handleToggleWorkspaceMode}
+                onToggleDensity={handleToggleDensity}
+                onToggleFocusMode={handleToggleFocusMode}
               >
                 {children}
               </SalgesScreenTemplate>
@@ -2115,31 +2162,40 @@ export default function SalgesDesktopShell({
 
       {/* ================= CHANGER AGENCE DIALOG MODAL ================= */}
       {changeAgencyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded border border-slate-400 bg-[#edf3f8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1.5 flex items-center justify-between select-none">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-2xs flex items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-sm rounded-lg border border-slate-300 bg-[#edf3f8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="bg-[#f0f4f8] border-b border-slate-300 px-3.5 py-2 flex items-center justify-between select-none">
               <span className="text-xs font-bold text-slate-800">
-                {isAr ? 'SALGES — تغيير الوكالة' : 'SALGES — ChangerAgence'}
+                {isAr ? 'SALGES — تغيير الوكالة' : 'SALGES — Changer d’Agence'}
               </span>
-              <div className="flex items-center gap-1">
-                <span
-                  onClick={() => setChangeAgencyModalOpen(false)}
-                  className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer"
-                >
-                  ✕
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setChangeAgencyModalOpen(false)}
+                aria-label={isAr ? 'إغلاق' : 'Fermer'}
+                className="w-5 h-5 rounded border border-slate-300 text-slate-500 hover:bg-rose-500 hover:border-rose-500 hover:text-white flex items-center justify-center transition cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
             </div>
 
-            <div className="p-6 flex flex-col gap-5">
+            <div className="p-5 flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-slate-800 min-w-[55px]">
+                <label
+                  htmlFor="salges-change-agency-select"
+                  className="text-xs font-semibold text-slate-800 min-w-[60px]"
+                >
                   {isAr ? 'الوكالة :' : 'Agence :'}
                 </label>
                 <select
+                  id="salges-change-agency-select"
+                  aria-label={isAr ? 'الوكالة' : 'Agence'}
                   value={tempAgencySelect}
                   onChange={(e) => setTempAgencySelect(e.target.value)}
-                  className="flex-1 bg-white border border-slate-400 rounded px-2 py-1 text-xs text-slate-900 shadow-2xs focus:outline-none focus:ring-1 focus:ring-sky-600"
+                  className="flex-1 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs text-slate-900 shadow-2xs focus:outline-none focus:ring-1 focus:ring-sky-600"
                 >
                   {availableAgenciesList.map((ag) => (
                     <option key={ag} value={ag}>
@@ -2149,13 +2205,20 @@ export default function SalgesDesktopShell({
                 </select>
               </div>
 
-              <div className="flex justify-center pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+                <button
+                  type="button"
+                  onClick={() => setChangeAgencyModalOpen(false)}
+                  className="px-4 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                >
+                  {isAr ? 'إلغاء' : 'Annuler'}
+                </button>
                 <button
                   type="button"
                   onClick={handleConfirmChangeAgency}
-                  className="min-w-[130px] px-8 py-1.5 bg-[#0078d7] hover:bg-[#0063b1] active:bg-[#004e8c] text-white rounded text-xs font-bold shadow-xs transition cursor-pointer"
+                  className="px-6 py-1.5 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-md text-xs font-bold shadow-xs transition cursor-pointer"
                 >
-                  {isAr ? 'موافق' : 'OK'}
+                  {isAr ? 'تأكيد' : 'Valider'}
                 </button>
               </div>
             </div>

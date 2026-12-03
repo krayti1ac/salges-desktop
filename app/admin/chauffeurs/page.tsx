@@ -238,7 +238,7 @@ export default function AdminChauffeursPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 space-y-6">
+    <div className="min-h-full flex-1 bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 space-y-6">
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
         <div className="flex items-center gap-3">

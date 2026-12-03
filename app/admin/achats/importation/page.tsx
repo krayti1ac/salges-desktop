@@ -145,7 +145,7 @@ function ImportationContent() {
     <div className="flex flex-col h-full bg-[#cbd5e1]/40 text-slate-800 text-xs font-sans select-none pb-2">
       <div className="bg-[#edf3f8] border border-slate-400 rounded-md shadow-lg overflow-hidden flex flex-col flex-1">
         {/* Title Bar */}
-        <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex items-center justify-between">
+        <div data-legacy-window-bar="true" className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex items-center justify-between">
           <span className="text-xs font-bold text-slate-800">MAchats (Importation)</span>
           <div className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>

@@ -490,7 +490,7 @@ test('Single unified fournisseur source contract across backend actions and all 
       [/useState\('CENTRALE DANONE'\)/],
     ],
     [
-      'app/admin/products/page.tsx',
+      'components/admin/ArticlesCatalogWorkspace.tsx',
       [/getSuppliersList\(/, /salges_fournisseurs_updated/, /salges_suppliers_updated/],
       [],
     ],
@@ -514,6 +514,24 @@ test('Single unified fournisseur source contract across backend actions and all 
     for (const pattern of forbiddenPatterns) {
       assert.doesNotMatch(src, pattern, `${relPath} must not contain ${pattern}`)
     }
+  }
+})
+
+test('Commerce and Achats-Stock article screens maintain strict domain column separation', async () => {
+  const { COMMERCE_TABLE_COLUMNS, ACHATS_STOCK_TABLE_COLUMNS } = await import(
+    '../lib/articles-catalog-data.ts'
+  )
+  const commerceIds = new Set(COMMERCE_TABLE_COLUMNS.map((c) => c.id))
+  const achatsStockIds = new Set(ACHATS_STOCK_TABLE_COLUMNS.map((c) => c.id))
+
+  for (const forbidden of ['PA', 'TVA', 'Marge2', 'PMP', 'Stock', 'StockMin', 'Fournisseur']) {
+    assert.equal(commerceIds.has(forbidden), false, `Commerce table must hide ${forbidden}`)
+  }
+  for (const required of ['Fournisseur', 'PA', 'TVA', 'Marge2', 'PMP', 'Stock', 'StockMin']) {
+    assert.equal(achatsStockIds.has(required), true, `Achats/Stock table must include ${required}`)
+  }
+  for (const forbidden of ['PrixVente', 'PrixMin', 'POSName', 'CodeBarre', 'QTenPromo']) {
+    assert.equal(achatsStockIds.has(forbidden), false, `Achats/Stock table must hide ${forbidden}`)
   }
 })
 

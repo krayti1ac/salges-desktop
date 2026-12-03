@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { X, ShieldCheck, CheckCircle2, Headphones, Wifi } from 'lucide-react'
+import { X, ShieldCheck, CheckCircle2, Headphones } from 'lucide-react'
 import { getAgenciesForLogin } from '@/lib/actions/clients'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
@@ -112,21 +111,21 @@ export default function DesktopLoginPage() {
   }
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-[#2b2b2b] p-4 select-none">
+    <div className="flex min-h-screen w-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-4 select-none">
       {/* Modal Container */}
-      <div className="relative flex w-full max-w-[820px] h-[480px] overflow-hidden rounded-md bg-white shadow-2xl border border-slate-300">
+      <div className="relative flex w-full max-w-[840px] min-h-[480px] flex-col md:flex-row overflow-hidden rounded-xl bg-white shadow-2xl border border-slate-300/80">
         {/* Top-Right Close Button */}
         <button
           type="button"
           onClick={() => router.push('/admin')}
-          className="absolute right-3 top-3 z-30 flex h-7 w-7 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+          className="absolute right-3 top-3 z-30 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
           title="Fermer"
         >
           <X className="h-4 w-4" />
         </button>
 
-        {/* LEFT COLUMN: Deep Sky Blue Banner (#0284c7 / #0078d7) */}
-        <div className="w-[340px] shrink-0 bg-[#0284c7] text-white flex flex-col items-center justify-between p-6 relative">
+        {/* LEFT COLUMN: Deep Sky/Teal Gradient Banner */}
+        <div className="w-full md:w-[340px] shrink-0 bg-gradient-to-br from-[#0369a1] via-[#0284c7] to-[#0f766e] text-white flex flex-col items-center justify-between p-6 relative">
           <div className="flex flex-col items-center mt-8">
             {/* Circular White Badge with SALGES Desktop Emblem */}
             <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-md p-3">
@@ -212,10 +211,11 @@ export default function DesktopLoginPage() {
             <form onSubmit={handleConnexion} className="mt-6 flex-1 flex flex-col justify-between">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label htmlFor="login-username" className="block text-xs font-medium text-slate-600 mb-1">
                     Utilisateur
                   </label>
                   <input
+                    id="login-username"
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -226,10 +226,11 @@ export default function DesktopLoginPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label htmlFor="login-password" className="block text-xs font-medium text-slate-600 mb-1">
                     Mot de passe
                   </label>
                   <input
+                    id="login-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -239,10 +240,12 @@ export default function DesktopLoginPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label htmlFor="login-agency" className="block text-xs font-medium text-slate-600 mb-1">
                     Agence
                   </label>
                   <select
+                    id="login-agency"
+                    aria-label="Agence"
                     value={selectedAgency}
                     onChange={(e) => setSelectedAgency(e.target.value)}
                     className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0284c7] focus:ring-1 focus:ring-sky-100"

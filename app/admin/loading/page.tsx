@@ -960,7 +960,7 @@ function CommandesTourneesLoadingContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#b8c4d8] font-sans text-xs text-black select-none flex flex-col">
+    <div className="min-h-full flex-1 bg-[#b8c4d8] font-sans text-xs text-black select-none flex flex-col">
       {/* ======================= BARRE SUPÉRIEURE DE SÉLECTION DU BON & MODE ======================= */}
       <div className="bg-slate-900 text-white px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
