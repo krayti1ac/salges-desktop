@@ -1,8 +1,24 @@
 {
-  "version": "3.0.29",
-  "build": 30,
+  "version": "3.0.31",
+  "build": 32,
   "updatedAt": "2026-12-05",
   "history": [
+    {
+      "version": "3.0.31",
+      "build": 32,
+      "bumpType": "patch",
+      "date": "2026-12-05",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
+    {
+      "version": "3.0.30",
+      "build": 31,
+      "bumpType": "patch",
+      "date": "2026-12-05",
+      "deployId": "local",
+      "summary": "ترقية محلية (patch) إلى v3.0.30"
+    },
     {
       "version": "3.0.29",
       "build": 30,
@@ -644,6 +660,10 @@
     "app/page.tsx": {
       "hash": "525949db171f790f9642d502f9c66a2a6c47e8b45e59eec64967e373788cb9c0",
       "lines": 4
+    },
+    "app/sales/map/page.tsx": {
+      "hash": "a27ca30a9cec09d3c5118a1f24b5b258e86b8e77e80deb14bad907ea9a2b68a9",
+      "lines": 45
     },
     "app/sales/new/page.tsx": {
       "hash": "6bc1d7ac38dd3c87d122d838132eff7d27b4ccb4aa4c08c584ad8cecec663325",
