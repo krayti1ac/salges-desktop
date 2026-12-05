@@ -1,8 +1,16 @@
 {
-  "version": "3.0.31",
-  "build": 32,
+  "version": "3.0.32",
+  "build": 33,
   "updatedAt": "2026-12-05",
   "history": [
+    {
+      "version": "3.0.32",
+      "build": 33,
+      "bumpType": "patch",
+      "date": "2026-12-05",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
     {
       "version": "3.0.31",
       "build": 32,
@@ -922,8 +930,8 @@
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "8a2db6a4aea142b67e1f4f95be52084dba3f08ab8718395b35275030b37681ff",
-      "lines": 2163
+      "hash": "b9494d5ae1e28ce557d2d4e55beed48252d74f03a3067931e90b85b2cd2e77aa",
+      "lines": 2164
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "d9ecad8528de292403d449ce7d75285142b307fecc1d00f663037eb4bd6dc9af",

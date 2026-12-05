@@ -242,6 +242,7 @@ const SECTIONS: MainSection[] = [
         children: [
           { id: 'vvd-bl', label: 'Bons de Livraison Vendeurs (Agence)', href: '/admin/sales?channel=vendeur' },
           { id: 'vvd-pos', label: 'Terminal Mobile POS (Vente Embarquée)', href: '/sales/new' },
+          { id: 'vvd-map-tour', label: 'Suivi parcours journée (Carte)', href: '/sales/map' },
           { id: 'vvd-cmd', label: 'Bons de Commande Clients (Préventes)', href: '/admin/ventes/commandes?channel=vendeur' },
           { id: 'vvd-avoirs', label: 'Avoirs & Retours Clients Agence', href: '/admin/ventes/avoirs?channel=vendeur' },
           { id: 'vvd-visites', label: 'Suivi des Visites & Carte GPS Live', href: '/admin/ventes/visites' },
