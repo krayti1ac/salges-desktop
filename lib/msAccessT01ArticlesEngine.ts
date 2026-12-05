@@ -270,11 +270,11 @@ export const SEED_T01_ARTICLES: T01ArticleRecord[] = [
 
 export const STORAGE_KEY_T01_ARTICLES = 'salges_t01_articles_v1';
 
-export function loadT01ArticlesFromStorage(): T01ArticleRecord[] {
-  if (typeof window === 'undefined') return SEED_T01_ARTICLES;
+export function loadSavedT01OverridesFromStorage(): T01ArticleRecord[] {
+  if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY_T01_ARTICLES);
-    if (!raw) return SEED_T01_ARTICLES;
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
       return parsed;
@@ -282,15 +282,29 @@ export function loadT01ArticlesFromStorage(): T01ArticleRecord[] {
   } catch {
     // ignore
   }
-  return SEED_T01_ARTICLES;
+  return [];
 }
 
-export function saveT01ArticlesToStorage(records: T01ArticleRecord[]): void {
+export function loadT01ArticlesFromStorage(): T01ArticleRecord[] {
+  const saved = loadSavedT01OverridesFromStorage();
+  return saved.length > 0 ? saved : SEED_T01_ARTICLES;
+}
+
+export function saveT01ArticlesToStorage(
+  records: T01ArticleRecord[],
+  changedRecord?: T01ArticleRecord
+): void {
   if (typeof window === 'undefined') return;
   try {
     safeLocalStorageSetItem(STORAGE_KEY_T01_ARTICLES, JSON.stringify(records));
     window.dispatchEvent(new CustomEvent('salges_articles_updated', { detail: records }));
     window.dispatchEvent(new Event('storage'));
+    const toSync = changedRecord ? [changedRecord] : records;
+    void fetch('/api/sync-articles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ articles: toSync }),
+    }).catch(() => {});
   } catch {
     // ignore
   }

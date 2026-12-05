@@ -931,38 +931,166 @@ export function executeEditionSituationMatiereQuery(
  * Exécute la procédure complète de calcul et traitement de la situation matière
  * (Équivalent au clic sur bouton 'Traiter' du formulaire F45)
  */
+export interface LiveSituationFluxOverlay {
+  recNetByRef?: Record<string, number>
+  sortiesByRef?: Record<string, number>
+  rrecupByRef?: Record<string, number>
+  abimesByRef?: Record<string, number>
+  redressementsByRef?: Record<string, number>
+  receptionsCount?: number
+  validatedBonsCount?: number
+  directSalesCount?: number
+  abimesCount?: number
+  redressementsCount?: number
+  veilleStockByRef?: Record<string, number>
+  snapshotItems?: Array<Record<string, any>>
+}
+
 export function executeTraitementSituation(
   params: TraitementSituationParams,
   dbReceptions: any[] = [],
-  dbCommandes: any[] = []
+  dbCommandes: any[] = [],
+  liveOverlay?: LiveSituationFluxOverlay | null
 ): DailySituationResult {
   const dateSit = normalizeDateSituation(params.dateSituation)
   const dateVeille = normalizeDateSituation(params.dateRecepStockVeille)
 
+  const recByCode: Record<string, { rec: number; man: number }> = {}
+  if (Array.isArray(dbReceptions) && dbReceptions.length > 0) {
+    for (const doc of dbReceptions) {
+      const docDate = normalizeDateSituation(doc?.dateAchat || doc?.dateCommande || doc?.date)
+      if (docDate && docDate !== dateSit && docDate !== dateVeille) continue
+      const sign = doc?.docType === 'AVOIR_FOURN' ? -1 : 1
+      for (const line of doc?.lines || doc?.lignes || []) {
+        const ref = String(line?.ref || line?.codeFrns || line?.codeArticle || '').trim().toUpperCase()
+        if (!ref) continue
+        if (!recByCode[ref]) recByCode[ref] = { rec: 0, man: 0 }
+        recByCode[ref].rec += sign * Number(line?.qteTotal ?? line?.qte_total ?? 0)
+        recByCode[ref].man += sign * Number(line?.manque ?? line?.qtesupp ?? 0)
+      }
+    }
+  }
+
+  const cmdByCode: Record<string, { vent: number; degus: number; jete: number }> = {}
+  if (Array.isArray(dbCommandes) && dbCommandes.length > 0) {
+    for (const bon of dbCommandes) {
+      if (bon?.valider === false) continue
+      const bonDate = normalizeDateSituation(bon?.dateCommande || bon?.date)
+      if (bonDate && bonDate !== dateSit) continue
+      const isDegust = String(bon?.codeTournee || '').includes('999998') || bon?.afacturer === false
+      for (const line of bon?.lignes || []) {
+        const ref = String(line?.codeArticle || line?.ref || '').trim().toUpperCase()
+        if (!ref) continue
+        if (!cmdByCode[ref]) cmdByCode[ref] = { vent: 0, degus: 0, jete: 0 }
+        const qteTot = Number(line?.qteTotal || 0)
+        const rRecup = Number(line?.rRecup || 0)
+        const rTech = Number(line?.rTech || 0)
+        const rComer = Number(line?.rComer || 0)
+        const totRend = rRecup + rTech + rComer
+        if (isDegust) {
+          cmdByCode[ref].degus += Math.max(0, qteTot - totRend)
+        } else {
+          cmdByCode[ref].vent += Math.max(0, qteTot - totRend)
+          cmdByCode[ref].jete += rTech + rComer
+        }
+      }
+    }
+  }
+
+  const snapshotByRef = new Map<string, Record<string, any>>()
+  if (Array.isArray(liveOverlay?.snapshotItems)) {
+    for (const s of liveOverlay!.snapshotItems!) {
+      const r = String(s?.reference || s?.codeArticle || '').trim().toUpperCase()
+      if (r) snapshotByRef.set(r, s)
+    }
+  }
+
+  const hasLiveRec = (liveOverlay?.receptionsCount || 0) > 0 || Object.keys(recByCode).length > 0
+  const hasLiveSort =
+    (liveOverlay?.validatedBonsCount || 0) + (liveOverlay?.directSalesCount || 0) > 0 ||
+    Object.keys(cmdByCode).length > 0
+  const hasLiveAbim = (liveOverlay?.abimesCount || 0) > 0
+  const hasLiveRedr = (liveOverlay?.redressementsCount || 0) > 0
+
   let articles = REAL_DANONE_04NOV_SITUATION_ARTICLES.map((a) => {
+    const key = a.codeArticle.toUpperCase()
+    const snap = snapshotByRef.get(key)
+    const stockI =
+      liveOverlay?.veilleStockByRef?.[key] !== undefined
+        ? liveOverlay.veilleStockByRef[key]
+        : snap?.stockInitialVeille !== undefined
+          ? Number(snap.stockInitialVeille)
+          : a.stockI
+    const recupVeille =
+      liveOverlay?.rrecupByRef?.[key] !== undefined
+        ? liveOverlay.rrecupByRef[key]
+        : snap?.qteRecupNonVenduVeilleSoir !== undefined
+          ? Number(snap.qteRecupNonVenduVeilleSoir)
+          : 0
+    const qteRecp =
+      recByCode[key]?.rec !== undefined
+        ? recByCode[key].rec
+        : hasLiveRec && liveOverlay?.recNetByRef?.[key] !== undefined
+          ? liveOverlay.recNetByRef[key]
+          : snap?.qteReceptionNet !== undefined
+            ? Number(snap.qteReceptionNet)
+            : a.qteRecp
+    const qteManq = recByCode[key]?.man !== undefined ? recByCode[key].man : hasLiveRec ? 0 : a.qteManq
+    const qteDegust = cmdByCode[key]?.degus !== undefined ? cmdByCode[key].degus : hasLiveSort ? 0 : a.qteDegust
+    const qteVente =
+      cmdByCode[key]?.vent !== undefined
+        ? cmdByCode[key].vent
+        : hasLiveSort && liveOverlay?.sortiesByRef?.[key] !== undefined
+          ? liveOverlay.sortiesByRef[key]
+          : snap?.qteSortiesVentes !== undefined
+            ? Number(snap.qteSortiesVentes)
+            : a.qteVente
+    const qteJet = cmdByCode[key]?.jete !== undefined ? cmdByCode[key].jete : hasLiveSort ? 0 : a.qteJet
+    const qteAbime =
+      hasLiveAbim && liveOverlay?.abimesByRef?.[key] !== undefined
+        ? liveOverlay.abimesByRef[key]
+        : snap?.qteAbimesDepot !== undefined
+          ? Number(snap.qteAbimesDepot)
+          : a.qteAbime
+    const qteRedr =
+      hasLiveRedr && liveOverlay?.redressementsByRef?.[key] !== undefined
+        ? liveOverlay.redressementsByRef[key]
+        : snap?.qteRedressement !== undefined
+          ? Number(snap.qteRedressement)
+          : a.qteRedr
+
     const stockFin = calculateStockFinalMatiere(
-      a.stockI,
-      a.qteRecp,
-      a.qteManq,
-      a.qteDegust,
-      a.qteVente,
-      a.qteJet,
-      a.qteAbime,
-      a.qteRedr
+      stockI,
+      qteRecp,
+      qteManq,
+      qteDegust,
+      qteVente,
+      qteJet,
+      qteAbime,
+      qteRedr,
+      recupVeille
     )
     const vTotal = calculateVTotalMatiere({
       stockF: stockFin,
-      stockI: a.stockI,
-      qteRecp: a.qteRecp,
-      qteManq: a.qteManq,
-      qteAbime: a.qteAbime,
-      qteDegust: a.qteDegust,
-      qteVente: a.qteVente,
-      qteJet: a.qteJet,
-      qteRedr: a.qteRedr,
+      stockI,
+      qteRecp,
+      qteManq,
+      qteAbime,
+      qteDegust,
+      qteVente,
+      qteJet,
+      qteRedr,
     })
     return {
       ...a,
+      stockI,
+      qteRecp,
+      qteManq,
+      qteDegust,
+      qteAbime,
+      qteVente,
+      qteJet,
+      qteRedr,
       stockF: stockFin,
       v: vTotal,
       valeurStockF: Number((stockFin * a.prixUnitaire).toFixed(2)),

@@ -172,6 +172,59 @@ function ComptabiliteClientsContent() {
   const [aReglerChecked, setAReglerChecked] = useState(false)
   const [blsList, setBlsList] = useState<BlToRegler[]>(SEED_BLS)
 
+  useEffect(() => {
+    let active = true
+    const loadLiveClientBls = () => {
+      fetch('/api/sync-pos-sales', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          if (!active || !Array.isArray(json?.tickets)) return
+          const matching = json.tickets.filter((t: any) => {
+            const cCode = String(t?.clientCode || t?.clientId || '')
+            const due = Number(t?.balanceDue ?? Math.max(0, Number(t?.total || 0) - Number(t?.received ?? 0)))
+            return (
+              due > 0.009 &&
+              (!selectedClientCode ||
+                cCode === selectedClientCode ||
+                String(t?.client || '').toLowerCase() === String(clientObj?.nom || '').toLowerCase())
+            )
+          })
+          if (matching.length > 0) {
+            const mapped: BlToRegler[] = matching.map((t: any, idx: number) => {
+              const tot = Number(t.total || 0)
+              const rec = Number(t.received || 0)
+              const reste = Number(t.balanceDue ?? Math.max(0, tot - rec))
+              const dtStr = t.createdAt ? new Date(t.createdAt).toLocaleDateString('fr-FR') : '08/10/2026'
+              return {
+                id: String(t.id || t.saleId || idx),
+                blNo: String(t.id || `BL-${idx + 1}`),
+                date: dtStr,
+                totalTtc: tot,
+                dejaRegle: rec,
+                reste,
+                aRegler: idx === 0 ? reste : 0,
+                selected: idx === 0,
+              }
+            })
+            setBlsList(mapped)
+            if (mapped[0]) {
+              setSelectedBlNo(mapped[0].blNo)
+              setReg1Montant(mapped[0].reste.toFixed(2))
+            }
+          } else {
+            setBlsList(SEED_BLS)
+          }
+        })
+        .catch(() => {})
+    }
+    loadLiveClientBls()
+    window.addEventListener('salges_pos_sales_updated', loadLiveClientBls)
+    return () => {
+      active = false
+      window.removeEventListener('salges_pos_sales_updated', loadLiveClientBls)
+    }
+  }, [selectedClientCode, clientObj?.nom])
+
   const fEnCours = useMemo(() => {
     return blsList.filter(b => b.selected).reduce((acc, b) => acc + b.reste, 0)
   }, [blsList])
@@ -533,8 +586,51 @@ function ComptabiliteClientsContent() {
 
               <button
                 type="button"
-                onClick={() => {
-                  toast.success(`Règlement pour le client ${clientObj.nom} comptabilisé avec succès`)
+                onClick={async () => {
+                  const paid = Number(tRegler.toFixed(2))
+                  if (paid <= 0) {
+                    toast.error('Veuillez saisir un montant de règlement valide')
+                    return
+                  }
+                  let remToAllocate = paid
+                  const updatedBls = blsList.map((b) => {
+                    if ((!multipleBl && b.blNo !== selectedBlNo) || (multipleBl && !b.selected) || remToAllocate <= 0) {
+                      return b
+                    }
+                    const applied = Math.min(b.reste, remToAllocate)
+                    remToAllocate = Number((remToAllocate - applied).toFixed(2))
+                    const nextReste = Number((b.reste - applied).toFixed(2))
+                    return {
+                      ...b,
+                      dejaRegle: Number((b.dejaRegle + applied).toFixed(2)),
+                      reste: nextReste,
+                      aRegler: nextReste,
+                      selected: nextReste > 0,
+                    }
+                  })
+                  setBlsList(updatedBls)
+
+                  const prevSolde = Number(clientObj.soldeActuel ?? (clientObj as any).solde ?? (clientObj as any).balance ?? 0) || 0
+                  const nextSolde = Math.max(0, Number((prevSolde - paid).toFixed(2)))
+                  const updatedClient = {
+                    ...clientObj,
+                    id: (clientObj as any).id || `c-${clientObj.code}`,
+                    solde: nextSolde,
+                    soldeActuel: nextSolde,
+                    balance: nextSolde,
+                    updated_at: new Date().toISOString(),
+                  }
+                  await fetch('/api/sync-clients', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ newClient: updatedClient }),
+                  }).catch(() => {})
+                  setClientsList((prev) =>
+                    prev.map((c) => (c.code === clientObj.code ? { ...c, soldeActuel: nextSolde } : c))
+                  )
+                  window.dispatchEvent(new CustomEvent('salges_clients_updated'))
+
+                  toast.success(`Règlement de ${formatAmount(paid)} DH pour ${clientObj.nom} comptabilisé ! Nouveau solde: ${formatAmount(nextSolde)} DH`)
                   if (imprRecu) {
                     window.print()
                   }

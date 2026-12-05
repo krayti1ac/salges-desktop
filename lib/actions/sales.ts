@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { getSharedFilePath, updateJsonAtomically } from '@/lib/shared-paths'
 import type {
   CreateSaleInput,
   Invoice,
@@ -23,6 +24,49 @@ function asRecord(v: unknown): Record<string, unknown> {
 
 function asString(v: unknown, fallback = ''): string {
   return typeof v === 'string' ? v : fallback
+}
+
+async function mirrorSaleToSharedPosSales(invoice: Invoice): Promise<void> {
+  try {
+    const salesPath = getSharedFilePath('shared-pos-sales.json')
+    await updateJsonAtomically<Array<Record<string, any>>>(salesPath, [], (current) => {
+      const list = Array.isArray(current) ? current : []
+      const ticket = {
+        id: invoice.invoice_number,
+        saleId: invoice.id,
+        sellerCode: invoice.seller.seller_code || '105',
+        agency: `${invoice.seller.seller_code || '105'}:${invoice.seller.full_name || 'Desktop'}`,
+        clientId: invoice.client.code || invoice.client.id || '999',
+        clientCode: invoice.client.code || '999',
+        client: invoice.client.name || '#clients divers',
+        paymentMode: invoice.payment_method,
+        checkNumber: invoice.check_number,
+        dueDate: invoice.due_date,
+        items: invoice.items.map((mi) => ({
+          code: mi.product?.code || mi.product_id,
+          ref: mi.product?.ref || null,
+          designation: mi.product?.designation || mi.product_id,
+          prix: mi.unit_price,
+          qte: mi.quantity,
+          total: mi.total,
+        })),
+        grossTotal: invoice.total + invoice.discount,
+        exchangeTotal: 0,
+        exchangeItems: [],
+        total: invoice.total,
+        received: invoice.reg_amount,
+        balanceDue: invoice.balance_due,
+        casiersDelivered: invoice.casiers_delivered ?? 0,
+        casiersReturned: invoice.casiers_returned ?? 0,
+        createdAt: invoice.created_at,
+        source: 'SALGES_Desktop',
+      }
+      const filtered = list.filter((it) => it?.id !== ticket.id && it?.saleId !== ticket.saleId)
+      return [ticket, ...filtered].slice(0, 1000)
+    })
+  } catch {
+    // Non-blocking: shared-pos-sales mirror is best-effort
+  }
 }
 
 export async function createSale(input: CreateSaleInput): Promise<Invoice> {
@@ -178,6 +222,8 @@ export async function createSale(input: CreateSaleInput): Promise<Invoice> {
         revalidatePath('/sales/new')
         revalidatePath('/invoices')
 
+        await mirrorSaleToSharedPosSales(invoice)
+
         return invoice
       }
     }
@@ -260,6 +306,8 @@ export async function createSale(input: CreateSaleInput): Promise<Invoice> {
   revalidatePath('/sales')
   revalidatePath('/sales/new')
   revalidatePath('/invoices')
+
+  await mirrorSaleToSharedPosSales(invoice)
 
   return invoice
 }

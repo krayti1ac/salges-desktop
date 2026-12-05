@@ -7,7 +7,7 @@ import { getAgenciesForLogin } from '@/lib/actions/clients'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
 import { NoSavePasswordInput } from '@/components/common/NoSavePasswordInput'
-import { safeLocalStorageGetItem } from '@/lib/safe-storage'
+import { safeLocalStorageGetItem, safeLocalStorageSetItem } from '@/lib/safe-storage'
 
 const DEVICE_ID = '316c89244619853dcdbd0bc52edf27df'
 
@@ -85,11 +85,12 @@ export default function DesktopLoginPage() {
     }
 
     try {
-      localStorage.setItem('salges_active_user', cleanUser)
+      safeLocalStorageSetItem('salges_active_user', cleanUser)
+      safeLocalStorageSetItem('salges_logged_user', cleanUser)
       if (selectedAgency) {
         const matched = agencies.find((a) => a.code === selectedAgency)
         const agencyLabel = matched ? `${matched.code}:${matched.name}` : selectedAgency
-        localStorage.setItem('salges_active_agency_v1', agencyLabel)
+        safeLocalStorageSetItem('salges_active_agency_v1', agencyLabel)
         window.dispatchEvent(new CustomEvent('salges-agency-change', { detail: { agency: agencyLabel } }))
       }
       window.dispatchEvent(new CustomEvent('salges-user-change', { detail: { username: cleanUser } }))

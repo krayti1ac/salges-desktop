@@ -238,16 +238,83 @@ export default function T01ArticlesAccessForm({
 
   const persistRecords = (next: T01ArticleRecord[], notifyIndex?: number) => {
     setRecords(next);
+    const targetRec = next[notifyIndex !== undefined ? notifyIndex : currentIndex];
     isSelfSavingRef.current = true;
-    saveT01ArticlesToStorage(next);
+    saveT01ArticlesToStorage(next, targetRec);
     setTimeout(() => {
       isSelfSavingRef.current = false;
     }, 50);
-    const targetRec = next[notifyIndex !== undefined ? notifyIndex : currentIndex];
     if (targetRec && onSyncWithParentArticle) {
       onSyncWithParentArticle(targetRec);
     }
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    fetch('/api/sync-articles', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.success) return;
+        const serverItems: any[] = Array.isArray(data.allArticlesIncludingSuspended)
+          ? data.allArticlesIncludingSuspended
+          : Array.isArray(data.articles)
+            ? data.articles
+            : [];
+        if (Array.isArray(data.famillesT00) && data.famillesT00.length > 0) {
+          setFamillesT00(data.famillesT00);
+        }
+        if (serverItems.length === 0) return;
+        setRecords((prev) => {
+          const map = new Map<string, T01ArticleRecord>();
+          for (const r of prev) map.set(r.CodeArticle, r);
+          for (const srv of serverItems) {
+            const code = String(srv.ref || srv.code || '').trim();
+            if (!code) continue;
+            const ex = map.get(code);
+            const pv = Number(srv.pu ?? ex?.PrixUnitaire ?? 0);
+            const pa = Number(srv.prixAchat ?? ex?.PrixAchat ?? pv);
+            const tva = Number(srv.tauxTVA ?? ex?.TauxTVA ?? 0);
+            const paHT = Number(srv.prixAchatHT ?? ex?.PrixAchatHT ?? (tva > 0 ? Number((pa / (1 + tva)).toFixed(4)) : pa));
+            map.set(code, {
+              CodeArticle: code,
+              Article: String(srv.designation || ex?.Article || code),
+              CodeFamille: String(srv.category || ex?.CodeFamille || 'LAIT'),
+              CodeEmballage: ex?.CodeEmballage || 'CASIER 24',
+              UniteEmballage: Number(srv.packaging_qty || ex?.UniteEmballage || 1),
+              UniteVente: ex?.UniteVente ?? 1,
+              PrixUnitaire: pv,
+              PrixUnitaireRendus: ex?.PrixUnitaireRendus ?? pv,
+              PrixUnitaireG: Number(srv.prixGrossiste ?? ex?.PrixUnitaireG ?? Number((pv * 0.955).toFixed(4))),
+              PrixUnitaireRendusG: ex?.PrixUnitaireRendusG ?? Number((pv * 0.955).toFixed(4)),
+              PrixUnitaireSpecial: ex?.PrixUnitaireSpecial ?? pv,
+              PrixUnitaireRendusSpecial: ex?.PrixUnitaireRendusSpecial ?? pv,
+              TauxTVA: tva,
+              CodeSusp: srv.suspendu !== undefined ? Boolean(srv.suspendu) : Boolean(ex?.CodeSusp),
+              PrixAchat: pa,
+              PrixAchatHT: paHT,
+              Codefournisseur: String(srv.supplierName || ex?.Codefournisseur || 'Centrale laitiére'),
+              CodeCategorie: String(srv.category || ex?.CodeCategorie || 'LAIT'),
+              ord: Number(srv.ordre ?? ex?.ord ?? map.size + 1),
+              Promo: ex?.Promo ?? false,
+              Unitepack: ex?.Unitepack ?? 1,
+              codebare: String(srv.codeBare || ex?.codebare || `6111${code}`),
+              affichcmd: ex?.affichcmd ?? true,
+              PRest1: ex?.PRest1 ?? 0.095,
+              PRest2: ex?.PRest2 ?? 0.0,
+              TauxResT: ex?.TauxResT ?? Number((paHT * 0.095).toFixed(4)),
+              Naffichcmd: ex?.Naffichcmd ?? false,
+              NbCaissePallette: ex?.NbCaissePallette ?? 60,
+            });
+          }
+          return Array.from(map.values());
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

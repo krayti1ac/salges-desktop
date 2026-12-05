@@ -84,14 +84,14 @@ function CaisseOperationsContent() {
   // Screenshot 1: Transfer_intercaisse
   const [trfAutresAgences, setTrfAutresAgences] = useState(true)
   const [trfDate, setTrfDate] = useState(() => new Date().toISOString().split('T')[0])
-  const [trfCaisseDebiter, setTrfCaisseDebiter] = useState('CAISSE_CENTRALE')
+  const [trfCaisseDebiter, setTrfCaisseDebiter] = useState('Caisse Principale (Siège)')
   const [trfCaisseCrediter, setTrfCaisseCrediter] = useState('')
   const [trfPiece, setTrfPiece] = useState('')
   const [trfMontant, setTrfMontant] = useState('')
   const [trfAfficher, setTrfAfficher] = useState(true)
 
   // Screenshot 2: RegularisationCaisse
-  const [regCaisse, setRegCaisse] = useState('CAISSE_CENTRALE')
+  const [regCaisse, setRegCaisse] = useState('Caisse Principale (Siège)')
   const [regType, setRegType] = useState<'Manque' | 'Ajout'>('Manque')
   const [regDate, setRegDate] = useState(() => new Date().toISOString().split('T')[0])
   const [regPiece, setRegPiece] = useState('')
@@ -100,7 +100,7 @@ function CaisseOperationsContent() {
 
   // Screenshot 3: SaaisieCharge
   const [chgType, setChgType] = useState('6131 Carburant & Lubrifiants')
-  const [chgCaisse, setChgCaisse] = useState('CAISSE_CENTRALE')
+  const [chgCaisse, setChgCaisse] = useState('Caisse Principale (Siège)')
   const [chgDate, setChgDate] = useState(() => new Date().toISOString().split('T')[0])
   const [chgPiece, setChgPiece] = useState('')
   const [chgMontant, setChgMontant] = useState('')
@@ -108,7 +108,7 @@ function CaisseOperationsContent() {
 
   // Screenshot 4: MVM_Depart
   const [depType, setDepType] = useState('Caisse')
-  const [depCompte, setDepCompte] = useState('CAISSE_CENTRALE')
+  const [depCompte, setDepCompte] = useState('Caisse Principale (Siège)')
   const [depDate, setDepDate] = useState(() => new Date().toISOString().split('T')[0])
   const [depPiece, setDepPiece] = useState('')
   const [depMontant, setDepMontant] = useState('')
@@ -740,7 +740,7 @@ function CaisseOperationsContent() {
                 if (nextType === 'Banque') setDepCompte(liveBanks[0]?.id || liveBanks[0]?.nom || '')
                 else if (nextType === 'Client') setDepCompte(liveClients[0]?.id || liveClients[0]?.code || '')
                 else if (nextType === 'Fournisseur') setDepCompte(liveSuppliers[0]?.id || liveSuppliers[0]?.code || '')
-                else setDepCompte(effectiveCaisses[0]?.id || 'CAISSE_CENTRALE')
+                else setDepCompte(effectiveCaisses[0]?.id || 'Caisse Principale (Siège)')
               }}
               className="h-6 w-80 px-2 border border-[#7fa2c4] rounded-xs bg-white text-xs"
             >

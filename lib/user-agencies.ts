@@ -157,6 +157,69 @@ export function initAgenciesAutoSync(): void {
       }
     })
     .catch(() => {})
+
+  // Hydrate server-side users & user-agency authorizations across browsers
+  Promise.all([
+    fetch('/api/sync-user-credentials').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('/api/sync-user-agencies').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ])
+    .then(([credJson, uaJson]) => {
+      let changed = false
+      if (uaJson?.success && uaJson.userAgencies && typeof uaJson.userAgencies === 'object') {
+        for (const [uKey, agMap] of Object.entries(uaJson.userAgencies)) {
+          if (!uKey || !agMap || typeof agMap !== 'object') continue
+          const serialized = JSON.stringify(agMap)
+          if (safeLocalStorageGetItem('salges_user_agencies_' + uKey) !== serialized) {
+            safeLocalStorageSetItem('salges_user_agencies_' + uKey, serialized)
+            changed = true
+          }
+        }
+      }
+      if (credJson?.success && credJson.users && typeof credJson.users === 'object') {
+        const savedRaw = safeLocalStorageGetItem('salges_users_list')
+        const localUsers: any[] = savedRaw ? JSON.parse(savedRaw) : []
+        const byKey = new Map<string, any>()
+        if (Array.isArray(localUsers)) {
+          for (const u of localUsers) {
+            if (u?.username) byKey.set(String(u.username).trim().toLowerCase(), u)
+          }
+        }
+        let usersMerged = false
+        for (const srv of Object.values(credJson.users) as any[]) {
+          if (!srv?.username) continue
+          const k = String(srv.username).trim().toLowerCase()
+          const ex = byKey.get(k)
+          const merged = {
+            ...ex,
+            username: srv.username,
+            fullName: srv.fullName || ex?.fullName || srv.username,
+            type: srv.type || ex?.type || (srv.role === 'admin' ? 'ADMIN' : srv.role === 'seller' ? 'VENDEUR' : 'OPERATEUR'),
+            defaultAgency: srv.defaultAgency || ex?.defaultAgency || '',
+            role: srv.role || ex?.role || 'seller',
+            sellerCode: srv.sellerCode || ex?.sellerCode || srv.username,
+            phone: srv.phone ?? ex?.phone ?? '',
+            active: srv.active !== undefined ? Boolean(srv.active) : ex?.active !== false,
+          }
+          if (JSON.stringify(ex) !== JSON.stringify(merged)) {
+            byKey.set(k, merged)
+            usersMerged = true
+          }
+        }
+        if (usersMerged) {
+          const nextUsers = Array.from(byKey.values())
+          safeLocalStorageSetItem('salges_users_list', JSON.stringify(nextUsers))
+          window.dispatchEvent(new CustomEvent('salges_users_updated', { detail: nextUsers }))
+          window.dispatchEvent(new CustomEvent('salges_vendeurs_updated', { detail: nextUsers }))
+          window.dispatchEvent(new CustomEvent('salges_chauffeurs_updated', { detail: nextUsers }))
+          changed = true
+        }
+      }
+      if (changed) {
+        window.dispatchEvent(new CustomEvent('salges_user_agencies_updated'))
+        window.dispatchEvent(new Event('storage'))
+      }
+    })
+    .catch(() => {})
 }
 
 if (typeof window !== 'undefined') {
@@ -750,8 +813,10 @@ export function getAllSystemUsers(): SystemUser[] {
 export function getCurrentUsername(): string {
   if (typeof window !== 'undefined' && isClientHydrated) {
     try {
-      const logged = localStorage.getItem('salges_logged_user')
-      if (logged && logged.trim() !== '') return logged.trim()
+      const active =
+        safeLocalStorageGetItem('salges_active_user') ||
+        safeLocalStorageGetItem('salges_logged_user')
+      if (active && active.trim() !== '') return active.trim()
     } catch {}
   }
   return 'admin'

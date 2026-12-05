@@ -29,7 +29,7 @@ import { toast } from 'sonner'
 import { getCurrentUserAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
 import { getActiveClients, type ClientRecord } from '@/lib/user-clients'
 import { getActiveSectors, type SectorRecord } from '@/lib/user-sectors'
-import { mergeStringOptions } from '@/lib/use-live-master-data'
+import { useLiveArticles, mergeStringOptions } from '@/lib/use-live-master-data'
 import { formatAmount, formatDate } from '@/lib/utils'
 import { buildBlWhatsAppMessage, getWhatsAppUrl } from '@/lib/whatsapp'
 import { useLanguage } from '@/lib/context/LanguageContext'
@@ -137,6 +137,36 @@ function SalesContent() {
       setSelectedChannel(channelParam)
     }
   }, [channelParam, isDirectSupplier])
+
+  const { articles: liveArticles } = useLiveArticles()
+  const effectiveCatalog = useMemo(() => {
+    const byRef = new Map<string, (typeof DANONE_CATALOG)[0]>()
+    for (const p of DANONE_CATALOG) {
+      byRef.set(p.ref.toUpperCase(), p)
+    }
+    for (const a of liveArticles) {
+      const ref = String(a.ref || a.code || '').trim()
+      if (!ref) continue
+      const key = ref.toUpperCase()
+      const ex = byRef.get(key)
+      const pu1 = Number(a.pu || ex?.pu1 || 0)
+      if (pu1 <= 0) continue
+      byRef.set(key, {
+        ref,
+        code: String(a.code || ex?.code || ref),
+        codeBarre: ex?.codeBarre || `6111025${String(a.code || ref).replace(/\D/g, '').padStart(6, '0').slice(-6)}`,
+        nom: a.designation || ex?.nom || ref,
+        pu1,
+        pu2: ex?.pu2 ?? Number((pu1 * 0.97).toFixed(2)),
+        pu3: ex?.pu3 ?? Number((pu1 * 0.95).toFixed(2)),
+        pu4: ex?.pu4 ?? Number((pu1 * 0.93).toFixed(2)),
+        pMin: ex?.pMin ?? Number((pu1 * 0.9).toFixed(2)),
+        tva: ex?.tva ?? 0,
+        pCarton: Number(a.packaging_qty || ex?.pCarton || 1),
+      })
+    }
+    return Array.from(byRef.values())
+  }, [liveArticles])
 
   const [userAgencies, setUserAgencies] = useState<string[]>(ALL_SALGES_AGENCIES)
   const [clientsList, setClientsList] = useState<ClientRecord[]>([])
@@ -322,7 +352,7 @@ function SalesContent() {
   }
 
   const handleLoadArticlesWithStock = () => {
-    const seededLines: SaleLine[] = DANONE_CATALOG.slice(0, 4).map((p, idx) => {
+    const seededLines: SaleLine[] = effectiveCatalog.slice(0, 8).map((p, idx) => {
       const qtCarton = idx + 2
       const qt = qtCarton * p.pCarton
       const ht = qt * p.pu1
@@ -470,6 +500,27 @@ function SalesContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ item: ticket }),
       })
+      if (ticket.balanceDue > 0 && ticket.clientCode && ticket.clientCode !== '999') {
+        const matched = clientsList.find((c) => c.code === ticket.clientCode)
+        const prevSolde = Number(matched?.soldeActuel ?? (matched as any)?.solde ?? 0) || 0
+        const nextSolde = Number((prevSolde + ticket.balanceDue).toFixed(2))
+        const updatedClient = {
+          ...(matched || { id: `c-${ticket.clientCode}`, code: ticket.clientCode, nom: ticket.client }),
+          solde: nextSolde,
+          soldeActuel: nextSolde,
+          balance: nextSolde,
+          updated_at: new Date().toISOString(),
+        }
+        await fetch('/api/sync-clients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newClient: updatedClient }),
+        }).catch(() => {})
+        setClientsList((prev) =>
+          prev.map((c) => (c.code === ticket.clientCode ? { ...c, soldeActuel: nextSolde } : c))
+        )
+        window.dispatchEvent(new CustomEvent('salges_clients_updated'))
+      }
       window.dispatchEvent(new CustomEvent('salges_pos_sales_updated'))
       window.dispatchEvent(new CustomEvent('salges_stock_daily_updated'))
     } catch {}
@@ -1391,8 +1442,8 @@ function SalesContent() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (DANONE_CATALOG.length > 0) {
-                      handleAddProduct(DANONE_CATALOG[0])
+                    if (effectiveCatalog.length > 0) {
+                      handleAddProduct(effectiveCatalog[lines.length % effectiveCatalog.length])
                     }
                   }}
                   className="w-8 h-8 rounded-full border-2 border-amber-600 bg-white hover:bg-amber-50 text-amber-700 flex items-center justify-center shadow-xs cursor-pointer"
@@ -1404,8 +1455,8 @@ function SalesContent() {
                   type="button"
                   onClick={() => {
                     let addedCount = 0
-                    DANONE_CATALOG.forEach((p) => {
-                      if (!lines.some((l) => l.codeBarre === p.codeBarre)) {
+                    effectiveCatalog.forEach((p) => {
+                      if (!lines.some((l) => l.reference === p.ref || l.codeBarre === p.codeBarre)) {
                         handleAddProduct(p)
                         addedCount++
                       }
@@ -2159,8 +2210,8 @@ function SalesContent() {
           <div className="w-10 border-l border-slate-200 bg-[#f8fafc] flex flex-col items-center py-3 gap-3 shrink-0">
             <button
               onClick={() => {
-                if (DANONE_CATALOG.length > 0) {
-                  handleAddProduct(DANONE_CATALOG[lines.length % DANONE_CATALOG.length])
+                if (effectiveCatalog.length > 0) {
+                  handleAddProduct(effectiveCatalog[lines.length % effectiveCatalog.length])
                 }
               }}
               className="w-8 h-8 rounded-full border-2 border-amber-600 bg-white hover:bg-amber-50 text-amber-700 flex items-center justify-center shadow-xs cursor-pointer"
@@ -2172,7 +2223,7 @@ function SalesContent() {
             <button
               onClick={() => {
                 let addedCount = 0
-                DANONE_CATALOG.forEach((p) => {
+                effectiveCatalog.forEach((p) => {
                   const exists = lines.some((l) => l.reference === p.ref)
                   if (!exists) {
                     handleAddProduct(p)

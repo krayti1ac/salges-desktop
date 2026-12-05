@@ -101,6 +101,44 @@ function FacturationContent() {
   const [agency, setAgency] = useState('027:ABDELAILAH BOUKATCHA')
   const [blList, setBlList] = useState<BlPendingRecord[]>(SEED_BL_PENDING)
 
+  useEffect(() => {
+    let active = true
+    fetch('/api/achats', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const docs: any[] = Array.isArray(json?.records)
+          ? json.records
+          : Array.isArray(json?.achats)
+            ? json.achats
+            : []
+        if (!active || docs.length === 0) return
+        const mapped: BlPendingRecord[] = docs
+          .filter((d) => d && d.docType !== 'AVOIR_FOURN')
+          .map((d, idx) => {
+            const linesSum = Array.isArray(d.lines)
+              ? d.lines.reduce((s: number, l: any) => s + Number(l?.qteTotal || 0) * Number(l?.prixUnitaire || 0), 0)
+              : 0
+            const tot = Number((d.mntFacture || d.totalTTC || linesSum || 0).toFixed(2))
+            return {
+              id: String(d.id || d.bonReception || `live-${idx}`),
+              blNo: String(d.bonReception || d.nFacture || `BL-CD-${idx + 1}`),
+              date: String(d.dateAchat || '08/10/2026'),
+              totalHt: tot,
+              totalTtc: tot,
+              selected: idx === 0,
+            }
+          })
+          .filter((b) => b.totalTtc > 0)
+        if (mapped.length > 0) {
+          setBlList([...mapped, ...SEED_BL_PENDING])
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   const liveSuppliers = useLiveSuppliers(true)
   const liveBanks = useLiveBanks(true)
   const livePaymentModes = useLivePaymentModes()

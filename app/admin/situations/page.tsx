@@ -38,10 +38,12 @@ const SOUS_CLIENTS = [
 ]
 
 const CAISSES_LIST = [
+  '5161C01 Caisse Principale (Siège)',
+  '5161C02 Caisse Dépôt Central',
+  '5161C03 Caisse Dépôt Selouane',
+  '5161C35 Caisse Ventes Comptoir',
+  '5161C99 Caisse Menues Dépenses',
   '5161C29 256:AGHDOUM MOHAMED AMINE',
-  '5161C01 105:CAISSE CENTRALE NADOR',
-  '5161C02 027:CAISSE RIF NADOR',
-  '5161C03 082:CAISSE DU PORT',
 ]
 
 const SELLERS_STOCK = [

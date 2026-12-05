@@ -143,7 +143,7 @@ export default function RoleSmartCockpit() {
         fetch('/api/sync-commandes-tournees', { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
-        fetch('/api/sync-clotures?seller=105', { cache: 'no-store' })
+        fetch(`/api/sync-clotures?seller=105&date=${encodeURIComponent(new Date().toISOString().slice(0, 10))}`, { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
         fetch('/api/sync-achats-commandes', { cache: 'no-store' })

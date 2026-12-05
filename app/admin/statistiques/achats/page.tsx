@@ -237,16 +237,74 @@ function StatistiquesAchatsContent() {
     }, 400)
   }
 
+  const [liveAchatsRows, setLiveAchatsRows] = useState<typeof STATS_ACHATS_ROWS_SEED>([])
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/achats', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const docs: any[] = Array.isArray(json?.records)
+          ? json.records
+          : Array.isArray(json?.achats)
+            ? json.achats
+            : []
+        if (!active || docs.length === 0) return
+        const rows: typeof STATS_ACHATS_ROWS_SEED = []
+        for (const doc of docs) {
+          const isAvoir = doc?.docType === 'AVOIR_FOURN'
+          const blNo = String(doc?.bonReception || doc?.nFacture || doc?.id || 'BL-ACHAT')
+          const fourn = String(doc?.fournisseur || 'CENTRALE DANONE')
+          const depotId = String(doc?.agency || '01')
+          for (const l of doc?.lines || []) {
+            const qte = Number(l?.qteTotal || 0)
+            const rend = Number(l?.rTech || 0) + Number(l?.rComer || 0) + Number(l?.manque || 0)
+            if (qte <= 0 && rend <= 0) continue
+            const pa = Number(l?.prixUnitaire || 0)
+            const remPct = Number(l?.tauxRemise || 0)
+            const qtAchetee = isAvoir ? 0 : qte
+            const qtAvoir = isAvoir ? qte : rend
+            const qtNet = Math.max(0, qtAchetee - qtAvoir)
+            const brut = qtNet * pa
+            const remise = Number((brut * (remPct > 1 ? remPct / 100 : remPct)).toFixed(2))
+            const net = Number((brut - remise).toFixed(2))
+            const ref = String(l?.codeFrns || l?.ref || l?.articleCode || '')
+            rows.push({
+              ref,
+              famille: String(l?.famille || 'LAIT').toUpperCase(),
+              article: `${ref} ${l?.articleName || l?.designation || ''}`.trim(),
+              fournisseur: fourn,
+              bl: blNo,
+              depotId,
+              qtAchetee,
+              qtAvoir,
+              qtNet,
+              paMoyen: pa,
+              remise,
+              totalHT: net,
+              totalTTC: net,
+            })
+          }
+        }
+        if (rows.length > 0) setLiveAchatsRows(rows)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   // Filtered rows
   const filteredRows = useMemo(() => {
-    return STATS_ACHATS_ROWS_SEED.filter((r) => {
+    const combined = liveAchatsRows.length > 0 ? [...liveAchatsRows, ...STATS_ACHATS_ROWS_SEED] : STATS_ACHATS_ROWS_SEED
+    return combined.filter((r) => {
       if (fournisseur && r.fournisseur !== fournisseur) return false
       if (famille && famille !== 'Toutes les familles' && r.famille !== famille) return false
       if (article && r.ref !== article) return false
       if (numBl && !r.bl.toLowerCase().includes(numBl.toLowerCase())) return false
       return true
     })
-  }, [fournisseur, famille, article, numBl])
+  }, [liveAchatsRows, fournisseur, famille, article, numBl])
 
   // Summary Totals
   const totals = useMemo(() => {

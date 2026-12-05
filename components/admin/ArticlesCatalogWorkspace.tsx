@@ -21,6 +21,8 @@ import {
   Image as ImageIcon,
   Upload,
   Database,
+  Calculator,
+  List,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import dynamic from 'next/dynamic'
@@ -72,6 +74,7 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
   const isAchatsStockMode = screenMode === 'achats_stock'
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<'articles' | 'access_t01' | 'avancer' | 'pos' | 'promotions' | 'groupe_promo' | 'marge'>('access_t01')
+  const [viewMode, setViewMode] = useState<'saisie' | 'formule' | 'liste'>('saisie')
   const [articles, setArticles] = useState<ArticleItem[]>(SEED_ARTICLES)
   const [selectedArticleId, setSelectedArticleId] = useState<string>('1')
 
@@ -1255,11 +1258,41 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
               </button>
             )
           })}
+
+          {/* Sélecteur de mode d'affichage : Saisie / Formule (lecture seule) / Affichage Liste */}
+          <div className="flex items-center gap-1 ml-auto pl-2 border-l border-[#808080]">
+            {([
+              { id: 'saisie', label: '✏️ Saisie', icon: Edit2 },
+              { id: 'formule', label: '📐 Formule', icon: Calculator },
+              { id: 'liste', label: '📋 Affichage Liste', icon: List },
+            ] as const).map((m) => {
+              const Icon = m.icon
+              const isActive = viewMode === m.id
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setViewMode(m.id)}
+                  className={`px-3 py-1.5 font-bold transition border-t border-l border-r flex items-center gap-1 ${
+                    isActive
+                      ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] border-b-2 border-b-[#0000ff] z-10'
+                      : 'bg-[#d8e4f0] text-slate-800 hover:bg-slate-100 border-[#808080]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{m.label}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         {/* ================= ONGLET UNIFIÉ 1 : FICHE MS ACCESS [T01 Articles] + TARIFS + RÉPERTOIRE COMPLET ================= */}
         {(activeTab === 'access_t01' || activeTab === 'articles' || activeTab === 'marge' || activeTab === 'pos') && (
           <div className="p-2 space-y-2.5 flex-1 overflow-y-auto bg-[#c0c0c0]">
+            {/* Formulaire (Saisie / Formule lecture seule) — masqué en mode Affichage Liste */}
+            {viewMode !== 'liste' && (
+            <fieldset disabled={viewMode === 'formule'} className="border-0 p-0 m-0 min-w-0">
             {/* Input fichier caché pour l'image produit */}
             <input
               type="file"
@@ -1350,7 +1383,12 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
                 )
               }}
             />
+            </fieldset>
+            )}
 
+            {/* Recherche + filtres + Agence — masqués en mode Saisie et Formule */}
+            {viewMode === 'liste' && (
+            <>
             {/* Groupbox: Recherche (Filtrée selon le domaine Commerce vs Achats & Stock) */}
             <fieldset className="border border-red-300 bg-[#ffe4e6] p-2 rounded-xs">
               <legend className="px-1 text-xs font-bold text-red-700">
@@ -1525,7 +1563,12 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
                 </select>
               </div>
             </div>
+            </>
+            )}
 
+            {/* Active Excel Filters & Stats Toolbar + DataGrid — masqués en mode Saisie et Formule */}
+            {viewMode === 'liste' && (
+            <>
             {/* Active Excel Filters & Stats Toolbar */}
             {activeExcelFiltersCount > 0 && (
               <div className="flex items-center justify-between bg-sky-50 border border-sky-300 px-3 py-1 rounded text-xs text-sky-950 font-sans mb-1.5 shadow-2xs">
@@ -1637,6 +1680,8 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
                 ))}
               </div>
             </div>
+            </>
+            )}
           </div>
         )}
 
@@ -2198,11 +2243,17 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
             }
           }}
           onFamillesUpdated={(list) => {
-            setFamillesList(list.map((f: any) => (typeof f === 'string' ? f : f.nom || f.Famille || '')).filter(Boolean))
+            const names = list.map((f: any) => (typeof f === 'string' ? f : f.nom || f.Famille || '')).filter(Boolean)
+            setFamillesList(names)
             try {
               safeLocalStorageSetItem('salges_familles', JSON.stringify(list))
               window.dispatchEvent(new CustomEvent('salges_familles_updated', { detail: list }))
               window.dispatchEvent(new Event('storage'))
+              void fetch('/api/sync-articles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ families: names }),
+              }).catch(() => {})
             } catch {}
           }}
         />

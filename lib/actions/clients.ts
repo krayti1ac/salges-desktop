@@ -128,10 +128,16 @@ export async function getUnifiedClientsFromDisk(): Promise<Client[]> {
         closed_reason: item.motifFermeture || item.closed_reason || null,
         closed_at: item.dateFermeture || item.closed_at || null,
         created_at: item.dateCreation || new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        updated_at: item.updated_at || new Date().toISOString(),
         latitude: item.latitude ?? (item.XLatitude ? Number(item.XLatitude) : null),
         longitude: item.longitude ?? (item.YLatitude ? Number(item.YLatitude) : null),
         credit_limit: item.plafond ? Number(item.plafond) : null,
+        qr_code: item.qr_code || null,
+        visit_frequency: item.visit_frequency || null,
+        visit_days: item.visit_days || null,
+        last_visit_at: item.last_visit_at || item.dernierVisite || null,
+        last_visit_outcome: item.last_visit_outcome || null,
+        casiers_balance: Number(item.soldeCasiers ?? item.casiers_balance ?? 0) || 0,
         sector: item.secteur ? { id: item.secteur, code: item.secteur, name: item.secteur } : null,
       }))
       return cachedDiskClients
@@ -375,8 +381,12 @@ export async function addClient(input: {
         vendeur: input.agency_id,
         agence: input.agency_id,
         soldeActuel: 0,
+        soldeCasiers: 0,
+        casiers_balance: 0,
+        qr_code: input.qr_code || null,
         active: true,
         dateCreation: new Date().toLocaleDateString('fr-FR'),
+        updated_at: new Date().toISOString(),
       })
       for (const p of paths) {
         await writeJsonAtomically(p, currentList)

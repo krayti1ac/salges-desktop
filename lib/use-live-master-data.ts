@@ -91,13 +91,15 @@ import {
   type ClientTypeRecord,
 } from '@/lib/user-client-types'
 import {
-  loadT01ArticlesFromStorage,
+  loadSavedT01OverridesFromStorage,
   SEED_T01_ARTICLES,
 } from '@/lib/msAccessT01ArticlesEngine'
 import {
-  loadT00FamillesFromStorage,
+  loadSavedT00OverridesFromStorage,
   SEED_T00_FAMILLES,
+  STORAGE_KEY_T00_FAMILLES,
 } from '@/lib/msAccessFamillesEngine'
+import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 
 export interface LiveArticleOption {
   code: string
@@ -185,7 +187,12 @@ function readLocalArticlesAndFamilies(): {
   }
 
   if (typeof window !== 'undefined') {
-    for (const t01 of loadT01ArticlesFromStorage()) {
+    for (const t01 of loadSavedT01OverridesFromStorage()) {
+      if (t01.CodeSusp) {
+        const suspCode = String(t01.CodeArticle || '').trim()
+        if (suspCode) articleMap.delete(suspCode)
+        continue
+      }
       const code = String(t01.CodeArticle || '').trim()
       if (!code) continue
       const existing = articleMap.get(code)
@@ -202,8 +209,15 @@ function readLocalArticlesAndFamilies(): {
       if (t01.CodeCategorie) familySet.add(t01.CodeCategorie.trim())
     }
 
-    for (const fam of loadT00FamillesFromStorage()) {
-      if (fam.Famille && fam.Famille !== '#') familySet.add(fam.Famille.trim())
+    // Server-synced catalog overrides stale local entries unless local was just saved
+    if (cachedSyncArticles) {
+      for (const a of cachedSyncArticles) {
+        if (a.code) articleMap.set(a.code, a)
+      }
+    }
+
+    for (const fam of loadSavedT00OverridesFromStorage()) {
+      if (!fam.CodeSusp && fam.Famille && fam.Famille !== '#') familySet.add(fam.Famille.trim())
     }
 
     try {
@@ -243,6 +257,11 @@ function fetchArticlesOnce(): Promise<void> {
           cachedSyncArticles = data.articles
           if (Array.isArray(data.families)) {
             cachedSyncFamilies = data.families
+          }
+          if (Array.isArray(data.famillesT00) && data.famillesT00.length > 0) {
+            try {
+              safeLocalStorageSetItem(STORAGE_KEY_T00_FAMILLES, JSON.stringify(data.famillesT00))
+            } catch {}
           }
           window.dispatchEvent(new CustomEvent('salges_articles_updated'))
         }
@@ -433,8 +452,24 @@ export function useLiveAgencies(): LiveAgenciesSnapshot {
 export function useLiveVendeurs(): VendeurRecord[] {
   return useReactiveTable(
     [],
-    () => getVendeursList(),
-    ['salges_users_updated', 'salges_vendeurs_updated', 'salges_chauffeurs_updated']
+    () => {
+      const base = getVendeursList()
+      if (!cachedExtraChauffeurs || cachedExtraChauffeurs.length === 0) return base
+      const byCode = new Map<string, VendeurRecord>()
+      for (const v of base) {
+        byCode.set((v.code || v.displayLabel).toLowerCase(), v)
+      }
+      for (const extra of cachedExtraChauffeurs) {
+        const key = (extra.code || extra.displayLabel).toLowerCase()
+        if (!byCode.has(key)) byCode.set(key, extra)
+      }
+      return Array.from(byCode.values())
+    },
+    ['salges_users_updated', 'salges_vendeurs_updated', 'salges_chauffeurs_updated'],
+    () => {
+      initAgenciesAutoSync()
+      void fetchChauffeursOnce()
+    }
   )
 }
 

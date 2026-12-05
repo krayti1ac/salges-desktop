@@ -171,6 +171,33 @@ export async function saveVendeursListAsync(list: VendeurRecord[]): Promise<bool
     window.dispatchEvent(new CustomEvent('salges_chauffeurs_updated', { detail: list }))
     window.dispatchEvent(new CustomEvent('salges_users_updated', { detail: usersList }))
     window.dispatchEvent(new Event('storage'))
+
+    // Persist to shared server/Blob stores so other browsers & SALGES_pos receive updates
+    void fetch('/api/sync-chauffeurs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chauffeurs: list }),
+    }).catch(() => {})
+
+    for (const v of list) {
+      const vCode = String(v.code || v.id || '').trim()
+      if (!vCode) continue
+      void fetch('/api/sync-user-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: vCode,
+          fullName: v.nom,
+          sellerCode: vCode,
+          role: 'seller',
+          type: 'VENDEUR',
+          defaultAgency: v.defaultAgency || v.displayLabel,
+          phone: v.telephone || '',
+          active: v.active !== false,
+          updatedBy: 'vendeurs-sync',
+        }),
+      }).catch(() => {})
+    }
     return true
   } catch (err) {
     console.error('Error saving vendeurs to table utilisateur:', err)

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import {
   Printer,
   FileSpreadsheet,
@@ -130,17 +130,75 @@ export function F32RecapRistournesAccessForm({
   const [dateDebut, setDateDebut] = useState<string>(initialDateDebut)
   const [dateFin, setDateFin] = useState<string>(initialDateFin)
   const [viewMode, setViewMode] = useState<'dialog' | 'report'>('dialog')
-    const [searchTerm, setSearchTerm] = useState<string>('')
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [liveRows, setLiveRows] = useState<RistourneGammeRow[]>([])
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/achats', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const docs: any[] = Array.isArray(json?.records)
+          ? json.records
+          : Array.isArray(json?.achats)
+            ? json.achats
+            : []
+        if (!active || docs.length === 0) return
+        const toIso = (s: string) => {
+          const t = String(s || '').trim()
+          const m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})/)
+          return m ? `${m[3]}-${m[2]}-${m[1]}` : t.slice(0, 10)
+        }
+        const dStart = toIso(dateDebut)
+        const dEnd = toIso(dateFin)
+        const byGamme = new Map<string, { qte: number; val: number }>()
+        for (const doc of docs) {
+          const dIso = toIso(doc?.dateAchat || '')
+          if (dStart && dIso && dIso < dStart) continue
+          if (dEnd && dIso && dIso > dEnd) continue
+          const sign = doc?.docType === 'AVOIR_FOURN' ? -1 : 1
+          for (const l of doc?.lines || []) {
+            const qteNet = sign * Math.max(0, Number(l?.qteTotal || 0) - Number(l?.rTech || 0) - Number(l?.rComer || 0) - Number(l?.manque || 0))
+            if (qteNet === 0) continue
+            const pa = Number(l?.prixUnitaire || 0)
+            const remRate = Number(l?.tauxRemise ?? 0.095)
+            const unitRist = remRate > 1 ? (pa * remRate) / 100 : remRate <= 0.5 ? pa * remRate : remRate
+            const gKey = String(l?.famille || l?.articleName || 'DANONE').trim()
+            const cur = byGamme.get(gKey) || { qte: 0, val: 0 }
+            cur.qte += qteNet
+            cur.val += qteNet * unitRist
+            byGamme.set(gKey, cur)
+          }
+        }
+        if (byGamme.size > 0) {
+          const sumVal = Array.from(byGamme.values()).reduce((s, x) => s + x.val, 0) || 1
+          const computed: RistourneGammeRow[] = Array.from(byGamme.entries()).map(([gamme, v]) => ({
+            gamme,
+            quantite: Math.round(v.qte),
+            taux: v.qte > 0 ? Number((v.val / v.qte).toFixed(6)) : 0,
+            valeur: Number(v.val.toFixed(2)),
+            contribPct: Number(((v.val / sumVal) * 100).toFixed(2)),
+          }))
+          setLiveRows(computed)
+        } else {
+          setLiveRows([])
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [dateDebut, dateFin])
 
   // Données filtrées
   const filteredData = useMemo(() => {
-    let list = [...SEED_RISTOURNES_ACHATS_01_08_11_2026]
+    let list = liveRows.length > 0 ? [...liveRows] : [...SEED_RISTOURNES_ACHATS_01_08_11_2026]
     if (searchTerm) {
       const q = searchTerm.toLowerCase()
       list = list.filter((r) => r.gamme.toLowerCase().includes(q))
     }
     return list
-  }, [searchTerm])
+  }, [liveRows, searchTerm])
 
   // Totaux globaux
   const totals = useMemo(() => {

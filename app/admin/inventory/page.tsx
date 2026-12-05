@@ -183,6 +183,7 @@ function InventoryManagerContent() {
   const [onlyDiscrepancies, setOnlyDiscrepancies] = useState(false)
   const [items, setItems] = useState<UnifiedStockRow[]>(INITIAL_UNIFIED_STOCK)
   const [stockHydratedDate, setStockHydratedDate] = useState<string>('')
+  const pendingRolloverRef = React.useRef<{ dateISO: string; rows: UnifiedStockRow[] } | null>(null)
 
   const applyLiveFluxToRows = (
     baseRows: UnifiedStockRow[],
@@ -258,6 +259,79 @@ function InventoryManagerContent() {
     })
   }
 
+  const mergeMissingLiveFluxArticles = (
+    rows: UnifiedStockRow[],
+    liveFlux?: {
+      recNetByRef?: Record<string, number>
+      sortiesByRef?: Record<string, number>
+      rrecupByRef?: Record<string, number>
+      abimesByRef?: Record<string, number>
+      redressementsByRef?: Record<string, number>
+      frigoPhysiqueByRef?: Record<string, { qteEmb: number; qteUnite: number; qteTotal: number }>
+    } | null
+  ): UnifiedStockRow[] => {
+    if (!liveFlux) return rows
+    const existingRefs = new Set(rows.map((r) => r.reference.toUpperCase()))
+    const allRefs = new Set<string>([
+      ...Object.keys(liveFlux.recNetByRef || {}),
+      ...Object.keys(liveFlux.sortiesByRef || {}),
+      ...Object.keys(liveFlux.rrecupByRef || {}),
+      ...Object.keys(liveFlux.abimesByRef || {}),
+      ...Object.keys(liveFlux.redressementsByRef || {}),
+      ...Object.keys(liveFlux.frigoPhysiqueByRef || {}),
+    ])
+    const extras: UnifiedStockRow[] = []
+    allRefs.forEach((ref) => {
+      if (!ref || existingRefs.has(ref.toUpperCase())) return
+      const liveArt = liveArticles.find(
+        (a) => a.ref.toUpperCase() === ref.toUpperCase() || a.code.toUpperCase() === ref.toUpperCase()
+      )
+      const uniteEmb = Math.max(1, Number(liveArt?.packaging_qty || 12))
+      const prixVente = Number(liveArt?.pu || 3.5)
+      const prixAchatPMP = Number((prixVente * 0.865).toFixed(2))
+      const rec = Number(liveFlux.recNetByRef?.[ref] || 0)
+      const sort = Number(liveFlux.sortiesByRef?.[ref] || 0)
+      const rrecup = Number(liveFlux.rrecupByRef?.[ref] || 0)
+      const abim = Number(liveFlux.abimesByRef?.[ref] || 0)
+      const redr = Number(liveFlux.redressementsByRef?.[ref] || 0)
+      const frigoOver = liveFlux.frigoPhysiqueByRef?.[ref]
+      const stockTheorique = rrecup + rec - sort - abim - redr
+      const stockPhysique = frigoOver ? frigoOver.qteTotal : Math.max(0, stockTheorique)
+      const qteEmbPhysique = frigoOver ? frigoOver.qteEmb : Math.floor(stockPhysique / uniteEmb)
+      const qteUnitePhysique = frigoOver ? frigoOver.qteUnite : stockPhysique % uniteEmb
+      const ecartUnite = stockPhysique - stockTheorique
+      extras.push({
+        id: `stk-${ref}`,
+        ord: liveArt?.ordre ?? rows.length + extras.length + 1,
+        reference: ref,
+        barcode: `61112400${ref}`,
+        designation: liveArt?.designation || ref,
+        famille: liveArt?.category || 'LAIT',
+        emballage: 'CASIER 24',
+        uniteEmb,
+        stockInitialVeille: 0,
+        qteRecupNonVenduVeilleSoir: rrecup,
+        qteReceptionNet: rec,
+        qteSortiesVentes: sort,
+        qteAbimesDepot: abim,
+        qteRedressement: redr,
+        stockTheorique,
+        qteEmbPhysique,
+        qteUnitePhysique,
+        stockPhysique,
+        qteRecupNonVenduCeSoir: 0,
+        ecartUnite,
+        prixAchatPMP,
+        prixVente,
+        valeurPhysiqueVente: Number((stockPhysique * prixVente).toFixed(2)),
+        valeurPhysiqueAchat: Number((stockPhysique * prixAchatPMP).toFixed(2)),
+        valeurEcartAchat: Number((ecartUnite * prixAchatPMP).toFixed(2)),
+        valeurEcartVente: Number((ecartUnite * prixVente).toFixed(2)),
+      })
+    })
+    return extras.length > 0 ? [...rows, ...extras] : rows
+  }
+
   useEffect(() => {
     let active = true
     const loadDaily = () => {
@@ -265,11 +339,21 @@ function InventoryManagerContent() {
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
           if (!active || !json) return
+          const pending =
+            pendingRolloverRef.current && pendingRolloverRef.current.dateISO === inventoryDate
+              ? pendingRolloverRef.current.rows
+              : null
+          if (pending) {
+            pendingRolloverRef.current = null
+          }
           const base =
-            Array.isArray(json?.snapshot?.items) && json.snapshot.items.length > 0
-              ? (json.snapshot.items as UnifiedStockRow[])
-              : INITIAL_UNIFIED_STOCK
-          setItems(applyLiveFluxToRows(base, json.liveFlux))
+            pending
+              ? pending
+              : Array.isArray(json?.snapshot?.items) && json.snapshot.items.length > 0
+                ? (json.snapshot.items as UnifiedStockRow[])
+                : INITIAL_UNIFIED_STOCK
+          const withFlux = applyLiveFluxToRows(base, json.liveFlux)
+          setItems(mergeMissingLiveFluxArticles(withFlux, json.liveFlux))
           setStockHydratedDate(inventoryDate)
         })
         .catch(() => {
@@ -528,33 +612,43 @@ function InventoryManagerContent() {
     const nextDateLabel = `${cycleInfo.jourProchainNom} ${cycleInfo.dateProchainOuvreFR}`
     const nextISO = cycleInfo.dateProchainOuvreISO
 
-    setItems((prev) =>
-      prev.map((it) => {
-        const newStVeille = it.stockPhysique // L'inventaire physique H15 d'aujourd'hui devient St.Veille !
-        const newRecupVeilleSoir = it.qteRecupNonVenduCeSoir // Les récupérés non vendus ce soir deviennent Entrée demain !
-        const newTheorique =
-          newStVeille +
-          newRecupVeilleSoir +
-          it.qteReceptionNet -
-          it.qteSortiesVentes -
-          it.qteAbimesDepot -
-          it.qteRedressement
-        const newEcart = it.stockPhysique - newTheorique
+    const rolledItems = items.map((it) => {
+      const newStVeille = it.stockPhysique // L'inventaire physique H15 d'aujourd'hui devient St.Veille !
+      const newRecupVeilleSoir = it.qteRecupNonVenduCeSoir // Les récupérés non vendus ce soir deviennent Entrée demain !
+      const newTheorique = newStVeille + newRecupVeilleSoir
+      const newEcart = it.stockPhysique - newTheorique
 
-        return {
-          ...it,
-          stockInitialVeille: newStVeille,
-          qteRecupNonVenduVeilleSoir: newRecupVeilleSoir,
-          stockTheorique: newTheorique,
-          ecartUnite: newEcart,
-          valeurEcartAchat: Number((newEcart * it.prixAchatPMP).toFixed(2)),
-          valeurEcartVente: Number((newEcart * it.prixVente).toFixed(2)),
-        }
-      })
-    )
+      return {
+        ...it,
+        stockInitialVeille: newStVeille,
+        qteRecupNonVenduVeilleSoir: newRecupVeilleSoir,
+        qteReceptionNet: 0,
+        qteSortiesVentes: 0,
+        qteAbimesDepot: 0,
+        qteRedressement: 0,
+        stockTheorique: newTheorique,
+        ecartUnite: newEcart,
+        valeurEcartAchat: Number((newEcart * it.prixAchatPMP).toFixed(2)),
+        valeurEcartVente: Number((newEcart * it.prixVente).toFixed(2)),
+      }
+    })
 
+    pendingRolloverRef.current = { dateISO: nextISO, rows: rolledItems }
+    setItems(rolledItems)
+    setStockHydratedDate(nextISO)
     setInventoryDate(nextISO)
     setManualVeilleOverride(cycleInfo.dateActuelleISO)
+
+    void fetch('/api/sync-stock-daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dateISO: nextISO,
+        veilleDateISO: cycleInfo.dateActuelleISO,
+        location: selectedLocation,
+        items: rolledItems,
+      }),
+    }).catch(() => {})
 
     toast.success(
       `Basculement réussi : ${prevDateLabel} ➔ ${nextDateLabel} !`,
@@ -567,13 +661,26 @@ function InventoryManagerContent() {
     )
   }
 
-  // Synchroniser le stock théorique sur le stock physique (Génération Redressement)
-  const handleAlignTheoriqueOnPhysique = () => {
+  // Synchroniser le stock théorique sur le stock physique (Génération Redressement F47 persistant)
+  const handleAlignTheoriqueOnPhysique = async () => {
     const ecarts = items.filter((i) => i.ecartUnite !== 0)
     if (ecarts.length === 0) {
       toast.info('Aucun écart à régulariser : Stock Physique Frigo = Stock Théorique.')
       return
     }
+    const autoBonId = `RED-AUTO-${inventoryDate}`
+    const dateRedFR = cycleInfo.dateActuelleFR || inventoryDate
+    const redLignes = ecarts.map((it) => ({
+      nBon: autoBonId,
+      codeArticle: it.reference,
+      designation: it.designation,
+      codeFamille: it.reference,
+      famille: it.famille,
+      prixUnitaire: it.prixAchatPMP,
+      prixUnitaireVente: it.prixVente,
+      qteRed: -it.ecartUnite,
+    }))
+
     setItems((prev) =>
       prev.map((it) => {
         if (it.ecartUnite === 0) return it
@@ -587,8 +694,35 @@ function InventoryManagerContent() {
         }
       })
     )
+
+    try {
+      const existingRes = await fetch('/api/sync-warehouse-modals?kind=redressements', { cache: 'no-store' })
+      const existingJson = existingRes.ok ? await existingRes.json() : null
+      const prevList: any[] = Array.isArray(existingJson?.data) ? existingJson.data : []
+      const newBon = {
+        nBon: autoBonId,
+        dateRed: dateRedFR,
+        codePersonnel: 'AUTO-F45',
+        nomControleur: 'Alignement Automatique H15/F45',
+        corbielle: 0,
+        caisier: 0,
+        casier32: 0,
+        casierTetra: 0,
+        casierSquarer: 0,
+        autreCasier: 0,
+        valider: true,
+        lignes: redLignes,
+      }
+      const nextRedList = [newBon, ...prevList.filter((b) => b?.nBon !== autoBonId)]
+      await fetch('/api/sync-warehouse-modals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'redressements', data: nextRedList }),
+      })
+    } catch {}
+
     toast.success(
-      `Bon de Redressement généré automatiquement pour ${ecarts.length} article(s) ! Le Stock Théorique est maintenant aligné sur l'Inventaire Frigo.`
+      `Bon de Redressement (${autoBonId}) enregistré dans F47 pour ${ecarts.length} article(s) ! Le Stock Théorique est aligné sur l'Inventaire Frigo.`
     )
   }
 

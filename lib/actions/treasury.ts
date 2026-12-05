@@ -153,7 +153,7 @@ async function buildLocalCaisseFormData(): Promise<CaisseFormData> {
     })
   }
   if (caisses.length === 0) {
-    caisses.push({ id: 'CAISSE_CENTRALE', code: 'CC', name: 'Caisse Centrale (Espèces)', balance: 0 })
+    caisses.push({ id: 'c-1', code: '5161C01', name: 'Caisse Principale (Siège)', balance: 0 })
     for (const a of sharedAgencies) {
       if (a.active === false) continue
       const label = String(a.nom || a.name || a.code || '')
@@ -198,7 +198,7 @@ export async function getCaisseFormData(): Promise<CaisseFormData> {
 
     const caisses = agencies.length > 0
       ? [
-          { id: 'CAISSE_CENTRALE', code: 'CC', name: 'Caisse Centrale (Espèces)', balance: 0 },
+          { id: 'c-1', code: '5161C01', name: 'Caisse Principale (Siège)', balance: 0 },
           ...agencies.map((a: any) => ({
             id: a.id,
             code: a.code || '',

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import {
   Boxes,
   Calendar,
@@ -30,6 +30,7 @@ import {
   executeEditionSituationMatiereQuery,
   resolveWorkingStockCycle,
   getSavedStockCalendarConfig,
+  formatFRToISO,
   type DailySituationResult,
   type SituationMatiereArticleItem,
   type SituationEmballageSlotItem,
@@ -107,34 +108,107 @@ export default function F45SituationMatiereModal({
     )
   })
 
-  // Action : Lancer le Traitement (Équivalent au bouton 'Traiter' du formulaire F45)
-  const handleLancerTraitement = () => {
-    setIsProcessing(true)
-    setTimeout(() => {
-      try {
-        const result = executeTraitementSituation(
-          {
-            dateSituation: dateTraitement,
-            dateRecepStockVeille: dateRecepStockVeille,
-          },
-          dbEntetes,
-          dbDetails
-        )
-        setSituationData(result)
-        setIsProcessing(false)
-        toast.success(
-          `Traitement exécuté avec succès pour le ${dateTraitement} (Stock veille : ${dateRecepStockVeille})`,
-          {
-            description: `${result.articles.length} articles calculés, ${result.emballages.length} catégories d'emballage équilibrées.`,
-          }
-        )
-      } catch (err: any) {
-        setIsProcessing(false)
-        toast.error('Erreur lors du traitement de la situation', {
-          description: err?.message || 'Erreur inconnue',
-        })
+  const computeFromLiveBus = useCallback(
+    async (sitDateStr: string, veilleDateStr: string) => {
+      const sitISO = formatFRToISO(sitDateStr)
+      const veilleISO = formatFRToISO(veilleDateStr)
+      const [sitRes, veilleRes, achatsRes, bonsRes] = await Promise.all([
+        fetch(`/api/sync-stock-daily?date=${encodeURIComponent(sitISO)}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        fetch(`/api/sync-stock-daily?date=${encodeURIComponent(veilleISO)}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        dbEntetes.length > 0
+          ? Promise.resolve({ records: dbEntetes })
+          : fetch('/api/achats', { cache: 'no-store' })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+        dbDetails.length > 0
+          ? Promise.resolve({ bons: dbDetails })
+          : fetch('/api/sync-commandes-tournees', { cache: 'no-store' })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+      ])
+
+      const veilleStockByRef: Record<string, number> = {}
+      const veilleItems: any[] = Array.isArray(veilleRes?.snapshot?.items) ? veilleRes.snapshot.items : []
+      for (const it of veilleItems) {
+        const k = String(it?.reference || '').trim().toUpperCase()
+        if (k && it?.stockPhysique !== undefined) {
+          veilleStockByRef[k] = Number(it.stockPhysique)
+        }
       }
-    }, 350)
+      if (veilleRes?.liveFlux?.frigoPhysiqueByRef) {
+        for (const [k, v] of Object.entries(veilleRes.liveFlux.frigoPhysiqueByRef as Record<string, any>)) {
+          if (v?.qteTotal !== undefined) {
+            veilleStockByRef[k.toUpperCase()] = Number(v.qteTotal)
+          }
+        }
+      }
+
+      const receptions = Array.isArray(achatsRes?.records)
+        ? achatsRes.records
+        : Array.isArray(achatsRes?.achats)
+          ? achatsRes.achats
+          : dbEntetes
+      const commandes = Array.isArray(bonsRes?.bons) ? bonsRes.bons : dbDetails
+
+      return executeTraitementSituation(
+        { dateSituation: sitDateStr, dateRecepStockVeille: veilleDateStr },
+        receptions,
+        commandes,
+        {
+          ...(sitRes?.liveFlux || {}),
+          veilleStockByRef,
+          snapshotItems: Array.isArray(sitRes?.snapshot?.items) ? sitRes.snapshot.items : undefined,
+        }
+      )
+    },
+    [dbEntetes, dbDetails]
+  )
+
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    computeFromLiveBus(dateTraitement, dateRecepStockVeille)
+      .then((res) => {
+        if (active) setSituationData(res)
+      })
+      .catch(() => {})
+    const onRefresh = () => {
+      computeFromLiveBus(dateTraitement, dateRecepStockVeille)
+        .then((res) => {
+          if (active) setSituationData(res)
+        })
+        .catch(() => {})
+    }
+    window.addEventListener('salges_stock_daily_updated', onRefresh)
+    return () => {
+      active = false
+      window.removeEventListener('salges_stock_daily_updated', onRefresh)
+    }
+  }, [isOpen, dateTraitement, dateRecepStockVeille, computeFromLiveBus])
+
+  // Action : Lancer le Traitement (Équivalent au bouton 'Traiter' du formulaire F45)
+  const handleLancerTraitement = async () => {
+    setIsProcessing(true)
+    try {
+      const result = await computeFromLiveBus(dateTraitement, dateRecepStockVeille)
+      setSituationData(result)
+      setIsProcessing(false)
+      toast.success(
+        `Traitement exécuté avec succès pour le ${dateTraitement} (Stock veille : ${dateRecepStockVeille})`,
+        {
+          description: `${result.articles.length} articles calculés en temps réel, ${result.emballages.length} catégories d'emballage équilibrées.`,
+        }
+      )
+    } catch (err: any) {
+      setIsProcessing(false)
+      toast.error('Erreur lors du traitement de la situation', {
+        description: err?.message || 'Erreur inconnue',
+      })
+    }
   }
 
   // Liste des familles uniques

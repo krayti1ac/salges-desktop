@@ -2,7 +2,12 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { getCandidateFilePaths, readJsonSafely } from '@/lib/shared-paths'
+import {
+  getCandidateFilePaths,
+  getSharedFilePath,
+  readJsonSafely,
+  updateJsonAtomically,
+} from '@/lib/shared-paths'
 
 export interface PendingBL {
   id: string
@@ -34,6 +39,7 @@ export interface InvoiceSummary {
   status: string
   blCount: number
   createdAt: string
+  blIds?: string[]
 }
 
 export interface CreateInvoiceInput {
@@ -48,18 +54,22 @@ export interface CreateInvoiceInput {
   notes?: string
 }
 
+const FACTURES_FILE = 'shared-ventes-factures.json'
+
 async function getFallbackFacturationData() {
-  let sharedClients: any[] = []
-  for (const p of getCandidateFilePaths('shared-clients-data.json')) {
-    const raw = await readJsonSafely<any>(p, null)
-    if (Array.isArray(raw) && raw.length > 0) { sharedClients = raw; break }
-  }
-  let sharedAgencies: any[] = []
-  for (const p of getCandidateFilePaths('shared-agencies.json')) {
-    const raw = await readJsonSafely<any>(p, null)
-    if (Array.isArray(raw) && raw.length > 0) { sharedAgencies = raw; break }
-  }
-  const clients = sharedClients
+  const sharedClients = await readJsonSafely<any[]>(
+    getCandidateFilePaths('shared-clients-data.json', 'lib/data/ms_access_clients.json'),
+    []
+  )
+  const sharedAgencies = await readJsonSafely<any[]>(
+    getCandidateFilePaths('shared-agencies.json'),
+    []
+  )
+  const sharedInvoices = await readJsonSafely<InvoiceSummary[]>(
+    getCandidateFilePaths(FACTURES_FILE),
+    []
+  )
+  const clients = (Array.isArray(sharedClients) ? sharedClients : [])
     .map((c: any) => ({
       id: String(c.id || c.code || ''),
       code: String(c.code || ''),
@@ -67,7 +77,7 @@ async function getFallbackFacturationData() {
     }))
     .filter((c) => c.id && c.name)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
-  const agencies = sharedAgencies
+  const agencies = (Array.isArray(sharedAgencies) ? sharedAgencies : [])
     .filter((a: any) => a && a.active !== false)
     .map((a: any) => ({
       id: String(a.id || a.nom || ''),
@@ -76,7 +86,18 @@ async function getFallbackFacturationData() {
     }))
     .filter((a) => a.id && a.name)
     .sort((a, b) => (a.code || a.name).localeCompare(b.code || b.name, undefined, { numeric: true, sensitivity: 'base' }))
-  return { clients, agencies, nextInvoiceNumber: '33-260001' }
+
+  let nextInvoiceNumber = '33-260001'
+  if (Array.isArray(sharedInvoices) && sharedInvoices.length > 0 && sharedInvoices[0]?.invoiceNumber) {
+    const lastNum = sharedInvoices[0].invoiceNumber
+    const match = lastNum.match(/(\d+)$/)
+    if (match) {
+      const nextVal = parseInt(match[1], 10) + 1
+      const prefix = lastNum.slice(0, lastNum.length - match[1].length)
+      nextInvoiceNumber = `${prefix}${String(nextVal).padStart(match[1].length, '0')}`
+    }
+  }
+  return { clients, agencies, nextInvoiceNumber }
 }
 
 export async function getFacturationFormData(): Promise<{
@@ -86,47 +107,29 @@ export async function getFacturationFormData(): Promise<{
 }> {
   try {
     const supabase = await createClient()
-
-    const [clientsRes, agenciesRes, lastInvRes] = await Promise.all([
+    const [clientsRes, agenciesRes] = await Promise.all([
       supabase.from('clients').select('id, code, name').order('name', { ascending: true }),
       supabase.from('agencies').select('id, code, name').order('name', { ascending: true }),
-      supabase.from('invoices').select('invoice_number').order('created_at', { ascending: false }).limit(1),
     ])
+
+    const fallback = await getFallbackFacturationData()
 
     let clients = (clientsRes.data || []).map((c: any) => ({
       id: c.id,
       code: c.code || '',
       name: c.name,
-    })).sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+    }))
+    if (clients.length === 0) clients = fallback.clients
 
     let agencies = (agenciesRes.data || []).map((a: any) => ({
       id: a.id,
       code: a.code || '',
       name: a.name,
-    })).sort((a: any, b: any) => (a.code || a.name).localeCompare(b.code || b.name, undefined, { numeric: true, sensitivity: 'base' }))
+    }))
+    if (agencies.length === 0) agencies = fallback.agencies
 
-    if (clients.length === 0 || agencies.length === 0) {
-      const fallback = await getFallbackFacturationData()
-      if (clients.length === 0) clients = fallback.clients
-      if (agencies.length === 0) agencies = fallback.agencies
-    }
-
-    let nextInvoiceNumber = '33-260001'
-    if (lastInvRes.data && lastInvRes.data.length > 0) {
-      const lastNum = lastInvRes.data[0].invoice_number
-      const match = lastNum.match(/(\d+)$/)
-      if (match) {
-        const nextVal = parseInt(match[1], 10) + 1
-        const prefix = lastNum.slice(0, lastNum.length - match[1].length)
-        nextInvoiceNumber = `${prefix}${nextVal}`
-      } else {
-        nextInvoiceNumber = `FACT-${Date.now().toString().slice(-6)}`
-      }
-    }
-
-    return { clients, agencies, nextInvoiceNumber }
-  } catch (err) {
-    console.error('getFacturationFormData error:', err)
+    return { clients, agencies, nextInvoiceNumber: fallback.nextInvoiceNumber }
+  } catch {
     return getFallbackFacturationData()
   }
 }
@@ -137,64 +140,116 @@ export async function getPendingBLs(filters?: {
   startDate?: string
   endDate?: string
 }): Promise<PendingBL[]> {
+  const results = new Map<string, PendingBL>()
+
+  const sharedInvoices = await readJsonSafely<InvoiceSummary[]>(
+    getCandidateFilePaths(FACTURES_FILE),
+    []
+  )
+  const invoicedBlIds = new Set<string>()
+  for (const inv of Array.isArray(sharedInvoices) ? sharedInvoices : []) {
+    if (inv?.status === 'annulee') continue
+    for (const bid of inv?.blIds || []) invoicedBlIds.add(String(bid))
+  }
+
+  // 1. Read shared POS & Desktop BLs
+  const sharedTickets = await readJsonSafely<any[]>(
+    getCandidateFilePaths('shared-pos-sales.json'),
+    []
+  )
+  for (const t of Array.isArray(sharedTickets) ? sharedTickets : []) {
+    const id = String(t?.id || t?.saleId || '')
+    if (!id || invoicedBlIds.has(id)) continue
+    const dateISO = String(t?.createdAt || t?.date || '').slice(0, 10)
+    const clientCode = String(t?.clientCode || t?.clientId || '')
+    const clientId = String(t?.clientId || clientCode || '')
+    if (
+      filters?.clientId &&
+      filters.clientId !== 'ALL' &&
+      filters.clientId !== clientId &&
+      filters.clientId !== clientCode &&
+      filters.clientId !== `c-${clientCode}`
+    ) {
+      continue
+    }
+    if (filters?.startDate && dateISO && dateISO < filters.startDate) continue
+    if (filters?.endDate && dateISO && dateISO > filters.endDate) continue
+
+    const totalTtc = Number(t?.total || 0)
+    const totalHt = Math.round((totalTtc / 1.2) * 100) / 100
+    results.set(id, {
+      id,
+      blNumber: String(t?.id || `BL-${id.slice(0, 8)}`),
+      date: dateISO,
+      clientId: clientId || clientCode,
+      clientName: String(t?.client || 'Client Comptoir'),
+      clientCode,
+      totalHt,
+      totalTtc,
+      paymentMethod: String(t?.paymentMode || t?.paymentMethod || 'ESPECE'),
+    })
+  }
+
+  // 2. Also merge relational Supabase sales (using actual public.sales columns)
   try {
     const supabase = await createClient()
-
     let query = supabase
       .from('sales')
       .select(`
         id,
-        bl_number,
+        invoice_number,
         sale_date,
         total,
-        total_ht,
-        total_tva,
+        tax_amount,
         payment_method,
         client_id,
         clients:client_id ( id, code, name )
       `)
-      .or('is_invoiced.is.null,is_invoiced.eq.false')
       .order('sale_date', { ascending: false })
 
-    if (filters?.clientId && filters.clientId !== 'ALL') {
-      query = query.eq('client_id', filters.clientId)
-    }
-    if (filters?.startDate) {
-      query = query.gte('sale_date', filters.startDate)
-    }
-    if (filters?.endDate) {
-      query = query.lte('sale_date', filters.endDate)
-    }
+    if (filters?.startDate) query = query.gte('sale_date', filters.startDate)
+    if (filters?.endDate) query = query.lte('sale_date', filters.endDate)
 
     const { data, error } = await query
-
-    if (error) {
-      console.error('getPendingBLs error:', error)
-      return []
-    }
-
-    return (data || []).map((row: any) => {
-      const totalTtc = Number(row.total || 0)
-      const totalHt = row.total_ht ? Number(row.total_ht) : Math.round((totalTtc / 1.2) * 100) / 100
-      return {
-        id: row.id,
-        blNumber: row.bl_number || `BL-${row.id.slice(0, 8)}`,
-        date: row.sale_date ? new Date(row.sale_date).toISOString().split('T')[0] : '',
-        clientId: row.client_id,
-        clientName: row.clients?.name || 'Client Inconnu',
-        clientCode: row.clients?.code || '',
-        totalHt: totalHt,
-        totalTtc: totalTtc,
-        paymentMethod: row.payment_method || 'credit',
+    if (!error && Array.isArray(data)) {
+      for (const row of data as any[]) {
+        if (invoicedBlIds.has(String(row.id))) continue
+        const cCode = String(row.clients?.code || '')
+        if (
+          filters?.clientId &&
+          filters.clientId !== 'ALL' &&
+          filters.clientId !== row.client_id &&
+          filters.clientId !== cCode
+        ) {
+          continue
+        }
+        const totalTtc = Number(row.total || 0)
+        const tax = Number(row.tax_amount || 0)
+        const totalHt = tax > 0 ? Math.max(0, totalTtc - tax) : Math.round((totalTtc / 1.2) * 100) / 100
+        const blNo = row.invoice_number || `BL-${String(row.id).slice(0, 8)}`
+        if (!results.has(blNo) && !results.has(row.id)) {
+          results.set(row.id, {
+            id: row.id,
+            blNumber: blNo,
+            date: row.sale_date ? new Date(row.sale_date).toISOString().split('T')[0] : '',
+            clientId: row.client_id,
+            clientName: row.clients?.name || 'Client',
+            clientCode: cCode,
+            totalHt,
+            totalTtc,
+            paymentMethod: row.payment_method || 'CREDIT',
+          })
+        }
       }
-    })
-  } catch (err) {
-    console.error('getPendingBLs error:', err)
-    return []
-  }
+    }
+  } catch {}
+
+  return Array.from(results.values())
 }
 
-export async function createInvoice(input: CreateInvoiceInput): Promise<{ success: boolean; invoiceId?: string; error?: string }> {
+export async function createInvoice(
+  input: CreateInvoiceInput
+): Promise<{ success: boolean; invoiceId?: string; error?: string }> {
   try {
     if (!input.invoiceNumber?.trim()) {
       return { success: false, error: 'Numéro de facture obligatoire' }
@@ -206,77 +261,58 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<{ succes
       return { success: false, error: 'Veuillez sélectionner au moins un Bon de Livraison (BL) à facturer' }
     }
 
-    const supabase = await createClient()
-
-    // 1. Récupération des BLs sélectionnés pour sommer les montants réels
-    const { data: salesToInvoice, error: salesErr } = await supabase
-      .from('sales')
-      .select('id, total, total_ht, total_tva')
-      .in('id', input.blIds)
-
-    if (salesErr || !salesToInvoice || salesToInvoice.length === 0) {
-      return { success: false, error: 'Erreur lors de la récupération des BLs sélectionnés' }
+    const pending = await getPendingBLs()
+    const selected = pending.filter((b) => input.blIds.includes(b.id))
+    if (selected.length === 0) {
+      return { success: false, error: 'Aucun BL valide trouvé parmi la sélection' }
     }
 
-    const totalTtc = salesToInvoice.reduce((acc, s) => acc + Number(s.total || 0), 0)
-    const totalHt = salesToInvoice.reduce((acc, s) => {
-      const ht = s.total_ht ? Number(s.total_ht) : (Number(s.total || 0) / 1.2)
-      return acc + ht
-    }, 0)
-    const totalTva = Math.max(0, totalTtc - totalHt)
+    const totalTtc = selected.reduce((acc, s) => acc + Number(s.totalTtc || 0), 0)
+    const totalHt = selected.reduce((acc, s) => acc + Number(s.totalHt || 0), 0)
+    const totalTva = Math.max(0, Number((totalTtc - totalHt).toFixed(2)))
     const timbreFiscal = Number(input.timbreFiscal || 0)
-    const netAPayer = totalTtc + timbreFiscal
+    const netAPayer = Number((totalTtc + timbreFiscal).toFixed(2))
 
-    // 2. Création de la facture
-    const { data: inv, error: invErr } = await supabase
-      .from('invoices')
-      .insert({
-        invoice_number: input.invoiceNumber.trim(),
-        date: input.date || new Date().toISOString().split('T')[0],
-        due_date: input.dueDate || null,
-        client_id: input.clientId,
-        agency_id: input.agencyId || null,
-        total_ht: Math.round(totalHt * 100) / 100,
-        total_tva: Math.round(totalTva * 100) / 100,
-        total_ttc: Math.round(totalTtc * 100) / 100,
-        timbre_fiscal: timbreFiscal,
-        net_a_payer: Math.round(netAPayer * 100) / 100,
-        is_marche: !!input.isMarche,
-        status: 'validee',
-        notes: input.notes?.trim() || null,
-      })
-      .select('id')
-      .single()
+    const { clients, agencies } = await getFallbackFacturationData()
+    const matchedClient =
+      clients.find((c) => c.id === input.clientId || c.code === input.clientId) || null
+    const matchedAgency =
+      agencies.find((a) => a.id === input.agencyId || a.code === input.agencyId || a.name === input.agencyId) ||
+      null
 
-    if (invErr || !inv) {
-      console.error('Error creating invoice:', invErr)
-      return { success: false, error: invErr?.message || 'Erreur lors de la création de la facture' }
+    const invoiceId = `FAC-${Date.now()}`
+    const newInvoice: InvoiceSummary = {
+      id: invoiceId,
+      invoiceNumber: input.invoiceNumber.trim(),
+      date: input.date || new Date().toISOString().split('T')[0],
+      dueDate: input.dueDate || null,
+      clientId: input.clientId,
+      clientName: matchedClient?.name || selected[0]?.clientName || input.clientId,
+      agencyId: input.agencyId || null,
+      agencyName: matchedAgency?.name || input.agencyId || null,
+      totalHt: Number(totalHt.toFixed(2)),
+      totalTva,
+      totalTtc: Number(totalTtc.toFixed(2)),
+      timbreFiscal,
+      netAPayer,
+      isMarche: Boolean(input.isMarche),
+      status: 'validee',
+      blCount: selected.length,
+      createdAt: new Date().toISOString(),
+      blIds: input.blIds,
     }
 
-    const invoiceId = inv.id
-
-    // 3. Liaison des BLs à cette facture (Marquage comme facturé)
-    const { error: linkErr } = await supabase
-      .from('sales')
-      .update({
-        invoice_id: invoiceId,
-        is_invoiced: true,
-      })
-      .in('id', input.blIds)
-
-    if (linkErr) {
-      console.error('Error linking sales to invoice:', linkErr)
-      await supabase.from('invoices').delete().eq('id', invoiceId)
-      return { success: false, error: 'Erreur lors de la liaison des BLs' }
-    }
+    await updateJsonAtomically<InvoiceSummary[]>(
+      getSharedFilePath(FACTURES_FILE),
+      [],
+      (current) => [newInvoice, ...(Array.isArray(current) ? current : [])]
+    )
 
     revalidatePath('/admin/ventes/facturation')
     revalidatePath('/admin/sales')
-
     return { success: true, invoiceId }
-  } catch (err) {
-    console.error('createInvoice error:', err)
-    return { success: false, error: 'Une erreur inattendue est survenue lors de la facturation' }
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Erreur lors de la création de la facture' }
   }
 }
 
@@ -286,102 +322,39 @@ export async function getInvoices(filters?: {
   endDate?: string
   invoiceNumber?: string
 }): Promise<InvoiceSummary[]> {
-  try {
-    const supabase = await createClient()
-
-    let query = supabase
-      .from('invoices')
-      .select(`
-        id,
-        invoice_number,
-        date,
-        due_date,
-        client_id,
-        agency_id,
-        total_ht,
-        total_tva,
-        total_ttc,
-        timbre_fiscal,
-        net_a_payer,
-        is_marche,
-        status,
-        created_at,
-        clients:client_id ( name ),
-        agencies:agency_id ( name ),
-        sales ( count )
-      `)
-      .order('date', { ascending: false })
-
-    if (filters?.clientId && filters.clientId !== 'ALL') {
-      query = query.eq('client_id', filters.clientId)
+  const list = await readJsonSafely<InvoiceSummary[]>(
+    getCandidateFilePaths(FACTURES_FILE),
+    []
+  )
+  return (Array.isArray(list) ? list : []).filter((inv) => {
+    if (!inv || inv.status === 'annulee') return false
+    if (filters?.clientId && filters.clientId !== 'ALL' && inv.clientId !== filters.clientId) return false
+    if (filters?.startDate && inv.date < filters.startDate) return false
+    if (filters?.endDate && inv.date > filters.endDate) return false
+    if (
+      filters?.invoiceNumber?.trim() &&
+      !inv.invoiceNumber.toLowerCase().includes(filters.invoiceNumber.trim().toLowerCase())
+    ) {
+      return false
     }
-    if (filters?.startDate) {
-      query = query.gte('date', filters.startDate)
-    }
-    if (filters?.endDate) {
-      query = query.lte('date', filters.endDate)
-    }
-    if (filters?.invoiceNumber?.trim()) {
-      query = query.ilike('invoice_number', `%${filters.invoiceNumber.trim()}%`)
-    }
-
-    const { data, error } = await query
-
-    if (error) {
-      console.error('getInvoices error:', error)
-      return []
-    }
-
-    return (data || []).map((row: any) => ({
-      id: row.id,
-      invoiceNumber: row.invoice_number,
-      date: row.date,
-      dueDate: row.due_date,
-      clientId: row.client_id,
-      clientName: row.clients?.name || 'Client inconnu',
-      agencyId: row.agency_id,
-      agencyName: row.agencies?.name || null,
-      totalHt: Number(row.total_ht || 0),
-      totalTva: Number(row.total_tva || 0),
-      totalTtc: Number(row.total_ttc || 0),
-      timbreFiscal: Number(row.timbre_fiscal || 0),
-      netAPayer: Number(row.net_a_payer || 0),
-      isMarche: !!row.is_marche,
-      status: row.status || 'validee',
-      blCount: row.sales?.[0]?.count || 0,
-      createdAt: row.created_at,
-    }))
-  } catch (err) {
-    console.error('getInvoices error:', err)
-    return []
-  }
+    return true
+  })
 }
 
 export async function cancelInvoice(invoiceId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = await createClient()
-
-    // 1. Libération des BLs liés
-    await supabase
-      .from('sales')
-      .update({
-        invoice_id: null,
-        is_invoiced: false,
-      })
-      .eq('invoice_id', invoiceId)
-
-    // 2. Suppression de la facture
-    const { error: delErr } = await supabase.from('invoices').delete().eq('id', invoiceId)
-    if (delErr) {
-      return { success: false, error: delErr.message }
-    }
-
+    await updateJsonAtomically<InvoiceSummary[]>(
+      getSharedFilePath(FACTURES_FILE),
+      [],
+      (current) =>
+        (Array.isArray(current) ? current : []).map((inv) =>
+          inv.id === invoiceId ? { ...inv, status: 'annulee' } : inv
+        )
+    )
     revalidatePath('/admin/ventes/facturation')
     revalidatePath('/admin/sales')
-
     return { success: true }
-  } catch (err) {
-    console.error('cancelInvoice error:', err)
-    return { success: false, error: 'Erreur lors de l\'annulation de la facture' }
+  } catch (err: any) {
+    return { success: false, error: err?.message || "Erreur lors de l'annulation de la facture" }
   }
 }

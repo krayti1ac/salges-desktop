@@ -3,6 +3,7 @@ import {
   getCandidateFilePaths,
   getSharedFilePath,
   readJsonSafely,
+  sharedFileExistsSafely,
   updateJsonAtomically,
   writeJsonAtomically,
 } from '@/lib/shared-paths'
@@ -325,10 +326,60 @@ export async function applyTruckLoadFromBon(bon: T15CommandeEntete): Promise<Sha
     { updatedAt: new Date().toISOString(), sellers: {} },
     (current) => {
       const nextSellers = { ...(current?.sellers || {}) }
-      nextSellers[ledger.sellerCode] = ledger
+      const existing = nextSellers[ledger.sellerCode]
+      let finalLedger = ledger
+
+      // If same seller & same day already has an active load:
+      // - Different nCommande (2nd trip / restock): merge quantities and keep soldQty!
+      // - Same nCommande (re-validation): keep live soldQty/returns and adjust current stock
+      if (existing && existing.loadDateISO === ledger.loadDateISO) {
+        const isAdditionalTrip =
+          existing.lastLoadNumber &&
+          bon.nCommande &&
+          existing.lastLoadNumber !== bon.nCommande
+        const mergedMap = new Map<string, SharedTruckItem>()
+        for (const oldIt of existing.items || []) {
+          mergedMap.set(oldIt.code, { ...oldIt })
+        }
+        for (const newIt of ledger.items) {
+          const prev = mergedMap.get(newIt.code)
+          if (!prev) {
+            mergedMap.set(newIt.code, { ...newIt })
+          } else if (isAdditionalTrip) {
+            const nextMatin = prev.stockMatin + newIt.stockMatin
+            const nextStock = Math.max(0, prev.stock + newIt.stockMatin)
+            mergedMap.set(newIt.code, {
+              ...prev,
+              pu: newIt.pu || prev.pu,
+              packagingQty: newIt.packagingQty || prev.packagingQty,
+              stockMatin: nextMatin,
+              stock: nextStock,
+              returnedHealthyQty: prev.returnedHealthyQty + newIt.returnedHealthyQty,
+              damagedChangeQty: prev.damagedChangeQty + newIt.damagedChangeQty,
+            })
+          } else {
+            const preservedSold = prev.soldQty || 0
+            const preservedRet = Math.max(prev.returnedHealthyQty || 0, newIt.returnedHealthyQty || 0)
+            const preservedDmg = Math.max(prev.damagedChangeQty || 0, newIt.damagedChangeQty || 0)
+            mergedMap.set(newIt.code, {
+              ...newIt,
+              soldQty: preservedSold,
+              returnedHealthyQty: preservedRet,
+              damagedChangeQty: preservedDmg,
+              stock: Math.max(0, newIt.stockMatin - preservedSold + preservedRet),
+            })
+          }
+        }
+        finalLedger = {
+          ...ledger,
+          items: Array.from(mergedMap.values()),
+        }
+      }
+
+      nextSellers[ledger.sellerCode] = finalLedger
       const chaufKey = normalizeSellerCode(bon.codeChauffeur)
       if (chaufKey && chaufKey !== ledger.sellerCode && !nextSellers[chaufKey]) {
-        nextSellers[chaufKey] = { ...ledger }
+        nextSellers[chaufKey] = { ...finalLedger }
       }
       return {
         updatedAt: new Date().toISOString(),
@@ -441,7 +492,18 @@ export async function computeLiveDailyWarehouseFlux(dateISO: string): Promise<Li
   }
 
   const records = Object.values(rrecupStore?.bySeller || {})
+  const targetMs = Date.parse(`${targetISO}T12:00:00Z`)
   for (const rec of records) {
+    if (!rec || rec.consumedByCommande) continue
+    if (rec.dateCloture) {
+      const recISO = normalizeDateToISO(rec.dateCloture)
+      const recMs = Date.parse(`${recISO}T12:00:00Z`)
+      if (Number.isFinite(targetMs) && Number.isFinite(recMs)) {
+        const diffDays = (targetMs - recMs) / (1000 * 60 * 60 * 24)
+        // Exclude future closures or stale closures older than 6 days (covers Friday + Eid holidays)
+        if (diffDays < -0.5 || diffDays > 6.5) continue
+      }
+    }
     for (const art of rec?.articles || []) {
       const qty = Number(art?.qteTotal || 0)
       if (qty <= 0) continue
@@ -477,8 +539,15 @@ export async function computeLiveDailyWarehouseFlux(dateISO: string): Promise<Li
     }
   }
 
-  if (frigoDoc && frigoDoc.savedAt && normalizeDateToISO(frigoDoc.dateCommande) === targetISO && Array.isArray(frigoDoc.lignes)) {
-    for (const line of frigoDoc.lignes) {
+  const matchedFrigoDoc =
+    frigoDoc?.byDate && typeof frigoDoc.byDate === 'object' && frigoDoc.byDate[targetISO]
+      ? frigoDoc.byDate[targetISO]
+      : frigoDoc && frigoDoc.savedAt && normalizeDateToISO(frigoDoc.dateCommande) === targetISO
+        ? frigoDoc
+        : null
+
+  if (matchedFrigoDoc && Array.isArray(matchedFrigoDoc.lignes)) {
+    for (const line of matchedFrigoDoc.lignes) {
       const canonical = resolveCanonicalArticle(line?.codeArticle, line?.article)
       frigoPhysiqueByRef[canonical.ref] = {
         qteEmb: Number(line?.qteEmballage || 0),
@@ -520,13 +589,22 @@ export async function computeSellerClotureLiveSnapshot(
     readJsonSafely<PosOperationRecord[]>(getCandidateFilePaths(POS_OPERATIONS_FILE), []),
   ])
 
-  const ledger = findSellerLedger(truckStore, sellerCode)
+  const rawLedger = findSellerLedger(truckStore, sellerCode)
+  const effectiveTargetISO = dateISO
+    ? normalizeDateToISO(dateISO)
+    : rawLedger?.loadDateISO
+      ? normalizeDateToISO(rawLedger.loadDateISO)
+      : targetISO
+  const ledger =
+    rawLedger && (!rawLedger.loadDateISO || normalizeDateToISO(rawLedger.loadDateISO) === effectiveTargetISO)
+      ? rawLedger
+      : null
 
   const sellerTickets = (Array.isArray(posTickets) ? posTickets : []).filter((t) => {
     const tSeller = normalizeSellerCode(t?.sellerCode || t?.agency || t?.vendeur)
     if (!sellerCodesMatch(tSeller, sellerCode)) return false
     const tDate = normalizeDateToISO(t?.createdAt || t?.date)
-    return !dateISO || tDate === targetISO
+    return tDate === effectiveTargetISO
   })
 
   let ventesEspeceAttendu = 0
@@ -583,7 +661,7 @@ export async function computeSellerClotureLiveSnapshot(
 
   // Reconcile debt collections (Quittances Caisse POS) into cash/cheques expected at Clôture
   const quittancesOps = sellerOps.filter(
-    (op) => op.opType === 'QUITTANCE' && (!dateISO || normalizeDateToISO(op.date || op.createdAt) === targetISO)
+    (op) => op.opType === 'QUITTANCE' && normalizeDateToISO(op.date || op.createdAt) === effectiveTargetISO
   )
   for (const op of quittancesOps) {
     const amt = Math.max(0, Number(op.amount || 0))
@@ -615,13 +693,13 @@ export async function computeSellerClotureLiveSnapshot(
   // Standalone exchanges (avoid double-counting invoice-deducted ones already summed from tickets)
   for (const op of sellerOps) {
     if (op.opType !== 'EXCHANGE') continue
-    if (dateISO && normalizeDateToISO(op.date || op.createdAt) !== targetISO) continue
+    if (normalizeDateToISO(op.date || op.createdAt) !== effectiveTargetISO) continue
     if (op.payload?.deductedFromInvoice) continue
     exchangesTotalDH += Math.max(0, Number(op.amount || 0))
   }
 
   const expenses: SellerClotureLiveSnapshot['expenses'] = sellerOps
-    .filter((op) => op.opType === 'EXPENSE' && (!dateISO || normalizeDateToISO(op.date || op.createdAt) === targetISO))
+    .filter((op) => op.opType === 'EXPENSE' && normalizeDateToISO(op.date || op.createdAt) === effectiveTargetISO)
     .map((op) => ({
       id: op.id,
       compte: op.category?.toLowerCase().includes('gasoil') ? '60221' : '6002',
@@ -635,7 +713,7 @@ export async function computeSellerClotureLiveSnapshot(
   const damagedExchangeByCode = new Map<string, number>()
   for (const op of sellerOps) {
     if (op.opType !== 'RETURN' && op.opType !== 'EXCHANGE') continue
-    if (dateISO && normalizeDateToISO(op.date || op.createdAt) !== targetISO) continue
+    if (normalizeDateToISO(op.date || op.createdAt) !== effectiveTargetISO) continue
     const isDamagedReturn =
       op.opType === 'EXCHANGE' ||
       op.payload?.returnCondition === 'damaged' ||
@@ -652,7 +730,7 @@ export async function computeSellerClotureLiveSnapshot(
   }
 
   const latestDechargement = sellerOps.find(
-    (op) => op.opType === 'DECHARGEMENT' && (!dateISO || normalizeDateToISO(op.date || op.createdAt) === targetISO)
+    (op) => op.opType === 'DECHARGEMENT' && normalizeDateToISO(op.date || op.createdAt) === effectiveTargetISO
   )
   const dechargementCounts =
     latestDechargement?.payload?.counts && typeof latestDechargement.payload.counts === 'object'
@@ -660,7 +738,7 @@ export async function computeSellerClotureLiveSnapshot(
       : null
 
   const latestClotureZ = sellerOps.find(
-    (op) => op.opType === 'CLOTURE_Z' && (!dateISO || normalizeDateToISO(op.date || op.createdAt) === targetISO)
+    (op) => op.opType === 'CLOTURE_Z' && normalizeDateToISO(op.date || op.createdAt) === effectiveTargetISO
   )
   const submittedActualCash =
     latestClotureZ?.payload?.actualCash !== undefined && latestClotureZ?.payload?.actualCash !== null
@@ -751,7 +829,7 @@ export async function computeSellerClotureLiveSnapshot(
 
   return {
     sellerCode,
-    dateISO: targetISO,
+    dateISO: effectiveTargetISO,
     hasLiveData,
     ventesEspeceAttendu: Number(ventesEspeceAttendu.toFixed(2)),
     ventesCheque: Number(ventesCheque.toFixed(2)),
@@ -779,14 +857,14 @@ export async function ensureOperationalStoresInitialized(): Promise<{
   const createdFiles: string[] = []
 
   const commandesPath = getSharedFilePath(COMMANDES_TOURNEES_FILE)
-  if (!fs.existsSync(/*turbopackIgnore: true*/ commandesPath)) {
+  if (!(await sharedFileExistsSafely(commandesPath))) {
     const bons = await loadCommandesTournees()
     await saveCommandesTournees(bons)
     createdFiles.push(COMMANDES_TOURNEES_FILE)
   }
 
   const truckPath = getSharedFilePath(TRUCK_INVENTORY_FILE)
-  if (!fs.existsSync(/*turbopackIgnore: true*/ truckPath)) {
+  if (!(await sharedFileExistsSafely(truckPath))) {
     const bons = await loadCommandesTournees()
     const validatedBons = bons.filter((b) => b.valider === true)
     if (validatedBons.length > 0) {
@@ -812,7 +890,7 @@ export async function ensureOperationalStoresInitialized(): Promise<{
 
   for (const [filename, defaultValue] of staticDefaults) {
     const filePath = getSharedFilePath(filename)
-    if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
+    if (!(await sharedFileExistsSafely(filePath))) {
       await writeJsonAtomically(filePath, defaultValue)
       createdFiles.push(filename)
     }
@@ -826,9 +904,10 @@ export async function ensureOperationalStoresInitialized(): Promise<{
     'shared-pos-sales.json',
     'shared-emballages-saisie.json',
   ]
-  const activeStoresCount = primaryBusStores.filter((f) =>
-    fs.existsSync(/*turbopackIgnore: true*/ getSharedFilePath(f))
-  ).length
+  const existenceChecks = await Promise.all(
+    primaryBusStores.map((f) => sharedFileExistsSafely(getSharedFilePath(f)))
+  )
+  const activeStoresCount = existenceChecks.filter(Boolean).length
 
   return {
     createdFiles,

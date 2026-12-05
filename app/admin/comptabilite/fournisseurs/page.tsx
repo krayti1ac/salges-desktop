@@ -144,6 +144,46 @@ function ComptabiliteFournisseursContent() {
   const [aReglerChecked, setAReglerChecked] = useState(false)
   const [blsList, setBlsList] = useState<BlFournisseur[]>(SEED_BL_FOURNISSEURS)
 
+  useEffect(() => {
+    let active = true
+    fetch('/api/achats', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const docs: any[] = Array.isArray(json?.records)
+          ? json.records
+          : Array.isArray(json?.achats)
+            ? json.achats
+            : []
+        if (!active || docs.length === 0) return
+        const mapped: BlFournisseur[] = docs
+          .filter((d) => d && d.docType !== 'AVOIR_FOURN')
+          .map((d, idx) => {
+            const linesSum = Array.isArray(d.lines)
+              ? d.lines.reduce((s: number, l: any) => s + Number(l?.qteTotal || 0) * Number(l?.prixUnitaire || 0), 0)
+              : 0
+            const tot = Number(d.mntFacture || d.totalTTC || linesSum || 0)
+            return {
+              id: String(d.id || d.bonReception || idx),
+              blNo: String(d.bonReception || d.nFacture || `BL-F-${idx + 1}`),
+              date: String(d.dateAchat || '2026-10-30'),
+              totalTtc: Number(tot.toFixed(2)),
+              dejaRegle: 0,
+              reste: Number(tot.toFixed(2)),
+              aRegler: idx === 0 ? Number(tot.toFixed(2)) : 0,
+              selected: idx === 0,
+            }
+          })
+          .filter((b) => b.totalTtc > 0)
+        if (mapped.length > 0) {
+          setBlsList([...mapped, ...SEED_BL_FOURNISSEURS])
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   const tRegler = useMemo(() => {
     return parseFloat(regMontant) || 0
   }, [regMontant])

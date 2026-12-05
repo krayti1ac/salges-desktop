@@ -81,11 +81,11 @@ export interface EmballageRow {
   corbDep: number
   corbRet: number
   corbEcart: number
-  // 2. Casier
+  // 2. Casier D40 (legacy field name: casier)
   casierDep: number
   casierRet: number
   casierEcart: number
-  // 3. Casier 32
+  // 3. Casier 24 (legacy field name: casier32)
   casier32Dep: number
   casier32Ret: number
   casier32Ecart: number
@@ -93,11 +93,11 @@ export interface EmballageRow {
   tetraDep: number
   tetraRet: number
   tetraEcart: number
-  // 5. Casier Square
+  // 5. Palette en Bois (legacy field name: square)
   squareDep: number
   squareRet: number
   squareEcart: number
-  // 6. CASSIER A LIT
+  // 6. C. A LAIT (legacy field name: cLit)
   cLitDep: number
   cLitRet: number
   cLitEcart: number
@@ -1461,7 +1461,7 @@ export function F33EtatControleEmballagesVidesAccessForm({
                       <th className="px-1 py-0.5 w-12 text-right">Depart</th>
                       <th className="px-1 py-0.5 w-12 text-right">Retour</th>
                       <th className="px-1 py-0.5 w-12 text-right border-r border-slate-300">Ecart</th>
-                      {/* Casier 32 */}
+                      {/* Casier 24 (legacy: casier32) */}
                       <th className="px-1 py-0.5 w-10 text-right">Depart</th>
                       <th className="px-1 py-0.5 w-10 text-right">Retour</th>
                       <th className="px-1 py-0.5 w-10 text-right border-r border-slate-300">Ecart</th>
@@ -1469,7 +1469,7 @@ export function F33EtatControleEmballagesVidesAccessForm({
                       <th className="px-1 py-0.5 w-10 text-right">Depart</th>
                       <th className="px-1 py-0.5 w-10 text-right">Retour</th>
                       <th className="px-1 py-0.5 w-10 text-right border-r border-slate-300">Ecart</th>
-                      {/* Casier Square */}
+                      {/* Palette en Bois (legacy: square) */}
                       <th className="px-1 py-0.5 w-10 text-right">Depart</th>
                       <th className="px-1 py-0.5 w-10 text-right">Retour</th>
                       <th className="px-1 py-0.5 w-10 text-right border-r border-slate-300">Ecart</th>
@@ -1492,11 +1492,11 @@ export function F33EtatControleEmballagesVidesAccessForm({
                         <td className="px-1 py-0.5 text-right">{r.corbDep}</td>
                         <td className="px-1 py-0.5 text-right">{r.corbRet}</td>
                         <td className="px-1 py-0.5 text-right border-r border-slate-200 font-bold">{renderEcart(r.corbEcart)}</td>
-                        {/* Casier */}
+                        {/* Casier D40 */}
                         <td className="px-1 py-0.5 text-right">{r.casierDep}</td>
                         <td className="px-1 py-0.5 text-right">{r.casierRet}</td>
                         <td className="px-1 py-0.5 text-right border-r border-slate-200 font-bold">{renderEcart(r.casierEcart)}</td>
-                        {/* Casier 32 */}
+                        {/* Casier 24 */}
                         <td className="px-1 py-0.5 text-right text-gray-500">{r.casier32Dep}</td>
                         <td className="px-1 py-0.5 text-right text-gray-500">{r.casier32Ret}</td>
                         <td className="px-1 py-0.5 text-right border-r border-slate-200 text-gray-500">{r.casier32Ecart}</td>
@@ -1504,11 +1504,11 @@ export function F33EtatControleEmballagesVidesAccessForm({
                         <td className="px-1 py-0.5 text-right text-gray-500">{r.tetraDep}</td>
                         <td className="px-1 py-0.5 text-right text-gray-500">{r.tetraRet}</td>
                         <td className="px-1 py-0.5 text-right border-r border-slate-200 text-gray-500">{r.tetraEcart}</td>
-                        {/* Casier Square */}
+                        {/* Palette en Bois */}
                         <td className="px-1 py-0.5 text-right text-gray-500">{r.squareDep}</td>
                         <td className="px-1 py-0.5 text-right text-gray-500">{r.squareRet}</td>
                         <td className="px-1 py-0.5 text-right border-r border-slate-200 text-gray-500">{r.squareEcart}</td>
-                        {/* CASSIER A LIT */}
+                        {/* C. A LAIT */}
                         <td className="px-1 py-0.5 text-right">{r.cLitDep}</td>
                         <td className="px-1 py-0.5 text-right">{r.cLitRet}</td>
                         <td className="px-1 py-0.5 text-right font-bold">{renderEcart(r.cLitEcart)}</td>
@@ -1526,11 +1526,11 @@ export function F33EtatControleEmballagesVidesAccessForm({
                       <td className="px-1 py-1 text-right">{totalsChauffeurs.corbDep}</td>
                       <td className="px-1 py-1 text-right">{totalsChauffeurs.corbRet}</td>
                       <td className="px-1 py-1 text-right border-r border-slate-300">{renderEcart(totalsChauffeurs.corbEcart)}</td>
-                      {/* Casier */}
+                      {/* Casier D40 */}
                       <td className="px-1 py-1 text-right">{totalsChauffeurs.casierDep}</td>
                       <td className="px-1 py-1 text-right">{totalsChauffeurs.casierRet}</td>
                       <td className="px-1 py-1 text-right border-r border-slate-300">{renderEcart(totalsChauffeurs.casierEcart)}</td>
-                      {/* Casier 32 */}
+                      {/* Casier 24 */}
                       <td className="px-1 py-1 text-right text-gray-500">0</td>
                       <td className="px-1 py-1 text-right text-gray-500">0</td>
                       <td className="px-1 py-1 text-right border-r border-slate-300 text-gray-500">0</td>
@@ -1538,11 +1538,11 @@ export function F33EtatControleEmballagesVidesAccessForm({
                       <td className="px-1 py-1 text-right text-gray-500">0</td>
                       <td className="px-1 py-1 text-right text-gray-500">0</td>
                       <td className="px-1 py-1 text-right border-r border-slate-300 text-gray-500">0</td>
-                      {/* Casier Square */}
+                      {/* Palette en Bois */}
                       <td className="px-1 py-1 text-right text-gray-500">0</td>
                       <td className="px-1 py-1 text-right text-gray-500">0</td>
                       <td className="px-1 py-1 text-right border-r border-slate-300 text-gray-500">0</td>
-                      {/* CASSIER A LIT */}
+                      {/* C. A LAIT */}
                       <td className="px-1 py-1 text-right">{totalsChauffeurs.cLitDep}</td>
                       <td className="px-1 py-1 text-right">{totalsChauffeurs.cLitRet}</td>
                       <td className="px-1 py-1 text-right">{renderEcart(totalsChauffeurs.cLitEcart)}</td>

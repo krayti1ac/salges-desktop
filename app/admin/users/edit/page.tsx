@@ -1659,21 +1659,43 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     }
 
     const syncUsersPayload: Record<string, MenuItemNode[]> = {}
+    const syncMobilePermsPayload: Record<string, Record<string, boolean>> = {}
+    const syncSettingsPayload: Record<
+      string,
+      { posType?: string; quotaChangeLimit?: string; transferLimit?: string; desktopPerms?: Record<string, boolean> }
+    > = {}
+    const extraSettings = { posType, quotaChangeLimit, transferLimit, desktopPerms }
+
     variants.forEach((v) => {
       syncUsersPayload[v] = menuTree
+      syncMobilePermsPayload[v] = mobilePerms
+      syncSettingsPayload[v] = extraSettings
     })
-    if (selectedUser) syncUsersPayload[selectedUser] = menuTree
-    if (targetUser) syncUsersPayload[targetUser] = menuTree
+    if (selectedUser) {
+      syncUsersPayload[selectedUser] = menuTree
+      syncMobilePermsPayload[selectedUser] = mobilePerms
+      syncSettingsPayload[selectedUser] = extraSettings
+    }
+    if (targetUser) {
+      syncUsersPayload[targetUser] = menuTree
+      syncMobilePermsPayload[targetUser] = mobilePerms
+      syncSettingsPayload[targetUser] = extraSettings
+    }
 
     try {
       await fetch('/api/sync-permissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ users: syncUsersPayload, updatedBy: targetUser }),
+        body: JSON.stringify({
+          users: syncUsersPayload,
+          mobilePermissions: syncMobilePermsPayload,
+          userSettings: syncSettingsPayload,
+          updatedBy: targetUser,
+        }),
       })
       window.dispatchEvent(
         new CustomEvent('salges_permissions_updated', {
-          detail: { user: targetUser, menuTree },
+          detail: { user: targetUser, menuTree, mobilePerms },
         })
       )
     } catch {}

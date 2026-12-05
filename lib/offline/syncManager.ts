@@ -98,8 +98,11 @@ async function syncProductData(): Promise<void> {
       throw new Error(text || "Erreur lors de la récupération des produits")
     }
 
-    const products: OfflineProduct[] = await response.json()
-    await cacheProducts(products)
+    const raw = await response.json()
+    const products: OfflineProduct[] = Array.isArray(raw) ? raw : (raw.products || [])
+    if (products.length > 0) {
+      await cacheProducts(products)
+    }
   } catch {
     // products sync failed silently
   }

@@ -147,11 +147,11 @@ export const SEED_T00_FAMILLES: T00FamilleRecord[] = [
 
 export const STORAGE_KEY_T00_FAMILLES = 'salges_t00_familles_v1';
 
-export function loadT00FamillesFromStorage(): T00FamilleRecord[] {
-  if (typeof window === 'undefined') return SEED_T00_FAMILLES;
+export function loadSavedT00OverridesFromStorage(): T00FamilleRecord[] {
+  if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY_T00_FAMILLES);
-    if (!raw) return SEED_T00_FAMILLES;
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
       return parsed;
@@ -159,15 +159,35 @@ export function loadT00FamillesFromStorage(): T00FamilleRecord[] {
   } catch {
     // ignore
   }
-  return SEED_T00_FAMILLES;
+  return [];
+}
+
+export function loadT00FamillesFromStorage(): T00FamilleRecord[] {
+  const saved = loadSavedT00OverridesFromStorage();
+  return saved.length > 0 ? saved : SEED_T00_FAMILLES;
 }
 
 export function saveT00FamillesToStorage(records: T00FamilleRecord[]): void {
   if (typeof window === 'undefined') return;
   try {
     safeLocalStorageSetItem(STORAGE_KEY_T00_FAMILLES, JSON.stringify(records));
+    const famNames = Array.from(
+      new Set(
+        records
+          .filter((r) => !r.CodeSusp && r.Famille && r.Famille.trim() !== '#')
+          .map((r) => r.Famille.trim())
+      )
+    );
+    if (famNames.length > 0) {
+      safeLocalStorageSetItem('salges_familles', JSON.stringify(famNames));
+    }
     window.dispatchEvent(new CustomEvent('salges_familles_updated', { detail: records }));
     window.dispatchEvent(new Event('storage'));
+    void fetch('/api/sync-articles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ famillesT00: records, families: famNames }),
+    }).catch(() => {});
   } catch {
     // ignore
   }

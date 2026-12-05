@@ -66,6 +66,8 @@ import ClientArabicModal from '@/components/admin/ClientArabicModal'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import { useLiveClientTypes, useLiveSectors, mergeStringOptions } from '@/lib/use-live-master-data'
 import { getClientTypesList, saveClientTypesListAsync } from '@/lib/user-client-types'
+import { getSectorsList, saveSectorsListAsync } from '@/lib/user-sectors'
+import { getVendeursList, saveVendeursListAsync } from '@/lib/user-vendeurs'
 import { ExcelColumnHeader, type ColumnSortState, type ExcelColumnDef } from '@/components/admin/ExcelTableFilter'
 import {
   Dialog,
@@ -1235,7 +1237,7 @@ export default function AdminClientsPage() {
       return
     }
     const fullName = newSecteurCode.trim()
-      ? `${newSecteurCode.trim().toUpperCase()} ${newSecteurNom.trim()}`
+      ? `${newSecteurCode.trim().toUpperCase()} - ${newSecteurNom.trim()}`
       : newSecteurNom.trim()
     if (!secteursList.includes(fullName)) {
       const updated = [...secteursList, fullName]
@@ -1243,6 +1245,14 @@ export default function AdminClientsPage() {
       try {
         safeLocalStorageSetItem('salges_client_secteurs', JSON.stringify(updated))
       } catch {}
+      const masterSectors = getSectorsList()
+      const secCode = newSecteurCode.trim().toUpperCase() || `S${masterSectors.length + 1}`
+      if (!masterSectors.some((s) => s.nom.toLowerCase() === fullName.toLowerCase() || s.code.toLowerCase() === secCode.toLowerCase())) {
+        void saveSectorsListAsync([
+          ...masterSectors,
+          { id: `sec-${Date.now()}`, code: secCode, nom: fullName, active: true },
+        ])
+      }
     }
     setFormSecteur(fullName)
     if (newSecteurCommercial) {
@@ -1293,6 +1303,23 @@ export default function AdminClientsPage() {
       try {
         safeLocalStorageSetItem('salges_client_commerciaux', JSON.stringify(updated))
       } catch {}
+      const vCode = newCommercialCode.trim() || newCommercialNom.trim().replace(/\s+/g, '_').slice(0, 10)
+      const masterVendeurs = getVendeursList()
+      if (!masterVendeurs.some((v) => (v.code || '').toLowerCase() === vCode.toLowerCase())) {
+        void saveVendeursListAsync([
+          ...masterVendeurs,
+          {
+            id: `vnd-${vCode.toLowerCase()}`,
+            code: vCode,
+            nom: newCommercialNom.trim(),
+            displayLabel: entry,
+            telephone: newCommercialTel.trim(),
+            type: 'vendeur_tournee',
+            active: true,
+            defaultAgency: entry,
+          },
+        ])
+      }
     }
     setFormCommercial(entry)
     setNewCommercialCode('')

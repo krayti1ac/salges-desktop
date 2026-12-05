@@ -317,9 +317,14 @@ function ClotureGuichetContent() {
   const [clotureViewMode, setClotureViewMode] = useState<'guichet_moderne' | 'comptoir_2030_f16'>('guichet_moderne')
   const [liveSyncActive, setLiveSyncActive] = useState<boolean>(false)
 
-  const syncSellerLiveFromServer = async (sellerCode: string) => {
+  const [clotureDateISO, setClotureDateISO] = useState<string>(() => new Date().toISOString().slice(0, 10))
+
+  const syncSellerLiveFromServer = async (sellerCode: string, dateOverride?: string) => {
     try {
-      const res = await fetch(`/api/sync-clotures?seller=${encodeURIComponent(sellerCode)}`, {
+      const dateQuery = dateOverride ?? clotureDateISO
+      const qs = new URLSearchParams({ seller: sellerCode })
+      if (dateQuery) qs.set('date', dateQuery)
+      const res = await fetch(`/api/sync-clotures?${qs.toString()}`, {
         cache: 'no-store',
       })
       if (!res.ok) return
