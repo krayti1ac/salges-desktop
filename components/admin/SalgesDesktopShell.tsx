@@ -270,18 +270,19 @@ const SECTIONS: MainSection[] = [
     label: 'Commandes',
     icon: Truck,
     items: [
-      {
-        id: 'cmd-chargement-hub',
-        label: 'Opérations de Chargement',
-        icon: Truck,
-        children: [
-          { id: 'cmd-loading-bons', label: 'Bons de Chargement Vendeurs', href: '/admin/loading?tab=f15' },
-          { id: 'cmd-dechargement-soir-quick', label: 'Déchargement & Retours Soir', href: '/admin/loading?tab=f16_rendus' },
-          { id: 'cmd-feuille-chargement', label: 'Feuille de Chargement', href: '/admin/loading?tab=feuille_chargement' },
-          { id: 'cmd-hist-access', label: 'Historique des Commandes', href: '/admin/loading?tab=historique' },
-          { id: 'cmd-loading-prep', label: 'Préparations Chargement (Préventes)', href: '/admin/transfers?mode=preparations' },
-        ],
-      },
+        {
+          id: 'cmd-chargement-hub',
+          label: 'Opérations de Chargement',
+          icon: Truck,
+          children: [
+            { id: 'cmd-loading-bons', label: 'Bons de Chargement Vendeurs', href: '/admin/loading?tab=f15' },
+            { id: 'cmd-dechargement-soir-quick', label: 'Déchargement & Retours Soir', href: '/admin/loading?tab=f16_rendus' },
+            { id: 'cmd-feuille-chargement', label: 'Feuille de Chargement', href: '/admin/loading?tab=feuille_chargement' },
+            { id: 'cmd-hist-access', label: 'Historique des Commandes', href: '/admin/loading?tab=historique' },
+            { id: 'cmd-loading-prep', label: 'Préparations Chargement (Préventes)', href: '/admin/transfers?mode=preparations' },
+            { id: 'cmd-chargement-prep', label: 'Préparation Chargement Magasinier', href: '/admin/chargement-prep' },
+          ],
+        },
       {
         id: 'cmd-stats-tournees-hub',
         label: 'Statistiques & Rapports Agences',
@@ -940,6 +941,7 @@ const AR_MENU_LABELS: Record<string, string> = {
   'vcs-recap-f18': 'ملخص المبيعات الشامل والضريبة',
   'vcs-journal-f18': 'دفتر يومية المبيعات حسب المادة',
   'cmd-loading-prep': 'تحضير الشحن (طلبيات مسبقة)',
+  'cmd-chargement-prep': 'تحضير الشحن للمخزن',
   'cmd-orders-vendeurs': 'طلبيات البائعين (تسجيل ومتابعة)',
   'cmd-invendus-hub': 'استرجاع البضائع غير المباعة ورصيف المساء',
   'cmd-dechargement-soir': 'تسوية ومطابقة رصيف المساء (تفريغ)',

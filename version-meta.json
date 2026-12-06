@@ -1,8 +1,16 @@
 {
-  "version": "3.0.33",
-  "build": 34,
+  "version": "3.0.35",
+  "build": 36,
   "updatedAt": "2026-12-06",
   "history": [
+    {
+      "version": "3.0.35",
+      "build": 36,
+      "bumpType": "patch",
+      "date": "2026-12-06",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
     {
       "version": "3.0.33",
       "build": 34,
@@ -164,6 +172,10 @@
     "app/admin/barcodes/page.tsx": {
       "hash": "42710ebd819c74bf9d2e1e8aaedf7b651cea519db5e28382e7276e43fac53129",
       "lines": 281
+    },
+    "app/admin/chargement-prep/page.tsx": {
+      "hash": "615b2adf5e3a7be6a5f97c0bf033ebbbc25a7aa91d6e4d7188da10958a528aea",
+      "lines": 833
     },
     "app/admin/chauffeurs/page.tsx": {
       "hash": "0f41b3c7320f5d736450b5be88bbfde5a5d3d76ea66a983baed9ba79c6d27b6a",
@@ -938,8 +950,8 @@
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "b9494d5ae1e28ce557d2d4e55beed48252d74f03a3067931e90b85b2cd2e77aa",
-      "lines": 2164
+      "hash": "7fba302227dd03b4a5699b49317ec5e908dbc4de509cc715140ecd55ce3d4595",
+      "lines": 2166
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "d9ecad8528de292403d449ce7d75285142b307fecc1d00f663037eb4bd6dc9af",
@@ -1158,8 +1170,8 @@
       "lines": 2602
     },
     "lib/i18n/translations.ts": {
-      "hash": "9a6f915abf69725e47b1bdb8818be10225c0241a38c9e489245000c9c249aece",
-      "lines": 531
+      "hash": "ed66499510b9db0e304a0ad6938b6ae0cc34d6501a35a435ae0c9098c7f76e6c",
+      "lines": 534
     },
     "lib/master-data-utils.ts": {
       "hash": "9a12ef320b64db8a88bdb6bad46957a57bd51aac9aa80c94a956e41287e8b892",

@@ -4,6 +4,7 @@ export interface Translations {
   preOrders: string
   ordersReview: string
   delivery: string
+  chargementRequest: string
   directSales: string
   salesReview: string
   returns: string
@@ -181,6 +182,7 @@ export const translations: Record<Language, Translations> = {
     preOrders: "الطلبيات",
     ordersReview: "مراجعة الطلبيات",
     delivery: "تسليم الطلبيات",
+    chargementRequest: "طلب الشحن المقبل",
     directSales: "المبيعات",
     salesReview: "مراجعة المبيعات",
     returns: "إرجاع",
@@ -356,6 +358,7 @@ export const translations: Record<Language, Translations> = {
     preOrders: "Préventes",
     ordersReview: "C.Commandes",
     delivery: "Livraison de Commandes",
+    chargementRequest: "Demande Chargement Prochain",
     directSales: "Ventes Directes",
     salesReview: "C.Ventes",
     returns: "Avoirs",
