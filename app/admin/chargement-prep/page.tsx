@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
   Truck,
@@ -47,11 +47,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  getCandidateFilePaths,
-  readJsonSafely,
-  writeJsonAtomically,
-} from '@/lib/shared-paths'
 import {
   T01_ARTICLES_COMMANDE_CATALOG,
   getLiveVendeurs,
@@ -106,14 +101,6 @@ interface PreparedItem {
   adjustedUnits: number
   status: 'EN_ATTENTE' | 'AJUSTE' | 'VALIDE' | 'REFUSE'
   notes: string
-}
-
-function getLoadingRequestsPaths() {
-  return getCandidateFilePaths('shared-loading-requests.json')
-}
-
-function getChargementPrepPaths() {
-  return getCandidateFilePaths('shared-chargement-prep.json')
 }
 
 export default function ChargementPrepPage() {
@@ -174,23 +161,24 @@ export default function ChargementPrepPage() {
 
   const tourneesList = getTourneesFromAgencies()
 
-  useEffect(() => {
-    const fetchRequests = async () => {
-      setLoading(true)
-      try {
-        const res = await fetch('/api/sync-loading-requests', { cache: 'no-store' })
-        if (res.ok) {
-          const json = await res.json()
-          const list = Array.isArray(json?.requests) ? json.requests : Array.isArray(json) ? json : []
-          setRequests(list)
-        }
-      } catch (err) {
-        console.error('Failed to load loading requests:', err)
-        toast.error(isAr ? 'فشل تحميل طلبات الشحن' : 'Échec du chargement des demandes de chargement')
-      } finally {
-        setLoading(false)
+  const fetchRequests = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch('/api/sync-loading-requests', { cache: 'no-store' })
+      if (res.ok) {
+        const json = await res.json()
+        const list = Array.isArray(json?.requests) ? json.requests : Array.isArray(json) ? json : []
+        setRequests(list)
       }
+    } catch (err) {
+      console.error('Failed to load loading requests:', err)
+      toast.error(isAr ? 'فشل تحميل طلبات الشحن' : 'Échec du chargement des demandes de chargement')
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
     fetchRequests()
 
     const handleStorageSync = () => fetchRequests()
@@ -202,6 +190,67 @@ export default function ChargementPrepPage() {
     }
   }, [isAr])
 
+  const loadPreparation = async (requestId: string): Promise<PreparedItem[] | null> => {
+    try {
+      const res = await fetch(`/api/sync-chargement-prep?requestId=${encodeURIComponent(requestId)}`, { cache: 'no-store' })
+      if (res.ok) {
+        const json = await res.json()
+        return json.preparation || null
+      }
+    } catch {
+      // ignore
+    }
+    return null
+  }
+
+  const savePreparation = async () => {
+    if (!selectedRequestId) return
+    setSaving(true)
+    try {
+      const selectedRequest = requests.find(r => r.id === selectedRequestId)
+      if (!selectedRequest) return
+
+      const res = await fetch('/api/sync-chargement-prep', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestId: selectedRequestId,
+          preparation: preparedItems,
+        }),
+      })
+
+      if (!res.ok) throw new Error('Failed to save')
+
+      setLastSaved(new Date().toLocaleTimeString('fr-FR'))
+      toast.success(isAr ? 'تم حفظ تحضير الشحن' : 'Préparation de chargement sauvegardée')
+
+      // Update request status to PREPAREE_DEPOT
+      await fetch('/api/sync-loading-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestItem: {
+            ...selectedRequest,
+            status: 'PREPAREE_DEPOT',
+            updatedAt: new Date().toISOString(),
+            preparedItems: preparedItems.map(p => ({
+              code: p.code,
+              adjustedCasiers: p.adjustedCasiers,
+              adjustedUnits: p.adjustedUnits,
+              status: p.status,
+              notes: p.notes,
+            })),
+          },
+        }),
+      })
+    } catch (err) {
+      console.error('Failed to save preparation:', err)
+      toast.error(isAr ? 'فشل الحفظ' : 'Échec de la sauvegarde')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   useEffect(() => {
     if (!selectedRequestId) {
       setPreparedItems([])
@@ -210,7 +259,7 @@ export default function ChargementPrepPage() {
     const selectedRequest = requests.find(r => r.id === selectedRequestId)
     if (!selectedRequest) return
 
-    const loadPreparation = async () => {
+    const load = async () => {
       const initialPrepared: PreparedItem[] = selectedRequest.items.map(item => {
         const catalogItem = articlesCatalog.find(a => a.codeArticle === item.code)
         const pack = item.packagingQty > 1 ? item.packagingQty : (catalogItem?.uniteEmballage || 24)
@@ -250,7 +299,7 @@ export default function ChargementPrepPage() {
           })
       }
 
-      const savedPrep = await loadSavedPreparation(selectedRequestId)
+      const savedPrep = await loadPreparation(selectedRequestId)
       if (savedPrep) {
         initialPrepared.forEach((item, idx) => {
           const saved = savedPrep.find(s => s.code === item.code)
@@ -265,60 +314,8 @@ export default function ChargementPrepPage() {
 
       setPreparedItems(initialPrepared)
     }
-    loadPreparation()
-  }, [selectedRequestId, requests, articlesCatalog, liveArticles, showAllProducts])
-
-  const loadSavedPreparation = async (requestId: string): Promise<PreparedItem[] | null> => {
-    try {
-      const paths = getChargementPrepPaths()
-      const data = await readJsonSafely<Record<string, PreparedItem[]>>(paths, {})
-      return data[requestId] || null
-    } catch {
-      return null
-    }
-  }
-
-  const savePreparation = async () => {
-    if (!selectedRequestId) return
-    setSaving(true)
-    try {
-      const paths = getChargementPrepPaths()
-      const existing = await readJsonSafely<Record<string, PreparedItem[]>>(paths, {})
-      existing[selectedRequestId] = preparedItems
-      for (const p of paths) {
-        await writeJsonAtomically(p, existing)
-      }
-      setLastSaved(new Date().toLocaleTimeString('fr-FR'))
-      toast.success(isAr ? 'تم حفظ تحضير الشحن' : 'Préparation de chargement sauvegardée')
-
-      const selectedRequest = requests.find(r => r.id === selectedRequestId)
-      if (selectedRequest) {
-        await fetch('/api/sync-loading-requests', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            requestItem: {
-              ...selectedRequest,
-              status: 'PREPAREE_DEPOT',
-              updatedAt: new Date().toISOString(),
-              preparedItems: preparedItems.map(p => ({
-                code: p.code,
-                adjustedCasiers: p.adjustedCasiers,
-                adjustedUnits: p.adjustedUnits,
-                status: p.status,
-                notes: p.notes,
-              })),
-            },
-          }),
-        })
-      }
-    } catch (err) {
-      console.error('Failed to save preparation:', err)
-      toast.error(isAr ? 'فشل الحفظ' : 'Échec de la sauvegarde')
-    } finally {
-      setSaving(false)
-    }
-  }
+    load()
+  }, [selectedRequestId, requests, articlesCatalog, showAllProducts])
 
   const handleAdjustQuantity = (index: number, field: 'adjustedCasiers' | 'adjustedUnits', delta: number) => {
     setPreparedItems(prev => {
@@ -422,7 +419,7 @@ export default function ChargementPrepPage() {
         req.sellerCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (req.agencyName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         req.id.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesStatus = statusFilter === 'all' || req.status === statusFilter
+      const matchesStatus = statusFilter === 'all' || statusFilter === null || req.status === statusFilter
       const matchesDate = dateFilter === '' || req.targetDate === dateFilter
       return matchesSearch && matchesStatus && matchesDate
     })
@@ -449,13 +446,6 @@ export default function ChargementPrepPage() {
     AJUSTE: isAr ? 'معدل' : 'Ajusté',
     VALIDE: isAr ? 'مصادق' : 'Validé',
     REFUSE: isAr ? 'مرفوض' : 'Refusé',
-  }
-
-  const preparedStatusColors: Record<PreparedItem['status'], string> = {
-    EN_ATTENTE: 'bg-gray-100 text-gray-800 border-gray-300',
-    AJUSTE: 'bg-amber-100 text-amber-800 border-amber-300',
-    VALIDE: 'bg-green-100 text-green-800 border-green-300',
-    REFUSE: 'bg-red-100 text-red-800 border-red-300',
   }
 
   const totalRequestedValue = useMemo(() =>

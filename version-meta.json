@@ -1,8 +1,24 @@
 {
-  "version": "3.0.35",
-  "build": 36,
+  "version": "3.0.37",
+  "build": 38,
   "updatedAt": "2026-12-06",
   "history": [
+    {
+      "version": "3.0.37",
+      "build": 38,
+      "bumpType": "patch",
+      "date": "2026-12-06",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
+    {
+      "version": "3.0.36",
+      "build": 37,
+      "bumpType": "patch",
+      "date": "2026-12-06",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.35",
       "build": 36,
@@ -106,22 +122,6 @@
       "date": "2026-11-27",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
-    },
-    {
-      "version": "3.0.1",
-      "build": 2,
-      "bumpType": "patch",
-      "date": "2026-11-27",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
-    },
-    {
-      "version": "3.0.0",
-      "build": 1,
-      "bumpType": "initial",
-      "date": "2026-11-27",
-      "deployId": "local",
-      "summary": "تهيئة نظام التحديث التلقائي للنسخة"
     }
   ],
   "files": {
@@ -174,8 +174,8 @@
       "lines": 281
     },
     "app/admin/chargement-prep/page.tsx": {
-      "hash": "615b2adf5e3a7be6a5f97c0bf033ebbbc25a7aa91d6e4d7188da10958a528aea",
-      "lines": 833
+      "hash": "f278eab1705031910a2807bd7a6f877eddb7d45b5d277a07a6f0123e2e145fe8",
+      "lines": 820
     },
     "app/admin/chauffeurs/page.tsx": {
       "hash": "0f41b3c7320f5d736450b5be88bbfde5a5d3d76ea66a983baed9ba79c6d27b6a",
@@ -564,6 +564,10 @@
     "app/api/sync-caisses/route.ts": {
       "hash": "80cc5723bdebbe08ee5be40425eccbbde957ad5b84816ac8009728c173864e01",
       "lines": 25
+    },
+    "app/api/sync-chargement-prep/route.ts": {
+      "hash": "3483e50620e327596225d53cf1c286cf51fa6c5567a937fdfe503bd8c885988c",
+      "lines": 46
     },
     "app/api/sync-charges/route.ts": {
       "hash": "35ac206461ae8f7715e444f1c80bf159f6dff72abc0db57f0347009173d65dd8",
