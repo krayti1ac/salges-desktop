@@ -1,8 +1,16 @@
 {
-  "version": "3.0.32",
-  "build": 33,
-  "updatedAt": "2026-12-05",
+  "version": "3.0.33",
+  "build": 34,
+  "updatedAt": "2026-12-06",
   "history": [
+    {
+      "version": "3.0.33",
+      "build": 34,
+      "bumpType": "patch",
+      "date": "2026-12-06",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
     {
       "version": "3.0.32",
       "build": 33,
@@ -342,8 +350,8 @@
       "lines": 587
     },
     "app/admin/sales/page.tsx": {
-      "hash": "2dd6ded2bd8df4e2554cdb8700037225ba0153a6e3a535c302ab3e89b5aad4a0",
-      "lines": 2437
+      "hash": "329edb681cd9d2879a79a7f56eee596212d23d7c71b16c40d3491d00dc23ffe4",
+      "lines": 2444
     },
     "app/admin/sectors/page.tsx": {
       "hash": "27744dc562f50960f728b5704ee899d73f739467b7f9f699afbb405acb7ed668",
@@ -590,8 +598,8 @@
       "lines": 131
     },
     "app/api/sync-pos-operations/route.ts": {
-      "hash": "9081318ac400a7cf421bd45446ceac9fca61e23787b65315864a24afdc2c9634",
-      "lines": 54
+      "hash": "db84ff6c64bcff07020123265f1960c68e875c30827541558ed7b4575ea1ba18",
+      "lines": 105
     },
     "app/api/sync-pos-sales/route.ts": {
       "hash": "6082b4d66cb04590b38fcd73975eb793ee503c4726d61275f3efad5b81931d2d",
@@ -1238,8 +1246,8 @@
       "lines": 339
     },
     "lib/operational-loop-service.ts": {
-      "hash": "1fe85c7f331f74888daae2d522ae15a1324e7f44eecf7163bdf5d94619ba2307",
-      "lines": 833
+      "hash": "ae0000f48a517c6268d12e2780f409cae1272f19ea88ebbdc9f378d471ece095",
+      "lines": 834
     },
     "lib/print/thermalPrinter.ts": {
       "hash": "e80dacbed77505fe3b7eccc2b675773760e2b3f8f547bafe431613a72551059f",

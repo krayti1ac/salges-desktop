@@ -71,7 +71,7 @@ interface ConsultBL {
   bc: string
   totalHt: number
   totalTtc: number
-  status: 'regle' | 'non_regle' | 'partiel' | 'facture'
+  status: 'regle' | 'non_regle' | 'partiel' | 'facture' | 'annule'
   selected: boolean
   canal?: 'depot' | 'vendeur' | 'chauffeur'
   vendeur?: string
@@ -203,8 +203,10 @@ function SalesContent() {
                 : '12:00:00'
               const totalTtc = Number(t.total || 0)
               const received = Number(t.received ?? totalTtc)
-              const status: ConsultBL['status'] =
-                received >= totalTtc ? 'regle' : received > 0 ? 'partiel' : 'non_regle'
+              const isCancelled = Boolean(t.cancelled || String(t.status || '').toLowerCase() === 'cancelled')
+              const status: ConsultBL['status'] = isCancelled
+                ? 'annule'
+                : received >= totalTtc ? 'regle' : received > 0 ? 'partiel' : 'non_regle'
               return {
                 id: `pos-${String(t.id)}`,
                 codeClient: String(t.clientId || '999'),
@@ -595,8 +597,8 @@ function SalesContent() {
     return res
   }, [consultList, selectedChannel, consultFilterStatus, consultClientSearch, consultBlNo])
 
-  const consultTotalHt = useMemo(() => filteredConsultList.reduce((acc, c) => acc + c.totalHt, 0), [filteredConsultList])
-  const consultTotalTtc = useMemo(() => filteredConsultList.reduce((acc, c) => acc + c.totalTtc, 0), [filteredConsultList])
+  const consultTotalHt = useMemo(() => filteredConsultList.filter(c => c.status !== 'annule').reduce((acc, c) => acc + c.totalHt, 0), [filteredConsultList])
+  const consultTotalTtc = useMemo(() => filteredConsultList.filter(c => c.status !== 'annule').reduce((acc, c) => acc + c.totalTtc, 0), [filteredConsultList])
 
   const handleSelectAllConsult = (e: React.ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked
@@ -1032,7 +1034,7 @@ function SalesContent() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
                   {filteredConsultList.map(c => (
-                    <tr key={c.id} className="hover:bg-sky-50">
+                    <tr key={c.id} className={c.status === 'annule' ? 'bg-red-50/70 text-red-700 opacity-80' : 'hover:bg-sky-50'}>
                       <td className="p-1 border-r border-slate-200 text-center font-sans">
                         <button
                           type="button"
@@ -1073,7 +1075,12 @@ function SalesContent() {
                           {c.canal === 'depot' ? '🏬 Dépôt' : c.canal === 'chauffeur' ? '🚛 Expédition Vendeur' : '🚐 Vendeur'}
                         </span>
                       </td>
-                      <td className="p-1 border-r border-slate-200 font-bold text-sky-800">{c.blNo}</td>
+                      <td className="p-1 border-r border-slate-200 font-bold text-sky-800">
+                        <span className={c.status === 'annule' ? 'line-through text-red-700' : ''}>{c.blNo}</span>
+                        {c.status === 'annule' && (
+                          <span className="ml-1 px-1 py-0.5 rounded bg-red-100 text-red-700 border border-red-300 text-[9px] font-bold">ANNULÉ</span>
+                        )}
+                      </td>
                       <td className="p-1 border-r border-slate-200 font-sans">{formatDate(c.date)}</td>
                       <td className="p-1 border-r border-slate-200">{c.heure}</td>
                       <td className="p-1 border-r border-slate-200 text-right">{c.dureeMinutes.toFixed(2)}</td>

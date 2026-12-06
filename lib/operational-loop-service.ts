@@ -601,6 +601,7 @@ export async function computeSellerClotureLiveSnapshot(
       : null
 
   const sellerTickets = (Array.isArray(posTickets) ? posTickets : []).filter((t) => {
+    if (t?.cancelled || String(t?.status || '').toLowerCase() === 'cancelled') return false
     const tSeller = normalizeSellerCode(t?.sellerCode || t?.agency || t?.vendeur)
     if (!sellerCodesMatch(tSeller, sellerCode)) return false
     const tDate = normalizeDateToISO(t?.createdAt || t?.date)
