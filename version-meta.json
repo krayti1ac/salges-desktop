@@ -1,8 +1,16 @@
 {
-  "version": "3.0.37",
-  "build": 38,
+  "version": "3.0.38",
+  "build": 39,
   "updatedAt": "2026-12-06",
   "history": [
+    {
+      "version": "3.0.38",
+      "build": 39,
+      "bumpType": "patch",
+      "date": "2026-12-06",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.37",
       "build": 38,
@@ -114,14 +122,6 @@
       "date": "2026-11-29",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (24 ملف)"
-    },
-    {
-      "version": "3.0.3",
-      "build": 4,
-      "bumpType": "patch",
-      "date": "2026-11-27",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
     }
   ],
   "files": {
@@ -302,8 +302,8 @@
       "lines": 12
     },
     "app/admin/loading/page.tsx": {
-      "hash": "94a5f4ddb8e1f6c2aa02f001e9e624740de48167bf002300a1378be88862daff",
-      "lines": 2492
+      "hash": "7fdf3322794f59c16cee6fb358e05a82e9b535e5832c1e715d4b7bc8bac82b08",
+      "lines": 3013
     },
     "app/admin/loading.tsx": {
       "hash": "81f7b571e9b9780241c5c25eff79d899dc62cf03fb7dc8f4a62724222687cb38",
@@ -602,8 +602,8 @@
       "lines": 84
     },
     "app/api/sync-loading-requests/route.ts": {
-      "hash": "a19bd08934869b6c07e42c2d8b5a4207e5314af49f897de3cb86dd97989e3365",
-      "lines": 56
+      "hash": "a736bd4a70559cc7aaac77da0db43898964f213151f4fd52a58897e36b030c09",
+      "lines": 160
     },
     "app/api/sync-operations-bancaires/route.ts": {
       "hash": "be2ee8480f3d8c76fb7996837b06d9bced4a45d1205580bdf0c82f6914e2f2e8",
