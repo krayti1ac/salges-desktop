@@ -33,6 +33,7 @@ import {
 } from '@/lib/user-emballages'
 import { DANONE_SUPPLIER_CATALOG } from '@/lib/danone-supplier-catalog'
 import { getSharedArticlesMap, type SharedArticleRecord } from '@/lib/actions/shared-articles'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import { useLiveMotifsAvaries, mergeStringOptions } from '@/lib/use-live-master-data'
 
 export interface AvoirLine {
@@ -588,13 +589,13 @@ function AvoirsContent() {
           <span className="text-[11px] bg-blue-900/60 px-2 py-0.5 border border-white/30">
             Document {records.length > 0 ? currentIdx + 1 : 1} / {Math.max(1, records.length)}
           </span>
-          <button
-            type="button"
-            onClick={() => setShowConsultations(!showConsultations)}
-            className="border border-white bg-[#4353c7] hover:bg-blue-700 text-white font-bold px-3 py-0.5 shadow cursor-pointer"
-          >
-            {showConsultations ? 'Formulaire Saisie' : 'Affichage Liste'}
-          </button>
+          <ModeSaisieListeToggle
+            isListMode={showConsultations}
+            onToggle={() => setShowConsultations(!showConsultations)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={records.length}
+          />
         </div>
       </div>
 

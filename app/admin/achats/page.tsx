@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { formatAmount, formatDate } from '@/lib/utils'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 import { useLanguage } from '@/lib/context/LanguageContext'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import {
   ALL_SALGES_AGENCIES,
   getAllReceptionDepots,
@@ -1793,14 +1794,13 @@ function AchatsAccessContent() {
             Doc {records.length > 0 ? currentIndex + 1 : 1} / {Math.max(1, records.length)}
           </span>
 
-          <button
-            type="button"
-            onClick={() => setShowListView(!showListView)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 shadow-xs transition-colors"
-          >
-            <Layers className="w-3.5 h-3.5 text-slate-500" />
-            <span>{showListView ? 'Vue Fiche Saisie' : 'Afficher Liste'}</span>
-          </button>
+          <ModeSaisieListeToggle
+            isListMode={showListView}
+            onToggle={() => setShowListView(!showListView)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={records.length}
+          />
         </div>
       </div>
 

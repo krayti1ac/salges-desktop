@@ -1,8 +1,16 @@
 {
-  "version": "3.0.40",
-  "build": 41,
+  "version": "3.0.42",
+  "build": 43,
   "updatedAt": "2026-12-07",
   "history": [
+    {
+      "version": "3.0.42",
+      "build": 43,
+      "bumpType": "patch",
+      "date": "2026-12-07",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (19 ملف)"
+    },
     {
       "version": "3.0.40",
       "build": 41,
@@ -114,20 +122,12 @@
       "date": "2026-12-03",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (56 ملف)"
-    },
-    {
-      "version": "3.0.21",
-      "build": 22,
-      "bumpType": "patch",
-      "date": "2026-12-01",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
     "app/admin/achats/avoirs/page.tsx": {
-      "hash": "f0fe2bc4171017ed0a746044400b29b3d341f23732d4ccfcf8cd5ac0a62487e2",
-      "lines": 1292
+      "hash": "23611d8812a717927270eadb73dda7c2fe647e0eb90d6aa2f09be09cf830308d",
+      "lines": 1293
     },
     "app/admin/achats/commandes/page.tsx": {
       "hash": "2b7b1042d23ac50f65eb9735af368ab0ae297f57327f16e0aab40d0b5077a09f",
@@ -146,7 +146,7 @@
       "lines": 55
     },
     "app/admin/achats/page.tsx": {
-      "hash": "8d0a834356a2e7200eebbfb3c1e1c3775d651c701950980f108904fbc8977731",
+      "hash": "37697cca45367de49377331de5bc173d1e192cc187a26b21cfd68dc87b4d1745",
       "lines": 3096
     },
     "app/admin/achats/recap/page.tsx": {
@@ -190,8 +190,8 @@
       "lines": 662
     },
     "app/admin/clients/page.tsx": {
-      "hash": "2ece538a2fb35ca34e7d4546e6a70ab77edbe8116d43bc77dff08598f98b1589",
-      "lines": 4783
+      "hash": "b7ff9d33af71adfa2c9760e4bfd8f5bc3d5aa6f656627a06f01d22702f4c7f35",
+      "lines": 4811
     },
     "app/admin/commissions/page.tsx": {
       "hash": "7c96c1c5bdb6cc8fb765435b58d5ac10f420109191ae4c9bcea282d57b1597c2",
@@ -222,8 +222,8 @@
       "lines": 504
     },
     "app/admin/comptabilite/impaye/page.tsx": {
-      "hash": "a482c816cbf26d172ccb0fad2a285caf7ed9c4ae7ca6df4fc570c58ddcf00c7a",
-      "lines": 442
+      "hash": "62174a983e98e13a14e91bfe36dd88491109392ae1c9da2c713170ba1d6576d8",
+      "lines": 512
     },
     "app/admin/comptabilite/lettrage/page.tsx": {
       "hash": "b33019fc303f56842e789fdc84e9425aca49ffd348e73c111c46af81c3417463",
@@ -242,44 +242,44 @@
       "lines": 1227
     },
     "app/admin/finance/agences/page.tsx": {
-      "hash": "aabff63f4363c23ba1c61cd15ffd1b36b13378801e4a02e37c2c211dfe18f9cd",
-      "lines": 853
+      "hash": "b6190f606def2fe93bafc3ec132d1fa64f9e9059bfbe85bc0fc9efb9fe067f95",
+      "lines": 863
     },
     "app/admin/finance/banques/page.tsx": {
-      "hash": "1265ad75f8de84f45edb55fc5459ef4730bac27404f12acb383dbca1bdb43296",
-      "lines": 493
+      "hash": "3a0bf41d427ac2e97b9c2e8e11cd24b5de50a516721dd40ea1442a76b7ceaac6",
+      "lines": 503
     },
     "app/admin/finance/caisses/page.tsx": {
-      "hash": "0ac50e2367ef23bda87231ce6f26cfb45a2e069ab74b8feccc8a16ac651b25aa",
-      "lines": 504
+      "hash": "43e543d50659957352f3b658f07bdfdb450340dfc4713a1332a24d54a515032c",
+      "lines": 514
     },
     "app/admin/finance/charges/page.tsx": {
-      "hash": "36e735de65172ae4ba504bd3bfa6d179d2baa87421d79eda2c5ea87aa51be37c",
-      "lines": 477
+      "hash": "5c589a0cd5d164adfb88f577025a7a9bf196a1723fdbb9d0095eb7f140d7807b",
+      "lines": 487
     },
     "app/admin/finance/emballages/page.tsx": {
-      "hash": "b50cbf4454ae947273b7b682d09d39ff71677d914ae2970053c422e8cbd958b5",
-      "lines": 1166
+      "hash": "a7da5768326c76ed391dae3bdaef3639ae70e285fcdadb89a683a94c859a2cfd",
+      "lines": 1179
     },
     "app/admin/finance/operations-bancaires/page.tsx": {
-      "hash": "962bb4825eb8d4c329a003bf9eb192c81155ed75ef7c61286789e595c4cd7d9a",
-      "lines": 332
+      "hash": "a7f7427f6c8a343fc0477e3c4065e068ac157479c7d4745cde6231bf53c5e2c4",
+      "lines": 347
     },
     "app/admin/finance/page.tsx": {
       "hash": "568e19d6152e1812ec8d57a50de7ac03a966505559404ca46c0eaa58a14aaa0e",
       "lines": 179
     },
     "app/admin/finance/remarques-visites/page.tsx": {
-      "hash": "af70395952af135c796d45ff2c440afbc4e30a57b5c894aaa268e3df1ac55f45",
-      "lines": 328
+      "hash": "7b8d9a8f8bc2a831b91122d62577eace1d00dcaccfb971a34a874439a84a4ae7",
+      "lines": 343
     },
     "app/admin/finance/types-clients/page.tsx": {
-      "hash": "c26d18695ec06054ea9ab383868fd689e085a4a731a58386113144220e57763d",
-      "lines": 383
+      "hash": "e0db2950df47bf91e301fdbf1f4334d1b8873c105a44198bc173e1d085bacd62",
+      "lines": 409
     },
     "app/admin/fournisseurs/page.tsx": {
-      "hash": "b0b2aae78f06543bc34a7c25759e7eace68d1db9978c254a45a8930529353fc0",
-      "lines": 562
+      "hash": "1f7fa79ff1f664005aa9fb1bd5f788c6337e9ec2915d2ee691d7ef445ed72c4c",
+      "lines": 619
     },
     "app/admin/import/page.tsx": {
       "hash": "c2903dc6c6346b703081cac012de5aeef50a11f610393cf77cd29a00384d92a7",
@@ -374,8 +374,8 @@
       "lines": 698
     },
     "app/admin/services/page.tsx": {
-      "hash": "687ae0628167ea719db9d74e7e8d4929aebacf2039fe1ffff6b572dc2227ff1b",
-      "lines": 479
+      "hash": "609502e3322e18f0c9ae1555810e12a0f83f8b5201163fe7a7e7899c9f2ce5ca",
+      "lines": 499
     },
     "app/admin/settings/achats/page.tsx": {
       "hash": "1679815a79a5c7cbbfd6d217551ef16108b601e8c964173d0ec82febdc4cd3ba",
@@ -458,16 +458,16 @@
       "lines": 1557
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "df235c5b363fada0840205a8b6ef638d79e7177e83c71f1ef275211dbfc198f6",
-      "lines": 3360
+      "hash": "277a4638e574fb0bc83152b1eb166fba463392820abc617f56ac7f5524d6a230",
+      "lines": 3658
     },
     "app/admin/users/new/page.tsx": {
       "hash": "25708f46d559c4c15cd586f96e241c350183b86db620ec711efd8e9c8b912bd3",
       "lines": 386
     },
     "app/admin/users/page.tsx": {
-      "hash": "8cd9b1945060a980eda39a45e94f00c5d1771697a693519475f63d6bd9ca9794",
-      "lines": 873
+      "hash": "6353a6bc9b2ad1ad3f9988660eeaf6059f5e7fdae37aeb04035f74c2d638f0e3",
+      "lines": 1402
     },
     "app/admin/ventes/avoirs/page.tsx": {
       "hash": "b8b46b45c004593f21ddeaeb3efa97ee79e70555f4b7debb675610ba778a88b8",
@@ -782,8 +782,8 @@
       "lines": 182
     },
     "components/admin/ArticlesCatalogWorkspace.tsx": {
-      "hash": "37c66fed91e399911c2d6d6ef284a02e4ad29bfdad91d124fbc3ef0426117717",
-      "lines": 2176
+      "hash": "61a1766aa4b96ad319ce7a99252439dc5c29cae832af3285edccbdd66af2c623",
+      "lines": 2187
     },
     "components/admin/BarcodePrintModal.tsx": {
       "hash": "76d8fc53409c6b0b181504e49dc453ef3ea6d323cb2e3fe46589a8ad8fae786b",
@@ -806,8 +806,8 @@
       "lines": 393
     },
     "components/admin/F05TourneesAccessForm.tsx": {
-      "hash": "005431265a74b6cdc3500eefd2740c1847da9c767898267a2624d6a3d585053d",
-      "lines": 1317
+      "hash": "e818f4d63a52fb63b3725c573136ea901d07b03000ac45422e580c85d96bb0d4",
+      "lines": 1342
     },
     "components/admin/F15FeuilleDeChargementDialog.tsx": {
       "hash": "3ca05b094f026a2598b32b38be6347852bcefbf6976ca956534ca93acc894f37",
@@ -944,6 +944,10 @@
     "components/admin/MarquesModal.tsx": {
       "hash": "00b9cc19b80f18a59abd657a31e22ba3fe3bae24422d830ec1d1ee15069eef2f",
       "lines": 347
+    },
+    "components/admin/ModeSaisieListeToggle.tsx": {
+      "hash": "0ef71c81c8c61bdd7ea9559efc3d295364832f1e187e540b0e02109c3accc23d",
+      "lines": 56
     },
     "components/admin/MsAccessColumnMapperModal.tsx": {
       "hash": "a63c827cf0c2a64b267bbf7354f8af7548170385d2ddc053d159bda59ec47e20",

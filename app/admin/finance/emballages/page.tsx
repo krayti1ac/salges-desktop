@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import {
   getEmballagesTable,
   saveEmballagesTable,
@@ -270,7 +271,14 @@ export default function EmballagesManagementPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <ModeSaisieListeToggle
+            isListMode={!showAddForm}
+            onToggle={() => setShowAddForm(!showAddForm)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={filtered.length}
+          />
           <Link
             href="/admin/achats"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors"
@@ -287,7 +295,7 @@ export default function EmballagesManagementPage() {
           </Link>
           <button
             type="button"
-            onClick={() => setShowAddForm(!showAddForm)}
+            onClick={() => setShowAddForm(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -662,6 +670,9 @@ export default function EmballagesManagementPage() {
         </form>
       )}
 
+      {/* Filters & Search Toolbar + Table (Mode Liste uniquement) */}
+      {!showAddForm && (
+      <>
       {/* Filters & Search Toolbar */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[200px] max-w-md">
@@ -834,6 +845,8 @@ export default function EmballagesManagementPage() {
           </table>
         </div>
       </div>
+      </>
+      )}
 
       {/* Edit Modal */}
       {editingEmballage && (

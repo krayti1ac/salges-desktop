@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatAmount } from '@/lib/utils'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import {
   getBanksList,
   saveBanksListAsync,
@@ -174,7 +175,14 @@ export default function BanquesManagementPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <ModeSaisieListeToggle
+            isListMode={!showAddForm}
+            onToggle={() => setShowAddForm(!showAddForm)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={filtered.length}
+          />
           <Link
             href="/admin/finance"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
@@ -184,7 +192,7 @@ export default function BanquesManagementPage() {
           </Link>
           <button
             type="button"
-            onClick={() => setShowAddForm(!showAddForm)}
+            onClick={() => setShowAddForm(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -320,7 +328,8 @@ export default function BanquesManagementPage() {
         </form>
       )}
 
-      {/* Main Table Card */}
+      {/* Main Table Card (Mode Liste uniquement) */}
+      {!showAddForm && (
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden flex flex-col flex-1">
         <div className="p-3 bg-slate-50/80 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-md">
@@ -420,6 +429,7 @@ export default function BanquesManagementPage() {
           </table>
         </div>
       </div>
+      )}
 
       {/* Edit Banque Modal */}
       {editingBanque && (

@@ -41,6 +41,7 @@ const MsAccessColumnMapperModal = dynamic(() => import('@/components/admin/MsAcc
 const T01ArticlesAccessForm = dynamic(() => import('@/components/admin/T01ArticlesAccessForm'), { ssr: false })
 import * as XLSX from 'xlsx'
 import { ExcelColumnHeader, type ColumnSortState, type ExcelColumnDef } from '@/components/admin/ExcelTableFilter'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import { mapAccessArticleRow } from '@/lib/msAccessMapper'
 import {
   saveSharedArticle,
@@ -1259,31 +1260,28 @@ const raw = localStorage.getItem('salges_desktop_article_images')
             )
           })}
 
-          {/* Sélecteur de mode d'affichage : Saisie / Formule (lecture seule) / Affichage Liste */}
-          <div className="flex items-center gap-1 ml-auto pl-2 border-l border-[#808080]">
-            {([
-              { id: 'saisie', label: '✏️ Saisie', icon: Edit2 },
-              { id: 'formule', label: '📐 Formule', icon: Calculator },
-              { id: 'liste', label: '📋 Affichage Liste', icon: List },
-            ] as const).map((m) => {
-              const Icon = m.icon
-              const isActive = viewMode === m.id
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setViewMode(m.id)}
-                  className={`px-3 py-1.5 font-bold transition border-t border-l border-r flex items-center gap-1 ${
-                    isActive
-                      ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] border-b-2 border-b-[#0000ff] z-10'
-                      : 'bg-[#d8e4f0] text-slate-800 hover:bg-slate-100 border-[#808080]'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{m.label}</span>
-                </button>
-              )
-            })}
+          {/* Sélecteur de mode d'affichage : Mode Saisie / Mode Liste + Formule (lecture seule) */}
+          <div className="flex items-center gap-1.5 ml-auto pl-2 border-l border-[#808080] py-0.5">
+            <ModeSaisieListeToggle
+              isListMode={viewMode === 'liste'}
+              onToggle={() => setViewMode(viewMode === 'liste' ? 'saisie' : 'liste')}
+              saisieLabel="Mode Saisie"
+              listLabel="Mode Liste"
+              count={filteredArticles.length}
+            />
+            <button
+              type="button"
+              onClick={() => setViewMode(viewMode === 'formule' ? 'saisie' : 'formule')}
+              className={`px-2.5 py-1 font-bold transition border flex items-center gap-1 text-xs cursor-pointer ${
+                viewMode === 'formule'
+                  ? 'bg-[#0000ff] text-[#ffff99] border-[#000080]'
+                  : 'bg-[#d8e4f0] text-slate-800 hover:bg-slate-100 border-[#808080]'
+              }`}
+              title="Mode lecture seule (Formule)"
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>📐 Formule</span>
+            </button>
           </div>
         </div>
 
@@ -1626,6 +1624,11 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                         <tr
                           key={art.id}
                           onClick={() => handleSelectArticle(art)}
+                          onDoubleClick={() => {
+                            handleSelectArticle(art)
+                            setViewMode('saisie')
+                          }}
+                          title="Double-cliquer pour ouvrir l'article en Mode Saisie"
                           className={`cursor-pointer transition-colors ${
                             isSelected
                               ? 'bg-[#cce2f5] font-semibold text-slate-900 border-b border-[#a8cde8]'
@@ -1917,7 +1920,8 @@ const raw = localStorage.getItem('salges_desktop_article_images')
         {/* ================= ONGLET UNIFIÉ 2 (COMMERCE) : PROMOTIONS EN QTS (10+1) & GROUPES PROMO ================= */}
         {isCommerceMode && (activeTab === 'promotions' || activeTab === 'groupe_promo') && (
           <div className="p-3 flex-1 flex flex-col gap-3 overflow-y-auto bg-[#c0c0c0]">
-            {/* Bloc supérieur : Promotions en QTS (Gratuités 10+1) + Création/Sélection Groupe Promo côte à côte */}
+            {/* Bloc supérieur (Mode Saisie / Formule) : Promotions en QTS + Création/Sélection Groupe Promo */}
+            {viewMode !== 'liste' && (
             <div className="grid grid-cols-12 gap-3">
               {/* Cadre 1 : Promotions en QTS (Unité gratuite offerte) */}
               <fieldset className="col-span-12 lg:col-span-5 border-2 border-[#808080] p-3 bg-[#d4d0c8]">
@@ -2051,8 +2055,10 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                 </div>
               </fieldset>
             </div>
+            )}
 
-            {/* Grille des articles du Groupe Promo */}
+            {/* Grille des articles du Groupe Promo (Mode Liste) */}
+            {viewMode === 'liste' && (
             <div className="flex-1 border-2 border-[#808080] bg-white overflow-x-scroll overflow-y-scroll win-scrollbar min-h-[300px]">
               <table className="min-w-[1400px] w-full text-left border-collapse text-xs font-mono select-none">
                 <thead className="bg-[#d4d0c8] border-b border-[#808080] text-black sticky top-0 font-bold z-10">
@@ -2074,7 +2080,11 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                     return (
                       <tr
                         key={art.id}
-                        onClick={() => handleSelectArticle(art)}
+                        onClick={() => {
+                          handleSelectArticle(art)
+                          setPromoArticle(art.nom)
+                          setViewMode('saisie')
+                        }}
                         className={`cursor-pointer transition-colors ${
                           isSelected
                             ? 'bg-[#000080] font-bold text-white'
@@ -2098,6 +2108,7 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                 </tbody>
               </table>
             </div>
+            )}
           </div>
         )}
 

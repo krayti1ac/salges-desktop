@@ -48,6 +48,7 @@ import {
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 import { useLiveAgencies, useLiveArticles, useLiveClientTypes, mergeStringOptions } from '@/lib/use-live-master-data'
 import { useLanguage } from '@/lib/context/LanguageContext'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 
 
 interface PermissionOptionItem {
@@ -623,9 +624,19 @@ function EditUserContent() {
   const searchParams = useSearchParams()
   const { isAr } = useLanguage()
   const initialTab = searchParams.get('tab')
-  const [activeHubTab, setActiveHubTab] = useState<'edit' | 'new' | 'menus'>(
-    initialTab === 'new' ? 'new' : initialTab === 'menus' ? 'menus' : 'edit'
-  )
+  type UsersHubTab = 'profil' | 'agences' | 'mobile' | 'desktop' | 'menus' | 'new'
+  const resolveInitialTab = (tab: string | null): UsersHubTab => {
+    if (tab === 'new') return 'new'
+    if (tab === 'menus') return 'menus'
+    if (tab === 'agences') return 'agences'
+    if (tab === 'mobile') return 'mobile'
+    if (tab === 'desktop') return 'desktop'
+    return 'profil'
+  }
+  const [activeHubTab, setActiveHubTab] = useState<UsersHubTab>(() => resolveInitialTab(initialTab))
+  const [showUsersListView, setShowUsersListView] = useState<boolean>(searchParams.get('mode') === 'liste')
+  const [usersTableSearch, setUsersTableSearch] = useState<string>('')
+  const [usersRoleFilter, setUsersRoleFilter] = useState<string>('ALL')
 
   const [usersList, setUsersList] = useState(getSavedUsersList)
   const liveAgencies = useLiveAgencies()
@@ -753,8 +764,8 @@ function EditUserContent() {
   }, [selectedUser])
   const [selectedAgencyAuth, setSelectedAgencyAuth] = useState('Toutes les agences')
   const [permSearchQuery, setPermSearchQuery] = useState('')
-  const [mobileTab, setMobileTab] = useState<string>('mob-sales')
-  const [desktopTab, setDesktopTab] = useState<string>('desk-roles')
+  const [mobileTab, setMobileTab] = useState<string>('all')
+  const [desktopTab, setDesktopTab] = useState<string>('all')
   const [agencySearchQuery, setAgencySearchQuery] = useState('')
   // State for UsersCaisses Modal matching user screenshot
     // State for UsersBanques Modal matching user screenshot
@@ -1552,7 +1563,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     setNewUsername('')
     setNewPassword('')
     setNewConfirmPassword('')
-    setActiveHubTab('edit')
+    setActiveHubTab('profil')
+    setShowUsersListView(false)
     toast.success(
       `Utilisateur "${created.username}" créé avec succès pour "${firstAgency}" (sans doublon) et chargé dans l'éditeur !`
     )
@@ -1783,6 +1795,39 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     items: filterPermissionGroup(group),
   })).filter((group) => group.items.length > 0)
 
+  const visibleMobileGroups =
+    normalizedPermQuery || mobileTab === 'all'
+      ? filteredMobileGroups
+      : filteredMobileGroups.filter((g) => g.id === mobileTab)
+
+  const visibleDesktopGroups =
+    normalizedPermQuery || desktopTab === 'all'
+      ? filteredDesktopGroups
+      : filteredDesktopGroups.filter((g) => g.id === desktopTab)
+
+  const sortedUsersList = useMemo(() => {
+    return usersList.slice().sort((a, b) => {
+      if (a.username.toLowerCase() === 'admin') return -1
+      if (b.username.toLowerCase() === 'admin') return 1
+      return a.username.localeCompare(b.username, undefined, { numeric: true, sensitivity: 'base' })
+    })
+  }, [usersList])
+
+  const filteredUsersTable = useMemo(() => {
+    const q = usersTableSearch.trim().toLowerCase()
+    return sortedUsersList.filter((u) => {
+      const uType = String(u.type || '').toUpperCase()
+      if (usersRoleFilter !== 'ALL' && uType !== usersRoleFilter) return false
+      if (!q) return true
+      return (
+        u.username.toLowerCase().includes(q) ||
+        String(u.fullName || '').toLowerCase().includes(q) ||
+        uType.toLowerCase().includes(q) ||
+        String(u.defaultAgency || '').toLowerCase().includes(q)
+      )
+    })
+  }, [sortedUsersList, usersTableSearch, usersRoleFilter])
+
   const renderPermissionRow = (
     item: PermissionOptionItem,
     isChecked: boolean,
@@ -1859,161 +1904,262 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     <div className="w-full flex justify-center items-start pt-1 pb-8 font-sans select-none text-slate-800">
       {/* Unified SALGES Users & Permissions Hub Window */}
       <div className="w-full max-w-7xl rounded-lg border border-slate-300 bg-white shadow-md overflow-hidden">
-        {/* Title Bar + Unified Screen Switcher */}
-        <div className="bg-[#f0f4f8] border-b border-slate-300 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        {/* Title Bar + Active User Selector + Mode Saisie / Mode Liste */}
+        <div className="bg-[#f0f4f8] border-b border-slate-300 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 flex-wrap">
             <span data-legacy-window-bar="true" className="text-xs font-black text-slate-800">
-              SALGES — Centre Unifié Utilisateurs & Autorisations
+              SALGES — Centre Unifié Utilisateurs &amp; Autorisations
             </span>
-            <div className="flex items-center gap-1 bg-slate-200/80 p-0.5 rounded border border-slate-300">
-              <button
-                type="button"
-                onClick={() => setActiveHubTab('edit')}
-                className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  activeHubTab === 'edit'
-                    ? 'bg-[#0284c7] text-white shadow-2xs'
-                    : 'text-slate-700 hover:bg-white'
-                }`}
-              >
-                <Users className="h-3 w-3" />
-                <span>1. Modifier & Permissions (Mobile + Desktop)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveHubTab('new')}
-                className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  activeHubTab === 'new'
-                    ? 'bg-[#0284c7] text-white shadow-2xs'
-                    : 'text-slate-700 hover:bg-white'
-                }`}
-              >
-                <UserPlus className="h-3 w-3" />
-                <span>2. Ajouter Utilisateur</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveHubTab('menus')}
-                className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  activeHubTab === 'menus'
-                    ? 'bg-[#0284c7] text-white shadow-2xs'
-                    : 'text-slate-700 hover:bg-white'
-                }`}
-              >
-                <Shield className="h-3 w-3" />
-                <span>3. Autorisations Menus (3 Niveaux)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => router.push('/admin/affectation')}
-                className="px-2.5 py-1 rounded text-[11px] font-semibold flex items-center gap-1 text-slate-600 hover:bg-white hover:text-[#0284c7] transition cursor-pointer"
-              >
-                <Link2 className="h-3 w-3" />
-                <span>Affectations</span>
-              </button>
-            </div>
+
+            {!showUsersListView && activeHubTab !== 'new' && (
+              <div className="flex items-center gap-2 bg-white border border-slate-300 rounded-md px-2.5 py-1 shadow-2xs">
+                <Users className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                <span className="text-[11px] font-bold text-slate-600">Utilisateur :</span>
+                <select
+                  value={
+                    usersList.find((u) => u.username === selectedUser)?.username ||
+                    usersList.find((u) => getUserIdentifierVariants(u.username).includes(selectedUser.toLowerCase()))?.username ||
+                    selectedUser
+                  }
+                  onChange={(e) => handleUserChange(e.target.value)}
+                  className="bg-sky-50/50 border border-slate-300 rounded px-2 py-0.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-sky-500 min-w-[180px]"
+                >
+                  {sortedUsersList.map((u) => (
+                    <option key={u.username} value={u.username}>
+                      {u.username}{u.fullName && u.fullName !== u.username ? ` : ${u.fullName}` : ''} ({u.type})
+                    </option>
+                  ))}
+                </select>
+                <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-extrabold uppercase">
+                  {posType}
+                </span>
+              </div>
+            )}
           </div>
-          <div data-legacy-window-bar="true" className="flex items-center gap-1">
-            <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
-            <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
-            <span
-              onClick={() => router.push('/admin')}
-              className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer"
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <ModeSaisieListeToggle
+              isListMode={showUsersListView}
+              onToggle={() => setShowUsersListView((v) => !v)}
+              saisieLabel="Mode Saisie"
+              listLabel="Mode Liste"
+              count={usersList.length}
+            />
+            <button
+              type="button"
+              onClick={() => router.push('/admin/affectation')}
+              className="px-2.5 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold flex items-center gap-1 text-slate-700 hover:bg-sky-50 hover:text-[#0284c7] transition cursor-pointer"
             >
-              ✕
-            </span>
+              <Link2 className="h-3.5 w-3.5" />
+              <span>Affectations</span>
+            </button>
+            <div data-legacy-window-bar="true" className="flex items-center gap-1">
+              <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
+              <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
+              <span
+                onClick={() => router.push('/admin')}
+                className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer"
+              >
+                ✕
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* 1-Click Role Templates Bar */}
-        <div className="bg-gradient-to-r from-sky-50 via-indigo-50/50 to-slate-50 border-b border-slate-200 px-4 py-3 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold text-sky-950">
-                ⚡ Modèles de Rôles en 1 Clic (Profils Prédéfinis)
-              </span>
-              <span className="text-[11px] text-slate-500 hidden md:inline">
-                Pré-configure instantanément les permissions Mobile, Desktop, Menus et Quotas
-              </span>
-            </div>
-            <span className="text-[10.5px] font-semibold text-slate-600 bg-white/90 border border-slate-200 px-2 py-0.5 rounded-full">
-              Utilisateur actif : <strong className="text-sky-700">{selectedUser}</strong>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-            {ROLE_TEMPLATE_CARDS.map((tpl) => {
-              const isActive = activeTemplate === tpl.id
+        {/* Desktop Multi-Tab Navigation Strip (hidden only when viewing Mode Liste table) */}
+        {!showUsersListView && (
+          <div className="bg-slate-100 border-b border-slate-300 px-3 pt-2 flex flex-wrap items-end gap-1">
+            {[
+              { id: 'profil' as const, label: '1. Profil & POS', icon: KeyRound, badge: posType },
+              {
+                id: 'agences' as const,
+                label: '2. Agences',
+                icon: Building2,
+                badge: `${activeAgenciesCount}/${liveAgenciesOptions.length}`,
+              },
+              {
+                id: 'mobile' as const,
+                label: '3. Permissions Mobile',
+                icon: Smartphone,
+                badge: `${activeMobileCount}/${totalMobileCount}`,
+              },
+              {
+                id: 'desktop' as const,
+                label: '4. Permissions Desktop',
+                icon: Monitor,
+                badge: `${activeDesktopCount}/${totalDesktopCount}`,
+              },
+              { id: 'menus' as const, label: '5. Menus (3 Niveaux)', icon: Shield, badge: null },
+              { id: 'new' as const, label: '6. Nouvel Utilisateur', icon: UserPlus, badge: null },
+            ].map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeHubTab === tab.id
               return (
                 <button
-                  key={tpl.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => applyRoleTemplate(tpl.id)}
-                  className={`flex items-start justify-between gap-2 rounded-lg border px-3 py-2 text-left transition cursor-pointer shadow-2xs ${
-                    isActive ? tpl.activeBg : tpl.idleBorder
+                  data-state={isActive ? 'active' : 'inactive'}
+                  onClick={() => setActiveHubTab(tab.id)}
+                  className={`px-3 py-2 rounded-t-md border-t border-l border-r text-[11.5px] font-bold flex items-center gap-1.5 transition cursor-pointer -mb-px ${
+                    isActive
+                      ? 'bg-white text-[#0284c7] border-slate-300 border-b-2 border-b-white shadow-2xs z-10'
+                      : 'bg-slate-200/70 text-slate-600 border-transparent hover:bg-white/80 hover:text-slate-900'
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div className="text-[11.5px] font-extrabold leading-tight truncate">
-                      {tpl.label}
-                    </div>
-                    <div
-                      className={`text-[10px] mt-0.5 truncate ${
-                        isActive ? 'text-white/90' : 'text-slate-500'
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-extrabold ${
+                        isActive
+                          ? 'bg-sky-100 text-sky-800'
+                          : 'bg-slate-300/80 text-slate-700'
                       }`}
                     >
-                      {tpl.subtitle}
-                    </div>
-                  </div>
-                  {isActive && <CheckCircle2 className="h-4 w-4 shrink-0 text-white mt-0.5" />}
+                      {tab.badge}
+                    </span>
+                  )}
                 </button>
               )
             })}
           </div>
-        </div>
+        )}
 
-        {/* Quick Filter & Status Bar (Tab 1 only) */}
-        {activeHubTab === 'edit' && (
-          <div className="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[240px] max-w-md">
-              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={permSearchQuery}
-                onChange={(e) => setPermSearchQuery(e.target.value)}
-                placeholder="Rechercher une option ou permission (ex: Crédit, BL, Chèque...)"
-                className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-md text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition"
-              />
-              {permSearchQuery && (
+        {/* ================= MODE LISTE: TABLEAU DE RECHERCHE UTILISATEURS ================= */}
+        {showUsersListView && (
+          <div className="p-4 bg-[#f8fafc] space-y-3 text-xs">
+            <div className="bg-white border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+              <div className="relative flex-1 min-w-[240px] max-w-md">
+                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={usersTableSearch}
+                  onChange={(e) => setUsersTableSearch(e.target.value)}
+                  placeholder="Rechercher par code, nom, rôle ou agence..."
+                  className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-md text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                />
+                {usersTableSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setUsersTableSearch('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {['ALL', 'ADMIN', 'VENDEUR', 'MAGASINIER', 'OPERATEUR'].map((roleKey) => (
+                  <button
+                    key={roleKey}
+                    type="button"
+                    onClick={() => setUsersRoleFilter(roleKey)}
+                    className={`px-2.5 py-1 rounded-md border text-[11px] font-bold transition cursor-pointer ${
+                      usersRoleFilter === roleKey
+                        ? 'bg-[#0284c7] text-white border-[#0284c7]'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {roleKey === 'ALL' ? `Tous (${usersList.length})` : roleKey}
+                  </button>
+                ))}
                 <button
                   type="button"
-                  onClick={() => setPermSearchQuery('')}
-                  title="Effacer la recherche"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  onClick={() => {
+                    setShowUsersListView(false)
+                    setActiveHubTab('new')
+                  }}
+                  className="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <UserPlus className="h-3.5 w-3.5" />
+                  <span>Nouveau</span>
                 </button>
-              )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-1 font-bold text-sky-800">
-                <Building2 className="h-3 w-3" />
-                Agences : {activeAgenciesCount}/{liveAgenciesOptions.length}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 font-bold text-indigo-800">
-                <Smartphone className="h-3 w-3" />
-                Mobile : {activeMobileCount}/{totalMobileCount}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-bold text-emerald-800">
-                <Monitor className="h-3 w-3" />
-                Desktop : {activeDesktopCount}/{totalDesktopCount}
-              </span>
+            <div className="bg-white border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
+              <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+                <table className="w-full text-xs border-collapse">
+                  <thead className="bg-[#f0f4f8] text-slate-700 border-b border-slate-300 sticky top-0 z-10">
+                    <tr>
+                      <th className="w-8 py-2 px-2 text-center">#</th>
+                      <th className="py-2 px-3 text-left font-bold">Code / Login</th>
+                      <th className="py-2 px-3 text-left font-bold">Nom Complet</th>
+                      <th className="py-2 px-3 text-left font-bold">Rôle POS</th>
+                      <th className="py-2 px-3 text-left font-bold">Agence par défaut</th>
+                      <th className="py-2 px-3 text-center font-bold">Agences Autorisées</th>
+                      <th className="py-2 px-3 text-right font-bold">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredUsersTable.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-8 text-center text-slate-400 italic">
+                          Aucun utilisateur trouvé pour &quot;{usersTableSearch}&quot;
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredUsersTable.map((u, idx) => {
+                        const isCurrent = u.username.toLowerCase() === selectedUser.toLowerCase()
+                        const authCount = getUserAuthorizedAgenciesList(u.username).length
+                        return (
+                          <tr
+                            key={u.username}
+                            onClick={() => {
+                              handleUserChange(u.username)
+                              setShowUsersListView(false)
+                              setActiveHubTab('profil')
+                            }}
+                            className={`cursor-pointer transition ${
+                              isCurrent ? 'bg-sky-100/90 font-bold text-sky-950' : 'hover:bg-sky-50/70 text-slate-800'
+                            }`}
+                          >
+                            <td className="py-2 px-2 text-center text-slate-500 font-mono">
+                              {isCurrent ? '▶' : idx + 1}
+                            </td>
+                            <td className="py-2 px-3 font-mono font-bold text-sky-900">{u.username}</td>
+                            <td className="py-2 px-3 font-semibold">{u.fullName || u.username}</td>
+                            <td className="py-2 px-3">
+                              <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-[10px] font-extrabold uppercase">
+                                {u.type}
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-slate-600">
+                              {u.defaultAgency || '—'}
+                            </td>
+                            <td className="py-2 px-3 text-center">
+                              <span className="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">
+                                {authCount} agence(s)
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 text-right">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleUserChange(u.username)
+                                  setShowUsersListView(false)
+                                  setActiveHubTab('profil')
+                                }}
+                                className="px-2.5 py-1 rounded bg-[#0284c7] hover:bg-[#0369a1] text-white text-[10.5px] font-bold cursor-pointer"
+                              >
+                                Ouvrir
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
 
-        {/* ================= TAB 2: NOUVEAU COMPTE UTILISATEUR ================= */}
-        {activeHubTab === 'new' && (
+        {/* ================= TAB 6: NOUVEAU COMPTE UTILISATEUR ================= */}
+        {!showUsersListView && activeHubTab === 'new' && (
           <div className="p-6 bg-[#f8fafc] flex justify-center">
             <div className="w-full max-w-lg rounded-md border border-slate-300 bg-[#e2ecf5] p-5 shadow-xs space-y-3.5 text-xs">
               <div className="flex items-center justify-between border-b border-slate-300 pb-2">
@@ -2231,8 +2377,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
           </div>
         )}
 
-        {/* ================= TAB 3: AUTORISATIONS DES MENUS (3 NIVEAUX) ================= */}
-        {activeHubTab === 'menus' && (
+        {/* ================= TAB 5: AUTORISATIONS DES MENUS (3 NIVEAUX) ================= */}
+        {!showUsersListView && activeHubTab === 'menus' && (
           <div className="p-5 bg-white space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-3 rounded border border-slate-200">
               <div className="flex items-center gap-3">
@@ -2424,11 +2570,57 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
           </div>
         )}
 
-        {/* ================= TAB 1: 3 COLUMNS EDIT USER & PERMISSIONS ================= */}
-        {activeHubTab === 'edit' && (
-          <div className="p-4 bg-[#f8fafc] grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs items-start">
-            {/* ================= COLUMN 1: PROFIL UTILISATEUR, AGENCES & PLAFONDS ================= */}
-            <div className="flex flex-col gap-3.5">
+        {/* ================= TAB 1: PROFIL, CONNEXION, PLAFONDS & MODÈLES DE RÔLES ================= */}
+        {!showUsersListView && activeHubTab === 'profil' && (
+          <div className="p-4 bg-[#f8fafc] space-y-4 text-xs">
+            {/* 1-Click Role Templates Card */}
+            <div className="rounded-lg border border-sky-200 bg-gradient-to-r from-sky-50 via-indigo-50/40 to-white p-3.5 space-y-2.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold text-sky-950">
+                    ⚡ Modèles de Rôles en 1 Clic (Profils Prédéfinis)
+                  </span>
+                  <span className="text-[11px] text-slate-500 hidden md:inline">
+                    Pré-configure instantanément les permissions Mobile, Desktop, Menus et Quotas
+                  </span>
+                </div>
+                <span className="text-[10.5px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                  Utilisateur actif : <strong className="text-sky-700">{selectedUser}</strong>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                {ROLE_TEMPLATE_CARDS.map((tpl) => {
+                  const isActive = activeTemplate === tpl.id
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => applyRoleTemplate(tpl.id)}
+                      className={`flex items-start justify-between gap-2 rounded-lg border px-3 py-2 text-left transition cursor-pointer shadow-2xs ${
+                        isActive ? tpl.activeBg : tpl.idleBorder
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[11.5px] font-extrabold leading-tight truncate">
+                          {tpl.label}
+                        </div>
+                        <div
+                          className={`text-[10px] mt-0.5 truncate ${
+                            isActive ? 'text-white/90' : 'text-slate-500'
+                          }`}
+                        >
+                          {tpl.subtitle}
+                        </div>
+                      </div>
+                      {isActive && <CheckCircle2 className="h-4 w-4 shrink-0 text-white mt-0.5" />}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
               {/* Card 1: Identité & Connexion */}
               <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">
                 <div className="bg-slate-50 border-b border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
@@ -2441,30 +2633,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                   </span>
                 </div>
 
-                <div className="p-3 space-y-2.5">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-bold text-slate-700">Sélectionner un Utilisateur :</label>
-                    <select
-                      value={
-                        usersList.find((u) => u.username === selectedUser)?.username ||
-                        usersList.find((u) => getUserIdentifierVariants(u.username).includes(selectedUser.toLowerCase()))?.username ||
-                        selectedUser
-                      }
-                      onChange={(e) => handleUserChange(e.target.value)}
-                      className="w-full bg-sky-50/40 border border-slate-300 rounded-md px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
-                    >
-                      {usersList.slice().sort((a, b) => {
-                        if (a.username.toLowerCase() === 'admin') return -1;
-                        if (b.username.toLowerCase() === 'admin') return 1;
-                        return a.username.localeCompare(b.username, undefined, { numeric: true, sensitivity: 'base' });
-                      }).map((u) => (
-                        <option key={u.username} value={u.username}>
-                          {u.username}{u.fullName && u.fullName !== u.username ? ` : ${u.fullName}` : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
+                <div className="p-3.5 space-y-3">
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] font-semibold text-slate-700">Utilisateur (Code / Login) :</label>
                     <input
@@ -2475,7 +2644,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-1">
                         <label className="text-[11px] font-semibold text-slate-700">Mot de Passe :</label>
@@ -2565,97 +2734,13 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                 </div>
               </div>
 
-              {/* Card 2: Agences Autorisées */}
-              <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">
-                <div className="bg-slate-50 border-b border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                    <Building2 className="h-3.5 w-3.5 text-sky-600" />
-                    <span>Agences Autorisées</span>
-                    <span className="px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">
-                      {activeAgenciesCount}/{liveAgenciesOptions.length}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectAllAgencies(true)}
-                      className="px-2 py-0.5 rounded border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[10px] font-bold cursor-pointer transition"
-                    >
-                      Tout cocher
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectAllAgencies(false)}
-                      className="px-2 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[10px] font-bold cursor-pointer transition"
-                    >
-                      Aucun
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-2 border-b border-slate-100 bg-white">
-                  <div className="relative">
-                    <Search className="h-3 w-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={agencySearchQuery}
-                      onChange={(e) => setAgencySearchQuery(e.target.value)}
-                      placeholder="Filtrer les agences..."
-                      className="w-full pl-6 pr-6 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded focus:bg-white focus:outline-none focus:border-sky-400"
-                    />
-                    {agencySearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setAgencySearchQuery('')}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="max-h-44 overflow-y-auto divide-y divide-slate-100">
-                  {filteredAgenciesOptions.length === 0 ? (
-                    <div className="p-4 text-center text-[11px] text-slate-400 italic">
-                      Aucune agence ne correspond à &quot;{agencySearchQuery}&quot;
-                    </div>
-                  ) : (
-                    filteredAgenciesOptions.map((ag: string) => {
-                      const isChecked = Boolean(authorizedAgencies[ag])
-                      return (
-                        <div
-                          key={ag}
-                          onClick={() => toggleAgency(ag)}
-                          className={`flex items-center gap-2.5 px-3 py-1.5 cursor-pointer transition ${
-                            isChecked
-                              ? 'bg-sky-50/90 text-sky-950 font-semibold'
-                              : 'hover:bg-slate-50 text-slate-700'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            aria-label={ag}
-                            checked={isChecked}
-                            onChange={() => toggleAgency(ag)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#0284c7] text-sky-600 cursor-pointer shrink-0"
-                          />
-                          <span className="text-[11px] font-mono truncate">{ag}</span>
-                        </div>
-                      )
-                    })
-                  )}
-                </div>
-              </div>
-
-              {/* Card 3: Plafonds, Quotas & Terminal POS */}
+              {/* Card 2: Plafonds, Quotas & Terminal POS */}
               <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">
                 <div className="bg-slate-50 border-b border-slate-200 px-3 py-2 font-bold text-slate-800">
                   Plafonds, Quotas &amp; Terminal POS
                 </div>
 
-                <div className="p-3 space-y-2.5">
+                <div className="p-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <label className="text-[11px] font-semibold text-slate-700 block">
@@ -2667,7 +2752,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                       type="text"
                       value={transferLimit}
                       onChange={(e) => setTransferLimit(e.target.value)}
-                      className="w-28 bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs text-right text-slate-800 font-mono font-semibold"
+                      className="w-32 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs text-right text-slate-800 font-mono font-semibold"
                     />
                   </div>
 
@@ -2679,17 +2764,17 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                       type="text"
                       value={quotaChangeLimit}
                       onChange={(e) => setQuotaChangeLimit(e.target.value)}
-                      className="w-28 bg-amber-50/80 border border-amber-300 rounded-md px-2.5 py-1 text-xs text-right text-amber-950 font-mono font-bold"
+                      className="w-32 bg-amber-50/80 border border-amber-300 rounded-md px-2.5 py-1.5 text-xs text-right text-amber-950 font-mono font-bold"
                     />
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                  <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-3">
                     <div className="flex flex-col gap-1">
                       <label className="text-[11px] font-semibold text-slate-700">Type POS :</label>
                       <select
                         value={posType}
                         onChange={(e) => setPosType(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-800"
+                        className="w-full bg-white border border-slate-300 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-800"
                       >
                         <option value="ADMIN">ADMIN</option>
                         <option value="VENDEUR">VENDEUR</option>
@@ -2702,49 +2787,161 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                         name="salges_rfid_code"
                         value={rfid}
                         onChange={(e) => setRfid(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-md px-2 py-1 text-xs text-slate-800"
+                        className="w-full bg-white border border-slate-300 rounded-md px-2 py-1.5 text-xs text-slate-800"
                       />
                     </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-700 block">
+                        Tarif par défaut (PrixType) :
+                      </label>
+                      <span className="text-[10px] text-slate-400">-1 = Vide / Selon fiche client</span>
+                    </div>
+                    <select
+                      value={prixType}
+                      onChange={(e) => setPrixType(e.target.value)}
+                      className="w-44 bg-white border border-slate-300 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-800"
+                    >
+                      <option value="-1">-1 : Par défaut (Vide)</option>
+                      <option value="1">1 : Tarif 1</option>
+                      <option value="2">2 : Tarif 2</option>
+                      <option value="3">3 : Tarif 3</option>
+                    </select>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
+        )}
 
-            {/* ================= COLUMN 2: AUTORISATIONS APP MOBILE ================= */}
-            <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col">
-              <div className="bg-gradient-to-r from-sky-50 to-indigo-50/70 border-b border-slate-200 px-3 py-2.5 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Smartphone className="h-4 w-4 text-sky-600" />
-                    <h3 className="text-xs font-extrabold text-slate-900">Autorisations Mobile</h3>
-                    <span className="px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">
-                      {activeMobileCount}/{totalMobileCount}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSetAllMobilePerms(true)}
-                      className="px-2 py-0.5 rounded border border-sky-200 bg-white hover:bg-sky-100 text-sky-800 text-[10px] font-bold cursor-pointer transition"
-                    >
-                      Tout cocher
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSetAllMobilePerms(false)}
-                      className="px-2 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[10px] font-bold cursor-pointer transition"
-                    >
-                      Aucun
-                    </button>
-                  </div>
+        {/* ================= TAB 2: AGENCES AUTORISÉES ================= */}
+        {!showUsersListView && activeHubTab === 'agences' && (
+          <div className="p-4 bg-[#f8fafc] text-xs">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">
+              <div className="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <Building2 className="h-4 w-4 text-sky-600" />
+                  <span>Agences Autorisées pour {selectedUser}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10.5px] font-extrabold">
+                    {activeAgenciesCount}/{liveAgenciesOptions.length}
+                  </span>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-[220px]">
+                    <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={agencySearchQuery}
+                      onChange={(e) => setAgencySearchQuery(e.target.value)}
+                      placeholder="Filtrer les agences..."
+                      className="w-full pl-8 pr-6 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-sky-500"
+                    />
+                    {agencySearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setAgencySearchQuery('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAllAgencies(true)}
+                    className="px-2.5 py-1 rounded border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold cursor-pointer transition"
+                  >
+                    Tout cocher
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAllAgencies(false)}
+                    className="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer transition"
+                  >
+                    Aucun
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-4">
+                {filteredAgenciesOptions.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400 italic">
+                    Aucune agence ne correspond à &quot;{agencySearchQuery}&quot;
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {filteredAgenciesOptions.map((ag: string) => {
+                      const isChecked = Boolean(authorizedAgencies[ag])
+                      return (
+                        <div
+                          key={ag}
+                          onClick={() => toggleAgency(ag)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-md border cursor-pointer transition ${
+                            isChecked
+                              ? 'border-sky-300 bg-sky-50/90 text-sky-950 font-semibold shadow-2xs'
+                              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            aria-label={ag}
+                            checked={isChecked}
+                            onChange={() => toggleAgency(ag)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="h-4 w-4 rounded border-slate-300 accent-[#0284c7] text-sky-600 cursor-pointer shrink-0"
+                          />
+                          <span className="text-[11.5px] font-mono truncate">{ag}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= TAB 3: AUTORISATIONS APP MOBILE ================= */}
+        {!showUsersListView && activeHubTab === 'mobile' && (
+          <div className="p-4 bg-[#f8fafc] text-xs space-y-3">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">
+              <div className="bg-gradient-to-r from-sky-50 to-indigo-50/70 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-bold text-slate-700 shrink-0">Agence :</label>
+                  <Smartphone className="h-4 w-4 text-sky-600" />
+                  <h3 className="text-xs font-extrabold text-slate-900">Autorisations App Mobile</h3>
+                  <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10.5px] font-extrabold">
+                    {activeMobileCount}/{totalMobileCount}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-[220px]">
+                    <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={permSearchQuery}
+                      onChange={(e) => setPermSearchQuery(e.target.value)}
+                      placeholder="Rechercher permission mobile..."
+                      className="w-full pl-8 pr-7 py-1 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-sky-500"
+                    />
+                    {permSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setPermSearchQuery('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                   <select
                     value={selectedAgencyAuth}
                     onChange={(e) => setSelectedAgencyAuth(e.target.value)}
-                    className="flex-1 bg-white border border-slate-300 rounded-md px-2 py-1 text-xs text-slate-800"
+                    className="bg-white border border-slate-300 rounded-md px-2 py-1 text-xs text-slate-800"
+                    title="Agence cible"
                   >
                     <option value="Toutes les agences">Toutes les agences</option>
                     {authorizedAgenciesList.map((ag: string) => (
@@ -2753,34 +2950,81 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => handleSetAllMobilePerms(true)}
+                    className="px-2.5 py-1 rounded border border-sky-200 bg-white hover:bg-sky-100 text-sky-800 text-[11px] font-bold cursor-pointer transition"
+                  >
+                    Tout cocher
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSetAllMobilePerms(false)}
+                    className="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer transition"
+                  >
+                    Aucun
+                  </button>
                 </div>
               </div>
 
-              <div className="p-3 space-y-3.5">
-                {filteredMobileGroups.length === 0 ? (
+              {/* Sub-tabs for Mobile Permission Categories */}
+              <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('all')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
+                    mobileTab === 'all'
+                      ? 'bg-[#0284c7] text-white border-[#0284c7]'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50'
+                  }`}
+                >
+                  Toutes ({activeMobileCount}/{totalMobileCount})
+                </button>
+                {MOBILE_PERMISSION_GROUPS.map((g) => {
+                  const activeInG = g.items.filter((it) => Boolean(mobilePerms[it.key])).length
+                  const isSelectedSub = mobileTab === g.id
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setMobileTab(g.id)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
+                        isSelectedSub
+                          ? 'bg-[#0284c7] text-white border-[#0284c7]'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50'
+                      }`}
+                    >
+                      {g.title} ({activeInG}/{g.items.length})
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="p-4 space-y-4">
+                {visibleMobileGroups.length === 0 ? (
                   <div className="py-8 text-center text-xs text-slate-400 italic">
                     Aucune permission mobile trouvée pour &quot;{permSearchQuery}&quot;
                   </div>
                 ) : (
-                  filteredMobileGroups.map((group) => {
+                  visibleMobileGroups.map((group) => {
                     const groupKeys = group.items.map((it) => it.key)
                     const activeInGroup = groupKeys.filter((k) => Boolean(mobilePerms[k])).length
                     const allInGroupChecked = groupKeys.every((k) => Boolean(mobilePerms[k]))
                     return (
-                      <div key={group.id} className="space-y-1.5">
+                      <div key={group.id} className="space-y-2">
                         <div className="flex items-center justify-between gap-2 px-1">
-                          <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-slate-500">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
                             {group.title} ({activeInGroup}/{group.items.length})
                           </span>
                           <button
                             type="button"
                             onClick={() => handleToggleMobileGroup(groupKeys)}
-                            className="text-[10px] font-bold text-sky-700 hover:text-sky-900 hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-sky-700 hover:text-sky-900 hover:underline cursor-pointer"
                           >
                             {allInGroupChecked ? 'Décocher tout' : 'Tout cocher'}
                           </button>
                         </div>
-                        <div className="space-y-1.5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {group.items.map((item) =>
                             renderPermissionRow(
                               item,
@@ -2806,7 +3050,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                   <select
                     value={prixType}
                     onChange={(e) => setPrixType(e.target.value)}
-                    className="w-40 bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-800"
+                    className="w-44 bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-800"
                   >
                     <option value="-1">-1 : Par défaut (Vide)</option>
                     <option value="1">1 : Tarif 1</option>
@@ -2816,42 +3060,107 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                 </div>
               </div>
             </div>
+          </div>
+        )}
 
-            {/* ================= COLUMN 3: PERMISSIONS GÉNÉRALES (DESKTOP & SÉCURITÉ) ================= */}
-            <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col">
-              <div className="bg-gradient-to-r from-emerald-50 to-slate-50 border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+        {/* ================= TAB 4: PERMISSIONS GÉNÉRALES (DESKTOP & SÉCURITÉ) ================= */}
+        {!showUsersListView && activeHubTab === 'desktop' && (
+          <div className="p-4 bg-[#f8fafc] text-xs space-y-3">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">
+              <div className="bg-gradient-to-r from-emerald-50 to-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
                   <Monitor className="h-4 w-4 text-emerald-600" />
-                  <h3 className="text-xs font-extrabold text-slate-900">Permissions Générales (Desktop)</h3>
-                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                  <h3 className="text-xs font-extrabold text-slate-900">Permissions Générales (Desktop &amp; Sécurité)</h3>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-extrabold">
                     {activeDesktopCount}/{totalDesktopCount}
                   </span>
                 </div>
-                <div className="flex items-center gap-1">
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-[220px]">
+                    <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={permSearchQuery}
+                      onChange={(e) => setPermSearchQuery(e.target.value)}
+                      placeholder="Rechercher permission desktop..."
+                      className="w-full pl-8 pr-7 py-1 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-emerald-500"
+                    />
+                    {permSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setPermSearchQuery('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => handleSetAllDesktopPerms(true)}
-                    className="px-2 py-0.5 rounded border border-emerald-200 bg-white hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold cursor-pointer transition"
+                    className="px-2.5 py-1 rounded border border-emerald-200 bg-white hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold cursor-pointer transition"
                   >
                     Tout cocher
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSetAllDesktopPerms(false)}
-                    className="px-2 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[10px] font-bold cursor-pointer transition"
+                    className="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-bold cursor-pointer transition"
                   >
                     Aucun
                   </button>
                 </div>
               </div>
 
-              <div className="p-3 space-y-3.5">
-                {filteredDesktopGroups.length === 0 ? (
+              {/* Sub-tabs for Desktop Permission Categories */}
+              <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDesktopTab('all')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
+                    desktopTab === 'all'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
+                  }`}
+                >
+                  Toutes ({activeDesktopCount}/{totalDesktopCount})
+                </button>
+                {DESKTOP_PERMISSION_GROUPS.map((g) => {
+                  const activeInG = g.items.filter((it) => Boolean(desktopPerms[it.key])).length
+                  const isSelectedSub = desktopTab === g.id
+                  const isLock = Boolean(g.isRestrictionGroup)
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setDesktopTab(g.id)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer inline-flex items-center gap-1 ${
+                        isSelectedSub
+                          ? isLock
+                            ? 'bg-amber-600 text-white border-amber-700'
+                            : 'bg-emerald-600 text-white border-emerald-600'
+                          : isLock
+                            ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
+                      }`}
+                    >
+                      {isLock && <Lock className="h-3 w-3" />}
+                      <span>
+                        {g.title} ({activeInG}/{g.items.length})
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="p-4 space-y-4">
+                {visibleDesktopGroups.length === 0 ? (
                   <div className="py-8 text-center text-xs text-slate-400 italic">
                     Aucune permission bureau trouvée pour &quot;{permSearchQuery}&quot;
                   </div>
                 ) : (
-                  filteredDesktopGroups.map((group) => {
+                  visibleDesktopGroups.map((group) => {
                     const groupKeys = group.items.map((it) => it.key)
                     const activeInGroup = groupKeys.filter((k) => Boolean(desktopPerms[k])).length
                     const allInGroupChecked = groupKeys.every((k) => Boolean(desktopPerms[k]))
@@ -2862,30 +3171,30 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                         key={group.id}
                         className={
                           isLockGroup
-                            ? 'rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 space-y-2'
-                            : 'space-y-1.5'
+                            ? 'rounded-lg border border-amber-200 bg-amber-50/50 p-3 space-y-2.5'
+                            : 'space-y-2'
                         }
                       >
                         <div className="flex items-start justify-between gap-2 px-1">
                           <div>
                             <div
-                              className={`flex items-center gap-1 text-[10.5px] font-extrabold uppercase tracking-wide ${
-                                isLockGroup ? 'text-amber-900' : 'text-slate-500'
+                              className={`flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide ${
+                                isLockGroup ? 'text-amber-900' : 'text-slate-600'
                               }`}
                             >
-                              {isLockGroup && <Lock className="h-3 w-3 text-amber-700" />}
+                              {isLockGroup && <Lock className="h-3.5 w-3.5 text-amber-700" />}
                               <span>
                                 {group.title} ({activeInGroup}/{group.items.length})
                               </span>
                             </div>
                             {group.subtitle && (
-                              <p className="text-[10px] text-amber-800/90 mt-0.5">{group.subtitle}</p>
+                              <p className="text-[10.5px] text-amber-800/90 mt-0.5">{group.subtitle}</p>
                             )}
                           </div>
                           <button
                             type="button"
                             onClick={() => handleToggleDesktopGroup(groupKeys)}
-                            className={`text-[10px] font-bold hover:underline cursor-pointer shrink-0 ${
+                            className={`text-[11px] font-bold hover:underline cursor-pointer shrink-0 ${
                               isLockGroup ? 'text-amber-800' : 'text-emerald-700 hover:text-emerald-900'
                             }`}
                           >
@@ -2893,7 +3202,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                           </button>
                         </div>
 
-                        <div className="space-y-1.5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {group.items.map((item) =>
                             renderPermissionRow(
                               item,
@@ -3522,7 +3831,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
       )}
 
         {/* Bottom Action Button */}
-        {activeHubTab !== 'new' && (
+        {!showUsersListView && activeHubTab !== 'new' && (
           <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
               <span>

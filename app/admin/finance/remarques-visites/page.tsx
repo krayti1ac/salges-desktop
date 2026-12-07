@@ -16,6 +16,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import {
   DEFAULT_MOTIFS_AVARIES,
   DEFAULT_REMARQUES_VISITES,
@@ -38,6 +39,7 @@ function RemarquesVisitesContent() {
   const [newItem, setNewItem] = useState('')
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingValue, setEditingValue] = useState('')
+  const [showListView, setShowListView] = useState<boolean>(true)
 
   useEffect(() => {
     if (tabParam === 'avaries') setActiveTab('avaries')
@@ -142,13 +144,22 @@ function RemarquesVisitesContent() {
           </div>
         </div>
 
-        <Link
-          href="/admin/finance"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Hub Finance</span>
-        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          <ModeSaisieListeToggle
+            isListMode={showListView}
+            onToggle={() => setShowListView((v) => !v)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={filtered.length}
+          />
+          <Link
+            href="/admin/finance"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Hub Finance</span>
+          </Link>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -187,7 +198,8 @@ function RemarquesVisitesContent() {
         </button>
       </div>
 
-      {/* Add Form */}
+      {/* Add Form (Mode Saisie uniquement) */}
+      {!showListView && (
       <form
         onSubmit={handleAdd}
         className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-xs flex flex-wrap items-center gap-3"
@@ -214,8 +226,10 @@ function RemarquesVisitesContent() {
           <span>Ajouter le Motif</span>
         </button>
       </form>
+      )}
 
-      {/* Main Table Card */}
+      {/* Main Table Card (Mode Liste uniquement) */}
+      {showListView && (
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden flex flex-col flex-1">
         <div className="p-3 bg-slate-50/80 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-md">
@@ -293,6 +307,7 @@ function RemarquesVisitesContent() {
           </table>
         </div>
       </div>
+      )}
 
       {/* Edit Modal */}
       {editingIndex !== null && (

@@ -1,6 +1,7 @@
 'use client'
 
 import AgencyQuickNav from '@/components/admin/AgencyQuickNav'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
@@ -314,7 +315,14 @@ export default function AgencesManagementPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <ModeSaisieListeToggle
+            isListMode={!showAddForm}
+            onToggle={() => setShowAddForm(!showAddForm)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={filtered.length}
+          />
           <Link
             href="/admin/finance"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
@@ -324,7 +332,7 @@ export default function AgencesManagementPage() {
           </Link>
           <button
             type="button"
-            onClick={() => setShowAddForm(!showAddForm)}
+            onClick={() => setShowAddForm(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -502,7 +510,8 @@ export default function AgencesManagementPage() {
         </form>
       )}
 
-      {/* Main Table Card */}
+      {/* Main Table Card (Mode Liste uniquement) */}
+      {!showAddForm && (
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden flex flex-col flex-1">
         {/* Table Filters & Search */}
         <div className="p-3 bg-slate-50/80 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
@@ -764,6 +773,7 @@ export default function AgencesManagementPage() {
           </table>
         </div>
       </div>
+      )}
 
       {/* Edit Agency Modal */}
       {editingAgency && (

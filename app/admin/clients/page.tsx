@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
 import { salgesConfirm } from '@/lib/ui-dialogs'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import {
   Truck,
   Users,
@@ -461,6 +462,7 @@ export default function AdminClientsPage() {
   const [visibleClientsLimit, setVisibleClientsLimit] = useState<number>(120)
   const [selectedId, setSelectedId] = useState<string>('1')
   const [activeTab, setActiveTab] = useState<'clients' | 'avance' | 'maps' | 'mobile' | 'analyses'>('clients')
+  const [showListView, setShowListView] = useState<boolean>(false)
   const [mdfFilter, setMdfFilter] = useState<'all' | 'mdf_eligible' | 'mdf_contrat_non_rendu' | 'inactive_7j'>('all')
   const [shopStatusFilter, setShopStatusFilter] = useState<'ACTIF' | 'FERME' | 'ALL'>('ACTIF')
 
@@ -1066,6 +1068,8 @@ export default function AdminClientsPage() {
   // Clear Form for New Entry
   const handleNouveau = () => {
     const nextCode = String(1000 + clients.length)
+    setShowListView(false)
+    setActiveTab('clients')
     setSelectedId('NEW')
     setFormNom('')
     setFormTel('')
@@ -2104,8 +2108,16 @@ export default function AdminClientsPage() {
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Nouveau</span>
             </button>
+            <ModeSaisieListeToggle
+              isListMode={showListView}
+              onToggle={() => setShowListView((v) => !v)}
+              saisieLabel="Mode Saisie"
+              listLabel="Mode Liste"
+              count={filteredClients.length}
+              className="h-8"
+            />
             <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] text-slate-600 font-mono font-semibold">
-              {clients.length} clients
+              {selectedClient ? `${selectedClient.code} — ${selectedClient.nom}` : `${clients.length} clients`}
             </span>
           </div>
           <div className="flex items-center justify-center gap-2.5 flex-wrap">
@@ -2129,6 +2141,7 @@ export default function AdminClientsPage() {
 
           <button
             onClick={() => {
+              setShowListView(false)
               setActiveTab('maps')
               const lat = selectedClient?.latitude || parseFloat(formLatitude) || 35.1687
               const lng = selectedClient?.longitude || parseFloat(formLongitude) || -2.9335
@@ -2174,31 +2187,35 @@ export default function AdminClientsPage() {
           </div>
         </div>
 
-        {/* Tab Strip */}
-        <div className="bg-[#e2edf7] border-b border-[#a8c6df] px-4 flex items-center gap-1 text-xs">
-          {[
-            { id: 'clients', label: 'Clients' },
-            { id: 'avance', label: 'Avance' },
-            { id: 'maps', label: 'Maps' },
-            { id: 'mobile', label: 'Application Mobile' },
-            { id: 'analyses', label: 'Analyses Commerciales & MDF' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id as any)}
-              className={`px-8 py-1.5 font-semibold transition border-t border-l border-r ${
-                activeTab === t.id
-                  ? 'bg-white text-[#0369a1] border-[#88a9c7] border-b-2 border-b-white z-10'
-                  : 'bg-[#d8e4f0] text-slate-700 hover:bg-slate-100 border-transparent'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        {/* Tab Strip (Mode Saisie uniquement) */}
+        {!showListView && (
+          <div className="bg-[#e2edf7] border-b border-[#a8c6df] px-4 flex items-center gap-1 text-xs">
+            {[
+              { id: 'clients', label: 'Clients' },
+              { id: 'avance', label: 'Avance' },
+              { id: 'maps', label: 'Maps' },
+              { id: 'mobile', label: 'Application Mobile' },
+              { id: 'analyses', label: 'Analyses Commerciales & MDF' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id as any)}
+                className={`px-8 py-1.5 font-semibold transition border-t border-l border-r ${
+                  activeTab === t.id
+                    ? 'bg-white text-[#0369a1] border-[#88a9c7] border-b-2 border-b-white z-10'
+                    : 'bg-[#d8e4f0] text-slate-700 hover:bg-slate-100 border-transparent'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Main Content Area */}
         <div className="p-2 space-y-2 flex-1 overflow-y-auto">
+          {!showListView && (
+          <>
           {/* TAB 1: CLIENTS FORM (Exact layout from YOCOM screenshot) */}
           {activeTab === 'clients' && (
             <div>
@@ -3805,9 +3822,12 @@ export default function AdminClientsPage() {
               )}
             </div>
           )}
+          </>
+          )}
 
-          {/* LOWER SECTION: RECHERCHE BOX + DATAGRID (Exact layout from YOCOM screenshot) */}
-          <div className="space-y-2 pt-2">
+          {/* LOWER SECTION: RECHERCHE BOX + DATAGRID (Mode Liste uniquement) */}
+          {showListView && (
+          <div className="space-y-2 pt-1">
             {/* Groupbox: Recherche */}
             <fieldset className="border border-[#a0bcd4] bg-[#f8fafc] p-2 rounded-xs">
               <legend className="px-1 text-xs font-semibold text-slate-800">Recherche</legend>
@@ -3911,7 +3931,10 @@ export default function AdminClientsPage() {
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('maps')}
+                  onClick={() => {
+                    setActiveTab('maps')
+                    setShowListView(false)
+                  }}
                   className="px-2 py-0.5 bg-white hover:bg-slate-50 border border-slate-300 rounded text-[11px] font-semibold text-slate-700 shadow-xs active:scale-95 cursor-pointer"
                 >
                   Carte(GPS)
@@ -4132,7 +4155,10 @@ export default function AdminClientsPage() {
                     return (
                       <tr
                         key={c.id}
-                        onClick={() => handleSelectClient(c)}
+                        onClick={() => {
+                          handleSelectClient(c)
+                          setShowListView(false)
+                        }}
                         className={`cursor-pointer transition ${
                           isSelected
                             ? isClientClosed(c)
@@ -4153,6 +4179,7 @@ export default function AdminClientsPage() {
                           <input
                             type="checkbox"
                             checked={c.selected}
+                            onClick={(e) => e.stopPropagation()}
                             onChange={(e) => {
                               const checked = e.target.checked
                               const updated = clients.map((item) =>
@@ -4274,6 +4301,7 @@ export default function AdminClientsPage() {
               )}
             </div>
           </div>
+          )}
         </div>
       </div>
 

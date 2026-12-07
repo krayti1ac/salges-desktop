@@ -37,6 +37,7 @@ import {
 } from '@/lib/msAccessCommandesTourneesEngine'
 import { getVendeursList, type VendeurRecord } from '@/lib/master-dropdowns'
 import { AccessRecordNavigator } from '@/components/admin/AccessRecordNavigator'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 
 // ============================================================================
 // STYLES MS ACCESS 2003 FIDÈLES (Sunken, Raised, Titlebar)
@@ -685,6 +686,7 @@ export function F05TourneesAccessForm({
   const [selectedIndex, setSelectedIndex] = useState<number>(5)
   // Terme de recherche
   const [searchTerm, setSearchTerm] = useState<string>('')
+  const [showListView, setShowListView] = useState<boolean>(false)
   // Onglet inférieur : 'Secteurs' | 'Grossistes' | 'Susp' (Capture 3)
   const [subTab, setSubTab] = useState<'Secteurs' | 'Grossistes' | 'Susp'>('Secteurs')
   // Modal SQL
@@ -729,6 +731,7 @@ export function F05TourneesAccessForm({
 
   // Création d'une nouvelle tournée (Bouton Nouveau ✳)
   const handleAddNewTournee = () => {
+    setShowListView(false)
     const nextCode = `N10${Math.floor(25 + Math.random() * 50)}`
     const newT: T05TourneeFull = {
       codeTournee: nextCode,
@@ -906,6 +909,14 @@ export function F05TourneesAccessForm({
             <span>Excel</span>
           </button>
 
+          <ModeSaisieListeToggle
+            isListMode={showListView}
+            onToggle={() => setShowListView((v) => !v)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={displayedTournees.length}
+          />
+
           <button
             type="button"
             onClick={onClose}
@@ -918,43 +929,43 @@ export function F05TourneesAccessForm({
       </div>
 
       {/* ======================================================================================== */}
-      {/* CORPS PRINCIPAL : SPLIT VIEW (LISTE À GAUCHE + FORMULAIRE DÉTAILS À DROITE)             */}
+      {/* CORPS PRINCIPAL : MODE LISTE (RECHERCHE) OU MODE SAISIE (FORMULAIRE [T05 Agences])       */}
       {/* ======================================================================================== */}
       <div className="flex-1 flex flex-row overflow-hidden bg-[#ece9d8]">
         {/* -------------------------------------------------------------------------------------- */}
-        {/* PANNEAU DE GAUCHE : SÉLECTEUR DE TOURNÉES (Capture 2 Exacte)                            */}
+        {/* MODE LISTE : TABLEAU DE RECHERCHE DES AGENCES / TOURNÉES                               */}
         {/* -------------------------------------------------------------------------------------- */}
-        <div className="w-[360px] border-r-2 border-[#808080] flex flex-col bg-[#e0f8e0] shrink-0">
+        {showListView && (
+        <div className="flex-1 flex flex-col bg-[#e0f8e0]">
           {/* Barre de recherche rapide */}
-          <div className="p-1.5 bg-[#ece9d8] border-b border-[#808080] flex items-center gap-1">
+          <div className="p-2 bg-[#ece9d8] border-b border-[#808080] flex items-center gap-2">
             <Search className="w-3.5 h-3.5 text-slate-600 ml-1" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Filtrer agence ou vendeur..."
-              className="flex-1 px-1.5 py-0.5 text-xs text-black focus:outline-none"
+              placeholder="Filtrer agence, code ou vendeur..."
+              className="flex-1 max-w-md px-2 py-1 text-xs text-black focus:outline-none"
               style={accessSunkenBoxStyle}
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="text-xs text-slate-500 hover:text-black px-1"
+                className="text-xs text-slate-500 hover:text-black px-1 cursor-pointer"
               >
                 ×
               </button>
             )}
           </div>
 
-          {/* En-tête des colonnes : Agence | Vendeur */}
+          {/* En-tête des colonnes : Code | Agence | Vendeur | Secteur | Véhicule */}
           <div className="bg-[#b0e8b0] border-b-2 border-slate-500 flex text-xs font-black text-blue-900 select-none">
-            <div className="w-[58%] px-2 py-1 border-r border-slate-400">
-              Agence
-            </div>
-            <div className="w-[42%] px-2 py-1">
-              Vendeur
-            </div>
+            <div className="w-[14%] px-2 py-1.5 border-r border-slate-400">Code</div>
+            <div className="w-[34%] px-2 py-1.5 border-r border-slate-400">Agence</div>
+            <div className="w-[22%] px-2 py-1.5 border-r border-slate-400">Vendeur</div>
+            <div className="w-[16%] px-2 py-1.5 border-r border-slate-400">Secteur</div>
+            <div className="w-[14%] px-2 py-1.5">Véhicule</div>
           </div>
 
           {/* Liste déroulante des agences */}
@@ -966,19 +977,31 @@ export function F05TourneesAccessForm({
               return (
                 <div
                   key={t.codeTournee}
-                  onClick={() => setSelectedIndex(originalIndex)}
+                  onClick={() => {
+                    setSelectedIndex(originalIndex)
+                    setShowListView(false)
+                  }}
                   className={`flex items-center cursor-pointer border-b border-[#a8d8a8] select-none transition-colors ${
                     isSelected
-                      ? 'bg-black text-[#ffff00]' // Fond noir et texte jaune vif exact de la Capture 2 !
+                      ? 'bg-black text-[#ffff00]'
                       : 'text-blue-900 hover:bg-[#bce4bc]'
                   }`}
-                  style={{ minHeight: '22px' }}
+                  style={{ minHeight: '26px' }}
                 >
-                  <div className="w-[58%] px-2 py-0.5 truncate border-r border-[#a8d8a8]/50">
+                  <div className="w-[14%] px-2 py-1 truncate border-r border-[#a8d8a8]/50">
+                    {t.codeTournee}
+                  </div>
+                  <div className="w-[34%] px-2 py-1 truncate border-r border-[#a8d8a8]/50">
                     {t.tournee}
                   </div>
-                  <div className="w-[42%] px-2 py-0.5 truncate">
+                  <div className="w-[22%] px-2 py-1 truncate border-r border-[#a8d8a8]/50">
                     {t.codeChauffeur}
+                  </div>
+                  <div className="w-[16%] px-2 py-1 truncate border-r border-[#a8d8a8]/50">
+                    {t.codeSecteur || '—'}
+                  </div>
+                  <div className="w-[14%] px-2 py-1 truncate">
+                    {t.codeVehicule || '—'}
                   </div>
                 </div>
               )
@@ -986,17 +1009,19 @@ export function F05TourneesAccessForm({
           </div>
 
           {/* Compteur et statut bas */}
-          <div className="bg-[#ece9d8] border-t border-slate-400 px-2 py-1 text-[11px] font-bold text-slate-700 flex items-center justify-between">
+          <div className="bg-[#ece9d8] border-t border-slate-400 px-3 py-1.5 text-[11px] font-bold text-slate-700 flex items-center justify-between">
             <span>Total : {displayedTournees.length} agences</span>
             <span className="text-blue-950">
               Code sélectionné : <span className="text-red-700">{currentTournee.codeTournee}</span>
             </span>
           </div>
         </div>
+        )}
 
         {/* -------------------------------------------------------------------------------------- */}
-        {/* PANNEAU DE DROITE : FORMULAIRE ÉDITION DÉTAILS [T05 Agences] (Capture 1 Exacte)        */}
+        {/* MODE SAISIE : FORMULAIRE ÉDITION DÉTAILS [T05 Agences]                                 */}
         {/* -------------------------------------------------------------------------------------- */}
+        {!showListView && (
         <div className="flex-1 flex flex-col p-4 overflow-y-auto bg-[#c0c0c0]" style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}>
           <div className="bg-[#c0c0c0] max-w-[700px] space-y-3">
             {/* 1. Ligne CodeAgence (Champ rouge enfoncé comme sur Capture 1) */}
@@ -1363,6 +1388,7 @@ export function F05TourneesAccessForm({
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* ======================================================================================== */}

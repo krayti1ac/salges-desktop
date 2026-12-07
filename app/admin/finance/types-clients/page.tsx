@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import {
   DEFAULT_CLIENT_TYPES,
   getClientTypesList,
@@ -37,6 +38,7 @@ export default function ClientTypesManagementPage() {
   const [newIsModel, setNewIsModel] = useState(false)
 
   const [editing, setEditing] = useState<ClientTypeRecord | null>(null)
+  const [showListView, setShowListView] = useState<boolean>(true)
 
   useEffect(() => {
     initClientTypesAutoSync()
@@ -160,16 +162,29 @@ export default function ClientTypesManagementPage() {
             </p>
           </div>
         </div>
-        <Link
-          href="/admin/finance"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 text-xs font-semibold"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Hub Trésorerie &amp; Référentiels
-        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          <ModeSaisieListeToggle
+            isListMode={showListView}
+            onToggle={() => {
+              setShowListView((v) => !v)
+              if (!showListView) setEditing(null)
+            }}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={filtered.length}
+          />
+          <Link
+            href="/admin/finance"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 text-xs font-semibold"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Hub Trésorerie &amp; Référentiels
+          </Link>
+        </div>
       </div>
 
-      {/* Add Form */}
+      {/* Add Form (Mode Saisie uniquement) */}
+      {!showListView && !editing && (
       <form
         onSubmit={handleAdd}
         className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-6 gap-3 items-end"
@@ -234,39 +249,10 @@ export default function ClientTypesManagementPage() {
           </button>
         </div>
       </form>
+      )}
 
-      {/* Filter & Search Bar */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par code, nom français ou arabe..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-xs"
-          />
-        </div>
-        <div className="flex items-center gap-1.5 text-xs">
-          {(['all', 'detail', 'demi_gros', 'gros'] as const).map((tier) => (
-            <button
-              key={tier}
-              type="button"
-              onClick={() => setFilterTier(tier)}
-              className={`px-3 py-1.5 rounded-lg font-bold border cursor-pointer transition ${
-                filterTier === tier
-                  ? 'bg-teal-600 text-white border-teal-600'
-                  : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-              }`}
-            >
-              {tier === 'all' ? 'Tous' : tier === 'detail' ? 'Détail' : tier === 'demi_gros' ? 'Demi-Gros' : 'Gros'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Edit Modal / Inline Bar */}
-      {editing && (
+      {/* Edit Form (Mode Saisie quand un type est en édition) */}
+      {!showListView && editing && (
         <form
           onSubmit={handleSaveEdit}
           className="bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-300 p-4 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end"
@@ -320,7 +306,10 @@ export default function ClientTypesManagementPage() {
             </button>
             <button
               type="button"
-              onClick={() => setEditing(null)}
+              onClick={() => {
+                setEditing(null)
+                setShowListView(true)
+              }}
               className="h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -328,6 +317,38 @@ export default function ClientTypesManagementPage() {
           </div>
         </form>
       )}
+
+      {/* Filter & Search Bar + Table (Mode Liste uniquement) */}
+      {showListView && (
+      <>
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher par code, nom français ou arabe..."
+            className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-xs"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 text-xs">
+          {(['all', 'detail', 'demi_gros', 'gros'] as const).map((tier) => (
+            <button
+              key={tier}
+              type="button"
+              onClick={() => setFilterTier(tier)}
+              className={`px-3 py-1.5 rounded-lg font-bold border cursor-pointer transition ${
+                filterTier === tier
+                  ? 'bg-teal-600 text-white border-teal-600'
+                  : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {tier === 'all' ? 'Tous' : tier === 'detail' ? 'Détail' : tier === 'demi_gros' ? 'Demi-Gros' : 'Gros'}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden">
@@ -374,7 +395,10 @@ export default function ClientTypesManagementPage() {
                   <div className="inline-flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setEditing({ ...item })}
+                      onClick={() => {
+                        setEditing({ ...item })
+                        setShowListView(false)
+                      }}
                       className="p-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 text-sky-600 cursor-pointer"
                       title="Modifier"
                     >
@@ -395,6 +419,8 @@ export default function ClientTypesManagementPage() {
           </tbody>
         </table>
       </div>
+      </>
+      )}
     </div>
   )
 }

@@ -3,8 +3,9 @@
 import React, { useState, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Plus } from 'lucide-react'
+import { Plus, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 import { useLiveClients, useLiveBanks, useLiveCaisses, useLiveAgencies, useLivePaymentModes, mergeStringOptions } from '@/lib/use-live-master-data'
 
 interface ImpayeRow {
@@ -130,6 +131,8 @@ function RegImpayeContent() {
   const [selectedBanque, setSelectedBanque] = useState(BANQUES_LIST[0])
   const [compteTresorerie, setCompteTresorerie] = useState(COMPTES_TRESORERIE[0])
   const [montantSaisi, setMontantSaisi] = useState('')
+  const [showListView, setShowListView] = useState<boolean>(isHistorique)
+  const [searchQuery, setSearchQuery] = useState<string>('')
 
   // Selected row
   const activeRow = useMemo(() => {
@@ -219,6 +222,17 @@ function RegImpayeContent() {
   )
 
   const clientImpayes = isHistorique ? impayes : impayes.filter(i => i.source === selectedClient)
+  const filteredImpayes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return clientImpayes
+    return clientImpayes.filter(
+      (i) =>
+        i.nemuro.toLowerCase().includes(q) ||
+        i.mvm.toLowerCase().includes(q) ||
+        i.motif.toLowerCase().includes(q) ||
+        i.source.toLowerCase().includes(q)
+    )
+  }, [clientImpayes, searchQuery])
 
   return (
     <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans select-none overflow-hidden">
@@ -242,7 +256,14 @@ function RegImpayeContent() {
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <ModeSaisieListeToggle
+                isListMode={showListView}
+                onToggle={() => setShowListView((v) => !v)}
+                saisieLabel="Mode Saisie"
+                listLabel="Mode Liste"
+                count={filteredImpayes.length}
+              />
               {isHistorique && (
                 <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 text-[11px] font-bold">
                   Historique global : {clientImpayes.length} impayé(s)
@@ -251,7 +272,10 @@ function RegImpayeContent() {
               <div className="flex items-center gap-1 bg-slate-100 border border-slate-300 rounded p-0.5">
                 <button
                   type="button"
-                  onClick={() => router.push('/admin/comptabilite/impaye')}
+                  onClick={() => {
+                    setShowListView(false)
+                    router.push('/admin/comptabilite/impaye')
+                  }}
                   className={`px-2 py-0.5 rounded-xs text-[11px] font-semibold transition-colors ${
                     !isHistorique
                       ? 'bg-[#0a4d8c] text-white shadow-xs'
@@ -262,7 +286,10 @@ function RegImpayeContent() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => router.push('/admin/comptabilite/impaye?mode=historique')}
+                  onClick={() => {
+                    setShowListView(true)
+                    router.push('/admin/comptabilite/impaye?mode=historique')
+                  }}
                   className={`px-2 py-0.5 rounded-xs text-[11px] font-semibold transition-colors ${
                     isHistorique
                       ? 'bg-[#0a4d8c] text-white shadow-xs'
@@ -275,8 +302,30 @@ function RegImpayeContent() {
             </div>
           </div>
 
-          {/* Upper Datagrid: Unpaid checks for selected client */}
-          <div className="flex-1 bg-white border border-[#7fa2c4] rounded-xs overflow-auto min-h-[220px]">
+          {/* Upper Datagrid: Unpaid checks (Mode Liste uniquement) */}
+          {showListView && (
+          <div className="flex-1 flex flex-col gap-2 min-h-[260px]">
+            <div className="bg-white border border-[#7fa2c4] rounded-xs px-2.5 py-1.5 flex items-center gap-2">
+              <Search className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+              <span className="text-[11px] font-bold text-slate-700">Recherche :</span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filtrer par N° chèque, MVM, motif ou client..."
+                className="flex-1 h-6 px-2 border border-slate-300 rounded-xs bg-slate-50 text-xs focus:bg-white outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-slate-500 hover:text-black cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            <div className="flex-1 bg-white border border-[#7fa2c4] rounded-xs overflow-auto min-h-[220px]">
             <table className="w-full text-left border-collapse text-[11px]">
               <thead className="bg-[#f0f4f8] border-b border-[#7fa2c4] text-slate-700 sticky top-0 font-medium">
                 <tr>
@@ -291,17 +340,20 @@ function RegImpayeContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 font-mono">
-                {clientImpayes.length === 0 ? (
+                {filteredImpayes.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-slate-400 font-sans italic">
-                      Aucun chèque impayé pour ce client.
+                      Aucun chèque impayé trouvé.
                     </td>
                   </tr>
                 ) : (
-                  clientImpayes.map(row => (
+                  filteredImpayes.map(row => (
                     <tr
                       key={row.id}
-                      onClick={() => handleRowSelect(row.id)}
+                      onClick={() => {
+                        handleRowSelect(row.id)
+                        setShowListView(false)
+                      }}
                       className={`cursor-pointer ${row.selected ? 'bg-sky-100 font-semibold' : 'hover:bg-sky-50'}`}
                     >
                       <td className="p-1 border-r border-[#7fa2c4] text-center font-bold text-sky-700">
@@ -319,9 +371,25 @@ function RegImpayeContent() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
+          )}
 
-          {/* Bottom Settlement Form (Exact layout of Screenshot 13) */}
+          {/* Bottom Settlement Form (Mode Saisie uniquement) */}
+          {!showListView && (
+          <div className="space-y-2.5">
+            {activeRow && (
+              <div className="bg-white border border-[#7fa2c4] rounded-xs px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-bold text-sky-900 font-mono">{activeRow.nemuro}</span>
+                  <span className="text-slate-500">({activeRow.mvm})</span>
+                  <span className="text-slate-700 font-medium">{activeRow.motif}</span>
+                </div>
+                <span className="font-mono font-bold text-rose-700">
+                  Reste : {activeRow.resteARegler.toFixed(2)} DH
+                </span>
+              </div>
+            )}
           <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-xs p-3 flex justify-between items-start gap-8">
             {/* Left Column Fields */}
             <div className="flex flex-col gap-2 flex-1 max-w-xl">
@@ -461,6 +529,8 @@ function RegImpayeContent() {
               </div>
             </div>
           </div>
+          </div>
+          )}
         </div>
       </div>
     </div>

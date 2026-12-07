@@ -5,6 +5,7 @@ import { Plus, Edit2, Trash2, FileSpreadsheet, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import { useLiveArticles, mergeStringOptions } from '@/lib/use-live-master-data'
+import ModeSaisieListeToggle from '@/components/admin/ModeSaisieListeToggle'
 
 interface ServiceItem {
   id: string
@@ -83,6 +84,7 @@ const INITIAL_SERVICES: ServiceItem[] = [
 export default function ServicesPage() {
   const [services, setServices] = useState<ServiceItem[]>(INITIAL_SERVICES)
   const [selectedId, setSelectedId] = useState<string>('1')
+  const [showListView, setShowListView] = useState<boolean>(false)
   const { families: liveFamilies } = useLiveArticles()
   const familleOptions = useMemo(
     () =>
@@ -239,6 +241,14 @@ export default function ServicesPage() {
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
             <span>Excel</span>
           </button>
+          <ModeSaisieListeToggle
+            isListMode={showListView}
+            onToggle={() => setShowListView((v) => !v)}
+            saisieLabel="Mode Saisie"
+            listLabel="Mode Liste"
+            count={filtered.length}
+            className="h-8"
+          />
           </div>
         </div>
 
@@ -251,7 +261,8 @@ export default function ServicesPage() {
 
         {/* Main Content Area */}
         <div className="p-3 space-y-2 flex-1 overflow-y-auto">
-          {/* Groupbox: Ajouter/Modifier */}
+          {/* Groupbox: Ajouter/Modifier (Mode Saisie uniquement) */}
+          {!showListView && (
           <fieldset className="border border-[#a0bcd4] bg-[#f8fafc] p-3 rounded-xs">
             <legend className="px-1 text-xs font-semibold text-slate-800">Ajouter/Modifier</legend>
 
@@ -377,7 +388,11 @@ export default function ServicesPage() {
               </div>
             </div>
           </fieldset>
+          )}
 
+          {/* Groupbox: Recherche + DataGrid (Mode Liste uniquement) */}
+          {showListView && (
+          <>
           {/* Groupbox: Recherche */}
           <fieldset className="border border-[#a0bcd4] bg-[#f8fafc] p-2 rounded-xs">
             <legend className="px-1 text-xs font-semibold text-slate-800">Recherche</legend>
@@ -456,7 +471,10 @@ export default function ServicesPage() {
                     return (
                       <tr
                         key={item.id}
-                        onClick={() => handleSelect(item)}
+                        onClick={() => {
+                          handleSelect(item)
+                          setShowListView(false)
+                        }}
                         className={`cursor-pointer transition ${
                           isSelected ? 'bg-[#dbeafe] font-bold text-sky-950' : 'hover:bg-slate-50 text-slate-800'
                         }`}
@@ -503,6 +521,8 @@ export default function ServicesPage() {
               </button>
             </div>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>
