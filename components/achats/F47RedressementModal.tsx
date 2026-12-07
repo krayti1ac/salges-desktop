@@ -569,7 +569,7 @@ export default function F47RedressementModal({
                 </div>
 
                 <div className="mt-4 text-center text-[10px] text-slate-500 italic">
-                  Édition générée automatiquement par SALGES ERP • Récapitulatif des Redressements
+                  Édition générée automatiquement par SALGES DESKTOP • Récapitulatif des Redressements
                 </div>
               </div>
             </div>

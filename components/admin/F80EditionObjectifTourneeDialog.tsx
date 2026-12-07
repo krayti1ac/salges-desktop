@@ -544,7 +544,7 @@ export function F80EditionObjectifTourneeDialog({
 
             {/* Note en bas de page officielle */}
             <div className="pt-2 text-[10px] text-slate-500 flex justify-between items-center">
-              <span>Édition générée depuis SALGES ERP - Module Objectifs Agences</span>
+              <span>Édition générée depuis SALGES DESKTOP - Module Objectifs Agences</span>
               <span>Agence : {reportData.codeTournee} - {reportData.tourneeNom}</span>
             </div>
           </div>

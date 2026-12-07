@@ -1,4 +1,4 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { Client } from "@/types";
 
@@ -74,6 +74,7 @@ export async function POST(request: Request) {
     address,
     sector,
     ice,
+    fridge_number,
     email,
     type,
     prix_type,
@@ -95,6 +96,7 @@ export async function POST(request: Request) {
       address: address || null,
       sector: sector || null,
       ice: ice || null,
+      fridge_number: fridge_number || null,
       email: email || null,
       type: type || null,
       prix_type: prix_type || null,

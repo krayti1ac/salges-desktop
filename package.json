@@ -1,6 +1,6 @@
 {
-  "name": "salges-desktop-erp",
-  "version": "3.0.38",
+  "name": "salges-desktop",
+  "version": "3.0.39",
   "private": true,
   "scripts": {
     "prepare": "node scripts/auto-version.mjs --install-hook",

@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Zap,
   RotateCcw,
+  Snowflake,
 } from 'lucide-react'
 import {
   ALL_SYSTEM_PARAM_DEFS,
@@ -173,6 +174,13 @@ export default function SettingsHubPage() {
       href: '/admin/finance/agences',
       icon: Building2,
     },
+    {
+      title: 'Parc Frigos MDF & WhatsApp Responsable',
+      titleAr: 'حظيرة الثلاجات MDF ورقم واتساب المسؤول',
+      desc: 'Suivi et traitement des contrôles frigos Danone et configuration du N° WhatsApp responsable.',
+      href: '/admin/mdf',
+      icon: Snowflake,
+    },
   ]
 
   const searchResults = useMemo(() => {
@@ -203,7 +211,7 @@ export default function SettingsHubPage() {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
               <Sliders className="w-3.5 h-3.5" />
-              <span>SALGES ERP • Configuration Complète</span>
+              <span>SALGES DESKTOP • Configuration Complète</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-black tracking-tight flex items-center gap-3">
               <span>Hub Paramètres (Paramétrage Système)</span>

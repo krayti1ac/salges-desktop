@@ -325,6 +325,7 @@ export async function addClient(input: {
   code: string
   phone?: string | null
   ice?: string | null
+  fridge_number?: string | null
   address?: string | null
   email?: string | null
   type?: string | null
@@ -343,6 +344,7 @@ export async function addClient(input: {
       code: input.code,
       phone: input.phone || null,
       ice: input.ice || null,
+      fridge_number: input.fridge_number || null,
       address: input.address || null,
       email: input.email || null,
       type: input.type || null,
@@ -647,4 +649,67 @@ export async function authenticateSeller(
   }
 
   return null
+}
+
+// Admin clients page: load all clients from Supabase (raw rows)
+export async function getAllClientsForAdmin() {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('clients')
+    .select('id, code, name, phone, address, ice, fridge_number, email, qr_code, prix_type')
+    .order('code', { ascending: true })
+  if (error) throw new Error(error.message)
+  return data || []
+}
+
+// Admin clients page: update by code, insert if missing
+export async function saveClientFromAdmin(input: {
+  code: string
+  name: string
+  phone?: string | null
+  address?: string | null
+  ice?: string | null
+  fridge_number?: string | null
+  email?: string | null
+  qr_code?: string | null
+}) {
+  const supabase = await createClient()
+  const fields = {
+    name: input.name,
+    phone: input.phone || null,
+    address: input.address || null,
+    ice: input.ice || null,
+    fridge_number: input.fridge_number || null,
+    email: input.email || null,
+    qr_code: input.qr_code || null,
+  }
+  const { data: existing, error: findErr } = await supabase
+    .from('clients')
+    .select('id')
+    .eq('code', input.code)
+    .limit(1)
+  if (findErr) throw new Error(findErr.message)
+
+  if (existing && existing.length > 0) {
+    const { error } = await supabase.from('clients').update(fields).eq('id', existing[0].id)
+    if (error) throw new Error(error.message)
+    return { id: existing[0].id as string }
+  }
+
+  // shortcut: new rows reuse the agency of any existing client (single-agency desktop assumption)
+  const { data: anyRow } = await supabase.from('clients').select('agency_id').limit(1)
+  const { data: created, error } = await supabase
+    .from('clients')
+    .insert({
+      ...fields,
+      code: input.code,
+      prix_type: 'detail',
+      agency_id: anyRow?.[0]?.agency_id ?? null,
+      balance: 0,
+      is_active: true,
+    })
+    .select('id')
+    .single()
+  if (error) throw new Error(error.message)
+  return { id: created?.id as string }
 }

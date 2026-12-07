@@ -1709,7 +1709,7 @@ export default function SalgesDesktopShell({
           <div className="flex flex-col items-center gap-1 w-full px-1 overflow-y-auto no-scrollbar">
             <Link
               href="/admin"
-              title={isAr ? 'SALGES ERP — الرئيسية ولوحات الأدوار' : 'SALGES ERP — Accueil & Cockpits'}
+              title={isAr ? 'SALGES DESKTOP — الرئيسية ولوحات الأدوار' : 'SALGES DESKTOP — Accueil & Cockpits'}
               className="mb-1.5 flex items-center justify-center shrink-0 hover:scale-105 transition"
             >
               <SalgesDesktopIcon className="h-8 w-8 xl:h-9 xl:w-9 shrink-0 drop-shadow-2xs" />
@@ -1807,10 +1807,10 @@ export default function SalgesDesktopShell({
 
         {/* ================= MAIN CONTENT PANE ================= */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[#f1f5f9]">
-          {/* ================= SALGES ERP TOP SMART BAR ================= */}
+          {/* ================= SALGES DESKTOP TOP SMART BAR ================= */}
           {!focusMode && (
           <header className="shrink-0 bg-white border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 z-20 shadow-2xs">
-            {/* Left: Sidebar toggle + SALGES ERP Badge + Mode Switcher + Role Workspace Switcher */}
+            {/* Left: Sidebar toggle + SALGES DESKTOP Badge + Mode Switcher + Role Workspace Switcher */}
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -1834,8 +1834,8 @@ export default function SalgesDesktopShell({
                 </span>
                 <span className="font-semibold text-slate-300 hidden 2xl:inline">
                   {isAr
-                    ? 'ERP — نظام التدبير والتوزيع'
-                    : 'ERP — Système de Gestion & Distribution'}
+                    ? 'DESKTOP — نظام التدبير والتوزيع'
+                    : 'DESKTOP — Système de Gestion & Distribution'}
                 </span>
               </Link>
 
@@ -1990,7 +1990,7 @@ export default function SalgesDesktopShell({
                 <div className="px-4 lg:px-6 pt-3 pb-1.5 z-10 flex flex-wrap items-center justify-between gap-2 shrink-0">
                   <div>
                     <h1 className="text-lg lg:text-xl font-bold tracking-tight text-slate-900">
-                      {isAr ? 'SALGES ERP — مرحباً، المشرف العام' : 'SALGES ERP — Bonjour, ADMIN'}
+                      {isAr ? 'SALGES DESKTOP — مرحباً، المشرف العام' : 'SALGES DESKTOP — Bonjour, ADMIN'}
                     </h1>
                     <p className="text-[11px] font-medium text-slate-500">
                       {currentAgency} · admin@salges.ma · {formattedToday}
@@ -2229,12 +2229,12 @@ export default function SalgesDesktopShell({
         </div>
       )}
 
-      {/* ================= SALGES ERP BOTTOM STATUS BAR ================= */}
+      {/* ================= SALGES DESKTOP BOTTOM STATUS BAR ================= */}
       <footer className="h-6 shrink-0 bg-white border-t border-slate-200 px-3 flex items-center justify-between text-[11px] text-slate-500 z-30 font-medium">
         <div className="flex items-center gap-2 truncate">
           <Lock className="h-3 w-3 text-emerald-600 shrink-0" />
           <span className="font-bold text-sky-700 truncate">
-            {isAr ? 'SALGES ERP — نظام التدبير والتوزيع' : 'SALGES ERP — Système de Gestion & Distribution'}
+            {isAr ? 'SALGES DESKTOP — نظام التدبير والتوزيع' : 'SALGES DESKTOP — Système de Gestion & Distribution'}
           </span>
           <span className="hidden sm:inline">&nbsp;·&nbsp;</span>
           <span className="hidden sm:inline">{currentAgency}</span>

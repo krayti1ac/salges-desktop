@@ -46,6 +46,7 @@ import {
 import { toast } from 'sonner'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 import * as XLSX from 'xlsx'
+import { createClient } from '@/lib/supabase/client'
 import {
   evaluateClientVisitStatus,
   inferScheduleFromSectorOrNotes,
@@ -56,12 +57,13 @@ import { getUserAuthorizedAgenciesList, getAllSystemAgencies, getStaticSystemAge
 import MS_ACCESS_CLIENTS_DATA from '@/lib/data/ms_access_clients.json'
 import accessRawData from '@/lib/data/access_control_ventes.json'
 import FClientsAnalysesSubform from '@/components/admin/FClientsAnalysesSubform'
-import { reportNewFrigoBreakdown } from '@/lib/actions/mdf'
+import { reportNewFrigoBreakdown, getMdfResponsibleConfig } from '@/lib/actions/mdf'
 import {
   buildCompleteClientsTrackingAndScoring,
   generateMdfDispatchUrls,
   type EvaluatedClientProfile,
 } from '@/lib/msAccessControlVentesEngine'
+import { getAllClientsForAdmin, saveClientFromAdmin } from '@/lib/actions/clients'
 import ClientArabicModal from '@/components/admin/ClientArabicModal'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import { useLiveClientTypes, useLiveSectors, mergeStringOptions } from '@/lib/use-live-master-data'
@@ -89,6 +91,7 @@ export interface ClientRow {
   commerciale: string
   cin: string
   ice: string
+  fridge_number?: string | null
   email: string
   plafond: number
   soldePoint: number
@@ -494,6 +497,7 @@ export default function AdminClientsPage() {
         window.dispatchEvent(new CustomEvent('salges_mdf_updated', { detail: { clientCode, actionType } }))
       }
 
+      const respCfg = await getMdfResponsibleConfig().catch(() => null)
       const dispatch = generateMdfDispatchUrls({
         clientCode,
         clientNom: evaluatedProfile?.Nom || selectedClient?.nom || 'Client Danone',
@@ -501,10 +505,12 @@ export default function AdminClientsPage() {
         secteur: evaluatedProfile?.secteur || selectedClient?.secteur || '',
         vendeur: evaluatedProfile?.Vendeur || selectedClient?.vendeur || '',
         codeMdf: evaluatedProfile?.codeMdf || '',
+        serialMdf: evaluatedProfile?.frigo || '',
         modeleMdf: evaluatedProfile?.modeleMdf,
         actionType,
         obs,
         gpsLink: evaluatedProfile?.gpsLink,
+        responsablePhone: respCfg?.responsablePhone || '',
       })
 
       if (isDmd) {
@@ -568,6 +574,7 @@ export default function AdminClientsPage() {
   const [formType, setFormType] = useState('Standard')
   const [formQrCode, setFormQrCode] = useState(selectedClient?.qrCode || '')
   const [formIce, setFormIce] = useState(selectedClient?.ice || '')
+  const [formFridge, setFormFridge] = useState(selectedClient?.fridge_number || '')
   const [formEmail, setFormEmail] = useState(selectedClient?.email || '')
   const [formPrixType, setFormPrixType] = useState(selectedClient?.prixType || '1')
   const [formPlafond, setFormPlafond] = useState(String(selectedClient?.plafond || 0))
@@ -824,27 +831,12 @@ export default function AdminClientsPage() {
   const photoInputRef = useRef<HTMLInputElement>(null)
   const mapIframeRef = useRef<HTMLIFrameElement>(null)
 
-  // Load clients and custom lists from localStorage on mount (SSR safe)
+  // Load clients: Supabase as primary source, localStorage as offline fallback
   useEffect(() => {
+    let mounted = true
+
+    // Load custom lists from localStorage (these are UI-only, not from Supabase)
     try {
-      const stored = localStorage.getItem('salges_clients_list') || localStorage.getItem('salges_clients_data')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        const hasGps = Array.isArray(parsed) && parsed.some((c: any) => c.latitude && c.longitude)
-        if (Array.isArray(parsed) && parsed.length >= 1000 && hasGps) {
-          setClients(parsed)
-        } else {
-          setClients(SEED_CLIENTS)
-          try {
-            safeLocalStorageSetItem('salges_clients_list', JSON.stringify(SEED_CLIENTS))
-          } catch {}
-        }
-      } else {
-        setClients(SEED_CLIENTS)
-        try {
-          safeLocalStorageSetItem('salges_clients_list', JSON.stringify(SEED_CLIENTS))
-        } catch {}
-      }
       const storedTypes = localStorage.getItem('salges_client_types')
       if (storedTypes) {
         const parsedTypes = JSON.parse(storedTypes)
@@ -861,35 +853,113 @@ export default function AdminClientsPage() {
           )
         }
       }
-
       const storedSecteurs = localStorage.getItem('salges_client_secteurs')
       if (storedSecteurs) setSecteursList(JSON.parse(storedSecteurs))
-
       const storedCommerciaux = localStorage.getItem('salges_client_commerciaux')
       if (storedCommerciaux) setCommerciauxList(JSON.parse(storedCommerciaux))
-
       const storedVilles = localStorage.getItem('salges_client_villes')
       if (storedVilles) setVillesZonesList(JSON.parse(storedVilles))
     } catch {
       // ignore
     }
 
-    // Always fetch latest clients from shared server data
-    fetch('/api/sync-clients')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.clients) && data.clients.length > 0) {
-          setClients(data.clients)
+    // 1. Fetch from Supabase (primary source)
+    getAllClientsForAdmin()
+      .then((rows) => {
+        if (!mounted) return
+        if (rows.length > 0) {
+          const mapped: ClientRow[] = rows.map((r: any) => ({
+            id: String(r.id),
+            code: String(r.code),
+            qrCode: r.qr_code || '',
+            nom: r.name || '',
+            prixType: r.prix_type === 'gros' ? '3' : r.prix_type === 'demi_gros' ? '2' : '1',
+            tel: r.phone || '',
+            adresse: r.address || '',
+            ifCode: '',
+            secteur: '',
+            commerciale: '',
+            cin: '',
+            ice: r.ice || '',
+            fridge_number: r.fridge_number ?? null,
+            email: r.email || '',
+            plafond: 0,
+            soldePoint: 0,
+            clientComptant: false,
+            clientPlafonner: false,
+            clientDefaultPOS: false,
+            echeanceJours: 0,
+            desactRestrictionsGPS: false,
+            dateCreation: r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR') : '',
+            selected: false,
+            nomArabe: undefined,
+            soldeActuel: 0,
+            soldeCasiers: 0,
+            updated_at: r.updated_at,
+            photoUrl: undefined,
+            latitude: undefined,
+            longitude: undefined,
+            xLatitude: undefined,
+            yLatitude: undefined,
+            gpsAlternatif: undefined,
+            codeMdf: undefined,
+            vendeur: undefined,
+            agence: undefined,
+            tourneeJours: { lundi: true, mardi: false, mercredi: true, jeudi: false, vendredi: true, samedi: false, dimanche: false },
+            lundi: true,
+            mardi: false,
+            mercredi: true,
+            jeudi: false,
+            vendredi: true,
+            samedi: false,
+            dimanche: false,
+            dernierVisite: undefined,
+            dernierReparation: undefined,
+            frequenceVisite: undefined,
+            frequance: undefined,
+            isEligibleForNewMdf: undefined,
+            statutMagasin: 'ACTIF' as const,
+            active: true,
+            motifFermeture: undefined,
+            dateFermeture: undefined,
+          }))
+          setClients(mapped)
+          // Cache to localStorage for offline use
           try {
-            const payload = JSON.stringify(data.clients)
+            const payload = JSON.stringify(mapped)
             safeLocalStorageSetItem('salges_clients_list', payload)
             safeLocalStorageSetItem('salges_clients_data', payload)
-            window.dispatchEvent(new CustomEvent('salges_clients_updated', { detail: data.clients }))
           } catch {}
+          return
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        // ignore, will fall through to localStorage
+      })
 
+    // 2. Fallback: load from localStorage if Supabase empty or failed
+    // (runs after the async fetch above settles)
+    const loadFromLocalStorage = () => {
+      try {
+        const stored = localStorage.getItem('salges_clients_list') || localStorage.getItem('salges_clients_data')
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          const hasGps = Array.isArray(parsed) && parsed.some((c: any) => c.latitude && c.longitude)
+          if (Array.isArray(parsed) && parsed.length >= 100 && hasGps) {
+            if (mounted) setClients(parsed)
+            return
+          }
+        }
+        if (mounted) setClients(SEED_CLIENTS)
+      } catch {
+        if (mounted) setClients(SEED_CLIENTS)
+      }
+    }
+
+    // Give the Supabase fetch a moment, then fall back
+    setTimeout(loadFromLocalStorage, 1500)
+
+    // 3. Listen for cross-tab / POS updates (localStorage events)
     const handleClientsSync = (e: Event) => {
       try {
         const ce = e as CustomEvent
@@ -908,12 +978,28 @@ export default function AdminClientsPage() {
     window.addEventListener('salges_clients_updated', handleClientsSync)
     window.addEventListener('storage', handleClientsSync)
     return () => {
+      mounted = false
       window.removeEventListener('salges_clients_updated', handleClientsSync)
       window.removeEventListener('storage', handleClientsSync)
     }
   }, [])
 
-  // Persist clients list to localStorage & shared cloud store
+  // Persist client to Supabase (primary write)
+  const persistClientToSupabase = (c: ClientRow) => {
+    saveClientFromAdmin({
+      code: c.code, name: c.nom, phone: c.tel, address: c.adresse, ice: c.ice,
+      fridge_number: c.fridge_number ?? null, email: c.email, qr_code: c.qrCode,
+    }).catch((err) => toast.error(`Supabase: ${err?.message || 'échec de sauvegarde'} (modification locale conservée)`))
+  }
+
+  // Delete client from Supabase
+  const deleteClientFromSupabase = async (code: string) => {
+    const supabase = createClient()
+    const { error } = await supabase.from('clients').delete().eq('code', code)
+    if (error) throw error
+  }
+
+  // Persist clients list to localStorage only (cache/offline fallback)
   const saveClientsToStorage = (updated: ClientRow[], deletedId?: string) => {
     setClients(updated)
     try {
@@ -925,11 +1011,6 @@ export default function AdminClientsPage() {
     } catch {
       // storage quota or private mode
     }
-    fetch('/api/sync-clients', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clients: updated, ...(deletedId ? { deletedId } : {}) }),
-    }).catch(() => {})
   }
 
   // Handle Client Selection
@@ -941,6 +1022,7 @@ export default function AdminClientsPage() {
     setFormAdresse(c.adresse || '')
     setFormQrCode(c.qrCode || '')
     setFormIce(c.ice || '')
+    setFormFridge(c.fridge_number || '')
     setFormEmail(c.email || '')
     setFormPrixType(c.prixType || '1')
     setFormPlafond(String(c.plafond ?? 0))
@@ -992,6 +1074,7 @@ export default function AdminClientsPage() {
     setFormType(clientTypes[0] || 'Standard')
     setFormQrCode('')
     setFormIce('')
+    setFormFridge('')
     setFormEmail('')
     setFormPrixType('1')
     setFormPlafond('0')
@@ -1014,7 +1097,7 @@ export default function AdminClientsPage() {
   }
 
   // Add Client
-  const handleAjouter = () => {
+  const handleAjouter = async () => {
     if (!formNom.trim()) {
       toast.error('Veuillez renseigner le nom du client avant d\'ajouter')
       return
@@ -1033,6 +1116,7 @@ export default function AdminClientsPage() {
       commerciale: formCommercial,
       cin: formCin.trim(),
       ice: formIce.trim(),
+      fridge_number: formFridge.trim() || null,
       email: formEmail.trim(),
       plafond: parseFloat(formPlafond) || 0,
       soldePoint: parseInt(formSoldePoint) || 0,
@@ -1058,6 +1142,17 @@ export default function AdminClientsPage() {
       longitude: parseFloat(formLongitude) || -2.9335,
       tourneeJours: { lundi: true, mardi: false, mercredi: true, jeudi: false, vendredi: true, samedi: false, dimanche: false },
     }
+
+    // 1. Save to Supabase first (primary)
+    await saveClientFromAdmin({
+      code: newClient.code, name: newClient.nom, phone: newClient.tel, address: newClient.adresse, ice: newClient.ice,
+      fridge_number: newClient.fridge_number ?? null, email: newClient.email, qr_code: newClient.qrCode,
+    }).catch((err) => {
+      toast.error(`Supabase: ${err?.message || 'échec de création'}`)
+      throw err
+    })
+
+    // 2. Update local cache
     const updated = [newClient, ...clients]
     saveClientsToStorage(updated)
     setSelectedId(newClient.id)
@@ -1065,7 +1160,7 @@ export default function AdminClientsPage() {
   }
 
   // Update Client
-  const handleModifier = () => {
+  const handleModifier = async () => {
     if (!selectedClient || selectedId === 'NEW') {
       toast.error('Veuillez sélectionner un client existant à modifier ou cliquer sur Ajouter')
       return
@@ -1080,6 +1175,7 @@ export default function AdminClientsPage() {
             adresse: formAdresse.trim(),
             qrCode: formQrCode.trim(),
             ice: formIce.trim(),
+      fridge_number: formFridge.trim() || null,
             email: formEmail.trim(),
             prixType: formPrixType,
             plafond: parseFloat(formPlafond) || 0,
@@ -1106,11 +1202,22 @@ export default function AdminClientsPage() {
           }
         : c
     )
+
+    // 1. Save to Supabase first (primary)
+    await saveClientFromAdmin({
+      code: selectedClient.code, name: formNom.trim(), phone: formTel.trim(), address: formAdresse.trim(), ice: formIce.trim(),
+      fridge_number: formFridge.trim() || null, email: formEmail.trim(), qr_code: formQrCode.trim(),
+    }).catch((err) => {
+      toast.error(`Supabase: ${err?.message || 'échec de mise à jour'}`)
+      throw err
+    })
+
+    // 2. Update local cache
     saveClientsToStorage(updated)
     toast.success(`Client ${formNom} mis à jour avec succès !`)
   }
 
-  const handleToggleClientShopStatus = (target?: ClientRow | null, customMotif?: string) => {
+  const handleToggleClientShopStatus = async (target?: ClientRow | null, customMotif?: string) => {
     const c = target || selectedClient
     if (!c || selectedId === 'NEW') {
       toast.error(isAr ? 'يرجى اختيار زبون أولاً' : 'Veuillez sélectionner un client existant')
@@ -1137,6 +1244,17 @@ export default function AdminClientsPage() {
       setFormMotifFermeture(motifVal)
       setFormDateFermeture(nextClosed ? dateFr : '')
     }
+
+    // 1. Save to Supabase first (primary) - update the client with new status
+    await saveClientFromAdmin({
+      code: c.code, name: c.nom, phone: c.tel, address: c.adresse, ice: c.ice,
+      fridge_number: c.fridge_number ?? null, email: c.email, qr_code: c.qrCode,
+    }).catch((err) => {
+      toast.error(`Supabase: ${err?.message || 'échec de mise à jour statut'}`)
+      throw err
+    })
+
+    // 2. Update local cache
     saveClientsToStorage(updated)
     toast.success(
       nextClosed
@@ -1156,6 +1274,13 @@ export default function AdminClientsPage() {
       return
     }
     if (await salgesConfirm(`Voulez-vous vraiment supprimer le client ${formNom} (#${selectedClient.code}) ?`, { variant: 'danger' })) {
+      // 1. Delete from Supabase first (primary)
+      await deleteClientFromSupabase(selectedClient.code).catch((err) => {
+        toast.error(`Supabase: ${err?.message || 'échec de suppression'}`)
+        throw err
+      })
+
+      // 2. Update local cache
       const updated = clients.filter((c) => c.id !== selectedId)
       saveClientsToStorage(updated, selectedId)
       if (updated.length > 0) {
@@ -1407,7 +1532,7 @@ export default function AdminClientsPage() {
 
   // Excel Handlers
   const handleDownloadModeleClients = () => {
-    const headers = ['Code', 'Nom', 'Telephone', 'Adresse', 'Ville', 'Secteur', 'TypePrix', 'ICE', 'PlafondCredit', 'Solde']
+    const headers = ['Code', 'Nom', 'Telephone', 'Adresse', 'Ville', 'Secteur', 'TypePrix', 'ICE', 'NFrigo', 'PlafondCredit', 'Solde']
     const sample = [
       ['4456', 'MOURAD CHAALA', '0661234567', 'Al Aaroui', 'Nador', 'ART.N', '1', '', 5000, 0],
       ['4458', 'ABDELKADER EL MAJDOUB', '0662345678', 'Selouane', 'Nador', 'BACH-1', '1', '', 3000, 0],
@@ -1435,6 +1560,7 @@ export default function AdminClientsPage() {
         Commercial: c.commerciale,
         CIN: c.cin,
         ICE: c.ice,
+        NFrigo: c.fridge_number || '',
         DernierVisite: stats.dernierVisite,
         FrequenceHebdo: stats.frequence,
         Plafond: c.plafond,
@@ -2109,6 +2235,16 @@ export default function AdminClientsPage() {
                         value={formIce ?? ''}
                         onChange={(e) => setFormIce(e.target.value)}
                         placeholder="15 chiffres ICE"
+                        className="flex-1 h-6 px-1.5 border border-[#8faec7] bg-white rounded-xs font-mono"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="w-16 text-slate-700">N° Frigo:</span>
+                      <input
+                        type="text"
+                        value={formFridge ?? ''}
+                        onChange={(e) => setFormFridge(e.target.value)}
+                        placeholder="ex: UGUR6850"
                         className="flex-1 h-6 px-1.5 border border-[#8faec7] bg-white rounded-xs font-mono"
                       />
                     </div>
@@ -4031,6 +4167,9 @@ export default function AdminClientsPage() {
                         <td style={{ width: getWidth('qrCode') }} className="border-r border-[#cbd5e1] px-2 py-1 text-slate-600 truncate">{c.qrCode || '-'}</td>
                         <td style={{ width: getWidth('nom') }} className={`border-r border-[#cbd5e1] px-2 py-1 font-sans font-bold truncate ${isClientClosed(c) ? 'line-through text-rose-800' : 'text-slate-900'}`}>
                           {c.nom}
+                          {c.fridge_number && (
+                            <span className="ml-1 px-1 rounded-xs bg-cyan-100 text-cyan-800 text-[10px] font-mono font-normal">🧊 {c.fridge_number}</span>
+                          )}
                         </td>
                         <td style={{ width: getWidth('statutMagasin') }} className="border-r border-[#cbd5e1] px-1.5 py-1 text-center font-sans">
                           {isClientClosed(c) ? (
@@ -4463,6 +4602,7 @@ ex: https://maps.app.goo.gl/... ou https://maps.google.com/?q=35.1687,-2.9335"
                 <span>Situation & Relevé de Compte - {selectedClient?.nom} (#{selectedClient?.code})</span>
               </div>
               <span className="text-xs font-mono font-normal text-slate-500">ICE: {selectedClient?.ice || 'N/A'}</span>
+<span className="text-xs font-mono font-normal text-slate-500">N° Frigo: {selectedClient?.fridge_number || 'N/A'}</span>
             </DialogTitle>
           </DialogHeader>
 

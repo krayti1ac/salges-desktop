@@ -14,6 +14,10 @@
  */
 
 import accessRawData from '@/lib/data/access_control_ventes.json'
+import {
+  buildMdfWhatsAppReportMessage,
+  buildResponsableMdfWhatsAppUrl,
+} from '@/lib/mdf-whatsapp'
 
 export type ContratStatus = 'CONTRAT_RENDU' | 'CONTRAT_NON_RENDU' | 'EN_ATTENTE' | 'AUCUN'
 
@@ -555,27 +559,30 @@ export function generateMdfDispatchUrls(params: {
   vendeur?: string
   vendeurTel?: string
   codeMdf?: string
+  serialMdf?: string
   modeleMdf?: string
   actionType: 'DMD_MDF' | 'SAV_REPARATION'
   obs?: string
   gpsLink?: string
+  responsablePhone?: string
 }): { whatsappUrl: string; telegramUrl: string; message: string } {
   const isDmd = params.actionType === 'DMD_MDF'
-  const title = isDmd ? '❄ طلب تزويد بثلاجة جديدة (DMD MDF)' : '🚨 إشعار عطل وصيانة عاجلة للثلاجة (SAV MDF)'
+  const message = buildMdfWhatsAppReportMessage({
+    refClient: params.clientCode,
+    clientNom: params.clientNom,
+    clientTel: params.clientTel,
+    codeFrigo: params.codeMdf,
+    serialFrigo: params.serialMdf,
+    typePanne:
+      params.obs ||
+      (isDmd ? 'DEMANDE NOUVELLE FRIGO DANONE (DMD MDF)' : 'PB REFROIDISSEMENT'),
+    gpsLink: params.gpsLink,
+    vendeurNom: params.vendeur || 'MDF',
+    vendeurTel: params.vendeurTel,
+  })
 
-  const message = `${title}
--------------------------------------
-▫ *الزبون:* (${params.clientCode}) ${params.clientNom}
-▫ *الهاتف:* ${params.clientTel || 'غير مسجل'}
-▫ *القطاع:* ${params.secteur || 'NADOR'}
-▫ *البائع:* ${params.vendeur || 'SAID KENCHOUR'} ${params.vendeurTel ? `(☎ ${params.vendeurTel})` : ''}
-▫ *الثلاجة:* ${params.codeMdf || 'MDF-Nouveau'} [${params.modeleMdf || 'Danone Vitrine'}]
-▫ *الوصف:* ${params.obs || (isDmd ? 'طلب إضافة ثلاجة دانون بالنظر لارتفاع السحب' : 'عطل تبريد / فحص التيرموستات')}
-${params.gpsLink ? `▫ *الموقع الجغرافي:* ${params.gpsLink}` : ''}
--------------------------------------
-*SALGES Distribution - Suivi du Parc Matériel de Froid*`
-
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`
+  const targetedWa = buildResponsableMdfWhatsAppUrl(params.responsablePhone, message)
+  const whatsappUrl = targetedWa || `https://wa.me/?text=${encodeURIComponent(message)}`
   const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(params.gpsLink || 'https://maps.google.com')}&text=${encodeURIComponent(message)}`
 
   return { whatsappUrl, telegramUrl, message }

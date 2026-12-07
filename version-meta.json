@@ -1,8 +1,16 @@
 {
-  "version": "3.0.38",
-  "build": 39,
-  "updatedAt": "2026-12-06",
+  "version": "3.0.39",
+  "build": 40,
+  "updatedAt": "2026-12-07",
   "history": [
+    {
+      "version": "3.0.39",
+      "build": 40,
+      "bumpType": "patch",
+      "date": "2026-12-07",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (24 ملف)"
+    },
     {
       "version": "3.0.38",
       "build": 39,
@@ -114,14 +122,6 @@
       "date": "2026-11-29",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (24 ملف)"
-    },
-    {
-      "version": "3.0.18",
-      "build": 19,
-      "bumpType": "patch",
-      "date": "2026-11-29",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (24 ملف)"
     }
   ],
   "files": {
@@ -146,7 +146,7 @@
       "lines": 55
     },
     "app/admin/achats/page.tsx": {
-      "hash": "13a82fae0a93551018d037da43f96a5c5879d940be2b78d5f376ccb18db80bd3",
+      "hash": "8d0a834356a2e7200eebbfb3c1e1c3775d651c701950980f108904fbc8977731",
       "lines": 3096
     },
     "app/admin/achats/recap/page.tsx": {
@@ -190,8 +190,8 @@
       "lines": 662
     },
     "app/admin/clients/page.tsx": {
-      "hash": "0381cd1e26b7018e18751dac697b2fd7a7d66d28e5946d38f34ff851ce3a50bd",
-      "lines": 4669
+      "hash": "2ece538a2fb35ca34e7d4546e6a70ab77edbe8116d43bc77dff08598f98b1589",
+      "lines": 4783
     },
     "app/admin/commissions/page.tsx": {
       "hash": "7c96c1c5bdb6cc8fb765435b58d5ac10f420109191ae4c9bcea282d57b1597c2",
@@ -242,7 +242,7 @@
       "lines": 1227
     },
     "app/admin/finance/agences/page.tsx": {
-      "hash": "db5c51514c2c0f09a66ab034d967e62b691970b484a08ed6ab413596002015ea",
+      "hash": "6ea320a0fdbcc2a8a2147531703e7e6a3945c2389b94507ffb1a8f853881f693",
       "lines": 853
     },
     "app/admin/finance/banques/page.tsx": {
@@ -258,7 +258,7 @@
       "lines": 477
     },
     "app/admin/finance/emballages/page.tsx": {
-      "hash": "9d0ffb16365ffc40ed5ffe45b4c7bf9bc0015d7eba529524abf790592b000df1",
+      "hash": "b50cbf4454ae947273b7b682d09d39ff71677d914ae2970053c422e8cbd958b5",
       "lines": 1166
     },
     "app/admin/finance/operations-bancaires/page.tsx": {
@@ -266,7 +266,7 @@
       "lines": 332
     },
     "app/admin/finance/page.tsx": {
-      "hash": "35a0a486fde1c576ea356b03bd6a7287b6cc4913e81baec4dddfd35a074649e2",
+      "hash": "46da7a534019ec8b9fb4c392726f8aaa755d962e1b88724c69fec4c7e3ee41a9",
       "lines": 179
     },
     "app/admin/finance/remarques-visites/page.tsx": {
@@ -310,7 +310,7 @@
       "lines": 26
     },
     "app/admin/login/page.tsx": {
-      "hash": "e66f37c817c0d4a1ba67fa4664acfd67646f37a9dc863951bdf96844b1eb7c6e",
+      "hash": "136e59525cefff38f60366061c2416199ee62e2139769f3bb1180133ad2abb52",
       "lines": 348
     },
     "app/admin/marches/page.tsx": {
@@ -318,8 +318,8 @@
       "lines": 467
     },
     "app/admin/mdf/page.tsx": {
-      "hash": "78486abb3121a3a35b3837c344f4749d5451c3f09d5b6f8d640359f7094bfd58",
-      "lines": 1090
+      "hash": "75ff06397591e9882cbf7783d90dfb7b3e6540db0d78d15892234f417218577e",
+      "lines": 2262
     },
     "app/admin/objectives/page.tsx": {
       "hash": "12d89cb3bb26069fa01e3e6e994961e296317b5e98c6063e9718d06c1382d2c4",
@@ -398,8 +398,8 @@
       "lines": 16
     },
     "app/admin/settings/page.tsx": {
-      "hash": "679f7f5b25b989a456f23495b3e60d4e91916cc9bffcc92dde809860fe1363cf",
-      "lines": 369
+      "hash": "dc6025adfc116b2e40939a344ab50f8bec5a6ee93968651aad45d3e3868de9b1",
+      "lines": 377
     },
     "app/admin/settings/retours/page.tsx": {
       "hash": "6a7bc6bf58ca14e2d3be5148d5054aa122793ab3404dca62a781dd6047538b48",
@@ -458,7 +458,7 @@
       "lines": 1557
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "20774bef56ad2e5cb15d86de5f42cc234555958664210956816fdf830c535438",
+      "hash": "5fa6953df341c348a3607145ef4b2c2247f6220fcbab021e5cfc8cfb4ee60cf7",
       "lines": 3358
     },
     "app/admin/users/new/page.tsx": {
@@ -490,7 +490,7 @@
       "lines": 1
     },
     "app/admin/ventes/visites/page.tsx": {
-      "hash": "e1e848b7bd91e851f823ccc8ae9f859606ec988bd308f881072ff5b8dba869e7",
+      "hash": "5a330b34688dfce17d40b7e9a3be6eeccd83731d32ddc93436cc61272a8d3f9d",
       "lines": 1090
     },
     "app/api/achats/parse-pdf/route.ts": {
@@ -510,8 +510,8 @@
       "lines": 113
     },
     "app/api/clients/route.ts": {
-      "hash": "7a3cce2519b4c8964e5c0d3093514b10acaef68072ceb292a869818bd5ad8a6d",
-      "lines": 96
+      "hash": "e293528fbc13bb79cd2cf7622194ea1119d5a0af872aa29dfa25a06c0efac721",
+      "lines": 98
     },
     "app/api/clients/[id]/route.ts": {
       "hash": "31efb2ddcbc6fcbab8c475618704eb84d1d9fa65c70b838c543ef1d252df2b18",
@@ -681,12 +681,16 @@
       "hash": "9cb6cab9d23165ba4f634e5b780d91e59a4823f0d930d0dbc63ae89a12fa595b",
       "lines": 24
     },
+    "app/api/whatsapp/mdf-alert/route.ts": {
+      "hash": "cfa0360661e491c17eb7a7f793987fdd3f71ef5bc42c5b27d1630090b14ef1a1",
+      "lines": 123
+    },
     "app/globals.css": {
       "hash": "357f9dd7b375ccbc04820846cd223e00037a7c540627e86b5c3cc1945201654a",
       "lines": 1198
     },
     "app/layout.tsx": {
-      "hash": "5f33dfe7aefa4eb8d7ea69b968cf97b01aa38e1e740291053ff556a381d9e9dc",
+      "hash": "4cbf68ed3068b6d0f85c416dbba0281576b8ca95054bc8470f8558db332b6f81",
       "lines": 53
     },
     "app/page.tsx": {
@@ -726,7 +730,7 @@
       "lines": 1268
     },
     "components/achats/F45SituationMatiereModal.tsx": {
-      "hash": "491bbcbf853f1e058d5fe6958494923c6566ee5e2d3b890441a1826f2892d0ae",
+      "hash": "23c4b532784a3eb31a3ab50d4f02b8a1045f5f8c813f42f60fb22fe1871dd3e8",
       "lines": 1417
     },
     "components/achats/F46AbimesModal.tsx": {
@@ -734,7 +738,7 @@
       "lines": 807
     },
     "components/achats/F47RedressementModal.tsx": {
-      "hash": "66cffe9a578c299e9637df0e754df85b7d3ff08f13d350f8332e4cf2eb661234",
+      "hash": "5670412fdcc0557b79fc97866484656c4fd7fbf53f5cd0c1a9ea8951c64cd732",
       "lines": 858
     },
     "components/achats/H15FrigoModal.tsx": {
@@ -898,7 +902,7 @@
       "lines": 647
     },
     "components/admin/F80EditionObjectifTourneeDialog.tsx": {
-      "hash": "07dcf4e8620ffcfbfa5ddec7ae99afc372c383e9d9a527386e2ef6c99186e45b",
+      "hash": "11180405d1bfadb0085b982d48c5a62179787dda01e2457b62774acc56dbdded",
       "lines": 494
     },
     "components/admin/F80ObjectifTourneeAccessForm.tsx": {
@@ -946,15 +950,15 @@
       "lines": 245
     },
     "components/admin/ParamSectionEditor.tsx": {
-      "hash": "9aa321d26a09be8aa57f36eb72ec2daf02960edfa0779b8a4f34790a6c0f2c34",
-      "lines": 377
+      "hash": "92fe53950cbb5bd4de5d9c3d24ac932899e3d0f548bee5a3453022c08eae0e91",
+      "lines": 412
     },
     "components/admin/RoleSmartCockpit.tsx": {
       "hash": "f6045282100249f674611443373648f2b1e2838d177f54ad2d4c2e59f65b63e4",
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "7fba302227dd03b4a5699b49317ec5e908dbc4de509cc715140ecd55ce3d4595",
+      "hash": "3d77e0247848447703d42febe080d12d6c838d812b7996a1fecdeea640dfe696",
       "lines": 2166
     },
     "components/admin/SalgesScreenTemplate.tsx": {
@@ -1046,8 +1050,8 @@
       "lines": 167
     },
     "lib/actions/clients.ts": {
-      "hash": "e5a337f81a2c5c0b95b1b71619a3695ed01c5868abcf307ec8e47b7ed47c663e",
-      "lines": 572
+      "hash": "4ee8279de9442295055971f1779a3a3e514a2428fb5d2a1721aa83e677938a22",
+      "lines": 630
     },
     "lib/actions/import-clients.ts": {
       "hash": "cd80b463a48fcee5ce333f3ae09dd18efab27309f95824a5133f416df625aa4e",
@@ -1066,8 +1070,8 @@
       "lines": 329
     },
     "lib/actions/mdf.ts": {
-      "hash": "14298c9c53a227372af4e35db3282c170b2172aeafd596bd5c5fb9f3660ff8da",
-      "lines": 115
+      "hash": "a6aa5f6c360eb2118abea9e4d49dc595c467eb4ff4cb36a53d911c7a806605a4",
+      "lines": 324
     },
     "lib/actions/migration.ts": {
       "hash": "408953b4917405a968c15de8548b469eb48e5c3d8fed62032c0d407a9e9bb716",
@@ -1185,6 +1189,10 @@
       "hash": "2606bf7bf86a01bfa5fb20635343db9c6c66b226eb278a7bc5562913680d22be",
       "lines": 132
     },
+    "lib/mdf-whatsapp.ts": {
+      "hash": "a2a812ff519880b018657e2942eadd52c89e09137c763273d9d0ebaafbb24336",
+      "lines": 178
+    },
     "lib/menu-permissions-tree.ts": {
       "hash": "a7a18ae2e0b431c07c628b10f9cf4142c8c0af8cf70ea8a3fb299acb74cb3a8e",
       "lines": 785
@@ -1202,8 +1210,8 @@
       "lines": 2046
     },
     "lib/msAccessControlVentesEngine.ts": {
-      "hash": "5b95d7c1224b93999518a8987fe013d566b9bb9a8a32398435121a98ea01ee09",
-      "lines": 506
+      "hash": "d53cb786005af1b1c79de4aa9216c00c90c94c7bf82dec529aa290a03eedd093",
+      "lines": 514
     },
     "lib/msAccessEmballageRetourEngine.ts": {
       "hash": "39b4b0c313a5f6b1dbd933f9f9444f05a3e9e419b5deb37b2bf924a64b03cd93",
@@ -1298,8 +1306,8 @@
       "lines": 128
     },
     "lib/shared-paths.ts": {
-      "hash": "5c86a2103c17613bcbc80a584939ce910709f6f77d42e571eef34b922145f7b7",
-      "lines": 398
+      "hash": "a57f7a3bda0ebd2dcdfbd277f2c6e80f0aed1805eab06026b9e4ecc0d2466543",
+      "lines": 400
     },
     "lib/smart-alerts.ts": {
       "hash": "34b38b09a8e011f15548bea4c7b5f5c3f83a5164df5c6b337ebb8c9e26f6edb3",
@@ -1318,8 +1326,8 @@
       "lines": 56
     },
     "lib/system-settings.ts": {
-      "hash": "a5f6260a2338cf713d769a366a106eb67cdfd7eafbcb22f5bc669dee172469b5",
-      "lines": 558
+      "hash": "6bf6b97b672e189d8d9dcf0e09adaecbd2bd8add0cedfc6784dde32df8d89539",
+      "lines": 578
     },
     "lib/types/admin.ts": {
       "hash": "4c7236bc8f595b7cd7a82a5af9a567773446876d4b674a2fcc7cb05c3d4c88f1",

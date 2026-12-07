@@ -3528,7 +3528,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
               </span>
               <span className="text-slate-300">•</span>
               <span>
-                {activeAgenciesCount} agence(s) · {activeMobileCount} mobile · {activeDesktopCount} bureau
+                {activeAgenciesCount} agence(s) · {activeMobileCount} mobile · {activeDesktopCount} desktop
               </span>
             </div>
             <button

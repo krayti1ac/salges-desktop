@@ -915,7 +915,7 @@ export default function F45SituationMatiereModal({
               </div>
 
               <div className="mt-4 text-center text-[10px] text-slate-500 italic">
-                Rapport officiel généré par SALGES ERP • Clôture &amp; Situation Matière
+                Rapport officiel généré par SALGES DESKTOP • Clôture &amp; Situation Matière
               </div>
             </div>
           </div>

@@ -218,6 +218,26 @@ export const ALL_SYSTEM_PARAM_DEFS: SystemParamDef[] = [
     defaultValue: true,
     badge: 'Mobile App',
   },
+  {
+    key: 'mdf_responsable_whatsapp',
+    label: 'Parc Frigos MDF : Numéro WhatsApp du Responsable Maintenance',
+    labelAr: 'حظيرة الثلاجات MDF: رقم واتساب المسؤول عن الصيانة والمراقبة (يحدد من المكتب)',
+    description: 'Numéro WhatsApp du responsable recevant les rapports de contrôle et pannes frigos Danone enregistrés depuis la liste des clients POS (jamais envoyé au client).',
+    category: 'ventes',
+    type: 'string',
+    defaultValue: '',
+    badge: 'Frigos MDF',
+  },
+  {
+    key: 'mdf_whatsapp_auto_send',
+    label: 'Parc Frigos MDF : Envoi WhatsApp automatique au responsable dès sauvegarde',
+    labelAr: 'حظيرة الثلاجات MDF: تفعيل إرسال تقرير الفحص تلقائياً لواتساب المسؤول بعد الحفظ',
+    description: 'Ouvre ou transmet automatiquement le rapport formaté (client, GPS, N° frigo, type de panne, vendeur) vers le WhatsApp du responsable lors de la sauvegarde.',
+    category: 'ventes',
+    type: 'boolean',
+    defaultValue: true,
+    badge: 'Frigos MDF',
+  },
 
   // ==========================================
   // 2. STOCK & PMP & TRANSFERTS

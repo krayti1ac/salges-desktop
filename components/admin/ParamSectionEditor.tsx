@@ -75,6 +75,14 @@ export default function ParamSectionEditor({
     })
   }
 
+  const handleStringChange = (key: string, val: string) => {
+    setParams((prev) => {
+      const next = { ...prev, [key]: val }
+      setHasChanges(true)
+      return next
+    })
+  }
+
   const handleSave = async () => {
     try {
       setSaving(true)
@@ -309,12 +317,16 @@ export default function ParamSectionEditor({
       {/* Options Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredDefs.map((def) => {
-          const isEnabled = Boolean(params[def.key])
+          const isString = def.type === 'string'
+          const strVal = isString ? String(params[def.key] ?? def.defaultValue ?? '') : ''
+          const isEnabled = isString ? Boolean(strVal.trim()) : Boolean(params[def.key])
           return (
             <div
               key={def.key}
-              onClick={() => handleToggle(def.key)}
-              className={`rounded-xl border p-4.5 transition-all cursor-pointer flex flex-col justify-between select-none ${
+              onClick={() => {
+                if (!isString) handleToggle(def.key)
+              }}
+              className={`rounded-xl border p-4.5 transition-all ${isString ? '' : 'cursor-pointer select-none'} flex flex-col justify-between ${
                 isEnabled
                   ? 'bg-white dark:bg-slate-800 border-indigo-200 dark:border-indigo-800 shadow-xs hover:border-indigo-400'
                   : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/80 hover:bg-white dark:hover:bg-slate-800 opacity-80 hover:opacity-100'
@@ -340,28 +352,51 @@ export default function ParamSectionEditor({
                     </div>
                   </div>
 
-                  {/* Switch Toggle */}
-                  <div
-                    className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 shrink-0 ${
-                      isEnabled ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'
-                    }`}
-                  >
+                  {/* Switch Toggle for boolean options */}
+                  {!isString && (
                     <div
-                      className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
-                        isEnabled ? 'translate-x-6' : 'translate-x-0'
+                      className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 shrink-0 ${
+                        isEnabled ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'
                       }`}
-                    />
-                  </div>
+                    >
+                      <div
+                        className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
+                          isEnabled ? 'translate-x-6' : 'translate-x-0'
+                        }`}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed">
                   {def.description}
                 </p>
+
+                {isString && (
+                  <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={strVal}
+                      onChange={(e) => handleStringChange(def.key, e.target.value)}
+                      placeholder="Ex: 0661234567"
+                      className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
                 <span className="text-slate-400">
-                  Valeur par défaut : <strong>{def.defaultValue ? 'Activé' : 'Désactivé'}</strong>
+                  {isString ? (
+                    <>
+                      Valeur actuelle : <strong className="font-mono">{strVal || 'Non défini'}</strong>
+                    </>
+                  ) : (
+                    <>
+                      Valeur par défaut : <strong>{def.defaultValue ? 'Activé' : 'Désactivé'}</strong>
+                    </>
+                  )}
                 </span>
                 <span
                   className={`font-bold flex items-center gap-1 ${
@@ -371,8 +406,10 @@ export default function ParamSectionEditor({
                   {isEnabled ? (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                      Activé
+                      {isString ? 'Configuré' : 'Activé'}
                     </>
+                  ) : isString ? (
+                    'À configurer'
                   ) : (
                     'Désactivé'
                   )}

@@ -18,8 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SALGES ERP Bureau — Système de Gestion & Distribution",
-  description: "SALGES ERP Desktop — Système de Gestion Commerciale, Comptabilité, Logistique & Distribution",
+  title: "SALGES DESKTOP — Système de Gestion & Distribution",
+  description: "SALGES DESKTOP — Système de Gestion Commerciale, Comptabilité, Logistique & Distribution",
   manifest: "/manifest.json",
   icons: {
     icon: [

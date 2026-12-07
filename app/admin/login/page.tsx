@@ -135,13 +135,13 @@ export default function DesktopLoginPage() {
               <div className="flex flex-col items-center">
                 <SalgesDesktopIcon className="h-20 w-20 drop-shadow-xs" />
                 <span className="text-[11px] font-black tracking-wider text-[#0f766e] mt-1.5">
-                  SALGES BUREAU
+                  SALGES DESKTOP
                 </span>
               </div>
             </div>
 
             <h2 className="text-3xl font-light tracking-wide text-white mt-6">
-              SALGES ERP
+              SALGES DESKTOP
             </h2>
           </div>
 

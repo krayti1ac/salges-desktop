@@ -1657,7 +1657,7 @@ function AchatsAccessContent() {
                   Gestion des Achats &amp; Réceptions
                 </h1>
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                  SALGES ERP
+                  SALGES DESKTOP
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">

@@ -495,7 +495,7 @@ function VisitesContent() {
           <div className="flex items-center gap-2">
             <Calendar className="w-3.5 h-3.5 text-sky-800" />
             <span className="text-xs font-bold text-slate-800">
-              SALGES ERP — Suivi Intelligent des Visites & Détection des Retards (Smart Visit Scheduler)
+              SALGES DESKTOP — Suivi Intelligent des Visites & Détection des Retards (Smart Visit Scheduler)
             </span>
           </div>
           <div className="flex items-center gap-1">
