@@ -307,14 +307,14 @@ function TarifsContent() {
             SALGES Smart Promo Simulator
           </span>
           <span>
-            Simulation d&apos;impact marge avant déploiement PDA : Pour une remise de <strong>3%</strong> au-delà de <strong>5 000 DH</strong> (ou GroupePromo), le volume vendu doit augmenter de <strong className="text-emerald-300">+14,2%</strong> pour maintenir la marge nette de l&apos;agence (Protection Prix Min P.Min activée ✓).
+            Simulation d&apos;impact marge avant déploiement Mobile : Pour une remise de <strong>3%</strong> au-delà de <strong>5 000 DH</strong> (ou GroupePromo), le volume vendu doit augmenter de <strong className="text-emerald-300">+14,2%</strong> pour maintenir la marge nette de l&apos;agence (Protection Prix Min P.Min activée ✓).
           </span>
         </div>
         <button
           type="button"
           onClick={() =>
             toast.success(
-              'Simulation Marge validée : Promotion synchronisée vers SALGES Mobile PDA (105, 235, 027) !'
+              'Simulation Marge validée : Promotion synchronisée vers SALGES Mobile (105, 235, 027) !'
             )
           }
           className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer shrink-0"

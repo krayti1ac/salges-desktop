@@ -296,7 +296,7 @@ export function F81GenerationObjectifTourneeForm({
             onClick={() => setViewStyle(viewStyle === 'classic' ? 'modern' : 'classic')}
             className="text-[11px] bg-white text-blue-900 font-bold px-2 py-1 rounded cursor-pointer hover:bg-blue-50 transition"
           >
-            {viewStyle === 'classic' ? '✨ Style Moderne' : '🏛️ Mode Bureau Classique'}
+            {viewStyle === 'classic' ? '✨ Style Moderne' : '🏛️ Mode Desktop Classique'}
           </button>
 
           {/* Bouton Voir Objectifs Générés */}

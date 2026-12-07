@@ -342,7 +342,7 @@ export default function SalesNewPosPage() {
             className="p-1.5 hover:bg-sky-700 rounded transition flex items-center gap-1.5 text-xs font-bold"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Bureau SALGES</span>
+            <span>DESKTOP SALGES</span>
           </button>
           <div className="h-4 w-[1px] bg-sky-600" />
           <div className="flex items-center gap-2">

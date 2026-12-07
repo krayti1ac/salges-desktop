@@ -272,7 +272,7 @@ export default function EnregistrerSousModal({
             <div className="pl-4 space-y-0.5 text-slate-600">
               <div className="flex items-center gap-1.5 py-0.5 hover:bg-sky-50 cursor-pointer">
                 <Monitor className="w-3 h-3 text-sky-600" />
-                <span>Bureau</span>
+                <span>Desktop</span>
               </div>
               <div className="flex items-center gap-1.5 py-0.5 hover:bg-sky-50 cursor-pointer">
                 <span>Emplacements récents</span>

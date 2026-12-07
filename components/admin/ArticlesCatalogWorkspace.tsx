@@ -516,7 +516,7 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
   const [bulkScope, setBulkScope] = useState<'sans' | 'filtres'>('sans')
   const [bulkRunning, setBulkRunning] = useState(false)
 
-  // Load any saved custom article images from localStorage + shared ERP/Mobile store on mount
+  // Load any saved custom article images from localStorage + shared DESKTOP/Mobile store on mount
   useEffect(() => {
     try {
       const raw = localStorage.getItem('salges_erp_article_images')
@@ -629,7 +629,7 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
         prev.map((a) => (a.id === selectedArticleId ? { ...a, imageUrl: dataUrl } : a))
       )
       try {
-        const raw = localStorage.getItem('salges_erp_article_images')
+const raw = localStorage.getItem('salges_desktop_article_images')
         const savedMap: Record<string, string> = raw ? JSON.parse(raw) : {}
         savedMap[selectedArticleId] = dataUrl
         if (formNum) savedMap[formNum] = dataUrl

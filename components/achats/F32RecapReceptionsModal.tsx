@@ -2863,7 +2863,7 @@ export default function F32RecapReceptionsModal({
 
           <div className="flex flex-wrap items-center justify-between text-[11px] font-medium text-slate-600 pt-2 px-1 border-t border-slate-200">
             <span>Document comptable légal - Enregistrement chronologique sans rature ni altération</span>
-            <span className="font-mono">Conformité Salges ERP v2.0 • Rapprochement BL / Facture Usine : 100%</span>
+            <span className="font-mono">Conformité Salges DESKTOP v2.0 • Rapprochement BL / Facture Usine : 100%</span>
           </div>
         </div>
       )}

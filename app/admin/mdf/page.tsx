@@ -1069,7 +1069,7 @@ export default function GestionMdfPage() {
               <span className="font-bold text-emerald-950 text-xs">
                 {isAr
                   ? 'إعداد رقم واتساب المسؤول عن صيانة ومراقبة الثلاجات (يُحدَّد حصراً من نسخة المكتب وليس رقم الزبون)'
-                  : 'Configuration du N° WhatsApp Responsable MDF (défini uniquement depuis le Bureau, jamais le client)'}
+                  : 'Configuration du N° WhatsApp Responsable MDF (défini uniquement depuis le Desktop, jamais le client)'}
               </span>
             </div>
             <button

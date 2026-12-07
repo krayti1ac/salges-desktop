@@ -275,7 +275,7 @@ export default function RoleSmartCockpit() {
             <p className="text-xs font-bold text-slate-900">
               {isAr
                 ? 'النمط المكتبي الكلاسيكي مفعّل — يمكنك التبديل إلى التصميم العصري SALGES'
-                : 'Mode Bureau Classique activé — Basculez vers le Style Moderne SALGES'}
+                : 'Mode Desktop Classique activé — Basculez vers le Style Moderne SALGES'}
             </p>
             <p className="text-[11px] text-slate-500">
               {isAr
@@ -398,7 +398,7 @@ export default function RoleSmartCockpit() {
           >
             <Smartphone className="h-4 w-4 shrink-0 text-emerald-400" />
             <div className="text-left leading-tight">
-              <div>{isAr ? 'مزامنة القاعدة (PDA)' : 'DB Sync (PDA)'}</div>
+              <div>{isAr ? 'مزامنة القاعدة (Mobile)' : 'DB Sync (Mobile)'}</div>
               <div className="text-[10px] font-normal opacity-90">
                 {isAr ? 'متصل عبر قاعدة البيانات' : 'Connecté via Base de Données'}
               </div>

@@ -157,7 +157,7 @@ const MOBILE_PERMISSION_GROUPS: PermissionGroup[] = [
       {
         key: 'affectationArticles',
         label: 'Affectation Articles (Mobile)',
-        desc: 'Restreindre ou lister les articles visibles sur PDA',
+        desc: 'Restreindre ou lister les articles visibles sur Mobile',
         hasSearch: true,
         searchLabel: 'Articles',
         modalTarget: 'usersQuotas',
@@ -753,6 +753,8 @@ function EditUserContent() {
   }, [selectedUser])
   const [selectedAgencyAuth, setSelectedAgencyAuth] = useState('Toutes les agences')
   const [permSearchQuery, setPermSearchQuery] = useState('')
+  const [mobileTab, setMobileTab] = useState<string>('mob-sales')
+  const [desktopTab, setDesktopTab] = useState<string>('desk-roles')
   const [agencySearchQuery, setAgencySearchQuery] = useState('')
   // State for UsersCaisses Modal matching user screenshot
     // State for UsersBanques Modal matching user screenshot
@@ -1874,7 +1876,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                 }`}
               >
                 <Users className="h-3 w-3" />
-                <span>1. Modifier & Permissions (Mobile + Bureau)</span>
+                <span>1. Modifier & Permissions (Mobile + Desktop)</span>
               </button>
               <button
                 type="button"
@@ -1930,7 +1932,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                 ⚡ Modèles de Rôles en 1 Clic (Profils Prédéfinis)
               </span>
               <span className="text-[11px] text-slate-500 hidden md:inline">
-                Pré-configure instantanément les permissions Mobile, Bureau, Menus et Quotas
+                Pré-configure instantanément les permissions Mobile, Desktop, Menus et Quotas
               </span>
             </div>
             <span className="text-[10.5px] font-semibold text-slate-600 bg-white/90 border border-slate-200 px-2 py-0.5 rounded-full">
@@ -2000,11 +2002,11 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 font-bold text-indigo-800">
                 <Smartphone className="h-3 w-3" />
-                Mobile PDA : {activeMobileCount}/{totalMobileCount}
+                Mobile : {activeMobileCount}/{totalMobileCount}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-bold text-emerald-800">
                 <Monitor className="h-3 w-3" />
-                Bureau : {activeDesktopCount}/{totalDesktopCount}
+                Desktop : {activeDesktopCount}/{totalDesktopCount}
               </span>
             </div>
           </div>
@@ -2103,7 +2105,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                     onChange={(e) => setNewPosType(e.target.value)}
                     className="w-full bg-white border border-slate-400 rounded px-2.5 py-1.5 text-xs"
                   >
-                    <option value="VENDEUR">VENDEUR (Mobile PDA)</option>
+                    <option value="VENDEUR">VENDEUR (Mobile)</option>
                     <option value="MAGASINIER">MAGASINIER (Dépôt & Quai)</option>
                     <option value="COMPTABLE">COMPTABLE (Finance & Caisse)</option>
                     <option value="SUPERVISEUR">SUPERVISEUR (GPS & Tarifs)</option>
@@ -2152,7 +2154,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                     onChange={(e) => setNewIsPosUser(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-slate-400 text-sky-600"
                   />
-                  <span>Utilisateur POS / PDA</span>
+                  <span>Utilisateur POS / Mobile</span>
                 </label>
                 <div className="flex items-center gap-1.5 flex-1">
                   <span className="font-semibold text-slate-800">Badge RFID :</span>
@@ -2708,13 +2710,13 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
               </div>
             </div>
 
-            {/* ================= COLUMN 2: AUTORISATIONS APP MOBILE / PDA ================= */}
+            {/* ================= COLUMN 2: AUTORISATIONS APP MOBILE ================= */}
             <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col">
               <div className="bg-gradient-to-r from-sky-50 to-indigo-50/70 border-b border-slate-200 px-3 py-2.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Smartphone className="h-4 w-4 text-sky-600" />
-                    <h3 className="text-xs font-extrabold text-slate-900">Autorisations Mobile (PDA)</h3>
+                    <h3 className="text-xs font-extrabold text-slate-900">Autorisations Mobile</h3>
                     <span className="px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">
                       {activeMobileCount}/{totalMobileCount}
                     </span>
@@ -2815,12 +2817,12 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
               </div>
             </div>
 
-            {/* ================= COLUMN 3: PERMISSIONS GÉNÉRALES (BUREAU & SÉCURITÉ) ================= */}
+            {/* ================= COLUMN 3: PERMISSIONS GÉNÉRALES (DESKTOP & SÉCURITÉ) ================= */}
             <div className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col">
               <div className="bg-gradient-to-r from-emerald-50 to-slate-50 border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <Monitor className="h-4 w-4 text-emerald-600" />
-                  <h3 className="text-xs font-extrabold text-slate-900">Permissions Générales (Bureau)</h3>
+                  <h3 className="text-xs font-extrabold text-slate-900">Permissions Générales (Desktop)</h3>
                   <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
                     {activeDesktopCount}/{totalDesktopCount}
                   </span>

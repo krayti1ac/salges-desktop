@@ -232,7 +232,7 @@ export default function PromotionsAdminPage() {
           <div>
             <p className="text-xs text-zinc-500 font-medium">Promotions Actives Aujourd&apos;hui</p>
             <p className="text-2xl font-black text-amber-600 mt-1">{activeCount} / {promotions.length}</p>
-            <p className="text-[11px] text-zinc-400">Synchronisées sur PDA Vendeurs</p>
+            <p className="text-[11px] text-zinc-400">Synchronisées sur Mobile Vendeurs</p>
           </div>
           <Sparkles className="h-8 w-8 text-amber-400 opacity-60" />
         </div>

@@ -1285,7 +1285,7 @@ function AchatsAccessContent() {
     navigateRecord(newIdx)
   }
 
-  // اختصارات لوحة المفاتيح السريعة (Keyboard-First ERP Controls)
+  // اختصارات لوحة المفاتيح السريعة (Keyboard-First DESKTOP Controls)
   useEffect(() => {
     const handleGlobalShortcuts = (e: KeyboardEvent) => {
       // Ctrl+S أو F10 للحفظ المباشر

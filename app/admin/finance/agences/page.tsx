@@ -653,7 +653,7 @@ export default function AgencesManagementPage() {
                             Service / SAV
                           </span>
                           <span className="text-[10px] text-teal-600 font-medium mt-0.5">
-                            Interne Bureau
+                            Interne Desktop
                           </span>
                         </div>
                       )}

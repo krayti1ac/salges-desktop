@@ -403,7 +403,7 @@ export default function AdminSellersPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Nouveau Vendeur</DialogTitle>
-            <DialogDescription>Créer un compte vendeur avec accès PDA</DialogDescription>
+            <DialogDescription>Créer un compte vendeur avec accès Mobile</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-2">
@@ -473,7 +473,7 @@ export default function AdminSellersPage() {
                 type="password"
                 value={form.pin}
                 onChange={(e) => setForm((prev) => ({ ...prev, pin: e.target.value }))}
-                placeholder="PIN de connexion PDA"
+                placeholder="PIN de connexion Mobile"
               />
             </div>
             <div className="grid gap-2">

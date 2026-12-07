@@ -142,7 +142,7 @@ const SELLERS_DATA: Record<
         compte: '60221',
         label: 'Gasoil Camion (Station Afriquia Nador)',
         montant: 320,
-        justificatif: 'Reçu #AF-9921 (Photo PDA)',
+        justificatif: 'Reçu #AF-9921 (Photo Mobile)',
         status: 'approved',
       },
       {
@@ -150,7 +150,7 @@ const SELLERS_DATA: Record<
         compte: '6002',
         label: 'Lavage Frigo & Cabine',
         montant: 50,
-        justificatif: 'Bon Lavage #LV-41 (Photo PDA)',
+        justificatif: 'Bon Lavage #LV-41 (Photo Mobile)',
         status: 'pending',
       },
     ],
@@ -205,7 +205,7 @@ const SELLERS_DATA: Record<
         compte: '60221',
         label: 'Gasoil Agence Azghenghane',
         montant: 280,
-        justificatif: 'Ticket Shell #SH-402 (Photo PDA)',
+        justificatif: 'Ticket Shell #SH-402 (Photo Mobile)',
         status: 'approved',
       },
     ],
@@ -249,7 +249,7 @@ const SELLERS_DATA: Record<
         compte: '60221',
         label: 'Gasoil Camion Frigo 027',
         montant: 300,
-        justificatif: 'Reçu Total #TT-118 (Photo PDA)',
+        justificatif: 'Reçu Total #TT-118 (Photo Mobile)',
         status: 'approved',
       },
     ],
@@ -529,7 +529,7 @@ function ClotureGuichetContent() {
       title: `🚨 Chèque Impayé #${cheque.numero} (${cheque.montant.toLocaleString('fr-FR')} DH)`,
       message: `Client ${cheque.clientName} : Montant réintégré au solde débiteur (${(
         cheque.clientSolde + cheque.montant
-      ).toLocaleString('fr-FR')} DH) + Crédit Client BLOQUÉ + Notification PDA envoyée à ${cheque.vendeur}.`,
+      ).toLocaleString('fr-FR')} DH) + Crédit Client BLOQUÉ + Notification Mobile envoyée à ${cheque.vendeur}.`,
       agency: cheque.vendeur,
       user: 'Comptable (Guichet)',
     })

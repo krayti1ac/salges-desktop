@@ -2478,7 +2478,7 @@ function SalesContent() {
                       Émargement / Signature Client (Digital) :
                     </span>
                     <span className="text-[10px] text-emerald-700">
-                      ✓ Signé électroniquement sur PDA vendeur
+                      ✓ Signé électroniquement sur Mobile vendeur
                     </span>
                   </div>
                   <img

@@ -93,7 +93,7 @@ export default function SalgesScreenTemplate({
           boxShadow: 'inset -1px -1px 0px #808080, inset 1px 1px 0px #dfdfdf',
         }}
       >
-        {/* En-tête unifié Mode Bureau Classique */}
+        {/* En-tête unifié Mode Desktop Classique */}
         <div
           data-salges-template-header="classic"
           className="no-print print:hidden shrink-0 px-2.5 py-1 flex items-center justify-between gap-2 select-none"
@@ -119,7 +119,7 @@ export default function SalgesScreenTemplate({
               {headerMeta.title}
             </span>
             <span className="text-[11px] font-semibold hidden xl:inline shrink-0" style={{ color: '#ffff99' }}>
-              · {isAr ? 'النمط الكلاسيكي الموحد' : 'Modèle Bureau Classique'}
+              · {isAr ? 'النمط الكلاسيكي الموحد' : 'Modèle Desktop Classique'}
             </span>
           </div>
 
@@ -233,7 +233,7 @@ export default function SalgesScreenTemplate({
           {children}
         </div>
 
-        {/* Barre inférieure unifiée Mode Bureau Classique */}
+        {/* Barre inférieure unifiée Mode Desktop Classique */}
         <div
           data-salges-template-footer="classic"
           className="no-print print:hidden shrink-0 px-2 py-0.5 flex items-center justify-between gap-2 text-[11px] select-none"
@@ -291,7 +291,7 @@ export default function SalgesScreenTemplate({
             <span className="ml-1 text-[10px] font-semibold truncate" style={{ color: '#000080' }}>
               {isAr
                 ? 'النمط المكتبي الكلاسيكي · مستودع دانون'
-                : 'Mode Bureau Classique · Dépositaire Centrale Danone'}
+                : 'Mode Desktop Classique · Dépositaire Centrale Danone'}
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-[10px] font-bold shrink-0">
@@ -353,7 +353,7 @@ export default function SalgesScreenTemplate({
           <button
             type="button"
             onClick={onToggleWorkspaceMode}
-            title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Bureau Classique'}
+            title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Desktop Classique'}
             className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 transition cursor-pointer"
           >
             <Monitor className="h-3 w-3" />

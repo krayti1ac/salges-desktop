@@ -100,7 +100,7 @@ export default function ClassicTopMenu() {
           className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
         >
           <Home className="h-3.5 w-3.5" />
-          Retour PDA
+          Retour Mobile
         </Link>
       </div>
     </div>

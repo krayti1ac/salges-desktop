@@ -358,7 +358,7 @@ export default function DesktopLoginPage() {
                   <div className="flex items-center justify-between text-emerald-800">
                     <span className="flex items-center gap-2 font-medium">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                      File de Mégasynchronisation PDA
+                      File de Mégasynchronisation Mobile
                     </span>
                     <span className="font-bold">Prête</span>
                   </div>

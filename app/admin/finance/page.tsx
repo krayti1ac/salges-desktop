@@ -97,7 +97,7 @@ function FinanceHubContent() {
       badge: 'Flux Bancaires',
     },
     {
-      title: 'Remarques (Visites PDA)',
+      title: 'Remarques (Visites Mobile)',
       desc: 'Justifications de non-vente, anomalies frigos, réclamations clients et motifs avaries',
       href: '/admin/finance/remarques-visites',
       icon: MessageSquare,

@@ -296,7 +296,7 @@ function VisitesContent() {
   const [showGpsModal, setShowGpsModal] = useState(false)
   const [showSecteursModal, setShowSecteursModal] = useState(false)
 
-  // Synchronize live client visits and GPS updates from PDA / shared server file
+  // Synchronize live client visits and GPS updates from Mobile / shared server file
   useEffect(() => {
     fetch('/api/sync-clients')
       .then((res) => res.json())

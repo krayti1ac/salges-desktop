@@ -1622,7 +1622,7 @@ export default function SalgesDesktopShell({
           : 'SALGES — Style Moderne activé (Interface épurée & dynamique)'
         : isAr
         ? 'SALGES — تم تفعيل النمط المكتبي الكلاسيكي'
-        : 'SALGES — Mode Bureau Classique activé (Interface dense multi-fenêtres)'
+        : 'SALGES — Mode Desktop Classique activé (Interface dense multi-fenêtres)'
     )
   }
 
@@ -1850,7 +1850,7 @@ export default function SalgesDesktopShell({
                 title={
                   isAr
                     ? 'التبديل بين النمط المكتبي الكلاسيكي والواجهة العصرية الحديثة'
-                    : 'Basculer entre le Mode Bureau Classique et le Style Moderne SALGES'
+                    : 'Basculer entre le Mode Desktop Classique et le Style Moderne SALGES'
                 }
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -1858,7 +1858,7 @@ export default function SalgesDesktopShell({
                   {workspaceMode === 'classic'
                     ? isAr
                       ? '🪟 النمط المكتبي الكلاسيكي'
-                      : '🪟 Mode Bureau Classique'
+                      : '🪟 Mode Desktop Classique'
                     : isAr
                     ? '✨ الواجهة العصرية الحديثة'
                     : '✨ Style Moderne'}
