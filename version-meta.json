@@ -1,8 +1,24 @@
 {
-  "version": "3.0.47",
-  "build": 48,
+  "version": "3.0.49",
+  "build": 50,
   "updatedAt": "2026-12-08",
   "history": [
+    {
+      "version": "3.0.49",
+      "build": 50,
+      "bumpType": "patch",
+      "date": "2026-12-08",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
+    {
+      "version": "3.0.48",
+      "build": 49,
+      "bumpType": "patch",
+      "date": "2026-12-08",
+      "deployId": "local",
+      "summary": "ترقية محلية (patch) إلى v3.0.48"
+    },
     {
       "version": "3.0.47",
       "build": 48,
@@ -106,22 +122,6 @@
       "date": "2026-12-05",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.31",
-      "build": 32,
-      "bumpType": "patch",
-      "date": "2026-12-05",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.30",
-      "build": 31,
-      "bumpType": "patch",
-      "date": "2026-12-05",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.30"
     }
   ],
   "files": {
@@ -162,7 +162,7 @@
       "lines": 1
     },
     "app/admin/affectation/page.tsx": {
-      "hash": "0a796d5d5dfbbce9115da6fad1f807d815f6f7e6187cbceb2b0b133018e0a2d2",
+      "hash": "c8c48ee3500a71ad9d7fe26cc4f94afdb12548e92d53e7ff52e6b849b3df693c",
       "lines": 1583
     },
     "app/admin/agencies/details/page.tsx": {
@@ -1178,7 +1178,7 @@
       "lines": 1
     },
     "lib/i18n/fr-ar-dictionary.ts": {
-      "hash": "fe1d8a3fd040ab0ac577dafb3d1d2f54b9e95e1458444dc2eda4d2e3ed3fa662",
+      "hash": "614ed88e91b4987d046fbeb2f0495d59a87bec883b6f8a0c17f2baa7baa9d50c",
       "lines": 2640
     },
     "lib/i18n/translations.ts": {

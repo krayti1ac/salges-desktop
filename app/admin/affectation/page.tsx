@@ -1592,7 +1592,7 @@ function SecteursAffectationView({
                     <tr>
                       <th className="w-10 border-r border-slate-300 p-2 text-center bg-[#dbe8f4]">#</th>
                       <th className="border-r border-slate-300 px-3 py-2 text-left min-w-[280px]">
-                        {isAr ? 'Secteur (اسم القطاع)' : 'Secteur'}
+                        {isAr ? 'Secteur (السكتور)' : 'Secteur'}
                       </th>
                       {dayNames.map((d) => {
                         const isToday = d.num === todayDayNum
