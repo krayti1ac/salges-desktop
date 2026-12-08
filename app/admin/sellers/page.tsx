@@ -16,11 +16,13 @@ import {
   getSellerById,
 } from '@/lib/actions/admin'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  Table,
+  TableHeader,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -44,7 +46,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import {
   Plus,
   Receipt,
-  Calendar,
   Phone,
   MapPin,
   Edit3,
@@ -292,110 +293,138 @@ export default function AdminSellersPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i}>
-              <CardContent className="p-4 space-y-3">
-                <Skeleton className="h-5 w-32" />
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-20" />
-                <div className="flex gap-2 pt-2">
-                  <Skeleton className="h-8 w-20" />
-                  <Skeleton className="h-8 w-20" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="rounded-md border border-border bg-background shadow-xs">
+          <Table>
+            <TableBody>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell className="h-10">
+                    <Skeleton className="h-4 w-32" />
+                  </TableCell>
+                  <TableCell className="h-10">
+                    <Skeleton className="h-4 w-24" />
+                  </TableCell>
+                  <TableCell className="h-10">
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                  <TableCell className="h-10">
+                    <Skeleton className="h-4 w-40" />
+                  </TableCell>
+                  <TableCell className="h-10">
+                    <Skeleton className="h-4 w-32" />
+                  </TableCell>
+                  <TableCell className="h-10">
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sellers.map((seller) => {
-            const statusCfg = STATUS_CONFIG[seller.status] || STATUS_CONFIG.idle
-            const StatusIcon = statusCfg.icon
-            return (
-              <Card key={seller.id} className="transition-shadow hover:shadow-md">
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-base font-semibold">{seller.full_name}</CardTitle>
-                      <p className="text-xs text-muted-foreground font-mono">Code: {seller.seller_code}</p>
-                    </div>
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${statusCfg.color}`}>
-                      <StatusIcon className="h-3 w-3" />
-                      {statusCfg.label}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <Phone className="h-3 w-3" />
-                      {formatPhone(seller.phone)}
-                    </div>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
-                      {agencies.find((a) => a.id === seller.agency_id)?.name || '-'}
-                    </div>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <Receipt className="h-3 w-3" />
-                      {seller.todayInvoices} factures
-                    </div>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <Clock className="h-3 w-3 text-sky-700" />
-                      <span className="font-semibold text-sky-800">Repos: {DAY_NAMES_FR[(seller.rest_day ?? 0) as DayOfWeek]}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <Calendar className="h-3 w-3" />
-                      {seller.lastSaleAt
-                        ? new Date(seller.lastSaleAt).toLocaleDateString('fr-FR')
-                        : 'Aucune vente'}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-2 text-center">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Ventes</p>
-                      <p className="text-sm font-semibold font-mono">{formatAmount(seller.todayRevenue)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Espèce</p>
-                      <p className="text-sm font-semibold font-mono text-green-600">{formatAmount(seller.todayCash)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Camion</p>
-                      <p className="text-sm font-semibold font-mono">{formatAmount(seller.truckStockValue)}</p>
-                    </div>
-                  </div>
-
-                  {seller.sectors.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {seller.sectors.map((s) => (
-                        <Badge key={s.id} variant="outline" className="text-xs">
-                          {s.code} - {s.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="flex gap-2 pt-1">
-                    <Button variant="outline" size="sm" className="flex-1" onClick={() => openEditModal(seller)}>
-                      <Edit3 className="mr-1 h-3.5 w-3.5" />
-                      Modifier
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      onClick={() => openClotureModal(seller)}
-                    >
-                      <ClipboardList className="mr-1 h-3.5 w-3.5" />
-                      Clôture
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+        <div className="rounded-md border border-border bg-background shadow-xs">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-48">Vendeur</TableHead>
+                <TableHead className="w-52">Téléphone & Agence</TableHead>
+                <TableHead className="text-center w-24">Statut</TableHead>
+                <TableHead className="text-right w-40">Ventes / Espèce</TableHead>
+                <TableHead className="text-center w-32">Secteurs</TableHead>
+                <TableHead className="text-center w-40">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sellers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                    Aucun vendeur trouvé
+                  </TableCell>
+                </TableRow>
+              ) : (
+                sellers.map((seller) => {
+                  const statusCfg = STATUS_CONFIG[seller.status] || STATUS_CONFIG.idle
+                  const StatusIcon = statusCfg.icon
+                  const agencyName = agencies.find((a) => a.id === seller.agency_id)?.name || '-'
+                  return (
+                    <TableRow key={seller.id} className="hover:bg-muted/50">
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="font-medium text-sm">{seller.full_name}</span>
+                          <span className="text-xs text-muted-foreground font-mono">
+                            Code: {seller.seller_code}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Phone className="h-3 w-3" />
+                            {formatPhone(seller.phone)}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <MapPin className="h-3 w-3" />
+                            {agencyName}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${statusCfg.color}`}>
+                          <StatusIcon className="h-3 w-3" />
+                          {statusCfg.label}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex flex-col items-end gap-0.5">
+                          <span className="text-xs text-muted-foreground">Ventes</span>
+                          <span className="font-mono font-semibold text-sm">{formatAmount(seller.todayRevenue)}</span>
+                          <span className="text-xs text-muted-foreground">Espèce</span>
+                          <span className="font-mono font-semibold text-sm text-green-600">{formatAmount(seller.todayCash)}</span>
+                          <span className="text-xs text-muted-foreground">Camion</span>
+                          <span className="font-mono font-semibold text-sm">{formatAmount(seller.truckStockValue)}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {seller.sectors.length > 0 ? (
+                          <div className="flex flex-wrap justify-center gap-1">
+                            {seller.sectors.map((s) => (
+                              <Badge key={s.id} variant="outline" className="text-xs">
+                                {s.code}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <div className="flex justify-center gap-1.5">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2 text-xs gap-1"
+                            onClick={() => openEditModal(seller)}
+                          >
+                            <Edit3 className="mr-1 h-3.5 w-3.5" />
+                            <span>Modifier</span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2 text-xs gap-1"
+                            onClick={() => openClotureModal(seller)}
+                          >
+                            <ClipboardList className="mr-1 h-3.5 w-3.5" />
+                            <span>Clôture</span>
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })
+              )}
+            </TableBody>
+          </Table>
         </div>
       )}
 

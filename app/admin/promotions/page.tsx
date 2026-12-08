@@ -8,7 +8,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Tag,
   Package,
   TrendingUp,
   Save,
@@ -23,6 +22,14 @@ import {
   type PromotionRule,
   type PromoType,
 } from "@/lib/actions/promotions"
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/context/LanguageContext"
 import { Input } from "@/components/ui/input"
@@ -271,114 +278,113 @@ export default function PromotionsAdminPage() {
       </div>
 
       {/* Promotions List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map((promo) => (
-          <div
-            key={promo.id}
-            className={`rounded-2xl border p-5 transition-all shadow-sm flex flex-col justify-between ${
-              promo.isActive
-                ? "bg-white dark:bg-zinc-900 border-amber-200 dark:border-amber-900/60 hover:shadow-md"
-                : "bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 opacity-70"
-            }`}
-          >
-            <div>
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        promo.isActive ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
-                      }`}
-                    />
-                    <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
-                      {promo.titleFr}
-                    </h3>
-                  </div>
-                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 font-arabic">
-                    {promo.titleAr}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => handleToggle(promo)}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      promo.isActive ? "bg-emerald-600" : "bg-zinc-300"
-                    }`}
-                    title={promo.isActive ? "Désactiver" : "Activer"}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        promo.isActive ? "translate-x-6" : "translate-x-1"
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-
-              <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed bg-zinc-50 dark:bg-zinc-800/40 p-2.5 rounded-xl border border-zinc-100 dark:border-zinc-800">
-                {promo.description}
-              </p>
-
-              {/* Conditions & Rewards Grid */}
-              <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30">
-                  <span className="text-[10px] text-amber-800 dark:text-amber-300 font-bold uppercase tracking-wider block">
-                    Condition Palier
-                  </span>
-                  <p className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
-                    Seuil: {promo.minQuantity} unité(s)
-                  </p>
-                  <p className="text-[11px] text-zinc-500 truncate">
-                    {promo.promoType === "buy_x_get_y"
-                      ? `Codes: ${(promo.triggerProductCodes || []).join(", ") || "Tous"}`
-                      : `Famille: ${promo.triggerCategory || "Toutes"}`}
-                  </p>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30">
-                  <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-bold uppercase tracking-wider block">
-                    Gratuité Offerte
-                  </span>
-                  <p className="font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                    +{promo.rewardQtyPerTier} Gratuit(s) / Palier
-                  </p>
-                  <p className="text-[11px] text-zinc-600 dark:text-zinc-300 truncate">
-                    {promo.rewardProductCode} - {promo.rewardDesignation.split("(")[0].trim()}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Actions Footer */}
-            <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-500">
-              <span className="flex items-center gap-1">
-                <Tag className="h-3 w-3" />
-                Plafond: {promo.maxFreePerSale ? `Max ${promo.maxFreePerSale} / BL` : "Illimité"}
-              </span>
-
-              <div className="flex items-center gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleOpenEdit(promo)}
-                  className="h-7 px-2 text-xs gap-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  <Edit2 className="h-3.5 w-3.5 text-zinc-600" />
-                  <span>Modifier</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleDelete(promo.id)}
-                  className="h-7 px-2 text-xs gap-1 hover:bg-red-50 text-red-600"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-20 text-center">Statut</TableHead>
+              <TableHead>Promotion</TableHead>
+              <TableHead className="text-center">Condition Palier</TableHead>
+              <TableHead className="text-center">Gratuité Offerte</TableHead>
+              <TableHead className="text-center text-right w-28">Plafond / BL</TableHead>
+              <TableHead className="text-center w-44">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  Chargement des promotions...
+                </TableCell>
+              </TableRow>
+            ) : filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                  Aucune promotion trouvée
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((promo) => (
+                <TableRow key={promo.id}>
+                  <TableCell className="text-center">
+                    <button
+                      onClick={() => handleToggle(promo)}
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${promo.isActive ? "bg-emerald-600" : "bg-zinc-300"}`}
+                      title={promo.isActive ? "Désactiver" : "Activer"}
+                    >
+                      <span
+                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${promo.isActive ? "translate-x-5" : "translate-x-1"}`}
+                      />
+                    </button>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full ${promo.isActive ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"}`}
+                        />
+                        <span className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
+                          {promo.titleFr}
+                        </span>
+                      </div>
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 font-arabic">
+                        {promo.titleAr}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-[10px] text-amber-800 dark:text-amber-300 font-bold uppercase tracking-wider">
+                        Seuil: {promo.minQuantity} u
+                      </span>
+                      <span className="text-[10px] text-zinc-500 truncate max-w-[130px] leading-none">
+                        {promo.promoType === "buy_x_get_y"
+                          ? `Codes: ${(promo.triggerProductCodes || []).join(", ") || "Tous"}`
+                          : `Famille: ${promo.triggerCategory || "Toutes"}`}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-bold uppercase tracking-wider">
+                        +{promo.rewardQtyPerTier} / palier
+                      </span>
+                      <span className="text-[10px] text-zinc-600 dark:text-zinc-300 truncate max-w-[130px] leading-none">
+                        {promo.rewardProductCode} - {promo.rewardDesignation.split("(")[0].trim()}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center text-right">
+                    <span className="text-xs text-zinc-500">
+                      {promo.maxFreePerSale ? `Max ${promo.maxFreePerSale}` : "Illimité"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <div className="flex justify-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleOpenEdit(promo)}
+                        className="h-7 px-2 text-xs gap-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      >
+                        <Edit2 className="h-3.5 w-3.5 text-zinc-600" />
+                        <span>Modifier</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDelete(promo.id)}
+                        className="h-7 px-2 text-xs gap-1 hover:bg-red-50 text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* Edit / New Promotion Modal */}
