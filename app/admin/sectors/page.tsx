@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
 import { salgesConfirm } from '@/lib/ui-dialogs'
 import { formatAmount } from '@/lib/utils'
@@ -64,14 +64,16 @@ import {
 } from 'lucide-react'
 
 const WEEK_DAYS = [
-  { value: 'Lundi', label: 'Lundi' },
-  { value: 'Mardi', label: 'Mardi' },
-  { value: 'Mercredi', label: 'Mercredi' },
-  { value: 'Jeudi', label: 'Jeudi' },
-  { value: 'Vendredi', label: 'Vendredi' },
-  { value: 'Samedi', label: 'Samedi' },
-  { value: 'Dimanche', label: 'Dimanche' },
+  { value: 'Lundi', label: 'Lundi', ar: 'الإثنين', short: 'Lun' },
+  { value: 'Mardi', label: 'Mardi', ar: 'الثلاثاء', short: 'Mar' },
+  { value: 'Mercredi', label: 'Mercredi', ar: 'الأربعاء', short: 'Mer' },
+  { value: 'Jeudi', label: 'Jeudi', ar: 'الخميس', short: 'Jeu' },
+  { value: 'Vendredi', label: 'Vendredi', ar: 'الجمعة', short: 'Ven' },
+  { value: 'Samedi', label: 'Samedi', ar: 'السبت', short: 'Sam' },
+  { value: 'Dimanche', label: 'Dimanche', ar: 'الأحد', short: 'Dim' },
 ]
+
+const DAY_KEYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] as const
 
 export default function AdminSectorsPage() {
   const [sectors, setSectors] = useState<AdminSector[]>([])
@@ -240,6 +242,26 @@ export default function AdminSectorsPage() {
     }))
   }
 
+  // Calculate weekly visit stats per day
+  const weeklyVisitStats = useMemo(() => {
+    const stats: Record<string, { clients: number; sectors: number }> = {}
+    for (const day of DAY_KEYS) {
+      const seenSectors = new Set<string>()
+      let clientsSum = 0
+      let sectorsSum = 0
+      for (const sector of sectors) {
+        if (!sector.visit_days.includes(day)) continue
+        const key = sector.id
+        if (seenSectors.has(key)) continue
+        seenSectors.add(key)
+        sectorsSum += 1
+        clientsSum += sector.clients_count || 0
+      }
+      stats[day] = { clients: clientsSum, sectors: sectorsSum }
+    }
+    return stats
+  }, [sectors])
+
   const assignSellerToSector = async (sectorId: string, sellerId: string) => {
     setSubmitting(true)
     try {
@@ -269,6 +291,56 @@ export default function AdminSectorsPage() {
           Nouveau Secteur
         </Button>
       </div>
+
+      {/* Weekly Visit Summary Card */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300">
+                  <Calendar className="h-5 w-5" />
+                </div>
+                <h3 className="text-sm font-semibold">Clients à visiter par jour de la semaine</h3>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 dark:bg-teal-900/30 px-2 py-0.5 text-xs font-bold text-teal-700 dark:text-teal-300">
+                <Users className="h-3 w-3" />
+                {sectors.reduce((sum, s) => sum + (s.clients_count || 0), 0)} clients
+              </span>
+            </div>
+
+            <div className="grid grid-cols-7 gap-2">
+              {WEEK_DAYS.map((d) => {
+                const stat = weeklyVisitStats[d.value] || { clients: 0, sectors: 0 }
+                const hasVisits = stat.clients > 0
+                const isToday = new Date().toLocaleDateString('fr-FR', { weekday: 'long' }).toLowerCase() === d.value.toLowerCase()
+                return (
+                  <div
+                    key={d.value}
+                    className={`rounded-lg border p-3 text-center transition ${
+                      isToday
+                        ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/20 ring-1 ring-teal-500/40'
+                        : hasVisits
+                        ? 'border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/60'
+                        : 'border-zinc-100 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40 opacity-65'
+                    }`}
+                  >
+                    <p className={`text-xs font-bold truncate ${isToday ? 'text-teal-800 dark:text-teal-300' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                      {d.short}
+                    </p>
+                    <p className={`text-lg font-black font-mono leading-tight mt-1 ${isToday ? 'text-teal-700 dark:text-teal-200' : hasVisits ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-400 dark:text-zinc-600'}`}>
+                      {stat.clients}
+                    </p>
+                    <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium leading-none mt-0.5">
+                      {stat.sectors} sct
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="p-0">

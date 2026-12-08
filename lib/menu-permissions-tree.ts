@@ -445,6 +445,8 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
         allowed: true,
         children: [
           { id: 'o-clients', label: 'Fichier Clients', allowed: true },
+          { id: 'o-secteurs', label: 'Secteurs & Tournées', allowed: true },
+          { id: 'o-visites', label: 'Jours de Visite', allowed: true },
           { id: 'o-articles', label: 'Articles — Commerce, Tarifs & POS', allowed: true },
           { id: 'o-articles-achats-stock', label: 'Articles — Achats, Coûts & Stock', allowed: true },
           { id: 'o-fournisseurs', label: 'Fichier Fournisseurs', allowed: true },
@@ -723,7 +725,7 @@ const SECTION_PERMISSION_MAP: Record<string, string[]> = {
   commandes: ['a-cmd', 'v-cmd', 'v-devis', 'otr-prep'],
   stock: ['s-stock', 'o-transferts', 'oi-ref', 'o-articles-achats-stock'],
   articles: ['o-articles', 'o-articles-achats-stock', 'ot-ref'],
-  clients: ['o-clients', 'c-clients', 's-tiers-hub'],
+  clients: ['o-clients', 'o-secteurs', 'o-visites', 'c-clients', 's-tiers-hub'],
   fournisseurs: ['o-fournisseurs', 'c-fournisseurs', 'achats'],
   vendeurs: ['o-affect-cv', 'c-cloture-vendeur', 'v-visites', 'v-pos'],
   objectifs: ['objectifs'],

@@ -1,6 +1,6 @@
 {
   "name": "salges-desktop",
-  "version": "3.0.49",
+  "version": "3.0.51",
   "private": true,
   "scripts": {
     "prepare": "node scripts/auto-version.mjs --install-hook",

@@ -1,8 +1,16 @@
 {
-  "version": "3.0.49",
-  "build": 50,
+  "version": "3.0.51",
+  "build": 52,
   "updatedAt": "2026-12-08",
   "history": [
+    {
+      "version": "3.0.51",
+      "build": 52,
+      "bumpType": "patch",
+      "date": "2026-12-08",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.49",
       "build": 50,
@@ -114,14 +122,6 @@
       "date": "2026-12-06",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
-    },
-    {
-      "version": "3.0.32",
-      "build": 33,
-      "bumpType": "patch",
-      "date": "2026-12-05",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
     }
   ],
   "files": {
@@ -366,8 +366,8 @@
       "lines": 2444
     },
     "app/admin/sectors/page.tsx": {
-      "hash": "27744dc562f50960f728b5704ee899d73f739467b7f9f699afbb405acb7ed668",
-      "lines": 521
+      "hash": "5e29407403860ed061009c706e536b80e2534ccaf288f1935233b1a33f2653eb",
+      "lines": 588
     },
     "app/admin/sellers/page.tsx": {
       "hash": "da193a0f55a5b5498bdcf492d75ce04357a2fbef4a1dd1f110293f163a9c8afb",
@@ -1198,8 +1198,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "a7a18ae2e0b431c07c628b10f9cf4142c8c0af8cf70ea8a3fb299acb74cb3a8e",
-      "lines": 785
+      "hash": "932911627e1dc567f8d30f272f4b1139d4ce0dfa709cb89bd0c5ec7b27d85c37",
+      "lines": 787
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",
