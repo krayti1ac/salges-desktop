@@ -156,7 +156,7 @@ const USERS_LIST = [
 function CommandesContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const modeParam = searchParams.get('mode') || 'reference'
+  const modeParam = searchParams.get('mode') || 'consultations'
   const channelParam = searchParams.get('channel') || 'all'
   const isVendeurChannel = channelParam === 'vendeur'
 

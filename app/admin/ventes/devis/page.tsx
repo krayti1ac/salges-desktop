@@ -62,7 +62,7 @@ const SEED_DEVIS_CONSULT: ConsultDevis[] = [
 function DevisContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const modeParam = searchParams.get('mode') || 'reference'
+  const modeParam = searchParams.get('mode') || 'consultations'
 
   // Modes:
   // 1. Screenshot 1: 'modifications' -> 'M Devis Client' (Article, CodeBarre, Reference, Nom, QT, PU, TVA)

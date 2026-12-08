@@ -1,8 +1,16 @@
 {
-  "version": "3.0.43",
-  "build": 44,
-  "updatedAt": "2026-12-07",
+  "version": "3.0.45",
+  "build": 46,
+  "updatedAt": "2026-12-08",
   "history": [
+    {
+      "version": "3.0.45",
+      "build": 46,
+      "bumpType": "patch",
+      "date": "2026-12-08",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
     {
       "version": "3.0.43",
       "build": 44,
@@ -114,14 +122,6 @@
       "date": "2026-12-03",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (47 ملف)"
-    },
-    {
-      "version": "3.0.25",
-      "build": 26,
-      "bumpType": "patch",
-      "date": "2026-12-03",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (6 ملف)"
     }
   ],
   "files": {
@@ -474,15 +474,15 @@
       "lines": 1368
     },
     "app/admin/ventes/commandes/page.tsx": {
-      "hash": "343aebcc2edfffe9f2f6541eff8ff22f5cf958530b3e154979b2c3e42186bdd3",
+      "hash": "905e6b18da1b0239812138f363f2a5270e03ec9f6a7cef977733fda2ba5a8c78",
       "lines": 1456
     },
     "app/admin/ventes/devis/page.tsx": {
-      "hash": "482df5550cf41272e78ad7f486c4739e1f830b03e1726082ef81fc166c2ba7f0",
+      "hash": "198a393f27c108cebf7fb0e04b4493be0b3bf45e27870a59c24159f55b31148f",
       "lines": 1119
     },
     "app/admin/ventes/facturation/page.tsx": {
-      "hash": "30ba42ff01d8eabc4412aff8243dc5e9f3004af23d44097f0b0809b373f6c4c6",
+      "hash": "9f3af94e2253825498275a415974ab85ae830fff26aa01ab66b46c40a715796f",
       "lines": 1108
     },
     "app/admin/ventes/statistiques/page.tsx": {
@@ -1182,7 +1182,7 @@
       "lines": 2602
     },
     "lib/i18n/translations.ts": {
-      "hash": "ed66499510b9db0e304a0ad6938b6ae0cc34d6501a35a435ae0c9098c7f76e6c",
+      "hash": "102c84b843c9967f605437d5b5e708991e48099f667fb7c952aa3aeec29b797a",
       "lines": 534
     },
     "lib/master-data-utils.ts": {

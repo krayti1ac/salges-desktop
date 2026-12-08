@@ -56,7 +56,7 @@ interface AgencyOption {
 function FacturationContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const modeParam = searchParams.get('mode') || 'generer'
+  const modeParam = searchParams.get('mode') || 'consultations'
   const channelParam = searchParams.get('channel') || 'all'
 
   const isConsultations = modeParam === 'consultations'
