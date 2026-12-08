@@ -1,8 +1,16 @@
 {
-  "version": "3.0.45",
-  "build": 46,
+  "version": "3.0.46",
+  "build": 47,
   "updatedAt": "2026-12-08",
   "history": [
+    {
+      "version": "3.0.46",
+      "build": 47,
+      "bumpType": "patch",
+      "date": "2026-12-08",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
     {
       "version": "3.0.45",
       "build": 46,
@@ -114,14 +122,6 @@
       "date": "2026-12-05",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (40 ملف)"
-    },
-    {
-      "version": "3.0.27",
-      "build": 28,
-      "bumpType": "patch",
-      "date": "2026-12-03",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (47 ملف)"
     }
   ],
   "files": {
@@ -1178,8 +1178,8 @@
       "lines": 1
     },
     "lib/i18n/fr-ar-dictionary.ts": {
-      "hash": "f1eef6d8733748d4ea33905a8558b1ac57f7d2bf433fb38a195d07f955257005",
-      "lines": 2602
+      "hash": "cbc02489d2bcfaf4b478ec1b6c2c5c43bf1e84e024e842e79bc82ff36ed4c637",
+      "lines": 2640
     },
     "lib/i18n/translations.ts": {
       "hash": "102c84b843c9967f605437d5b5e708991e48099f667fb7c952aa3aeec29b797a",
