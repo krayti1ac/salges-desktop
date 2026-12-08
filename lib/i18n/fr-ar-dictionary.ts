@@ -864,7 +864,7 @@ export const RAW_FR_AR_ENTRIES: [string, string][] = [
   ['Mode rapide (sans recalcul du stock)', 'الوضع السريع (بدون إعادة حساب المخزون)'],
   ['Affectation Clients/vendeurs', 'تعيين الزبناء / البائعين'],
   ['Affectation Utilisateurs/Utilisateurs', 'تعيين المستخدمين / المستخدمين'],
-  ['Affectation Utilisateurs/Secteurs', 'تعيين المستخدمين / القطاعات'],
+  ['Affectation Utilisateurs/Secteurs', 'السكتور وأيام الزيارة'],
   ['Affectation Clients', 'تعيين الزبناء'],
   ['Affectations', 'التعيينات'],
   ['Affecter à :', 'تعيين إلى :'],

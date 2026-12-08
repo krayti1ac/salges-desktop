@@ -1,8 +1,16 @@
 {
-  "version": "3.0.46",
-  "build": 47,
+  "version": "3.0.47",
+  "build": 48,
   "updatedAt": "2026-12-08",
   "history": [
+    {
+      "version": "3.0.47",
+      "build": 48,
+      "bumpType": "patch",
+      "date": "2026-12-08",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.46",
       "build": 47,
@@ -114,14 +122,6 @@
       "date": "2026-12-05",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.30"
-    },
-    {
-      "version": "3.0.29",
-      "build": 30,
-      "bumpType": "patch",
-      "date": "2026-12-05",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (40 ملف)"
     }
   ],
   "files": {
@@ -962,7 +962,7 @@
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "e5f68dfa9360aa98792156ed8bf17f93180f8733594d99f60bd33d2029669fd3",
+      "hash": "71e45da03d6865c5a04ae279f4a77616f12d4cf1a9787136510da9b255f0e0a6",
       "lines": 2166
     },
     "components/admin/SalgesScreenTemplate.tsx": {
@@ -1178,7 +1178,7 @@
       "lines": 1
     },
     "lib/i18n/fr-ar-dictionary.ts": {
-      "hash": "cbc02489d2bcfaf4b478ec1b6c2c5c43bf1e84e024e842e79bc82ff36ed4c637",
+      "hash": "fe1d8a3fd040ab0ac577dafb3d1d2f54b9e95e1458444dc2eda4d2e3ed3fa662",
       "lines": 2640
     },
     "lib/i18n/translations.ts": {
