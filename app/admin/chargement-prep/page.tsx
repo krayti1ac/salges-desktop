@@ -462,7 +462,7 @@ export default function ChargementPrepPage() {
       'Code': string
       'Désignation': string
       'PU': number
-      'Colisage': number
+      'التغليف / Colisage': number
       'Demandé (Casiers)': number
       'Demandé (Unités)': number
       'Ajusté (Casiers)': number
@@ -477,7 +477,7 @@ export default function ChargementPrepPage() {
       'Code': item.code,
       'Désignation': item.designation,
       'PU': item.pu,
-      'Colisage': item.packagingQty,
+      'التغليف / Colisage': item.packagingQty,
       'Demandé (Casiers)': item.requestedCasiers,
       'Demandé (Unités)': item.requestedUnits,
       'Ajusté (Casiers)': item.adjustedCasiers,
@@ -492,7 +492,7 @@ export default function ChargementPrepPage() {
       'Code': 'TOTAL',
       'Désignation': '',
       'PU': 0,
-      'Colisage': 0,
+      'التغليف / Colisage': 0,
       'Demandé (Casiers)': 0,
       'Demandé (Unités)': 0,
       'Ajusté (Casiers)': 0,
@@ -690,7 +690,7 @@ export default function ChargementPrepPage() {
                     <th className="border border-[#808080] px-2 py-1.5 text-left w-20 font-bold">Code</th>
                     <th className="border border-[#808080] px-2 py-1.5 text-left min-w-[180px] font-bold">Désignation</th>
                     <th className="border border-[#808080] px-2 py-1.5 text-right w-16 font-bold">PU</th>
-                    <th className="border border-[#808080] px-2 py-1.5 text-center w-16 font-bold">Colisage</th>
+                    <th className="border border-[#808080] px-2 py-1.5 text-center w-16 font-bold">التغليف / Colisage</th>
                     <th className="border border-[#808080] px-2 py-1.5 text-center w-24 font-bold" style={{ backgroundColor: '#fff3cd' }}>
                       {isAr ? 'مطلوب' : 'Demandé'}
                     </th>

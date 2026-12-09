@@ -72,14 +72,14 @@ const DANONE_CLIENTS = [
 ]
 
 const DANONE_CATALOG = [
-  { ref: '1010', codeBarre: '6111025001010', nom: 'Salim Fraise 110g', pu: 2.20, tva: 0, colis: 24 },
-  { ref: '1022', codeBarre: '6111025001022', nom: 'Jibi Banane 110g', pu: 2.20, tva: 0, colis: 24 },
-  { ref: '1160', codeBarre: '6111025001160', nom: 'Jamila Boisson 170g', pu: 3.20, tva: 0, colis: 20 },
-  { ref: '1230', codeBarre: '6111025001230', nom: 'Activia Nature 110g', pu: 3.50, tva: 0, colis: 16 },
-  { ref: '1290', codeBarre: '6111025001290', nom: 'Danette Chocolat 90g', pu: 3.20, tva: 0, colis: 24 },
-  { ref: '1340', codeBarre: '6111025001340', nom: 'Danino Fraise x4', pu: 5.50, tva: 0, colis: 12 },
-  { ref: '2001', codeBarre: '6111025002001', nom: 'Lait Centrale Pasteurisé 1/2L', pu: 3.80, tva: 0, colis: 30 },
-  { ref: '2050', codeBarre: '6111025002050', nom: 'Lait Centrale UHT 1L', pu: 9.50, tva: 0, colis: 12 },
+  { ref: '1010', codeBarre: '6111025001010', nom: 'Salim Fraise 110g', pu: 2.20, tva: 0, packagingQty: 24 },
+  { ref: '1022', codeBarre: '6111025001022', nom: 'Jibi Banane 110g', pu: 2.20, tva: 0, packagingQty: 24 },
+  { ref: '1160', codeBarre: '6111025001160', nom: 'Jamila Boisson 170g', pu: 3.20, tva: 0, packagingQty: 20 },
+  { ref: '1230', codeBarre: '6111025001230', nom: 'Activia Nature 110g', pu: 3.50, tva: 0, packagingQty: 16 },
+  { ref: '1290', codeBarre: '6111025001290', nom: 'Danette Chocolat 90g', pu: 3.20, tva: 0, packagingQty: 24 },
+  { ref: '1340', codeBarre: '6111025001340', nom: 'Danino Fraise x4', pu: 5.50, tva: 0, packagingQty: 12 },
+  { ref: '2001', codeBarre: '6111025002001', nom: 'Lait Centrale Pasteurisé 1/2L', pu: 3.80, tva: 0, packagingQty: 30 },
+  { ref: '2050', codeBarre: '6111025002050', nom: 'Lait Centrale UHT 1L', pu: 9.50, tva: 0, packagingQty: 12 },
 ]
 
 const SEED_CONSULT_CMDS: ConsultCmd[] = [
@@ -197,7 +197,7 @@ function CommandesContent() {
   )
 
   const catalogOptions = useMemo(() => {
-    const map = new Map<string, { ref: string; codeBarre: string; nom: string; pu: number; tva: number; colis: number }>()
+    const map = new Map<string, { ref: string; codeBarre: string; nom: string; pu: number; tva: number; packagingQty: number }>()
     for (const a of liveArticles) {
       const ref = String(a.code || a.ref || '').trim()
       if (!ref) continue
@@ -207,7 +207,7 @@ function CommandesContent() {
         nom: a.designation,
         pu: a.pu,
         tva: 0,
-        colis: a.packaging_qty || 1,
+        packagingQty: a.packaging_qty || 1,
       })
     }
     for (const p of DANONE_CATALOG) {
@@ -1558,4 +1558,5 @@ export default function CommandesPage() {
     </Suspense>
   )
 }
+
 

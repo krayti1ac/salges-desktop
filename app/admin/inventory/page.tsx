@@ -1137,7 +1137,7 @@ function InventoryManagerContent() {
                     ✓ Recalcul rétroactif + Fiche de stock par opération + PMP
                   </div>
                   <div className="text-rose-600 font-semibold">
-                    ✗ Saisie unitaire lente (sans Colis × UniteEmb + Vrac) ni 6 emballages
+                    ✗ Saisie unitaire lente (sans الصندوق × UniteEmb + Vrac) ni 6 التغليف / Emballages
                   </div>
                 </div>
               </div>
@@ -2196,7 +2196,7 @@ function InventoryManagerContent() {
                       Article: it.designation,
                       Famille: it.famille,
                       UniteEmballage: it.uniteEmb,
-                      Emballage: it.emballage,
+                      التغليف / Emballage: it.emballage,
                       [`St.Veille Caisses (${cycleInfo.jourVeilleNom})`]: dVeille.uniteF,
                       [`St.Veille Reste (${cycleInfo.jourVeilleNom})`]: dVeille.qteF,
                       [`St.Veille Total Unités`]: it.stockInitialVeille,

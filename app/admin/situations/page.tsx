@@ -1928,7 +1928,7 @@ function SituationsManagerContent() {
                     <tr className="border-b border-slate-400 text-slate-800">
                       <th className="border-r border-slate-400 p-1.5 w-24 text-center font-bold">Ref</th>
                       <th className="border-r border-slate-400 p-1.5 font-bold">Nom</th>
-                      <th className="border-r border-slate-400 p-1.5 w-32 text-center font-bold">StockColisage</th>
+                      <th className="border-r border-slate-400 p-1.5 w-32 text-center font-bold">ستوك التغليف / Stock Colisage</th>
                       <th className="p-1.5 w-24 text-center font-bold">Stock</th>
                     </tr>
                   </thead>
@@ -1972,11 +1972,11 @@ function SituationsManagerContent() {
               <div className="mt-4 grid grid-cols-2 gap-4 text-xs font-semibold">
                 <div className="space-y-1">
                   <div className="flex justify-between border-b border-dashed border-slate-300 pb-0.5">
-                    <span className="text-yellow-800 underline">Total QT Colisage :</span>
+                    <span className="text-yellow-800 underline">إجمالي كمية التغليف / Total QT Colisage :</span>
                     <span className="font-mono">0,00</span>
                   </div>
                   <div className="flex justify-between border-b border-dashed border-slate-300 pb-0.5">
-                    <span className="text-yellow-800 underline">Total QT Colisage :</span>
+                    <span className="text-yellow-800 underline">إجمالي كمية التغليف / Total QT Colisage :</span>
                     <span className="font-mono">0,00</span>
                   </div>
                 </div>

@@ -2036,7 +2036,7 @@ export default function AdminClientsPage() {
         date: 'Aujourd\'hui (29/10/2026)',
         chauffeur: 'Said Kenchour (Camion 105)',
         statut: 'En cours de tournée',
-        colis: '18 caisses (Danone UHT + Yaourt)',
+        packaging: '18 صناديق (Danone UHT + Yaourt)',
         montantTtc: 1840.0,
       },
       {
@@ -2045,7 +2045,7 @@ export default function AdminClientsPage() {
         date: '26/10/2026',
         chauffeur: 'Abdelailah Boukatcha (Camion 027)',
         statut: 'Livré & Émargé',
-        colis: '24 caisses (Raibi + Moufid)',
+        packaging: '24 صناديق (Raibi + Moufid)',
         montantTtc: 2450.0,
       },
       {
@@ -2054,7 +2054,7 @@ export default function AdminClientsPage() {
         date: '22/10/2026',
         chauffeur: 'Fath Abdelkader (Camion 309)',
         statut: 'Livré & Émargé',
-        colis: '12 caisses (Lait pasteurisé)',
+        packaging: '12 صناديق (Lait pasteurisé)',
         montantTtc: 1120.0,
       },
     ]
@@ -4386,7 +4386,7 @@ export default function AdminClientsPage() {
                     <th className="p-2">N° Bon</th>
                     <th className="p-2">Date</th>
                     <th className="p-2">Vendeur / Véhicule</th>
-                    <th className="p-2">Colisage / Détail</th>
+                    <th className="p-2">التغليف / Colisage</th>
                     <th className="p-2 text-right">Montant TTC</th>
                     <th className="p-2 text-center">Statut</th>
                   </tr>
@@ -4397,7 +4397,7 @@ export default function AdminClientsPage() {
                       <td className="p-2 font-bold text-sky-800">{liv.bonNum}</td>
                       <td className="p-2 font-sans">{formatDate(liv.date)}</td>
                       <td className="p-2 font-sans text-slate-700">{liv.chauffeur}</td>
-                      <td className="p-2 font-sans text-slate-600">{liv.colis}</td>
+                      <td className="p-2 font-sans text-slate-600">{liv.packaging}</td>
                       <td className="p-2 text-right font-bold text-slate-900">{liv.montantTtc.toFixed(2)} DH</td>
                       <td className="p-2 text-center font-sans">
                         <span

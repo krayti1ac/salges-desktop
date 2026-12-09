@@ -1180,9 +1180,9 @@ function CommandesTourneesLoadingContent() {
       QteTotal: l.qteTotal,
       'Chargement (DH)': l.chargement,
       'Chargement PVN (DH)': l.chargementPVN,
-      'Unite Emb': l.uniteEmballage,
+      'Unite Casier': l.uniteEmballage,
       'Prix Unitaire': l.prixUnitaireC,
-      Emballage: resolveEmballageDisplayAbbreviation(l.codeEmballage, liveEmballages),
+      Casier: resolveEmballageDisplayAbbreviation(l.codeEmballage, liveEmballages),
       'R.RECU': l.rRecup,
       'R.TECH': l.rTech,
       'R.COMER': l.rComer,
@@ -1398,7 +1398,7 @@ function CommandesTourneesLoadingContent() {
               )}
             </div>
 
-            {/* Menu 3 : 🔄 Rendus & Emballages */}
+            {/* Menu 3 : 🔄 Rendus & Casiers */}
             <div className="relative">
               <button
                 type="button"
@@ -1410,7 +1410,7 @@ function CommandesTourneesLoadingContent() {
                 }`}
               >
                 <Package className="w-3.5 h-3.5 text-amber-400" />
-                <span>Rendus & Emballages</span>
+                <span>Rendus & Casiers</span>
                 <ChevronDown className="w-3 h-3 text-slate-400" />
               </button>
               {openDropdown === 'rendus' && (
@@ -1434,7 +1434,7 @@ function CommandesTourneesLoadingContent() {
                     onClick={() => { setViewTab('controle_emballages_f33'); setOpenDropdown(null); }}
                     className={`w-full text-left px-2.5 py-1.5 rounded flex items-center gap-2 cursor-pointer transition-colors ${viewTab === 'controle_emballages_f33' ? 'bg-blue-600 text-white font-bold' : 'text-slate-200 hover:bg-slate-800'}`}
                   >
-                    <span>📦 Contrôle des Emballages</span>
+                    <span>📦 Contrôle des Casiers</span>
                   </button>
                 </div>
               )}
@@ -1843,7 +1843,7 @@ function CommandesTourneesLoadingContent() {
                       Prix Unitaire
                     </th>
                     <th className="px-2 py-1 text-left w-28 font-semibold">
-                      Emballage
+                      Casier
                     </th>
                   </tr>
                 </thead>
@@ -2052,7 +2052,7 @@ function CommandesTourneesLoadingContent() {
                   className={`${accessBtnClass} h-11 w-24 flex flex-col items-center justify-center text-gray-700 ml-3`}
                 >
                   <span>Calculer</span>
-                  <span>Emballage</span>
+                  <span>Casier</span>
                 </button>
               </div>
 

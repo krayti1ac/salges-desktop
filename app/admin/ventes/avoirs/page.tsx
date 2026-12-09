@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -175,7 +175,7 @@ function AvoirsContent() {
     sellerDailyReturnsDH: 0,
   })
 
-  // Charger les données de référence
+  // Charger les donnÃ©es de rÃ©fÃ©rence
   const loadMasterData = useCallback(async () => {
     try {
       setLoadingInitial(true)
@@ -202,7 +202,7 @@ function AvoirsContent() {
       }
     } catch (err) {
       console.error('Error loading master data for avoirs:', err)
-      toast.error('Erreur lors du chargement des données de référence')
+      toast.error('Erreur lors du chargement des donnÃ©es de rÃ©fÃ©rence')
     } finally {
       setLoadingInitial(false)
     }
@@ -286,7 +286,7 @@ function AvoirsContent() {
     }
   }, [isConsultations, fetchConsultAvoirs])
 
-  // Période dates
+  // PÃ©riode dates
   const handlePeriodChange = (val: string) => {
     setConsultPeriod(val)
     const today = new Date().toISOString().split('T')[0]
@@ -346,7 +346,7 @@ function AvoirsContent() {
     )
     if (returnPolicy.enabled && excl.excluded && !globalOverrideActive) {
       toast.error(
-        `Article exclu du droit de retour : ${prod.name} (${excl.matchedRule}). Activez la dérogation globale dans Paramètres Retours.`
+        `Article exclu du droit de retour : ${prod.name} (${excl.matchedRule}). Activez la dÃ©rogation globale dans ParamÃ¨tres Retours.`
       )
       return
     }
@@ -369,10 +369,10 @@ function AvoirsContent() {
     }
     setLines(prev => [...prev, newLine])
     setShowProductModal(false)
-    toast.success(`Ajouté à l'avoir: ${prod.name}`)
+    toast.success(`AjoutÃ© Ã  l'avoir: ${prod.name}`)
   }
 
-  // Mettre à jour une ligne
+  // Mettre Ã  jour une ligne
   const handleUpdateLine = (id: string, field: 'qtCarton' | 'qt' | 'pu' | 'remisePercent', val: number) => {
     setLines(prev =>
       prev.map(l => {
@@ -406,11 +406,11 @@ function AvoirsContent() {
   // Enregistrer le bon d'avoir
   const handleSaveAvoir = async () => {
     if (!selectedClientId) {
-      toast.error('Veuillez sélectionner un client')
+      toast.error('Veuillez sÃ©lectionner un client')
       return
     }
     if (!avoirNumber.trim()) {
-      toast.error('Veuillez renseigner le numéro d\'avoir')
+      toast.error('Veuillez renseigner le numÃ©ro d\'avoir')
       return
     }
     if (lines.length === 0) {
@@ -418,7 +418,7 @@ function AvoirsContent() {
       return
     }
     if (!returnEvaluation.allowed) {
-      toast.error(returnEvaluation.violations.map((v) => v.messageFr).join(' — '))
+      toast.error(returnEvaluation.violations.map((v) => v.messageFr).join(' â€” '))
       return
     }
 
@@ -452,9 +452,9 @@ function AvoirsContent() {
       })
 
       if (res.success) {
-        toast.success(`Avoir client ${avoirNumber} enregistré avec succès ! Stock et solde client mis à jour.`)
+        toast.success(`Avoir client ${avoirNumber} enregistrÃ© avec succÃ¨s ! Stock et solde client mis Ã  jour.`)
         setLines([])
-        // Recharger le formulaire et prochain numéro
+        // Recharger le formulaire et prochain numÃ©ro
         const master = await getClientAvoirsFormData()
         setAvoirNumber(master.nextAvoirNumber)
         setBlRef('')
@@ -472,13 +472,13 @@ function AvoirsContent() {
 
   // Supprimer / Annuler un avoir
   const handleDeleteAvoir = async (avoirId: string, avoirNum: string) => {
-    if (!(await salgesConfirm(`Confirmez-vous l'annulation de l'avoir N° ${avoirNum} ? Les quantités seront déduites du stock et le solde client réajusté.`, { variant: 'danger' }))) {
+    if (!(await salgesConfirm(`Confirmez-vous l'annulation de l'avoir NÂ° ${avoirNum} ? Les quantitÃ©s seront dÃ©duites du stock et le solde client rÃ©ajustÃ©.`, { variant: 'danger' }))) {
       return
     }
     try {
       const res = await deleteClientAvoir(avoirId)
       if (res.success) {
-        toast.success(`Avoir N° ${avoirNum} annulé avec succès`)
+        toast.success(`Avoir NÂ° ${avoirNum} annulÃ© avec succÃ¨s`)
         fetchConsultAvoirs()
         if (mLoadedAvoir?.id === avoirId) {
           setMLoadedAvoir(null)
@@ -513,9 +513,9 @@ function AvoirsContent() {
             <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">Consultations Avoirs Clients</span>
             <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
               {[
-                { label: '➕ Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
-                { label: '🔍 Consultations', href: `/admin/ventes/avoirs?mode=consultations${channelParam ? `&channel=${channelParam}` : ''}`, active: isConsultations },
-                { label: '✏️ Modifications', href: `/admin/ventes/avoirs?mode=modifications${channelParam ? `&channel=${channelParam}` : ''}`, active: isModifications },
+                { label: 'âž• Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
+                { label: 'ðŸ” Consultations', href: `/admin/ventes/avoirs?mode=consultations${channelParam ? `&channel=${channelParam}` : ''}`, active: isConsultations },
+                { label: 'âœï¸ Modifications', href: `/admin/ventes/avoirs?mode=modifications${channelParam ? `&channel=${channelParam}` : ''}`, active: isModifications },
               ].map(m => (
                 <button
                   key={m.label}
@@ -531,8 +531,8 @@ function AvoirsContent() {
             </div>
             <div data-legacy-window-bar="true" className="flex items-center gap-1">
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
-              <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
-              <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
+              <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">â–¡</span>
+              <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">âœ•</span>
             </div>
           </div>
 
@@ -602,7 +602,7 @@ function AvoirsContent() {
                       <option key={u} value={u}>{u}</option>
                     ))}
                   </select>
-                  <Link href="/admin/users/edit" className="text-[10px] font-semibold text-sky-700 hover:underline">Gérer ↗</Link>
+                  <Link href="/admin/users/edit" className="text-[10px] font-semibold text-sky-700 hover:underline">GÃ©rer â†—</Link>
                 </div>
               </div>
 
@@ -658,11 +658,11 @@ function AvoirsContent() {
                 Imprimer
               </Button>
               <span className="text-[11px] font-mono text-slate-600">
-                {consultList.length} avoir(s) affiché(s)
+                {consultList.length} avoir(s) affichÃ©(s)
               </span>
             </div>
 
-            {/* Barre de recherche rapide indépendante */}
+            {/* Barre de recherche rapide indÃ©pendante */}
             <div className="bg-white/75 border border-slate-300 rounded-xs px-2.5 py-1.5 flex items-center gap-2.5">
               <span className="text-[11px] font-bold text-slate-700">Recherche rapide :</span>
               <button
@@ -675,7 +675,7 @@ function AvoirsContent() {
               </button>
               <input
                 type="text"
-                placeholder="Rechercher par N° Avoir, Client..."
+                placeholder="Rechercher par NÂ° Avoir, Client..."
                 value={consultSearchText}
                 onChange={e => setConsultSearchText(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && fetchConsultAvoirs()}
@@ -721,7 +721,7 @@ function AvoirsContent() {
                   ) : consultList.length === 0 ? (
                     <tr>
                       <td colSpan={11} className="p-8 text-center text-slate-400 font-sans italic">
-                        Aucun avoir client trouvé pour cette sélection.
+                        Aucun avoir client trouvÃ© pour cette sÃ©lection.
                       </td>
                     </tr>
                   ) : (
@@ -800,9 +800,9 @@ function AvoirsContent() {
             <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">Avoirs Clients - Modifications / Annulation</span>
             <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
               {[
-                { label: '➕ Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
-                { label: '🔍 Consultations', href: `/admin/ventes/avoirs?mode=consultations${channelParam ? `&channel=${channelParam}` : ''}`, active: isConsultations },
-                { label: '✏️ Modifications', href: `/admin/ventes/avoirs?mode=modifications${channelParam ? `&channel=${channelParam}` : ''}`, active: isModifications },
+                { label: 'âž• Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
+                { label: 'ðŸ” Consultations', href: `/admin/ventes/avoirs?mode=consultations${channelParam ? `&channel=${channelParam}` : ''}`, active: isConsultations },
+                { label: 'âœï¸ Modifications', href: `/admin/ventes/avoirs?mode=modifications${channelParam ? `&channel=${channelParam}` : ''}`, active: isModifications },
               ].map(m => (
                 <button
                   key={m.label}
@@ -818,8 +818,8 @@ function AvoirsContent() {
             </div>
             <div data-legacy-window-bar="true" className="flex items-center gap-1">
               <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
-              <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
-              <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
+              <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">â–¡</span>
+              <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">âœ•</span>
             </div>
           </div>
 
@@ -838,7 +838,7 @@ function AvoirsContent() {
                   }}
                   className="h-6 px-2 border border-slate-400 rounded-xs bg-white text-xs min-w-[200px]"
                 >
-                  <option value="">-- Sélectionner un client --</option>
+                  <option value="">-- SÃ©lectionner un client --</option>
                   {clients.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -863,7 +863,7 @@ function AvoirsContent() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-600">Avoir N° :</span>
+                <span className="text-[11px] text-slate-600">Avoir NÂ° :</span>
                 <input
                   type="text"
                   value={mSearchAvoir}
@@ -882,9 +882,9 @@ function AvoirsContent() {
                       if (res.length > 0) {
                         const det = await getClientAvoirDetails(res[0].id)
                         setMLoadedAvoir(det)
-                        toast.success(`Avoir N° ${res[0].avoirNumber} chargé`)
+                        toast.success(`Avoir NÂ° ${res[0].avoirNumber} chargÃ©`)
                       } else {
-                        toast.info('Aucun avoir correspondant trouvé')
+                        toast.info('Aucun avoir correspondant trouvÃ©')
                       }
                     } finally {
                       setLoadingMod(false)
@@ -900,7 +900,7 @@ function AvoirsContent() {
             {/* Modifications Groupbox */}
             {mLoadedAvoir && (
               <fieldset className="border border-slate-300 rounded-sm px-3 pt-1 pb-2 bg-transparent flex flex-wrap items-center gap-6">
-                <legend className="text-[11px] font-sans text-slate-700 px-1 font-semibold">Détails de l&apos;Avoir Sélectionné</legend>
+                <legend className="text-[11px] font-sans text-slate-700 px-1 font-semibold">DÃ©tails de l&apos;Avoir SÃ©lectionnÃ©</legend>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-slate-600">Client :</span>
                   <span className="font-bold text-slate-800">{mLoadedAvoir.clientName} ({mLoadedAvoir.clientCode})</span>
@@ -914,7 +914,7 @@ function AvoirsContent() {
                   <span>{mLoadedAvoir.date}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-600">BL Réf :</span>
+                  <span className="text-[11px] text-slate-600">BL RÃ©f :</span>
                   <span>{mLoadedAvoir.blRef || '-'}</span>
                 </div>
               </fieldset>
@@ -928,9 +928,9 @@ function AvoirsContent() {
                     <tr>
                       <th className="p-1 border-r border-slate-200 text-center w-6">*</th>
                       <th className="p-1 border-r border-slate-200">CodeBarre</th>
-                      <th className="p-1 border-r border-slate-200 min-w-[200px]">Désignation Article</th>
+                      <th className="p-1 border-r border-slate-200 min-w-[200px]">DÃ©signation Article</th>
                       <th className="p-1 border-r border-slate-200 text-center w-16 bg-amber-50">Cartons</th>
-                      <th className="p-1 border-r border-slate-200 text-right w-16">QT (Unités)</th>
+                      <th className="p-1 border-r border-slate-200 text-right w-16">QT (UnitÃ©s)</th>
                       <th className="p-1 border-r border-slate-200 text-right w-20">PU</th>
                       <th className="p-1 border-r border-slate-200 text-right w-24">TOTAL</th>
                     </tr>
@@ -1015,13 +1015,13 @@ function AvoirsContent() {
         {/* Title Bar */}
         <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-1 flex flex-wrap items-center justify-between gap-2">
           <span data-legacy-window-bar="true" className="text-xs font-bold text-slate-800">
-            Avoirs Clients - {modeParam === 'barcode' ? 'Saisie Code-Barre' : (modeParam === 'designation' ? 'Saisie Désignation' : 'Saisie Référence')}
+            Avoirs Clients - {modeParam === 'barcode' ? 'Saisie Code-Barre' : (modeParam === 'designation' ? 'Saisie DÃ©signation' : 'Saisie RÃ©fÃ©rence')}
           </span>
           <div className="ml-auto flex items-center gap-1 bg-white border border-slate-300 rounded p-0.5">
             {[
-              { label: '➕ Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
-              { label: '🔍 Consultations', href: `/admin/ventes/avoirs?mode=consultations${channelParam ? `&channel=${channelParam}` : ''}`, active: isConsultations },
-              { label: '✏️ Modifications', href: `/admin/ventes/avoirs?mode=modifications${channelParam ? `&channel=${channelParam}` : ''}`, active: isModifications },
+              { label: 'âž• Saisie Avoir', href: `/admin/ventes/avoirs${channelParam ? `?channel=${channelParam}` : ''}`, active: !isConsultations && !isModifications },
+              { label: 'ðŸ” Consultations', href: `/admin/ventes/avoirs?mode=consultations${channelParam ? `&channel=${channelParam}` : ''}`, active: isConsultations },
+              { label: 'âœï¸ Modifications', href: `/admin/ventes/avoirs?mode=modifications${channelParam ? `&channel=${channelParam}` : ''}`, active: isModifications },
             ].map(m => (
               <button
                 key={m.label}
@@ -1037,8 +1037,8 @@ function AvoirsContent() {
           </div>
           <div data-legacy-window-bar="true" className="flex items-center gap-1">
             <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">_</span>
-            <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">□</span>
-            <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">✕</span>
+            <span className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-[9px] cursor-pointer">â–¡</span>
+            <span onClick={() => router.push('/admin')} className="w-3.5 h-3.5 rounded-xs border border-slate-300 text-slate-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] cursor-pointer">âœ•</span>
           </div>
         </div>
 
@@ -1070,7 +1070,7 @@ function AvoirsContent() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-600">Avoir N° :</span>
+              <span className="text-[11px] text-slate-600">Avoir NÂ° :</span>
               <input
                 type="text"
                 value={avoirNumber}
@@ -1101,9 +1101,9 @@ function AvoirsContent() {
 
           {/* GroupBox Reglement Espece */}
           <fieldset className="border border-slate-300 rounded-sm px-3 pt-1 pb-2 bg-transparent flex flex-wrap items-center gap-6">
-            <legend className="text-[11px] font-sans text-slate-700 px-1 font-semibold">Options &amp; Référence BL</legend>
+            <legend className="text-[11px] font-sans text-slate-700 px-1 font-semibold">Options &amp; RÃ©fÃ©rence BL</legend>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-600">Réf BL (optionnel) :</span>
+              <span className="text-[11px] text-slate-600">RÃ©f BL (optionnel) :</span>
               <input
                 type="text"
                 value={blRef}
@@ -1119,13 +1119,13 @@ function AvoirsContent() {
                 type="text"
                 value={motif}
                 onChange={e => setMotif(e.target.value)}
-                placeholder="Ex: Périmé, Endommagé..."
+                placeholder="Ex: PÃ©rimÃ©, EndommagÃ©..."
                 className="h-6 w-48 px-2 border border-slate-400 rounded-xs bg-white text-xs"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-600">Espèce rendu :</span>
+              <span className="text-[11px] text-slate-600">EspÃ¨ce rendu :</span>
               <input
                 type="text"
                 value={especeRendu}
@@ -1158,7 +1158,7 @@ function AvoirsContent() {
                         : 'text-emerald-700 font-bold'
                     }
                   >
-                    {returnEvaluation.metrics.clientCurrentRatioPct.toFixed(2)}% →{' '}
+                    {returnEvaluation.metrics.clientCurrentRatioPct.toFixed(2)}% â†’{' '}
                     {returnEvaluation.metrics.clientProjectedRatioPct.toFixed(2)}%
                   </span>{' '}
                   / Seuil {returnEvaluation.metrics.clientMaxRatioPct}%
@@ -1195,14 +1195,14 @@ function AvoirsContent() {
               <div className="flex items-center gap-2">
                 {globalOverrideActive && (
                   <span className="rounded bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                    Dérogation Globale Active
+                    DÃ©rogation Globale Active
                   </span>
                 )}
                 <Link
                   href="/admin/settings/retours"
                   className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:bg-slate-100"
                 >
-                  ⚙️ Politique Retours
+                  âš™ï¸ Politique Retours
                 </Link>
               </div>
             </div>
@@ -1228,7 +1228,7 @@ function AvoirsContent() {
                     <th className="p-1 border-r border-slate-200 min-w-[120px]">Code / Ref</th>
                     <th className="p-1 border-r border-slate-200 min-w-[180px]">Nom Article</th>
                     <th className="p-1 border-r border-slate-200 text-center bg-amber-400 text-white font-bold w-20">QT.Carton</th>
-                    <th className="p-1 border-r border-slate-200 text-right w-16">QT (Unités)</th>
+                    <th className="p-1 border-r border-slate-200 text-right w-16">QT (UnitÃ©s)</th>
                     <th className="p-1 border-r border-slate-200 text-right w-16">PU</th>
                     <th className="p-1 border-r border-slate-200 text-right w-10">TVA</th>
                     <th className="p-1 border-r border-slate-200 text-right w-20">HT</th>
@@ -1241,7 +1241,7 @@ function AvoirsContent() {
                   {lines.length === 0 ? (
                     <tr>
                       <td colSpan={11} className="p-8 text-center text-slate-400 font-sans italic">
-                        Aucun article dans l&apos;avoir. Cliquez sur le bouton (+) vert à droite pour ajouter des produits.
+                        Aucun article dans l&apos;avoir. Cliquez sur le bouton (+) vert Ã  droite pour ajouter des produits.
                       </td>
                     </tr>
                   ) : (
@@ -1263,7 +1263,7 @@ function AvoirsContent() {
                           />
                         </td>
 
-                        {/* QT Unités */}
+                        {/* QT UnitÃ©s */}
                         <td className="p-1 border-r border-slate-200 text-right">
                           <input
                             type="number"
@@ -1345,7 +1345,7 @@ function AvoirsContent() {
                   onChange={e => setEnregistrerCommeModele(e.target.checked)}
                   className="rounded text-sky-600"
                 />
-                <span>Enregistrer comme modèle</span>
+                <span>Enregistrer comme modÃ¨le</span>
               </label>
 
               <div className="flex items-center gap-8">
@@ -1388,12 +1388,12 @@ function AvoirsContent() {
         </div>
       </div>
 
-      {/* Modal: Sélection d'Articles */}
+      {/* Modal: SÃ©lection d'Articles */}
       {showProductModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white border border-slate-400 rounded-md shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[80vh]">
             <div className="bg-[#f0f4f8] border-b border-slate-300 px-3 py-2 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800">Catalogue des Produits - Sélection Avoir Client</span>
+              <span className="text-xs font-bold text-slate-800">Catalogue des Produits - SÃ©lection Avoir Client</span>
               <button onClick={() => setShowProductModal(false)} className="text-slate-500 hover:text-red-600">
                 <X className="w-4 h-4" />
               </button>
@@ -1402,7 +1402,7 @@ function AvoirsContent() {
               <Search className="w-4 h-4 text-slate-500" />
               <input
                 type="text"
-                placeholder="Rechercher par référence, désignation ou code-barre..."
+                placeholder="Rechercher par rÃ©fÃ©rence, dÃ©signation ou code-barre..."
                 value={productSearch}
                 onChange={e => setProductSearch(e.target.value)}
                 autoFocus
@@ -1413,9 +1413,9 @@ function AvoirsContent() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-slate-100 sticky top-0">
                   <tr>
-                    <th className="p-1.5 border-b font-semibold">Code / Réf</th>
-                    <th className="p-1.5 border-b font-semibold">Désignation</th>
-                    <th className="p-1.5 border-b text-center font-semibold">Colisage</th>
+                    <th className="p-1.5 border-b font-semibold">Code / RÃ©f</th>
+                    <th className="p-1.5 border-b font-semibold">DÃ©signation</th>
+                    <th className="p-1.5 border-b text-center font-semibold">التغليف / Colisage</th>
                     <th className="p-1.5 border-b text-right font-semibold">Prix Unit.</th>
                     <th className="p-1.5 border-b text-right font-semibold">Stock</th>
                     <th className="p-1.5 border-b text-center font-semibold">Action</th>
@@ -1425,7 +1425,7 @@ function AvoirsContent() {
                   {filteredProducts.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="p-6 text-center text-slate-400 font-sans italic">
-                        Aucun produit trouvé.
+                        Aucun produit trouvÃ©.
                       </td>
                     </tr>
                   ) : (

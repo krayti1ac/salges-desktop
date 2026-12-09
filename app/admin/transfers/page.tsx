@@ -46,6 +46,19 @@ interface TransferLineState {
   stockDest: number
 }
 
+interface BruRow {
+  id: string
+  code: string
+  ref?: string
+  name: string
+  dlc: string
+  lot: string
+  motif: string
+  packagingQty: number
+  units: number
+  pa: number
+}
+
 interface AgencyOption {
   id: string
   code: string
@@ -147,11 +160,11 @@ function TransfersContent() {
     }
   }, [liveSuppliers, bruSupplier])
   const [bruCause, setBruCause] = useState('Périmés DLC & Casse Manutention')
-  const [bruRows, setBruRows] = useState([
-    { id: 'b1', code: '1010', name: 'LP SALIM ELO 47CL', dlc: '2026-10-25', lot: 'L2610-A', motif: 'Date Dépassée (Périmé)', colis: 8, units: 192, pa: 3.15 },
-    { id: 'b2', code: '1040', name: 'SALIM 1L ENTIER', dlc: '2026-10-26', lot: 'L2610-D', motif: 'Brique Gonflée / Fuite', colis: 4, units: 48, pa: 7.20 },
-    { id: 'b3', code: '1070', name: 'DANONE MAX 250G', dlc: '2026-10-28', lot: 'L2610-M', motif: 'Casse Manutention Quai', colis: 3, units: 60, pa: 2.55 },
-    { id: 'b4', code: '1134', name: 'DANONE SACHET 200G', dlc: '2026-10-24', lot: 'L2610-S', motif: 'Opercule Décollé', colis: 5, units: 150, pa: 2.10 },
+  const [bruRows, setBruRows] = useState<BruRow[]>([
+    { id: 'b1', code: '1010', name: 'LP SALIM ELO 47CL', dlc: '2026-10-25', lot: 'L2610-A', motif: 'Date Dépassée (Périmé)', packagingQty: 8, units: 192, pa: 3.15 },
+    { id: 'b2', code: '1040', name: 'SALIM 1L ENTIER', dlc: '2026-10-26', lot: 'L2610-D', motif: 'Brique Gonflée / Fuite', packagingQty: 4, units: 48, pa: 7.20 },
+    { id: 'b3', code: '1070', name: 'DANONE MAX 250G', dlc: '2026-10-28', lot: 'L2610-M', motif: 'Casse Manutention Quai', packagingQty: 3, units: 60, pa: 2.55 },
+    { id: 'b4', code: '1134', name: 'DANONE SACHET 200G', dlc: '2026-10-24', lot: 'L2610-S', motif: 'Opercule Décollé', packagingQty: 5, units: 150, pa: 2.10 },
   ])
   const [loadingPrep, setLoadingPrep] = useState(false)
 
@@ -295,7 +308,7 @@ function TransfersContent() {
       dlc: new Date(MODULE_NOW + 3 * 86400000).toISOString().split('T')[0],
       lot: `L2610-${prod.code.slice(0, 3)}`,
       motif: bruCause,
-      colis: 1,
+      packagingQty: 1,
       units: pkg,
       pa: prod.unitPrice,
     }
@@ -312,7 +325,7 @@ function TransfersContent() {
       return
     }
 
-    const totalColis = bruRows.reduce((a, b) => a + b.colis, 0)
+    const totalPackagingQty = bruRows.reduce((a, b) => a + b.packagingQty, 0)
     const totalUnits = bruRows.reduce((a, b) => a + b.units, 0)
     const totalHt = bruRows.reduce((a, b) => a + b.units * b.pa, 0)
 
@@ -382,7 +395,7 @@ function TransfersContent() {
                   <td class="text-center" style="font-family: monospace; color: #b91c1c; font-weight: bold;">${r.dlc}</td>
                   <td class="text-center" style="font-family: monospace;">${r.lot}</td>
                   <td>${r.motif}</td>
-                  <td class="text-center" style="font-weight: bold;">${r.colis}</td>
+                  <td class="text-center" style="font-weight: bold;">${r.packagingQty}</td>
                   <td class="text-right">${r.units}</td>
                   <td class="text-right">${r.pa.toFixed(2)}</td>
                   <td class="text-right" style="font-weight: bold;">${(r.units * r.pa).toFixed(2)} DH</td>
@@ -392,7 +405,7 @@ function TransfersContent() {
                 .join('')}
               <tr class="total-row">
                 <td colspan="6" style="text-align: right; padding-right: 15px;">TOTAL GENERAL DES AVARIÉS :</td>
-                <td class="text-center" style="color: #b91c1c;">${totalColis}</td>
+                <td class="text-center" style="color: #b91c1c;">${totalPackagingQty}</td>
                 <td class="text-right">${totalUnits}</td>
                 <td></td>
                 <td class="text-right" style="color: #b91c1c;">${totalHt.toFixed(2)} DH</td>
@@ -1190,7 +1203,7 @@ function TransfersContent() {
                     <th className="w-8 border-r border-slate-300 p-1.5 text-center">*</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 w-28">Code / Réf</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 min-w-[200px]">Désignation Article</th>
-                    <th className="border-r border-slate-300 px-2 py-1.5 text-center w-20">Colisage</th>
+                    <th className="border-r border-slate-300 px-2 py-1.5 text-center w-20">التغليف / Colisage</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 text-center w-28 bg-amber-50">Cartons Requis</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 text-right w-24">Vrac (Unités)</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 text-right w-28">Total Commandé</th>
@@ -1351,7 +1364,7 @@ function TransfersContent() {
                     <th className="w-8 border-r border-slate-300 p-1.5 text-center">*</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 w-20">Code</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 min-w-[180px]">Désignation Article</th>
-                    <th className="border-r border-slate-300 px-2 py-1.5 text-center w-16">Colisage</th>
+                    <th className="border-r border-slate-300 px-2 py-1.5 text-center w-16">التغليف / Colisage</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 text-center w-20">Matin (C)</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 text-center w-20 bg-emerald-50 text-emerald-900">Ventes (C)</th>
                     <th className="border-r border-slate-300 px-2 py-1.5 text-center w-20 bg-amber-50">Retours</th>
@@ -1491,7 +1504,7 @@ function TransfersContent() {
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-2 rounded border border-slate-200 text-xs">
               <div className="flex items-center gap-4">
                 <span>Total Lignes : <strong className="text-slate-900">{bruRows.length}</strong></span>
-                <span>Total Colis Avariés : <strong className="text-red-700">{bruRows.reduce((a, b) => a + b.colis, 0)}</strong></span>
+                <span>التغليف التالف / Colisage Avarié : <strong className="text-red-700">{bruRows.reduce((a, b) => a + b.packagingQty, 0)}</strong></span>
                 <span>Total Unités : <strong className="text-red-700">{bruRows.reduce((a, b) => a + b.units, 0)}</strong></span>
                 <button
                   type="button"
@@ -1537,7 +1550,7 @@ function TransfersContent() {
                       <td className="border-r border-slate-200 px-2 py-1 text-center font-mono text-red-700 font-bold">{r.dlc}</td>
                       <td className="border-r border-slate-200 px-2 py-1 text-center font-mono">{r.lot}</td>
                       <td className="border-r border-slate-200 px-2 py-1 font-sans text-slate-600">{r.motif}</td>
-                      <td className="border-r border-slate-200 px-2 py-1 text-center font-bold text-red-700">{r.colis}</td>
+                      <td className="border-r border-slate-200 px-2 py-1 text-center font-bold text-red-700">{r.packagingQty}</td>
                       <td className="border-r border-slate-200 px-2 py-1 text-right">{r.units}</td>
                       <td className="border-r border-slate-200 px-2 py-1 text-right">{r.pa.toFixed(2)}</td>
                       <td className="border-r border-slate-200 px-2 py-1 text-right font-bold text-slate-900">
@@ -1589,7 +1602,7 @@ function TransfersContent() {
                   <tr>
                     <th className="p-1.5 border-b font-semibold">Code / Réf</th>
                     <th className="p-1.5 border-b font-semibold">Désignation</th>
-                    <th className="p-1.5 border-b text-center font-semibold">Colisage</th>
+                    <th className="p-1.5 border-b text-center font-semibold">التغليف / Colisage</th>
                     <th className="p-1.5 border-b text-right font-semibold">Prix Unit.</th>
                     <th className="p-1.5 border-b text-right font-semibold">Stock Dépôt</th>
                     <th className="p-1.5 border-b text-center font-semibold">Action</th>

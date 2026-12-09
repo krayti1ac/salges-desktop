@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
@@ -86,7 +86,7 @@ export default function EmballagesManagementPage() {
       setShowCustomTvaInputEdit(false)
       setCustomTvaValEdit('')
     }
-    toast.success(`Nouveau taux de TVA ${val}% ajouté et enregistré !`)
+    toast.success(`Nouveau taux de TVA ${val}% ajoutÃ© et enregistrÃ© !`)
   }
 
   useEffect(() => {
@@ -104,14 +104,14 @@ export default function EmballagesManagementPage() {
       e.id === id ? { ...e, active: !e.active } : e
     )
     persistEmballages(updated)
-    toast.success('Statut emballage mis à jour')
+    toast.success('Statut emballage mis Ã  jour')
   }
 
   const handleDelete = async (id: string, nom: string) => {
     if (await salgesConfirm(`Voulez-vous vraiment supprimer l'emballage "${nom}" ?`, { variant: 'danger' })) {
       const updated = emballages.filter((e) => e.id !== id)
       persistEmballages(updated)
-      toast.info(`Emballage "${nom}" supprimé`)
+      toast.info(`Emballage "${nom}" supprimÃ©`)
     }
   }
 
@@ -162,7 +162,7 @@ export default function EmballagesManagementPage() {
 
     persistEmballages(updated)
     setEditingEmballage(null)
-    toast.success(`Emballage "${cleanNom}" (${cleanAbreviation}) modifié et synchronisé dans tout le système !`)
+    toast.success(`Emballage "${cleanNom}" (${cleanAbreviation}) modifiÃ© et synchronisÃ© dans tout le systÃ¨me !`)
   }
 
   const handleAddEmballage = (e: React.FormEvent) => {
@@ -180,7 +180,7 @@ export default function EmballagesManagementPage() {
       getDefaultEmballageAbbreviation({ slotIndex: parsedSlot, code: cleanCode, nom: cleanNom })
 
     if (!cleanNom || !cleanCode) {
-      toast.error('Le code et la désignation sont requis')
+      toast.error('Le code et la dÃ©signation sont requis')
       return
     }
 
@@ -217,7 +217,7 @@ export default function EmballagesManagementPage() {
     setNewTauxTva('0')
     setNewDescription('')
     setShowAddForm(false)
-    toast.success(`Emballage "${cleanNom}" (${cleanAbreviation}) ajouté avec succès !`)
+    toast.success(`Emballage "${cleanNom}" (${cleanAbreviation}) ajoutÃ© avec succÃ¨s !`)
   }
 
   const filtered = useMemo(() => {
@@ -259,14 +259,14 @@ export default function EmballagesManagementPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                Gestion des Emballages &amp; Casiers
+                Gestion des الصناديق و التغليف &amp; Casiers
               </h1>
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                 SALGES DESKTOP
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Référentiel des casiers, caisses, palettes et prix de consignation usine
+              RÃ©fÃ©rentiel des casiers, caisses, palettes et prix de consignation usine
             </p>
           </div>
         </div>
@@ -283,7 +283,7 @@ export default function EmballagesManagementPage() {
             href="/admin/achats"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors"
           >
-            <span>Écran Achats</span>
+            <span>Ã‰cran Achats</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
           <Link
@@ -299,7 +299,7 @@ export default function EmballagesManagementPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Nouvel Emballage</span>
+            <span>Nouveau الصندوق / التغليف</span>
           </button>
         </div>
       </div>
@@ -309,11 +309,11 @@ export default function EmballagesManagementPage() {
         <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
         <div className="space-y-1">
           <span className="font-bold text-indigo-900 dark:text-indigo-300">
-            Règle Fiscale &amp; Comptable — Consignation &amp; Déconsignation d&apos;Emballages :
+            RÃ¨gle Fiscale &amp; Comptable â€” Consignation &amp; DÃ©consignation des الصناديق و التغليف :
           </span>
           <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-            Les emballages consignés constituent une <strong>garantie financière (caution)</strong> et sont <strong>non soumis à la TVA (Hors Champ de TVA / Taux 0%)</strong>.
-            Le prix unitaire de consignation est donc identique en HT et en TTC. Le montant net d&apos;emballage (<em>Consigne − Déconsigne</em>) s&apos;ajoute <strong>directement au Total TTC</strong> de la facture d&apos;achat sans aucune retenue ni surtaxe TVA.
+            Les الصناديق و التغليف consignÃ©s constituent une <strong>garantie financiÃ¨re \(caution\)</strong> et sont <strong>non soumis Ã  la TVA \(Hors Champ de TVA / Taux 0%\)</strong>.
+            Le prix unitaire de consignation est donc identique en HT et en TTC. Le montant net du الصندوق / التغليف (<em>Consigne âˆ’ DÃ©consigne</em>) s&apos;ajoute <strong>directement au Total TTC</strong> de la facture d&apos;achat sans aucune retenue ni surtaxe TVA.
           </p>
         </div>
       </div>
@@ -325,7 +325,7 @@ export default function EmballagesManagementPage() {
             <Boxes className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Total Types d&apos;Emballage</div>
+            <div className="text-[11px] text-slate-500">Total Types d&apos;الصناديق و التغليف</div>
             <div className="text-lg font-bold font-mono text-slate-900 dark:text-white">{stats.total}</div>
           </div>
         </div>
@@ -362,22 +362,22 @@ export default function EmballagesManagementPage() {
           <div className="flex items-center justify-between border-b pb-2 border-slate-100 dark:border-slate-700">
             <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" />
-              Ajouter un Nouvel Emballage
+              Ajouter un Nouveau الصندوق / التغليف
             </h3>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
               className="text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
             >
-              ✕ Fermer
+              âœ• Fermer
             </button>
           </div>
 
-          {/* Type / Nature d'Emballage (Consigné vs Perdu) */}
+          {/* Type / Nature du الصناديق / التغليف (ConsignÃ© vs Perdu) */}
           <div className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Nature de l'Emballage *
+                Nature du الصناديق و التغليف \*
               </label>
               <select
                 value={newTypeEmballage}
@@ -394,8 +394,8 @@ export default function EmballagesManagementPage() {
                 }}
                 className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none font-semibold cursor-pointer"
               >
-                <option value="CONSIGNE">📦 Consigné / Récupérable (Casier, Palette... Inclus dans Calcul Emballage)</option>
-                <option value="PERDU">📭 Perdu / Jetable (Pack, Carton... Exclu du Calcul Emballage)</option>
+                <option value="CONSIGNE">ðŸ“¦ ConsignÃ© / RÃ©cupÃ©rable (Casier, Palette... Inclus dans Calcul الصناديق و التغليف)</option>
+                <option value="PERDU">ðŸ“­ Perdu / Jetable (Pack, Carton... Exclu du Calcul الصناديق و التغليف)</option>
               </select>
             </div>
 
@@ -416,7 +416,7 @@ export default function EmballagesManagementPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                Slot Index (1..7) {newTypeEmballage === 'PERDU' ? '(0 = Non consigné)' : '*'}
+                Slot Index (1..7) {newTypeEmballage === 'PERDU' ? '(0 = Non consignÃ©)' : '*'}
               </label>
               <input
                 type="number"
@@ -432,7 +432,7 @@ export default function EmballagesManagementPage() {
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                Code Emballage *
+                Code الصندوق / التغليف \*
               </label>
               <input
                 type="text"
@@ -446,7 +446,7 @@ export default function EmballagesManagementPage() {
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                Nom / Désignation *
+                Nom / DÃ©signation *
               </label>
               <input
                 type="text"
@@ -460,7 +460,7 @@ export default function EmballagesManagementPage() {
 
             <div>
               <label className="block text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
-                Abréviation (Formulaires &amp; Rapports) *
+                AbrÃ©viation (Formulaires &amp; Rapports) *
               </label>
               <input
                 type="text"
@@ -506,12 +506,12 @@ export default function EmballagesManagementPage() {
             </div>
           </div>
 
-          {/* Régime Fiscal & Calcul TVA (TTC / HT / Hors Champ) */}
+          {/* RÃ©gime Fiscal & Calcul TVA (TTC / HT / Hors Champ) */}
           <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-indigo-100 dark:border-slate-700 space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
-                Régime Fiscal &amp; Application TVA
+                RÃ©gime Fiscal &amp; Application TVA
               </span>
               <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
                 {computeEmballagePricing(parseFloat(newPrix) || 0, newRegimeTva, newRegimeTva === 'HORS_CHAMP' ? 0 : parseFloat(newTauxTva) || 0).regimeLabel}
@@ -572,16 +572,16 @@ export default function EmballagesManagementPage() {
                     {tvaRatesList.map((rate) => (
                       <option key={rate} value={rate}>
                         {rate === 0
-                          ? '0% (Cautionnement / Exonéré)'
+                          ? '0% (Cautionnement / ExonÃ©rÃ©)'
                           : rate === 20
                           ? '20% (Taux Normal)'
                           : rate === 14
-                          ? '14% (Taux Réduit)'
+                          ? '14% (Taux RÃ©duit)'
                           : rate === 10
-                          ? '10% (Taux Intermédiaire)'
+                          ? '10% (Taux IntermÃ©diaire)'
                           : rate === 7
-                          ? '7% (Taux Spécifique)'
-                          : `${rate}% (Taux Personnalisé)`}
+                          ? '7% (Taux SpÃ©cifique)'
+                          : `${rate}% (Taux PersonnalisÃ©)`}
                       </option>
                     ))}
                     <option value="CUSTOM">+ Saisie libre / Autre taux...</option>
@@ -625,7 +625,7 @@ export default function EmballagesManagementPage() {
               </div>
             </div>
 
-            {/* معاينة الحساب الحي */}
+            {/* Ù…Ø¹Ø§ÙŠÙ†Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­ÙŠ */}
             {(() => {
               const p = computeEmballagePricing(
                 parseFloat(newPrix) || 0,
@@ -664,7 +664,7 @@ export default function EmballagesManagementPage() {
               type="submit"
               className="px-4 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
             >
-              Enregistrer l&apos;emballage
+              Enregistrer le الصندوق / التغليف
             </button>
           </div>
         </form>
@@ -681,7 +681,7 @@ export default function EmballagesManagementPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par code, nom d'emballage..."
+            placeholder="Rechercher par code, nom du الصندوق / التغليف..."
             className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
@@ -707,10 +707,10 @@ export default function EmballagesManagementPage() {
               <tr>
                 <th className="px-3 py-2.5 w-12 text-center">Slot</th>
                 <th className="px-3 py-2.5 w-24">Code</th>
-                <th className="px-3 py-2.5 w-32">Abréviation</th>
-                <th className="px-4 py-2.5">Nom / Désignation Emballage</th>
+                <th className="px-3 py-2.5 w-32">AbrÃ©viation</th>
+                <th className="px-4 py-2.5">Nom / DÃ©signation الصندوق / التغليف</th>
                 <th className="px-4 py-2.5 w-36 text-right">Prix Consignation</th>
-                <th className="px-3 py-2.5 w-32 text-center">Règle Fiscale</th>
+                <th className="px-3 py-2.5 w-32 text-center">RÃ¨gle Fiscale</th>
                 <th className="px-3 py-2.5 w-24 text-center">Statut</th>
                 <th className="px-3 py-2.5 w-28 text-center">Actions</th>
               </tr>
@@ -732,7 +732,7 @@ export default function EmballagesManagementPage() {
                   </td>
                   <td className="px-3 py-2.5">
                     <span
-                      title="Abréviation affichée dans tous les formulaires et rapports"
+                      title="AbrÃ©viation affichÃ©e dans tous les formulaires et rapports"
                       className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-50 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700"
                     >
                       {getEmballageAbbreviation(emb)}
@@ -748,7 +748,7 @@ export default function EmballagesManagementPage() {
                         </span>
                       ) : (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                          Consigné (Inclus)
+                          ConsignÃ© (Inclus)
                         </span>
                       )}
                     </div>
@@ -806,7 +806,7 @@ export default function EmballagesManagementPage() {
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400">
                           <XCircle className="w-3.5 h-3.5" />
-                          <span>Désactivé</span>
+                          <span>DÃ©sactivÃ©</span>
                         </span>
                       )}
                     </button>
@@ -816,7 +816,7 @@ export default function EmballagesManagementPage() {
                       <button
                         type="button"
                         onClick={() => handleStartEdit(emb)}
-                        title="Modifier l'emballage"
+                        title="Modifier le الصندوق / التغليف"
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
                       >
                         <Pencil className="w-3 h-3" />
@@ -837,7 +837,7 @@ export default function EmballagesManagementPage() {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={8} className="text-center py-8 text-slate-400 text-xs">
-                    Aucun emballage trouvé.
+                    Aucun الصندوق / التغليف trouvÃ©.
                   </td>
                 </tr>
               )}
@@ -856,7 +856,7 @@ export default function EmballagesManagementPage() {
               <div className="flex items-center gap-2">
                 <Boxes className="w-5 h-5 text-indigo-600" />
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Modifier l&apos;Emballage : {editingEmballage.nom}
+                  Modifier le الصندوق / التغليف : {editingEmballage.nom}
                 </h2>
               </div>
               <button
@@ -869,18 +869,18 @@ export default function EmballagesManagementPage() {
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-3">
-              {/* Nature de l'emballage (Consigné vs Perdu) */}
+              {/* Nature du الصناديق / التغليف (ConsignÃ© vs Perdu) */}
               <div className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                    Nature de l'Emballage *
+                    Nature du الصناديق و التغليف \*
                   </label>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     editingEmballage.typeEmballage === 'PERDU'
                       ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                       : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                   }`}>
-                    {editingEmballage.typeEmballage === 'PERDU' ? '📭 Emballage Perdu (Exclu)' : '📦 Consigné (Inclus)'}
+                    {editingEmballage.typeEmballage === 'PERDU' ? 'ðŸ“­ الصناديق / التغليف Perdu (Exclu)' : 'ðŸ“¦ ConsignÃ© (Inclus)'}
                   </span>
                 </div>
 
@@ -901,8 +901,8 @@ export default function EmballagesManagementPage() {
                       }}
                       className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none font-semibold cursor-pointer"
                     >
-                      <option value="CONSIGNE">📦 Consigné / Récupérable (Inclus dans Calcul Emballage)</option>
-                      <option value="PERDU">📭 Perdu / Non consigné (Pack, Carton... Exclu du Calcul)</option>
+                      <option value="CONSIGNE">ðŸ“¦ ConsignÃ© / RÃ©cupÃ©rable (Inclus dans Calcul الصناديق و التغليف)</option>
+                      <option value="PERDU">ðŸ“­ Perdu / Non consignÃ© (Pack, Carton... Exclu du Calcul)</option>
                     </select>
                   </div>
 
@@ -932,7 +932,7 @@ export default function EmballagesManagementPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Slot Index (1..7) {editingEmballage.typeEmballage === 'PERDU' ? '(0 = Non consigné)' : ''}
+                    Slot Index (1..7) {editingEmballage.typeEmballage === 'PERDU' ? '(0 = Non consignÃ©)' : ''}
                   </label>
                   <input
                     type="number"
@@ -952,7 +952,7 @@ export default function EmballagesManagementPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Code Emballage
+                    Code الصندوق / التغليف
                   </label>
                   <input
                     type="text"
@@ -969,7 +969,7 @@ export default function EmballagesManagementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    Nom / Désignation
+                    Nom / DÃ©signation
                   </label>
                   <input
                     type="text"
@@ -984,7 +984,7 @@ export default function EmballagesManagementPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
-                    Abréviation (Formulaires &amp; Rapports) *
+                    AbrÃ©viation (Formulaires &amp; Rapports) *
                   </label>
                   <input
                     type="text"
@@ -998,7 +998,7 @@ export default function EmballagesManagementPage() {
                     className="w-full text-xs px-3 py-2 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-slate-900 outline-none focus:ring-1 focus:ring-indigo-500 font-mono font-bold text-indigo-900 dark:text-indigo-200"
                   />
                   <p className="text-[10px] text-slate-400 mt-1">
-                    Toute modification met à jour immédiatement tous les formulaires, impressions et rapports Excel.
+                    Toute modification met Ã  jour immÃ©diatement tous les formulaires, impressions et rapports Excel.
                   </p>
                 </div>
               </div>
@@ -1045,12 +1045,12 @@ export default function EmballagesManagementPage() {
                 </div>
               </div>
 
-              {/* Régime Fiscal & Calcul TVA (TTC / HT / Hors Champ) */}
+              {/* RÃ©gime Fiscal & Calcul TVA (TTC / HT / Hors Champ) */}
               <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-indigo-100 dark:border-slate-700 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
                   <span className="flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
-                    Régime Fiscal &amp; Application TVA
+                    RÃ©gime Fiscal &amp; Application TVA
                   </span>
                   <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
                     {computeEmballagePricing(editingEmballage.prix, editingEmballage.regimeTva, editingEmballage.tauxTva).regimeLabel}
@@ -1116,16 +1116,16 @@ export default function EmballagesManagementPage() {
                         {tvaRatesList.map((rate) => (
                           <option key={rate} value={rate}>
                             {rate === 0
-                              ? '0% (Cautionnement / Exonéré)'
+                              ? '0% (Cautionnement / ExonÃ©rÃ©)'
                               : rate === 20
                               ? '20% (Taux Normal)'
                               : rate === 14
-                              ? '14% (Taux Réduit)'
+                              ? '14% (Taux RÃ©duit)'
                               : rate === 10
-                              ? '10% (Taux Intermédiaire)'
+                              ? '10% (Taux IntermÃ©diaire)'
                               : rate === 7
-                              ? '7% (Taux Spécifique)'
-                              : `${rate}% (Taux Personnalisé)`}
+                              ? '7% (Taux SpÃ©cifique)'
+                              : `${rate}% (Taux PersonnalisÃ©)`}
                           </option>
                         ))}
                         <option value="CUSTOM">+ Saisie libre / Autre taux...</option>
@@ -1169,7 +1169,7 @@ export default function EmballagesManagementPage() {
                   </div>
                 </div>
 
-                {/* معاينة الحساب الحي */}
+                {/* Ù…Ø¹Ø§ÙŠÙ†Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­ÙŠ */}
                 {(() => {
                   const p = computeEmballagePricing(
                     editingEmballage.prix,
@@ -1221,7 +1221,7 @@ export default function EmballagesManagementPage() {
                     }
                     className="w-4 h-4 rounded text-indigo-600"
                   />
-                  <span>Actif et affiché dans l&apos;écran Achats</span>
+                  <span>Actif et affichÃ© dans l&apos;Ã©cran Achats</span>
                 </label>
               </div>
 
@@ -1248,4 +1248,34 @@ export default function EmballagesManagementPage() {
     </div>
   )
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

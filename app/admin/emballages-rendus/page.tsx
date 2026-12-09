@@ -161,7 +161,7 @@ function EmballagesRendusHubContent() {
               <p className="text-xs text-slate-300">
                 {isAr
                   ? 'مراقبة الصناديق الفارغة، المرتجعات التجارية (RC)، المرتجعات التقنية والتوالف (RT)، واليوميات المرتبطة بها'
-                  : 'Contrôle des emballages vides, rendus commerciaux (RC), rendus techniques (RT) et journaux détaillés'}
+                  : 'Contrôle des الصناديق و التغليف vides, rendus commerciaux (RC), rendus techniques (RT) et journaux détaillés'}
               </p>
             </div>
           </div>
@@ -209,7 +209,7 @@ function EmballagesRendusHubContent() {
               <strong>{isAr ? 'تنبيه تنظيمي ملزم :' : "Règle d'exploitation stricte :"}</strong>{' '}
               {isAr
                 ? 'هذا القسم مخصص حصراً لعهدة الصناديق والتغليف (Casiers/Palettes) والمرتجعات التجارية والتقنية (RC + RT). السلعة الصالحة غير المباعة المتبقية في الشاحنة عند عودتها مساءً تتبع حصراً لـ «مطابقة رصيف المساء / الشحن» ولا تدخل ضمن هذا القسم.'
-                : 'Ce hub est strictement réservé au suivi de la consignation/déconsignation des emballages (casiers/palettes) et aux retours avariés ou commerciaux (RC + RT). La marchandise saine non vendue restante dans le camion au retour du soir relève exclusivement du Rapprochement Quai Soir (Chargement/Stock).'}
+                : 'Ce hub est strictement réservé au suivi de la consignation/déconsignation des الصناديق و التغليف (الصناديق/palettes) et aux retours avariés ou commerciaux (RC + RT). La marchandise saine non vendue restante dans le camion au retour du soir relève exclusivement du Rapprochement Quai Soir (Chargement/Stock).'}
             </span>
           </div>
           <Button

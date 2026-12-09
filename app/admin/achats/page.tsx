@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -2742,7 +2742,7 @@ function AchatsAccessContent() {
                 type="button"
                 onClick={() => setShowEmballageSection(!showEmballageSection)}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 transition-colors cursor-pointer"
-                title="Afficher ou masquer la matrice de suivi des emballages"
+                title="Afficher ou masquer la matrice de suivi des الصناديق و التغليف"
               >
                 <Boxes className="w-3.5 h-3.5" />
                 <span>{showEmballageSection ? 'Masquer Emballages ▲' : 'Suivi Emballages ▼'}</span>
@@ -2820,14 +2820,14 @@ function AchatsAccessContent() {
                       type="button"
                       onClick={handleCalculerEmballage}
                       className="inline-flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors shadow-xs h-[56px] cursor-pointer"
-                      title="Calculer les emballages automatiquement"
+                      title="Calculer les الصناديق و التغليف تلقائياً"
                     >
                       <Calculator className="w-4 h-4" />
                       <span className="text-[10px] font-bold">Calculer Emballage</span>
                     </button>
                     <Link
                       href="/admin/finance/emballages"
-                      title="Gérer les noms, codes et prix dans le référentiel des emballages"
+                      title="المرجع الخاص بالصناديق و التغليف"
                       className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 hover:underline"
                     >
                       <span>Gérer Emballages</span>
