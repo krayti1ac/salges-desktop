@@ -910,7 +910,7 @@ const SECTIONS: MainSection[] = [
   },
 ]
 
-const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
+export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
   {
     id: 'admin',
     label: isAr ? 'Admin complet' : 'Full Admin',

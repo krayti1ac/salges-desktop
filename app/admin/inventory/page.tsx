@@ -2196,7 +2196,7 @@ function InventoryManagerContent() {
                       Article: it.designation,
                       Famille: it.famille,
                       UniteEmballage: it.uniteEmb,
-                      التغليف / Emballage: it.emballage,
+                       ["التغليف / Emballage"]: it.emballage,
                       [`St.Veille Caisses (${cycleInfo.jourVeilleNom})`]: dVeille.uniteF,
                       [`St.Veille Reste (${cycleInfo.jourVeilleNom})`]: dVeille.qteF,
                       [`St.Veille Total Unités`]: it.stockInitialVeille,
