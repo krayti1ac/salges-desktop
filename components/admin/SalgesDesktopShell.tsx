@@ -63,6 +63,9 @@ import {
   MessageSquare,
   PanelLeft,
   X,
+  SlidersHorizontal,
+  Minimize2,
+  Maximize2,
 } from 'lucide-react'
 import CommandPalette from '@/components/admin/CommandPalette'
 import SalgesScreenTemplate from '@/components/admin/SalgesScreenTemplate'
@@ -75,7 +78,6 @@ import {
   getSavedWorkspaceDensity,
   setSavedWorkspaceDensity,
   getTelegramAlerts,
-  type SmartRoleId,
   type WorkspaceUiMode,
   type WorkspaceDensity,
 } from '@/lib/smart-alerts'
@@ -106,6 +108,8 @@ export interface RolePermissionTemplate {
   restrictedSections: MainSectionId[]
   sidebarVisibility: Record<MainSectionId, boolean>
 }
+
+const isAr = false
 
 export interface SubMenuItem {
   id: string

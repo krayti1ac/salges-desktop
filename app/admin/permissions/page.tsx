@@ -33,12 +33,15 @@ export default function UserPermissionsPage() {
   const [menuTree, setMenuTree] = useState<MenuItemNode[]>(() => cloneMenuTree(SALGES_MENU_PERMISSIONS_TREE))
   const [selectedL1, setSelectedL1] = useState<string>('gestion')
   const [selectedL2, setSelectedL2] = useState<string>('g-cockpit')
+  const [currentL1Node, setCurrentL1Node] = useState<MenuItemNode | undefined>(undefined)
+  const [currentL2Node, setCurrentL2Node] = useState<MenuItemNode | undefined>(undefined)
   const [allowAll, setAllowAll] = useState(false)
   const [saving, setSaving] = useState(false)
   const [activeTemplate, setActiveTemplate] = useState<string>('')
 
-  const applyRoleTemplate = (roleId: keyof typeof ROLE_PERMISSION_TEMPLATES) => {
-    const tpl = ROLE_PERMISSION_TEMPLATES[roleId]
+  const applyRoleTemplate = (roleId: string) => {
+    const tpl = ROLE_PERMISSION_TEMPLATES.find((tpl) => tpl.id === roleId)
+    if (!tpl) return
     setActiveTemplate(roleId)
     setAllowAll(tpl.id === 'admin')
     setMenuTree((prev) => applyRoleMenuTemplate(prev, tpl.id))
@@ -86,6 +89,18 @@ export default function UserPermissionsPage() {
     void loadUserPermissions(selectedUser)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    const node = menuTree.find((item) => item.id === selectedL1)
+    setCurrentL1Node(node)
+    setCurrentL2Node(node?.children?.[0] || undefined)
+  }, [menuTree, selectedL1])
+
+  useEffect(() => {
+    if (!currentL1Node) return
+    const node = currentL1Node.children?.find((child) => child.id === selectedL2)
+    setCurrentL2Node(node)
+  }, [currentL1Node, selectedL2])
 
   const handleSave = async () => {
     setSaving(true)
@@ -260,15 +275,15 @@ export default function UserPermissionsPage() {
                         {isSelected && '▶'}
                       </td>
                       <td className="py-1.5 px-3">{item.label}</td>
-                      <td className="py-1.5 px-2 text-center border-l border-slate-100">
-                        <input
-                          type="checkbox"
-                          checked={item.allowed}
-                          onChange={() => toggleL1(item.id)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="h-3.5 w-3.5 rounded text-sky-600 border-slate-300"
-                        />
-                      </td>
+<td className="py-1.5 px-2 text-center border-l border-slate-100">
+                          <input
+                            type="checkbox"
+                            checked={item.allowed}
+                            onChange={() => setMenuTree(toggleLevel1(menuTree, item.id))}
+                            onClick={(e) => e.stopPropagation()}
+                            className="h-3.5 w-3.5 rounded text-sky-600 border-slate-300"
+                          />
+                        </td>
                     </tr>
                   )
                 })}
@@ -306,7 +321,7 @@ export default function UserPermissionsPage() {
                           <input
                             type="checkbox"
                             checked={child.allowed}
-                            onChange={() => toggleL2(child.id)}
+                            onChange={() => setMenuTree(toggleLevel2(menuTree, selectedL1, child.id))}
                             onClick={(e) => e.stopPropagation()}
                             className="h-3.5 w-3.5 rounded text-sky-600 border-slate-300"
                           />
@@ -344,14 +359,14 @@ export default function UserPermissionsPage() {
                     >
                       <td className="py-1.5 px-1 text-center text-slate-400"></td>
                       <td className="py-1.5 px-3">{subChild.label}</td>
-                      <td className="py-1.5 px-2 text-center border-l border-slate-100">
-                        <input
-                          type="checkbox"
-                          checked={subChild.allowed}
-                          onChange={() => toggleL3(subChild.id)}
-                          className="h-3.5 w-3.5 rounded text-sky-600 border-slate-300"
-                        />
-                      </td>
+<td className="py-1.5 px-2 text-center border-l border-slate-100">
+                          <input
+                            type="checkbox"
+                            checked={subChild.allowed}
+                            onChange={() => setMenuTree(toggleLevel3(menuTree, selectedL1, selectedL2, subChild.id))}
+                            className="h-3.5 w-3.5 rounded text-sky-600 border-slate-300"
+                          />
+                        </td>
                     </tr>
                   ))
                 ) : (

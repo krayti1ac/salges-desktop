@@ -1,8 +1,24 @@
 {
-  "version": "3.0.63",
-  "build": 64,
+  "version": "3.0.66",
+  "build": 67,
   "updatedAt": "2026-12-11",
   "history": [
+    {
+      "version": "3.0.66",
+      "build": 67,
+      "bumpType": "patch",
+      "date": "2026-12-11",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
+    {
+      "version": "3.0.65",
+      "build": 66,
+      "bumpType": "patch",
+      "date": "2026-12-11",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.63",
       "build": 64,
@@ -106,22 +122,6 @@
       "date": "2026-12-08",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.48"
-    },
-    {
-      "version": "3.0.47",
-      "build": 48,
-      "bumpType": "patch",
-      "date": "2026-12-08",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
-    },
-    {
-      "version": "3.0.46",
-      "build": 47,
-      "bumpType": "patch",
-      "date": "2026-12-08",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
     }
   ],
   "files": {
@@ -334,8 +334,8 @@
       "lines": 218
     },
     "app/admin/permissions/page.tsx": {
-      "hash": "39f7fceb37bd338ce2230b80bc6f0b5d7b277d156abbb181e156656f0d3b9940",
-      "lines": 372
+      "hash": "c27078cdf725a3949738bd191ef40d7f893149d0f39e972813a469b2576d81d8",
+      "lines": 385
     },
     "app/admin/production/page.tsx": {
       "hash": "5ade31fba0bb6d136d9f39812419a90c73297b4d2c809c787335bacf93eb689a",
@@ -962,8 +962,8 @@
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "b8fc9e3005d3284b93c2c1945d1e7d7d5726154f0a11afc05354c8bd65523505",
-      "lines": 2383
+      "hash": "03f638e1c594ba4eec0104d41a8aa0ebe565814210429cdd7d2fb007d9e30cd6",
+      "lines": 2386
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "0b6a2f538c64975bac757f6304920926e336e4be479ee6212b069032c0ce1932",
