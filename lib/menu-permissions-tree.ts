@@ -462,14 +462,16 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
         ],
       },
       {
-        id: 'o-mdf-parc',
-        label: 'Parc Frigos & SAV (Matériel De Froid)',
+        id: 'o-clients',
+        label: 'Fichier Clients',
         allowed: true,
         children: [
-          { id: 'mdf-parc-liste', label: 'Parc Frigos & Emplacements Clients', allowed: true },
-          { id: 'mdf-sav-demandes', label: 'Demandes de Réparations & SAV', allowed: true },
-          { id: 'mdf-frigoriste-dispatch', label: 'Envoi Frigoriste (WhatsApp / Telegram)', allowed: true },
-          { id: 'mdf-pannes-gps', label: 'Cartographie des Pannes & Frigos GPS', allowed: true },
+          { id: 'o-mdf-parc', label: 'Parc Frigos & SAV (Matériel De Froid)', allowed: true, children: [
+            { id: 'mdf-parc-liste', label: 'Parc Frigos & Emplacements Clients', allowed: true },
+            { id: 'mdf-sav-demandes', label: 'Demandes de Réparations & SAV', allowed: true },
+            { id: 'mdf-frigoriste-dispatch', label: 'Envoi Frigoriste (WhatsApp / Telegram)', allowed: true },
+            { id: 'mdf-pannes-gps', label: 'Cartographie des Pannes & Frigos GPS', allowed: true },
+          ] },
         ],
       },
       {
@@ -565,7 +567,7 @@ export function mergeMenuTreeWithMaster(
 
   function applyMaster(nodes: MenuItemNode[]): MenuItemNode[] {
     return nodes.map((m) => {
-      const allowed = savedMap.has(m.id) ? Boolean(savedMap.get(m.id)) : m.allowed
+      const allowed = savedMap.has(m.id) ? Boolean(savedMap.get(m.id)) : false
       return {
         id: m.id,
         label: m.label,
@@ -781,12 +783,12 @@ export function isSectionAllowedByMenuTree(
   sectionId: string,
   activeUsername?: string
 ): boolean {
-  if (!tree || !Array.isArray(tree) || tree.length === 0) return true
   if (activeUsername && activeUsername.trim().toLowerCase() === 'admin') return true
+  if (!tree || !Array.isArray(tree) || tree.length === 0) return false
   const candidateIds = SECTION_PERMISSION_MAP[sectionId] || [sectionId]
   return candidateIds.some((cid) => {
     const node = findPermissionNode(tree, cid)
-    return node ? Boolean(node.allowed) : true
+    return node ? Boolean(node.allowed) : false
   })
 }
 
@@ -796,15 +798,15 @@ export function isSubMenuAllowedByMenuTree(
   href?: string,
   activeUsername?: string
 ): boolean {
-  if (!tree || !Array.isArray(tree) || tree.length === 0) return true
   if (activeUsername && activeUsername.trim().toLowerCase() === 'admin') return true
+  if (!tree || !Array.isArray(tree) || tree.length === 0) return false
   const directNode = findPermissionNode(tree, itemId)
   if (directNode) return Boolean(directNode.allowed)
   const normalizedHref = (href || '').toLowerCase()
   const matchedRule = SUBITEM_PERMISSION_RULES.find((r) => r.test(itemId.toLowerCase(), normalizedHref))
-  if (!matchedRule) return true
+  if (!matchedRule) return false
   return matchedRule.nodeIds.some((nid) => {
     const node = findPermissionNode(tree, nid)
-    return node ? Boolean(node.allowed) : true
+    return node ? Boolean(node.allowed) : false
   })
 }

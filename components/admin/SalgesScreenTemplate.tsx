@@ -325,6 +325,71 @@ export default function SalgesScreenTemplate({
         className="no-print print:hidden shrink-0 px-3.5 py-1.5 flex items-center justify-between gap-2 bg-gradient-to-r from-slate-900 via-slate-800 to-[#0c4a6e] text-white border-b border-slate-700/80 select-none"
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleWorkspaceMode}
+              title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Desktop Classique'}
+              className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 transition cursor-pointer"
+            >
+              <Monitor className="h-3 w-3" />
+              <span className="hidden sm:inline">{isAr ? 'كلاسيكي' : 'Classique'}</span>
+            </button>
+            {onToggleDensity && (
+              <button
+                type="button"
+                onClick={onToggleDensity}
+                title={
+                  density === 'compact'
+                    ? isAr
+                      ? 'الانتقال للعرض المريح'
+                      : 'Passer en affichage Confort'
+                    : isAr
+                    ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
+                    : 'Passer en affichage Compact (écrans denses)'
+                }
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  density === 'compact'
+                    ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
+                    : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
+                }`}
+              >
+                <SlidersHorizontal className="h-3 w-3" />
+                <span className="hidden sm:inline">
+                  {density === 'compact'
+                    ? isAr
+                      ? 'مضغوط'
+                      : 'Compact'
+                    : isAr
+                    ? 'مريح'
+                    : 'Confort'}
+                </span>
+              </button>
+            )}
+            {onToggleFocusMode && (
+              <button
+                type="button"
+                onClick={onToggleFocusMode}
+                title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  focusMode
+                    ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
+                    : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
+                }`}
+              >
+                {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+                <span className="hidden sm:inline">
+                  {focusMode
+                    ? isAr
+                      ? 'إنهاء التركيز'
+                      : 'Quitter focus'
+                    : isAr
+                    ? 'ملء المساحة'
+                    : 'Plein espace'}
+                </span>
+              </button>
+            )}
+          </div>
           <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-sky-200 shrink-0">
             <Layers className="h-3 w-3 text-sky-300" />
             {headerMeta.code}
@@ -348,71 +413,6 @@ export default function SalgesScreenTemplate({
               <Building2 className="h-3 w-3 text-sky-300 shrink-0" />
               <span className="truncate">{currentAgency}</span>
             </span>
-          )}
-
-          <button
-            type="button"
-            onClick={onToggleWorkspaceMode}
-            title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Desktop Classique'}
-            className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 transition cursor-pointer"
-          >
-            <Monitor className="h-3 w-3" />
-            <span className="hidden sm:inline">{isAr ? 'كلاسيكي' : 'Classique'}</span>
-          </button>
-          {onToggleDensity && (
-            <button
-              type="button"
-              onClick={onToggleDensity}
-              title={
-                density === 'compact'
-                  ? isAr
-                    ? 'الانتقال للعرض المريح'
-                    : 'Passer en affichage Confort'
-                  : isAr
-                  ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
-                  : 'Passer en affichage Compact (écrans denses)'
-              }
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
-                density === 'compact'
-                  ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
-                  : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
-              }`}
-            >
-              <SlidersHorizontal className="h-3 w-3" />
-              <span className="hidden sm:inline">
-                {density === 'compact'
-                  ? isAr
-                    ? 'مضغوط'
-                    : 'Compact'
-                  : isAr
-                  ? 'مريح'
-                  : 'Confort'}
-              </span>
-            </button>
-          )}
-
-          {onToggleFocusMode && (
-            <button
-              type="button"
-              onClick={onToggleFocusMode}
-              title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
-                focusMode
-                  ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
-                  : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
-              }`}
-            >
-              {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
-              <span className="hidden sm:inline">
-                {focusMode
-                  ? isAr
-                    ? 'إنهاء التركيز'
-                    : 'Quitter focus'
-                  : isAr
-                  ? 'ملء المساحة'
-                  : 'Plein espace'}
-              </span>
-            </button>
           )}
 
           <button

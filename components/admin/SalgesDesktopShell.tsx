@@ -94,6 +94,18 @@ export type MainSectionId =
   | 'emballages-rendus'
   | 'comptabilite'
   | 'outils'
+  | 'agences'
+
+export type SmartRoleId = 'admin' | 'magasinier' | 'comptable' | 'superviseur' | 'vendeur'
+
+export interface RolePermissionTemplate {
+  id: SmartRoleId
+  label: string
+  arLabel: string
+  allowedSections: MainSectionId[]
+  restrictedSections: MainSectionId[]
+  sidebarVisibility: Record<MainSectionId, boolean>
+}
 
 export interface SubMenuItem {
   id: string
@@ -145,6 +157,31 @@ const SECTIONS: MainSection[] = [
       },
       {
         id: 'g-param-agences',
+        label: 'Paramètres Agences & Sécurité',
+        icon: Settings,
+        href: '/admin/settings/agences',
+      },
+    ],
+  },
+  {
+    id: 'agences',
+    label: 'Agences',
+    icon: Landmark,
+    items: [
+      {
+        id: 'ag-agences-list',
+        label: 'Agences & Dépôts',
+        icon: Building2,
+        href: '/admin/finance/agences',
+      },
+      {
+        id: 'ag-agencies',
+        label: 'Identité & En-tête Agence',
+        icon: Building,
+        href: '/admin/agencies/details',
+      },
+      {
+        id: 'ag-param-agences',
         label: 'Paramètres Agences & Sécurité',
         icon: Settings,
         href: '/admin/settings/agences',
@@ -873,11 +910,129 @@ const SECTIONS: MainSection[] = [
   },
 ]
 
+const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
+  {
+    id: 'admin',
+    label: isAr ? 'Admin complet' : 'Full Admin',
+    arLabel: 'الإدارة الكاملة',
+    allowedSections: ['gestion', 'achats', 'ventes', 'commandes', 'stock', 'articles', 'clients', 'fournisseurs', 'vendeurs', 'objectifs', 'emballages-rendus', 'comptabilite', 'outils', 'agences'],
+    restrictedSections: [],
+    sidebarVisibility: {
+      'gestion': true,
+      'achats': true,
+      'ventes': true,
+      'commandes': true,
+      'stock': true,
+      'articles': true,
+      'clients': true,
+      'fournisseurs': true,
+      'vendeurs': true,
+      'objectifs': true,
+      'emballages-rendus': true,
+      'comptabilite': true,
+      'outils': true,
+      'agences': true,
+    },
+  },
+  {
+    id: 'magasinier',
+    label: isAr ? 'Magasinier' : 'Warehouse Manager',
+    arLabel: 'مدير المستودع',
+    allowedSections: ['stock', 'achats', 'emballages-rendus', 'agences'],
+    restrictedSections: ['comptabilite', 'outils'],
+    sidebarVisibility: {
+      'gestion': true,
+      'achats': true,
+      'ventes': false,
+      'commandes': true,
+      'stock': true,
+      'articles': true,
+      'clients': false,
+      'fournisseurs': true,
+      'vendeurs': false,
+      'objectifs': false,
+      'emballages-rendus': true,
+      'comptabilite': false,
+      'outils': true,
+      'agences': true,
+    },
+  },
+  {
+    id: 'comptable',
+    label: isAr ? 'Comptable' : 'Accountant',
+    arLabel: 'المحاسب',
+    allowedSections: ['comptabilite', 'situations', 'outils', 'agences'],
+    restrictedSections: ['ventes', 'achats'],
+    sidebarVisibility: {
+      'gestion': true,
+      'achats': false,
+      'ventes': false,
+      'commandes': false,
+      'stock': true,
+      'articles': false,
+      'clients': true,
+      'fournisseurs': true,
+      'vendeurs': false,
+      'objectifs': true,
+      'emballages-rendus': true,
+      'comptabilite': true,
+      'outils': true,
+      'agences': true,
+    },
+  },
+  {
+    id: 'superviseur',
+    label: isAr ? 'مشرف مبيعات' : 'Sales Supervisor',
+    arLabel: 'مشرف المبيعات',
+    allowedSections: ['ventes', 'objectifs', 'clients', 'agences'],
+    restrictedSections: ['stock', 'comptabilite'],
+    sidebarVisibility: {
+      'gestion': true,
+      'achats': false,
+      'ventes': true,
+      'commandes': true,
+      'stock': false,
+      'articles': false,
+      'clients': true,
+      'fournisseurs': false,
+      'vendeurs': true,
+      'objectifs': true,
+      'emballages-rendus': false,
+      'comptabilite': false,
+      'outils': false,
+      'agences': true,
+    },
+  },
+  {
+    id: 'vendeur',
+    label: isAr ? 'بائع' : 'Salesperson',
+    arLabel: 'بائع',
+    allowedSections: ['ventes', 'clients', 'agences'],
+    restrictedSections: ['gestion', 'achats', 'stock', 'comptabilite', 'outils'],
+    sidebarVisibility: {
+      'gestion': false,
+      'achats': false,
+      'ventes': true,
+      'commandes': true,
+      'stock': false,
+      'articles': false,
+      'clients': true,
+      'fournisseurs': false,
+      'vendeurs': false,
+      'objectifs': false,
+      'emballages-rendus': false,
+      'comptabilite': false,
+      'outils': false,
+      'agences': false,
+    },
+  },
+]
+
 const AR_MENU_LABELS: Record<string, string> = {
   gestion: 'الإدارة',
   achats: 'المشتريات',
   ventes: 'المبيعات',
-  commandes: 'الطلبيات والوكالات',
+commandes: 'الطلبيات والوكالات',
   stock: 'المخزون',
   articles: 'المواد والمنتجات',
   clients: 'الزبائن',
@@ -885,6 +1040,7 @@ const AR_MENU_LABELS: Record<string, string> = {
   vendeurs: 'البائعون',
   objectifs: 'الأهداف',
   'emballages-rendus': 'التغليف والمرتجعات',
+  agences: 'الوكالات',
   'emb-controle-hub': 'مراقبة وعهدة الصناديق والتغليف',
   'emb-saisie-najah': 'تسجيل مرتجعات الصناديق من الشاحنات',
   'emb-controle-f33': 'مراقبة الصناديق الفارغة',
@@ -1641,29 +1797,49 @@ export default function SalgesDesktopShell({
   }
 
   const localizedSections = useMemo(() => {
-    const allowedSections = SECTIONS.filter((sec) =>
-      isSectionAllowedByMenuTree(userMenuPermissions, sec.id, activeUsername)
-    )
-    const mapItems = (items: SubMenuItem[]): SubMenuItem[] =>
-      items
-        .filter((item) => isSubMenuAllowedByMenuTree(userMenuPermissions, item.id, item.href, activeUsername))
-        .map((it) => ({
-          ...it,
-          label: isAr ? AR_MENU_LABELS[it.id] || it.label : it.label,
-          children: it.children ? mapItems(it.children) : undefined,
-        }))
-        .filter((it) => !it.children || it.children.length > 0)
-
-    const fallbackSections = allowedSections.length > 0 ? allowedSections : SECTIONS
-    return fallbackSections.map((sec) => ({
-      ...sec,
-      label: isAr ? AR_MENU_LABELS[sec.id] || sec.label : sec.label,
-      items: mapItems(sec.items),
-    }))
-  }, [isAr, userMenuPermissions, activeUsername])
+    const roleTpl = ROLE_PERMISSION_TEMPLATES.find((t) => t.id === activeSmartRole)
+    const isRoleBased = roleTpl !== undefined
+    
+    // Filter sections based on role visibility
+    let allowedSections: MainSection[]
+    if (isRoleBased) {
+      allowedSections = SECTIONS.filter((sec) => roleTpl.sidebarVisibility[sec.id] === true)
+    } else {
+      allowedSections = SECTIONS.filter((sec) =>
+        isSectionAllowedByMenuTree(userMenuPermissions, sec.id, activeUsername)
+      )
+    }
+    
+    // Map menu items based on role visibility
+    const resultSections = allowedSections.map((sec) => {
+      const mapItems = (items: SubMenuItem[]): SubMenuItem[] => {
+        return items
+          .filter((item) => {
+            if (isRoleBased) {
+              return roleTpl.sidebarVisibility[item.id] === true
+            }
+            return isSubMenuAllowedByMenuTree(userMenuPermissions, item.id, item.href, activeUsername)
+          })
+          .map((it) => ({
+            ...it,
+            label: isAr ? AR_MENU_LABELS[it.id] || it.label : it.label,
+            children: it.children ? mapItems(it.children) : undefined,
+          }))
+          .filter((it) => !it.children || it.children.length > 0)
+      }
+      
+      return {
+        ...sec,
+        label: isAr ? AR_MENU_LABELS[sec.id] || sec.label : sec.label,
+        items: sec.items ? mapItems(sec.items) : undefined,
+      }
+    })
+    
+    return resultSections
+  }, [isAr, userMenuPermissions, activeUsername, activeSmartRole])
 
   const currentSection = useMemo(() => {
-    return localizedSections.find((s) => s.id === activeSectionId) || localizedSections[0]
+    return localizedSections.find((s) => s.id === activeSectionId) || localizedSections[0] || undefined
   }, [activeSectionId, localizedSections])
 
   const filteredItems = useMemo(() => {
@@ -1687,7 +1863,7 @@ export default function SalgesDesktopShell({
       return result
     }
 
-    return filterTree(currentSection.items)
+    return filterTree(currentSection?.items || [])
   }, [currentSection, searchScreenText])
 
   if (pathname === '/admin/login') {
@@ -1701,8 +1877,82 @@ export default function SalgesDesktopShell({
       <Suspense fallback={null}>
         <ShellSearchObserver onQueryChange={setCurrentQuery} />
       </Suspense>
-      {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
-      <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">
+        {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
+        <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">
+          {/* ================= TOP BUTTONS GROUP: CLASSIQUE / COMPACT / PLEIN ESPACE ================= */}
+          <div className="hidden lg:flex items-center gap-1.5 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-3 py-1.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={handleToggleWorkspaceMode}
+              title={isAr ? 'التبديل بين النمط المكتبي الكلاسيكي والواجهة العصرية' : 'Basculer entre Mode Desktop Classique et Style Moderne'}
+              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold border transition cursor-pointer rounded-xs ${
+                workspaceMode === 'classic'
+                  ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] shadow-xs'
+                  : 'bg-gradient-to-r from-[#0284c7] to-indigo-600 text-white border-transparent shadow-xs hover:from-[#0369a1] hover:to-indigo-700'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {workspaceMode === 'classic'
+                  ? isAr
+                    ? '🪟 النمط المكتبي الكلاسيكي'
+                    : '🪟 Mode Desktop Classique'
+                  : isAr
+                  ? '✨ الواجهة العصرية الحديثة'
+                  : '✨ Style Moderne'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleDensity}
+              title={
+                density === 'compact'
+                  ? isAr
+                    ? 'الانتقال للعرض المريح'
+                    : 'Passer en affichage Confort'
+                  : isAr
+                  ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
+                  : 'Passer en affichage Compact (écrans denses)'
+              }
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                density === 'compact'
+                  ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
+                  : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
+              }`}
+            >
+              <SlidersHorizontal className="h-3 w-3" />
+              <span className="hidden sm:inline">
+                {density === 'compact'
+                  ? isAr
+                    ? 'مضغوط'
+                    : 'Compact'
+                  : isAr
+                  ? 'مريح'
+                  : 'Confort'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleFocusMode}
+              title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                focusMode
+                  ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
+                  : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
+              }`}
+            >
+              {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+              <span className="hidden sm:inline">
+                {focusMode
+                  ? isAr
+                    ? 'إنهاء التركيز'
+                    : 'Quitter focus'
+                  : isAr
+                  ? 'ملء المساحة'
+                  : 'Plein espace'}
+              </span>
+            </button>
+          </div>
         {/* ================= TIER 1: SALGES PRIMARY ICON RAIL ================= */}
         <aside className={`w-14 xl:w-16 shrink-0 bg-[#f8fafc] ${isAr ? 'border-l' : 'border-r'} border-slate-200 flex flex-col justify-between items-center py-2.5 z-30 shadow-2xs`}>
           {/* Top: SALGES Brand Monogram + Section Icons */}
@@ -1763,7 +2013,7 @@ export default function SalgesDesktopShell({
             <div className="p-2.5 border-b border-slate-100">
               <div className="flex items-center justify-between mb-1.5">
                 <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 truncate">
-                  {currentSection.label}
+                  {currentSection?.label || ''}
                 </h2>
                 <span className="text-[9px] font-bold text-sky-700 bg-sky-50 px-1 py-0.2 rounded border border-sky-200">
                   SALGES
@@ -1838,32 +2088,6 @@ export default function SalgesDesktopShell({
                     : 'DESKTOP — Système de Gestion & Distribution'}
                 </span>
               </Link>
-
-              <button
-                type="button"
-                onClick={handleToggleWorkspaceMode}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold border transition cursor-pointer rounded-xs ${
-                  workspaceMode === 'classic'
-                    ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] shadow-xs'
-                    : 'bg-gradient-to-r from-[#0284c7] to-indigo-600 text-white border-transparent shadow-xs hover:from-[#0369a1] hover:to-indigo-700'
-                }`}
-                title={
-                  isAr
-                    ? 'التبديل بين النمط المكتبي الكلاسيكي والواجهة العصرية الحديثة'
-                    : 'Basculer entre le Mode Desktop Classique et le Style Moderne SALGES'
-                }
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">
-                  {workspaceMode === 'classic'
-                    ? isAr
-                      ? '🪟 النمط المكتبي الكلاسيكي'
-                      : '🪟 Mode Desktop Classique'
-                    : isAr
-                    ? '✨ الواجهة العصرية الحديثة'
-                    : '✨ Style Moderne'}
-                </span>
-              </button>
 
               <div className="h-4 w-px bg-slate-200 mx-0.5 hidden md:block" />
 

@@ -19,6 +19,7 @@ import { toast } from 'sonner'
 import { Check, Save, RefreshCw } from 'lucide-react'
 import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 
+import { ROLE_PERMISSION_TEMPLATES } from '@/components/admin/SalgesDesktopShell'
 
 const INITIAL_TREE: MenuItemNode[] = SALGES_MENU_PERMISSIONS_TREE
 
@@ -34,49 +35,23 @@ export default function UserPermissionsPage() {
   const [selectedL2, setSelectedL2] = useState<string>('g-cockpit')
   const [allowAll, setAllowAll] = useState(false)
   const [saving, setSaving] = useState(false)
-
-  // Current active level 1 item
-  const currentL1Node = menuTree.find((n) => n.id === selectedL1) || menuTree[0]
-
-  // Current active level 2 item
-  const currentL2Node = currentL1Node?.children?.find((n) => n.id === selectedL2) || currentL1Node?.children?.[0]
-
-  // Toggle Level 1 item permission
-    const toggleL1 = (id: string) => {
-    setMenuTree((prev) => toggleLevel1(prev, id))
-  }
-
-  const toggleL2 = (id: string) => {
-    setMenuTree((prev) => toggleLevel2(prev, selectedL1, id))
-  }
-
-  const toggleL3 = (id: string) => {
-    if (!currentL2Node) return
-    setMenuTree((prev) => toggleLevel3(prev, selectedL1, currentL2Node.id, id))
-  }
-
   const [activeTemplate, setActiveTemplate] = useState<string>('')
+
+  const applyRoleTemplate = (roleId: keyof typeof ROLE_PERMISSION_TEMPLATES) => {
+    const tpl = ROLE_PERMISSION_TEMPLATES[roleId]
+    setActiveTemplate(roleId)
+    setAllowAll(tpl.id === 'admin')
+    setMenuTree((prev) => applyRoleMenuTemplate(prev, tpl.id))
+    try {
+      window.dispatchEvent(new CustomEvent('salges-role-change', { detail: { role: tpl.id, mode: 'smart' } }))
+    } catch {}
+    toast.success(`${tpl.label} appliqué avec succès !`)
+  }
 
   const handleToggleAll = (val: boolean) => {
     setAllowAll(val)
     setMenuTree((prev) => setAllMenuPermissions(prev, val))
     toast.info(val ? 'Toutes les rubriques autorisées' : 'Toutes les rubriques désactivées')
-  }
-
-  const applyMenuTemplate = (
-    role: 'VENDEUR_GROS' | 'VENDEUR_DETAIL' | 'MAGASINIER' | 'COMPTABLE' | 'ADMIN'
-  ) => {
-    setActiveTemplate(role)
-    setAllowAll(role === 'ADMIN')
-    setMenuTree((prev) => applyRoleMenuTemplate(prev, role))
-    const labels: Record<string, string> = {
-      VENDEUR_GROS: 'Modèle Vendeur Gros (Ventes + Situations)',
-      VENDEUR_DETAIL: 'Modèle Vendeur Détail (Ventes POS)',
-      MAGASINIER: 'Modèle Magasinier (Achats + Situations + Outils)',
-      COMPTABLE: 'Modèle Comptable (Achats + Ventes + Compta + Situations + Stats)',
-      ADMIN: 'Modèle Administrateur Général (Tous les 7 Menus)',
-    }
-    toast.success(`${labels[role]} appliqué avec succès !`)
   }
 
   const loadUserPermissions = async (userKey: string) => {
@@ -168,23 +143,15 @@ export default function UserPermissionsPage() {
         {/* 1-Click Role Templates Bar */}
         <div className="bg-gradient-to-r from-sky-50 via-indigo-50/50 to-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-sky-900">
-            ⚡ Modèles de Permissions des 6 Menus (1-Click Menu Templates) :
+            ⚡ Modèles de Rôles (1-Click) :
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: 'VENDEUR_GROS', label: 'Modèle Vendeur Gros' },
-              { id: 'VENDEUR_DETAIL', label: 'Modèle Vendeur Détail' },
-              { id: 'MAGASINIER', label: 'Modèle Magasinier' },
-              { id: 'COMPTABLE', label: 'Modèle Comptable' },
-              { id: 'ADMIN', label: 'Modèle Admin Général' },
-            ].map((tpl) => (
+            {ROLE_PERMISSION_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.id}
                 type="button"
                 onClick={() =>
-                  applyMenuTemplate(
-                    tpl.id as 'VENDEUR_GROS' | 'VENDEUR_DETAIL' | 'MAGASINIER' | 'COMPTABLE' | 'ADMIN'
-                  )
+                  applyRoleTemplate(tpl.id)
                 }
                 className={`px-2.5 py-1 rounded border text-[11px] font-bold transition cursor-pointer ${
                   activeTemplate === tpl.id
@@ -192,7 +159,7 @@ export default function UserPermissionsPage() {
                     : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50 hover:border-sky-300'
                 }`}
               >
-                [{tpl.label}]
+                {tpl.label}
               </button>
             ))}
           </div>

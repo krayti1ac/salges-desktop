@@ -75,7 +75,7 @@ export default function ArticlesCatalogWorkspace({ screenMode }: ArticlesCatalog
   const isAchatsStockMode = screenMode === 'achats_stock'
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<'articles' | 'access_t01' | 'avancer' | 'pos' | 'promotions' | 'groupe_promo' | 'marge'>('access_t01')
-  const [viewMode, setViewMode] = useState<'saisie' | 'formule' | 'liste'>('saisie')
+  const [viewMode, setViewMode] = useState<'saisie' | 'liste'>('saisie')
   const [articles, setArticles] = useState<ArticleItem[]>(SEED_ARTICLES)
   const [selectedArticleId, setSelectedArticleId] = useState<string>('1')
 
@@ -1260,7 +1260,7 @@ const raw = localStorage.getItem('salges_desktop_article_images')
             )
           })}
 
-          {/* Sélecteur de mode d'affichage : Mode Saisie / Mode Liste + Formule (lecture seule) */}
+          {/* Sélecteur de mode d'affichage : Mode Saisie / Mode Liste */}
           <div className="flex items-center gap-1.5 ml-auto pl-2 border-l border-[#808080] py-0.5">
             <ModeSaisieListeToggle
               isListMode={viewMode === 'liste'}
@@ -1269,19 +1269,6 @@ const raw = localStorage.getItem('salges_desktop_article_images')
               listLabel="Mode Liste"
               count={filteredArticles.length}
             />
-            <button
-              type="button"
-              onClick={() => setViewMode(viewMode === 'formule' ? 'saisie' : 'formule')}
-              className={`px-2.5 py-1 font-bold transition border flex items-center gap-1 text-xs cursor-pointer ${
-                viewMode === 'formule'
-                  ? 'bg-[#0000ff] text-[#ffff99] border-[#000080]'
-                  : 'bg-[#d8e4f0] text-slate-800 hover:bg-slate-100 border-[#808080]'
-              }`}
-              title="Mode lecture seule (Formule)"
-            >
-              <Calculator className="w-3.5 h-3.5" />
-              <span>📐 Formule</span>
-            </button>
           </div>
         </div>
 
@@ -1290,7 +1277,7 @@ const raw = localStorage.getItem('salges_desktop_article_images')
           <div className="p-2 space-y-2.5 flex-1 overflow-y-auto bg-[#c0c0c0]">
             {/* Formulaire (Saisie / Formule lecture seule) — masqué en mode Affichage Liste */}
             {viewMode !== 'liste' && (
-            <fieldset disabled={viewMode === 'formule'} className="border-0 p-0 m-0 min-w-0">
+            <fieldset className="border-0 p-0 m-0 min-w-0">
             {/* Input fichier caché pour l'image produit */}
             <input
               type="file"

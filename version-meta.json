@@ -1,8 +1,48 @@
 {
-  "version": "3.0.56",
-  "build": 57,
-  "updatedAt": "2026-12-09",
+  "version": "3.0.61",
+  "build": 62,
+  "updatedAt": "2026-12-11",
   "history": [
+    {
+      "version": "3.0.61",
+      "build": 62,
+      "bumpType": "patch",
+      "date": "2026-12-11",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
+    {
+      "version": "3.0.60",
+      "build": 61,
+      "bumpType": "patch",
+      "date": "2026-12-11",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
+    {
+      "version": "3.0.59",
+      "build": 60,
+      "bumpType": "patch",
+      "date": "2026-12-11",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
+    {
+      "version": "3.0.58",
+      "build": 59,
+      "bumpType": "patch",
+      "date": "2026-12-10",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
+    {
+      "version": "3.0.57",
+      "build": 58,
+      "bumpType": "patch",
+      "date": "2026-12-10",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
     {
       "version": "3.0.56",
       "build": 57,
@@ -82,46 +122,6 @@
       "date": "2026-12-08",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
-    },
-    {
-      "version": "3.0.43",
-      "build": 44,
-      "bumpType": "patch",
-      "date": "2026-12-07",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.43"
-    },
-    {
-      "version": "3.0.42",
-      "build": 43,
-      "bumpType": "patch",
-      "date": "2026-12-07",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (19 ملف)"
-    },
-    {
-      "version": "3.0.40",
-      "build": 41,
-      "bumpType": "patch",
-      "date": "2026-12-07",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (23 ملف)"
-    },
-    {
-      "version": "3.0.39",
-      "build": 40,
-      "bumpType": "patch",
-      "date": "2026-12-07",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (24 ملف)"
-    },
-    {
-      "version": "3.0.38",
-      "build": 39,
-      "bumpType": "patch",
-      "date": "2026-12-06",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
     }
   ],
   "files": {
@@ -334,8 +334,8 @@
       "lines": 218
     },
     "app/admin/permissions/page.tsx": {
-      "hash": "d2981560918a26625b26e5ffa464ac6cc10e9e8d4d64f5bc8d8125e50f6c7f73",
-      "lines": 396
+      "hash": "39f7fceb37bd338ce2230b80bc6f0b5d7b277d156abbb181e156656f0d3b9940",
+      "lines": 372
     },
     "app/admin/production/page.tsx": {
       "hash": "5ade31fba0bb6d136d9f39812419a90c73297b4d2c809c787335bacf93eb689a",
@@ -782,8 +782,8 @@
       "lines": 182
     },
     "components/admin/ArticlesCatalogWorkspace.tsx": {
-      "hash": "61a1766aa4b96ad319ce7a99252439dc5c29cae832af3285edccbdd66af2c623",
-      "lines": 2187
+      "hash": "e02428fea6bcf389d892e25b66b7e98d4dd215a5e7528c3a9dadc2f7b33d983e",
+      "lines": 2174
     },
     "components/admin/BarcodePrintModal.tsx": {
       "hash": "76d8fc53409c6b0b181504e49dc453ef3ea6d323cb2e3fe46589a8ad8fae786b",
@@ -962,12 +962,12 @@
       "lines": 1177
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "71e45da03d6865c5a04ae279f4a77616f12d4cf1a9787136510da9b255f0e0a6",
-      "lines": 2166
+      "hash": "107f860e3bc72002bccf5c2615527e1eb9c8a2f2cbe197c748312711d9724b9c",
+      "lines": 2383
     },
     "components/admin/SalgesScreenTemplate.tsx": {
-      "hash": "a6b70b2ddbbe2c53eb3e05ad2ad4bb02972d002335d2dda19df48abcd7722692",
-      "lines": 451
+      "hash": "0b6a2f538c64975bac757f6304920926e336e4be479ee6212b069032c0ce1932",
+      "lines": 453
     },
     "components/admin/T01ArticlesAccessForm.tsx": {
       "hash": "fa7238905cc031faf8c767e90fb4ed04a509bcb530969c0f475853f523b717fb",
@@ -1198,8 +1198,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "932911627e1dc567f8d30f272f4b1139d4ce0dfa709cb89bd0c5ec7b27d85c37",
-      "lines": 787
+      "hash": "6b7fcebf1228d14627ddaeb6e44b432333f33f2098a2c02b2e28c9c84a2bf604",
+      "lines": 789
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",
