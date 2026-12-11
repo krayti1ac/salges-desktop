@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { User, Session, SupabaseClient } from "@supabase/supabase-js";
 
 type SupabaseContextType = {
-  supabase: SupabaseClient;
+  supabase: SupabaseClient | null;
   user: User | null;
   session: Session | null;
   isLoading: boolean;
@@ -21,16 +21,20 @@ export function SupabaseProvider({
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [supabase] = useState(() => createClient());
+  const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const client = createClient();
+    setSupabase(client);
+
     let mounted = true;
 
     const getSession = async () => {
       try {
         const {
           data: { session },
-        } = await supabase.auth.getSession();
+        } = await client.auth.getSession();
         if (mounted) {
           setSession(session);
           setUser(session?.user ?? null);
@@ -48,7 +52,7 @@ export function SupabaseProvider({
 
     let subscription: { unsubscribe: () => void } | null = null;
     try {
-      const res = supabase.auth.onAuthStateChange((_event, session) => {
+      const res = client.auth.onAuthStateChange((_event, session) => {
         if (mounted) {
           setSession(session);
           setUser(session?.user ?? null);
@@ -66,7 +70,7 @@ export function SupabaseProvider({
         subscription.unsubscribe();
       }
     };
-  }, [supabase]);
+  }, []);
 
   return (
     <SupabaseContext.Provider value={{ supabase, user, session, isLoading }}>

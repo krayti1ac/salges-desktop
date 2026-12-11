@@ -1,8 +1,16 @@
 {
-  "version": "3.0.68",
-  "build": 69,
+  "version": "3.0.70",
+  "build": 71,
   "updatedAt": "2026-12-11",
   "history": [
+    {
+      "version": "3.0.70",
+      "build": 71,
+      "bumpType": "patch",
+      "date": "2026-12-11",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
     {
       "version": "3.0.68",
       "build": 69,
@@ -110,14 +118,6 @@
     {
       "version": "3.0.51",
       "build": 52,
-      "bumpType": "patch",
-      "date": "2026-12-08",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
-    },
-    {
-      "version": "3.0.49",
-      "build": 50,
       "bumpType": "patch",
       "date": "2026-12-08",
       "deployId": "git-commit",
@@ -990,8 +990,8 @@
       "lines": 195
     },
     "components/supabase-provider.tsx": {
-      "hash": "21cb94f9c6e1054ecb95973a35d0b57b11d6b040c45fe6072b71e20bd8bb4854",
-      "lines": 71
+      "hash": "579897781cf98e8ab6be1bc43f43011bfde0a680135f48ceab5b34f4d20fa2c5",
+      "lines": 74
     },
     "components/ui/badge.tsx": {
       "hash": "6e1d36de11347df5e8349e03bf3f507128fb95fa7c48b4a87e337a0b1d6f13a8",
