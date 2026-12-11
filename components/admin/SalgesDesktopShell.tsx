@@ -78,6 +78,7 @@ import {
   getSavedWorkspaceDensity,
   setSavedWorkspaceDensity,
   getTelegramAlerts,
+  type SmartRoleId,
   type WorkspaceUiMode,
   type WorkspaceDensity,
 } from '@/lib/smart-alerts'
@@ -95,10 +96,9 @@ export type MainSectionId =
   | 'objectifs'
   | 'emballages-rendus'
   | 'comptabilite'
+  | 'situations'
   | 'outils'
   | 'agences'
-
-export type SmartRoleId = 'admin' | 'magasinier' | 'comptable' | 'superviseur' | 'vendeur'
 
 export interface RolePermissionTemplate {
   id: SmartRoleId
@@ -935,6 +935,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'emballages-rendus': true,
       'comptabilite': true,
       'outils': true,
+      'situations': true,
       'agences': true,
     },
   },
@@ -958,6 +959,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'emballages-rendus': true,
       'comptabilite': false,
       'outils': true,
+      'situations': false,
       'agences': true,
     },
   },
@@ -981,6 +983,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'emballages-rendus': true,
       'comptabilite': true,
       'outils': true,
+      'situations': true,
       'agences': true,
     },
   },
@@ -1004,11 +1007,12 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'emballages-rendus': false,
       'comptabilite': false,
       'outils': false,
+      'situations': false,
       'agences': true,
     },
   },
   {
-    id: 'vendeur',
+    id: 'vendeur_pda',
     label: isAr ? 'بائع' : 'Salesperson',
     arLabel: 'بائع',
     allowedSections: ['ventes', 'clients', 'agences'],
@@ -1027,6 +1031,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'emballages-rendus': false,
       'comptabilite': false,
       'outils': false,
+      'situations': false,
       'agences': false,
     },
   },
@@ -1820,7 +1825,7 @@ export default function SalgesDesktopShell({
         return items
           .filter((item) => {
             if (isRoleBased) {
-              return roleTpl.sidebarVisibility[item.id] === true
+              return roleTpl.sidebarVisibility[item.id as MainSectionId] === true
             }
             return isSubMenuAllowedByMenuTree(userMenuPermissions, item.id, item.href, activeUsername)
           })

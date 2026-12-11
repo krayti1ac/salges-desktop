@@ -44,7 +44,7 @@ export default function UserPermissionsPage() {
     if (!tpl) return
     setActiveTemplate(roleId)
     setAllowAll(tpl.id === 'admin')
-    setMenuTree((prev) => applyRoleMenuTemplate(prev, tpl.id))
+    setMenuTree((prev) => applyRoleMenuTemplate(prev, tpl.id as 'ADMIN' | 'MAGASINIER' | 'COMPTABLE' | 'VENDEUR_GROS' | 'VENDEUR_DETAIL'))
     try {
       window.dispatchEvent(new CustomEvent('salges-role-change', { detail: { role: tpl.id, mode: 'smart' } }))
     } catch {}
