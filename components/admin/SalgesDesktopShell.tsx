@@ -57,6 +57,7 @@ import {
   Factory,
   Briefcase,
   Barcode,
+  ShieldUser,
   UserCheck,
   Building2,
   Receipt,
@@ -157,7 +158,7 @@ const SECTIONS: MainSection[] = [
       {
         id: 'g-users',
         label: 'Utilisateurs & Autorisations',
-        icon: Users,
+        icon: ShieldUser,
         href: '/admin/users/edit',
       },
       {
