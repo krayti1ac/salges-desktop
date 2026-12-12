@@ -1,8 +1,24 @@
 {
-  "version": "3.0.83",
-  "build": 84,
+  "version": "3.0.86",
+  "build": 87,
   "updatedAt": "2026-12-12",
   "history": [
+    {
+      "version": "3.0.86",
+      "build": 87,
+      "bumpType": "patch",
+      "date": "2026-12-12",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
+    {
+      "version": "3.0.85",
+      "build": 86,
+      "bumpType": "patch",
+      "date": "2026-12-12",
+      "deployId": "local",
+      "summary": "ترقية محلية (patch) إلى v3.0.85"
+    },
     {
       "version": "3.0.83",
       "build": 84,
@@ -106,22 +122,6 @@
       "date": "2026-12-11",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
-    },
-    {
-      "version": "3.0.60",
-      "build": 61,
-      "bumpType": "patch",
-      "date": "2026-12-11",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.59",
-      "build": 60,
-      "bumpType": "patch",
-      "date": "2026-12-11",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -966,8 +966,8 @@
       "lines": 61
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "d840e539f68c390f5fc6422f64a902ae79b4af2d65b9ab3cd1275e89ff4fdf1a",
-      "lines": 2379
+      "hash": "6f81b4fa9316da82a92be98781f3aa11a3f75f5bf9a6bbb2819c936e9479e306",
+      "lines": 2364
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "0b6a2f538c64975bac757f6304920926e336e4be479ee6212b069032c0ce1932",

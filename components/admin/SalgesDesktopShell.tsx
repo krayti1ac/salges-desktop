@@ -17,7 +17,6 @@ import {
   type MenuItemNode,
 } from '@/lib/menu-permissions-tree'
 import {
-  Home,
   ShoppingBag,
   ShoppingCart,
   Banknote,
@@ -58,6 +57,7 @@ import {
   Factory,
   Briefcase,
   Barcode,
+  ShieldCheck,
   ShieldUser,
   UserCheck,
   Building2,
@@ -87,7 +87,6 @@ import {
 } from '@/lib/smart-alerts'
 
 export type MainSectionId =
-  | 'gestion'
   | 'achats'
   | 'ventes'
   | 'commandes'
@@ -102,6 +101,7 @@ export type MainSectionId =
   | 'situations'
   | 'outils'
   | 'agences'
+  | 'utilisateurs'
 
 export interface RolePermissionTemplate {
   id: SmartRoleId
@@ -134,43 +134,6 @@ const AVAILABLE_AGENCIES = ALL_SALGES_AGENCIES
 
 const SECTIONS: MainSection[] = [
   {
-    id: 'gestion',
-    label: 'Gestion',
-    icon: Home,
-    items: [
-      {
-        id: 'g-agences-list',
-        label: 'Agences & Dépôts',
-        icon: Building2,
-        href: '/admin/finance/agences',
-      },
-      {
-        id: 'g-agencies',
-        label: 'Identité & En-tête Agence',
-        icon: Building,
-        href: '/admin/agencies/details',
-      },
-      {
-        id: 'g-change-agency',
-        label: 'Changer d’Agence Active',
-        icon: ArrowLeftRight,
-        action: 'openChangeAgency',
-      },
-      {
-        id: 'g-users',
-        label: 'Utilisateurs & Autorisations',
-        icon: ShieldUser,
-        href: '/admin/users/edit',
-      },
-      {
-        id: 'g-param-agences',
-        label: 'Paramètres Agences & Sécurité',
-        icon: Settings,
-        href: '/admin/settings/agences',
-      },
-    ],
-  },
-  {
     id: 'agences',
     label: 'Agences',
     icon: Landmark,
@@ -188,10 +151,35 @@ const SECTIONS: MainSection[] = [
         href: '/admin/agencies/details',
       },
       {
+        id: 'ag-change-agency',
+        label: 'Changer d’Agence Active',
+        icon: ArrowLeftRight,
+        action: 'openChangeAgency',
+      },
+      {
         id: 'ag-param-agences',
         label: 'Paramètres Agences & Sécurité',
         icon: Settings,
         href: '/admin/settings/agences',
+      },
+    ],
+  },
+  {
+    id: 'utilisateurs',
+    label: 'Utilisateurs, Rôles & Autorisations',
+    icon: Users,
+    items: [
+      {
+        id: 'u-users',
+        label: 'Utilisateurs & Autorisations',
+        icon: ShieldUser,
+        href: '/admin/users/edit',
+      },
+      {
+        id: 'u-permissions',
+        label: 'Permissions & Droits d’Accès',
+        icon: ShieldCheck,
+        href: '/admin/permissions',
       },
     ],
   },
@@ -922,10 +910,9 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     id: 'admin',
     label: isAr ? 'Admin complet' : 'Full Admin',
     arLabel: 'الإدارة الكاملة',
-    allowedSections: ['gestion', 'achats', 'ventes', 'commandes', 'stock', 'articles', 'clients', 'fournisseurs', 'vendeurs', 'objectifs', 'emballages-rendus', 'comptabilite', 'outils', 'agences'],
+    allowedSections: ['achats', 'ventes', 'commandes', 'stock', 'articles', 'clients', 'fournisseurs', 'vendeurs', 'objectifs', 'emballages-rendus', 'comptabilite', 'outils', 'agences', 'utilisateurs'],
     restrictedSections: [],
     sidebarVisibility: {
-      'gestion': true,
       'achats': true,
       'ventes': true,
       'commandes': true,
@@ -940,6 +927,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'outils': true,
       'situations': true,
       'agences': true,
+      'utilisateurs': true,
     },
   },
   {
@@ -949,7 +937,6 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     allowedSections: ['stock', 'achats', 'emballages-rendus', 'agences'],
     restrictedSections: ['comptabilite', 'outils'],
     sidebarVisibility: {
-      'gestion': true,
       'achats': true,
       'ventes': false,
       'commandes': true,
@@ -964,6 +951,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'outils': true,
       'situations': false,
       'agences': true,
+      'utilisateurs': false,
     },
   },
   {
@@ -973,7 +961,6 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     allowedSections: ['comptabilite', 'situations', 'outils', 'agences'],
     restrictedSections: ['ventes', 'achats'],
     sidebarVisibility: {
-      'gestion': true,
       'achats': false,
       'ventes': false,
       'commandes': false,
@@ -988,6 +975,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'outils': true,
       'situations': true,
       'agences': true,
+      'utilisateurs': false,
     },
   },
   {
@@ -997,7 +985,6 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     allowedSections: ['ventes', 'objectifs', 'clients', 'agences'],
     restrictedSections: ['stock', 'comptabilite'],
     sidebarVisibility: {
-      'gestion': true,
       'achats': false,
       'ventes': true,
       'commandes': true,
@@ -1012,6 +999,7 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'outils': false,
       'situations': false,
       'agences': true,
+      'utilisateurs': false,
     },
   },
   {
@@ -1019,9 +1007,8 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     label: isAr ? 'بائع' : 'Salesperson',
     arLabel: 'بائع',
     allowedSections: ['ventes', 'clients', 'agences'],
-    restrictedSections: ['gestion', 'achats', 'stock', 'comptabilite', 'outils'],
+    restrictedSections: ['achats', 'stock', 'comptabilite', 'outils'],
     sidebarVisibility: {
-      'gestion': false,
       'achats': false,
       'ventes': true,
       'commandes': true,
@@ -1036,15 +1023,15 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
       'outils': false,
       'situations': false,
       'agences': false,
+      'utilisateurs': false,
     },
   },
 ]
 
 const AR_MENU_LABELS: Record<string, string> = {
-  gestion: 'الإدارة',
   achats: 'المشتريات',
   ventes: 'المبيعات',
-commandes: 'الطلبيات والوكالات',
+  commandes: 'الطلبيات والوكالات',
   stock: 'المخزون',
   articles: 'المواد والمنتجات',
   clients: 'الزبائن',
@@ -1053,6 +1040,7 @@ commandes: 'الطلبيات والوكالات',
   objectifs: 'الأهداف',
   'emballages-rendus': 'التغليف والمرتجعات',
   agences: 'الوكالات',
+  utilisateurs: 'المستخدمون والصلاحيات والأدوار',
   'emb-controle-hub': 'مراقبة وعهدة الصناديق والتغليف',
   'emb-saisie-najah': 'تسجيل مرتجعات الصناديق من الشاحنات',
   'emb-controle-f33': 'مراقبة الصناديق الفارغة',
@@ -1222,12 +1210,9 @@ commandes: 'الطلبيات والوكالات',
   'stk-cv-colis': 'تحويل (صناديق / وحدات)',
   'stk-entrees-achats': 'واردات المشتريات والاستلام',
 
-  // Gestion
-  'g-agences-list': 'الوكالات والمستودعات',
-  'g-agencies': 'بيانات وترويسة الوكالة',
-  'g-change-agency': 'تغيير الوكالة النشطة',
-  'g-users': 'المستخدمون والصلاحيات',
-  'g-param-agences': 'إعدادات الوكالات والأمان',
+  // Utilisateurs
+  'u-users': 'المستخدمون والصلاحيات',
+  'u-permissions': 'الصلاحيات وحقوق الوصول',
 
   // Achats
   'a-bl': 'وصولات الاستلام ومشتريات المصنع',
@@ -1394,7 +1379,7 @@ function resolveSectionFromPath(pathname: string): MainSectionId {
   ) {
     return 'outils'
   }
-  return 'gestion'
+  return 'agences'
 }
 
 function SubMenuItemRow({
