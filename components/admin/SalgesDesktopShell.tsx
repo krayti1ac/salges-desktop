@@ -1891,7 +1891,7 @@ export default function SalgesDesktopShell({
         <ShellSearchObserver onQueryChange={setCurrentQuery} />
           </Suspense>
             {/* ================= TOP BAR: CLASSIQUE / COMPACT / PLEIN ESPACE (full width, top of screen) ================= */}
-            <div className="hidden lg:flex w-full items-center gap-1.5 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-3 py-1.5 shadow-2xs z-30">
+            <div className="hidden w-full items-center gap-1.5 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-3 py-1.5 shadow-2xs z-30">
               <button
                 type="button"
                 onClick={handleToggleWorkspaceMode}
