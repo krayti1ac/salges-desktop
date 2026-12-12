@@ -8,6 +8,7 @@ import { getAllSystemAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
 import { safeLocalStorageGetItem, safeLocalStorageSetItem, safeLocalStorageRemoveItem } from '@/lib/safe-storage'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
+import { RoleSwitcherDropdown } from '@/components/admin/RoleSwitcherDropdown'
 import {
   isSectionAllowedByMenuTree,
   isSubMenuAllowedByMenuTree,
@@ -1977,6 +1978,13 @@ export default function SalgesDesktopShell({
                     : 'Plein espace'}
                 </span>
               </button>
+
+              {/* ================= ROLE SWITCHER (positioned above the sidebars) ================= */}
+              <RoleSwitcherDropdown
+                activeSmartRole={activeSmartRole}
+                onSwitchRole={handleSwitchRole}
+                isAr={isAr}
+              />
             </div>
             {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
         <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">
@@ -2118,53 +2126,6 @@ export default function SalgesDesktopShell({
               </Link>
 
               <div className="h-4 w-px bg-slate-200 mx-0.5 hidden md:block" />
-
-              {[
-                {
-                  id: 'admin' as SmartRoleId,
-                  label: isAr ? 'الإدارة' : 'Admin',
-                  fullLabel: isAr ? 'SALGES الإدارة' : 'SALGES Admin',
-                  icon: Settings,
-                },
-                {
-                  id: 'magasinier' as SmartRoleId,
-                  label: isAr ? 'المستودع' : 'Magasin',
-                  fullLabel: isAr ? 'SALGES المستودع' : 'SALGES Magasin',
-                  icon: Warehouse,
-                },
-                {
-                  id: 'comptable' as SmartRoleId,
-                  label: isAr ? 'المالية' : 'Finance',
-                  fullLabel: isAr ? 'SALGES المالية' : 'SALGES Finance',
-                  icon: Calculator,
-                },
-                {
-                  id: 'superviseur' as SmartRoleId,
-                  label: isAr ? 'المشرف' : 'Superviseur',
-                  fullLabel: isAr ? 'SALGES المشرف' : 'SALGES Superviseur',
-                  icon: Radar,
-                },
-              ].map((r) => {
-                const RIcon = r.icon
-                const isSelected = workspaceMode === 'smart' && activeSmartRole === r.id
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => handleSwitchRole(r.id)}
-                    title={r.fullLabel}
-                    className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#e0f2fe] text-[#0369a1] border border-sky-300 font-bold shadow-2xs'
-                        : 'text-slate-600 hover:bg-slate-100 border border-transparent'
-                    }`}
-                  >
-                    <RIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span className="hidden xl:inline">{r.fullLabel}</span>
-                    <span className="xl:hidden">{r.label}</span>
-                  </button>
-                )
-              })}
               <button
                 type="button"
                 onClick={handleCloseProgram}

@@ -1,8 +1,16 @@
 {
-  "version": "3.0.79",
-  "build": 80,
+  "version": "3.0.81",
+  "build": 82,
   "updatedAt": "2026-12-12",
   "history": [
+    {
+      "version": "3.0.81",
+      "build": 82,
+      "bumpType": "patch",
+      "date": "2026-12-12",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
     {
       "version": "3.0.79",
       "build": 80,
@@ -110,14 +118,6 @@
     {
       "version": "3.0.58",
       "build": 59,
-      "bumpType": "patch",
-      "date": "2026-12-10",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
-    },
-    {
-      "version": "3.0.57",
-      "build": 58,
       "bumpType": "patch",
       "date": "2026-12-10",
       "deployId": "git-commit",
@@ -961,9 +961,13 @@
       "hash": "6eb77d918dd517652eccaf6a17a23121ba76c1d6c22730917271639635f99715",
       "lines": 1177
     },
+    "components/admin/RoleSwitcherDropdown.tsx": {
+      "hash": "ae17a23d484b7831cab7ef12b143c2ddf635383a9d5f5865535071b6267ef2c0",
+      "lines": 61
+    },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "c23201f496803d75a595291897d3ad9e893b9824be4409c4710d20cb3e47d605",
-      "lines": 2418
+      "hash": "d840e539f68c390f5fc6422f64a902ae79b4af2d65b9ab3cd1275e89ff4fdf1a",
+      "lines": 2379
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "0b6a2f538c64975bac757f6304920926e336e4be479ee6212b069032c0ce1932",
@@ -1008,6 +1012,10 @@
     "components/ui/dialog.tsx": {
       "hash": "02ad2e7af2e171e814a232c2e5f90c839c34e29b15b93fc3d17b32b78c0cef07",
       "lines": 122
+    },
+    "components/ui/dropdown-menu.tsx": {
+      "hash": "35fd6fbb5219d7813da603711d7dfbb2d04f8941fab5b1ab45cef1d00a1db1f1",
+      "lines": 85
     },
     "components/ui/form.tsx": {
       "hash": "c51713d00e4cd809352fad2d5bacf78868707df9207d37010fa04e2304d75940",
@@ -1310,7 +1318,7 @@
       "lines": 128
     },
     "lib/shared-paths.ts": {
-      "hash": "a57f7a3bda0ebd2dcdfbd277f2c6e80f0aed1805eab06026b9e4ecc0d2466543",
+      "hash": "dc5edb733e622e32b0e8d49baa800c3b21e5e8e54dd1c530c3f7274b6cb21d46",
       "lines": 400
     },
     "lib/smart-alerts.ts": {
