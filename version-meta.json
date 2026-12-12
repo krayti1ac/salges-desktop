@@ -1,8 +1,16 @@
 {
-  "version": "3.0.70",
-  "build": 71,
-  "updatedAt": "2026-12-11",
+  "version": "3.0.72",
+  "build": 73,
+  "updatedAt": "2026-12-12",
   "history": [
+    {
+      "version": "3.0.72",
+      "build": 73,
+      "bumpType": "patch",
+      "date": "2026-12-12",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
     {
       "version": "3.0.70",
       "build": 71,
@@ -114,14 +122,6 @@
       "date": "2026-12-08",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.53"
-    },
-    {
-      "version": "3.0.51",
-      "build": 52,
-      "bumpType": "patch",
-      "date": "2026-12-08",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
     }
   ],
   "files": {
@@ -334,7 +334,7 @@
       "lines": 218
     },
     "app/admin/permissions/page.tsx": {
-      "hash": "85f7d52398cbaa0a0a4d71d27bdc94eced26bfc30d973c6ab088dcb6987b3b3c",
+      "hash": "c27078cdf725a3949738bd191ef40d7f893149d0f39e972813a469b2576d81d8",
       "lines": 385
     },
     "app/admin/production/page.tsx": {
@@ -458,7 +458,7 @@
       "lines": 1569
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "277a4638e574fb0bc83152b1eb166fba463392820abc617f56ac7f5524d6a230",
+      "hash": "7cf1667606fc5f2ce52c228877306e660f84a985607aa09a313bdc24b4c9e321",
       "lines": 3658
     },
     "app/admin/users/new/page.tsx": {
@@ -1198,8 +1198,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "6b7fcebf1228d14627ddaeb6e44b432333f33f2098a2c02b2e28c9c84a2bf604",
-      "lines": 789
+      "hash": "ee86e0b6aba51e3c783a604e0327ab6f5c377fe22fc64a13fd39df764244d24c",
+      "lines": 791
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",

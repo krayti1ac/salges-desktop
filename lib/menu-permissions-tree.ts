@@ -7,6 +7,8 @@
  * Niveau 3 : Sous-écrans et actions détaillées
  */
 
+import type { SmartRoleId } from '@/lib/smart-alerts'
+
 export interface MenuItemNode {
   id: string
   label: string
@@ -688,17 +690,18 @@ export function setAllMenuPermissions(tree: MenuItemNode[], allowed: boolean): M
  */
 export function applyRoleMenuTemplate(
   tree: MenuItemNode[],
-  role: 'VENDEUR_GROS' | 'VENDEUR_DETAIL' | 'MAGASINIER' | 'COMPTABLE' | 'ADMIN'
+  role: SmartRoleId
 ): MenuItemNode[] {
-  if (role === 'ADMIN') {
+  if (role === 'admin') {
     return setAllMenuPermissions(tree, true)
   }
 
-  const allowedL1ByRole: Record<string, string[]> = {
-    VENDEUR_GROS: ['ventes', 'objectifs', 'emballages-rendus', 'situations'],
-    VENDEUR_DETAIL: ['ventes', 'objectifs'],
-    MAGASINIER: ['achats', 'emballages-rendus', 'situations', 'outils'],
-    COMPTABLE: ['achats', 'ventes', 'objectifs', 'emballages-rendus', 'comptabilite', 'situations'],
+  const allowedL1ByRole: Record<SmartRoleId, string[]> = {
+    admin: ['gestion', 'achats', 'ventes', 'objectifs', 'emballages-rendus', 'comptabilite', 'situations', 'outils'],
+    magasinier: ['stock', 'achats', 'emballages-rendus', 'agences'],
+    comptable: ['comptabilite', 'situations', 'outils', 'agences'],
+    superviseur: ['ventes', 'objectifs', 'clients', 'agences'],
+    vendeur_pda: ['ventes', 'clients', 'agences'],
   }
 
   const allowedL1 = allowedL1ByRole[role] || []

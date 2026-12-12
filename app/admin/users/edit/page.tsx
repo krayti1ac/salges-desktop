@@ -1344,7 +1344,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
 
         // Synchronize Menu Tree Permissions with the chosen role template
     setAllowAllMenus(templateId === 'ADMIN')
-    setMenuTree((prev) => applyRoleMenuTemplate(prev, templateId))
+    setMenuTree((prev) => applyRoleMenuTemplate(prev, templateId === 'ADMIN' ? 'admin' : templateId === 'MAGASINIER' ? 'magasinier' : templateId === 'COMPTABLE' ? 'comptable' : 'vendeur_pda'))
   }
 
   const handleUserChange = (u: string) => {
