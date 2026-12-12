@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { getAllSystemAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
-import { safeLocalStorageGetItem, safeLocalStorageSetItem } from '@/lib/safe-storage'
+import { safeLocalStorageGetItem, safeLocalStorageSetItem, safeLocalStorageRemoveItem } from '@/lib/safe-storage'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
 import {
@@ -1808,6 +1808,13 @@ export default function SalgesDesktopShell({
   }
 
   const handleCloseProgram = () => {
+    try {
+      // Clear stored authentication data so user must log in again
+      safeLocalStorageRemoveItem('salges_active_user')
+      safeLocalStorageRemoveItem('salges_logged_user')
+      safeLocalStorageRemoveItem('salges_active_agency_v1')
+      safeLocalStorageRemoveItem('salges_user_menutree_' + activeUsername)
+    } catch {}
     try {
       window.close()
     } catch {}
