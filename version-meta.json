@@ -1,8 +1,16 @@
 {
-  "version": "3.0.81",
-  "build": 82,
+  "version": "3.0.83",
+  "build": 84,
   "updatedAt": "2026-12-12",
   "history": [
+    {
+      "version": "3.0.83",
+      "build": 84,
+      "bumpType": "patch",
+      "date": "2026-12-12",
+      "deployId": "local",
+      "summary": "ترقية محلية (patch) إلى v3.0.83"
+    },
     {
       "version": "3.0.81",
       "build": 82,
@@ -114,14 +122,6 @@
       "date": "2026-12-11",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.58",
-      "build": 59,
-      "bumpType": "patch",
-      "date": "2026-12-10",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
     }
   ],
   "files": {
