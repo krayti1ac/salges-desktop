@@ -65,6 +65,10 @@ import {
   X,
   Power,
   Smartphone,
+  Monitor,
+  SlidersHorizontal,
+  Minimize2,
+  Maximize2,
 } from 'lucide-react'
 import CommandPalette from '@/components/admin/CommandPalette'
 import SalgesScreenTemplate from '@/components/admin/SalgesScreenTemplate'
@@ -1930,52 +1934,7 @@ export default function SalgesDesktopShell({
                     </div>
                   </Link>
 
-                  {/* Prominent Session Identity: Utilisateur & Agence (from login) */}
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500/20 via-blue-500/15 to-emerald-500/20 border border-sky-400/45 px-2.5 py-1.5 shadow-md ring-1 ring-white/10">
-                    <div
-                      className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950/60 border border-amber-400/45"
-                      title={isAr ? `المستخدم المتصل: ${activeUsername}` : `Utilisateur connecté : ${activeUsername}`}
-                    >
-                      <UserCheck className="h-4 w-4 text-amber-300 shrink-0" />
-                      <div className="leading-tight">
-                        <div className="text-[9px] uppercase tracking-wider font-bold text-amber-200/85">
-                          {isAr ? 'المستخدم' : 'Utilisateur'}
-                        </div>
-                        <div className="text-xs font-black text-amber-300 max-w-[140px] truncate">
-                          {activeUsername}
-                        </div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTempAgencySelect(currentAgency)
-                        setChangeAgencyModalOpen(true)
-                      }}
-                      title={
-                        isAr
-                          ? `الوكالة النشطة: ${currentAgency} (انقر للتغيير)`
-                          : `Agence active : ${currentAgency} (cliquer pour changer)`
-                      }
-                      className={`flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950/60 hover:bg-slate-900/85 border border-emerald-400/50 hover:border-emerald-300 transition cursor-pointer ${
-                        isAr ? 'text-right' : 'text-left'
-                      }`}
-                    >
-                      <Building2 className="h-4 w-4 text-emerald-300 shrink-0" />
-                      <div className="leading-tight">
-                        <div className="text-[9px] uppercase tracking-wider font-bold text-emerald-200/85">
-                          {isAr ? 'الوكالة' : 'Agence'}
-                        </div>
-                        <div className="text-xs font-black text-white max-w-[220px] sm:max-w-[270px] truncate">
-                          {currentAgency}
-                        </div>
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Role Pills + DB Sync */}
+                  {/* Role Pills + DB Sync */}
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   {(
                     [
@@ -2044,6 +2003,7 @@ export default function SalgesDesktopShell({
                   </div>
                 </div>
               </div>
+            </div>
             )}
             {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
         <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">
@@ -2171,65 +2131,16 @@ export default function SalgesDesktopShell({
               >
                 <SalgesDesktopIcon className="h-4 w-4 shrink-0" />
                 <span className="text-emerald-400">SALGES</span>
-                <span
-                  className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300"
-                  title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
-                >
-                  v{APP_VERSION}
-                </span>
                 <span className="font-semibold text-slate-300 hidden 2xl:inline">
                   {isAr
                     ? 'DESKTOP — نظام التدبير والتوزيع'
                     : 'DESKTOP — Système de Gestion & Distribution'}
                 </span>
               </Link>
-
-              <div className="h-4 w-px bg-slate-200 mx-0.5 hidden md:block" />
-              <button
-                type="button"
-                onClick={handleCloseProgram}
-                title={isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}
-                className="flex items-center gap-1 px-2 py-1 rounded-md border border-rose-300 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
-              >
-                <Power className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden xl:inline">{isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}</span>
-                <span className="xl:hidden">{isAr ? 'إغلاق' : 'Fermer'}</span>
-              </button>
             </div>
 
-            {/* Right: Language Switcher [AR | FR] + SALGES Command Bar (Ctrl+K) + Telegram Alerts Badge */}
-            <div className="flex items-center gap-1.5">
-              {/* Language Switcher Button [AR | FR] */}
-              <div
-                className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-[11px] font-bold shadow-2xs"
-                title={isAr ? 'التبديل بين العربية والفرنسية' : 'Basculer entre Français et Arabe'}
-              >
-                <button
-                  type="button"
-                  data-no-translate="true"
-                  onClick={() => setLanguage('ar')}
-                  className={`px-2 py-0.5 rounded-md transition cursor-pointer ${
-                    isAr
-                      ? 'bg-[#0284c7] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  AR · العربية
-                </button>
-                <button
-                  type="button"
-                  data-no-translate="true"
-                  onClick={() => setLanguage('fr')}
-                  className={`px-2 py-0.5 rounded-md transition cursor-pointer ${
-                    !isAr
-                      ? 'bg-[#0284c7] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  FR · Français
-                </button>
-              </div>
-
+            {/* Right: SALGES Command Bar (Ctrl+K) + Telegram + Merged UTILISATEUR & Controls (far right) */}
+            <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 onClick={() => setCommandPaletteOpen(true)}
@@ -2260,6 +2171,147 @@ export default function SalgesDesktopShell({
                   {telegramAlertCount}
                 </span>
               </button>
+
+              {/* Merged UTILISATEUR + controls card at far right */}
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 shadow-sm">
+                {/* UTILISATEUR card */}
+                <div className="flex items-center gap-2 px-2 py-1 rounded-lg bg-white border border-amber-100 shadow-xs">
+                  <div
+                    className="flex items-center gap-2 px-1.5 py-0.5 rounded-lg bg-slate-950/60 border border-amber-400/45"
+                    title={isAr ? `المستخدم المتصل: ${activeUsername}` : `Utilisateur connecté : ${activeUsername}`}
+                  >
+                    <UserCheck className="h-3 w-3 text-amber-300 shrink-0" />
+                    <div className="leading-tight">
+                      <div className="text-[8px] uppercase tracking-wider font-bold text-amber-200/85">
+                        {isAr ? 'المستخدم' : 'Utilisateur'}
+                      </div>
+                      <div className="text-[10px] font-black text-amber-300 max-w-[120px] truncate">
+                        {activeUsername}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* CLASSIQUE button */}
+                <button
+                  type="button"
+                  onClick={handleToggleWorkspaceMode}
+                  title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Desktop Classique'}
+                  className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 transition cursor-pointer"
+                >
+                  <Monitor className="h-2.5 w-2.5" />
+                  <span className="hidden sm:inline">{isAr ? 'كلاسيكي' : 'Classique'}</span>
+                </button>
+
+                {/* CONFORT COMPACT (density) button */}
+                {handleToggleDensity && (
+                  <button
+                    type="button"
+                    onClick={handleToggleDensity}
+                    title={
+                      density === 'compact'
+                        ? isAr
+                          ? 'الانتقال للعرض المريح'
+                          : 'Passer en affichage Confort'
+                        : isAr
+                        ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
+                        : 'Passer en affichage Compact (écrans denses)'
+                    }
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold transition cursor-pointer ${
+                      density === 'compact'
+                        ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
+                        : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
+                    }`}
+                  >
+                    <SlidersHorizontal className="h-2.5 w-2.5" />
+                    <span className="hidden sm:inline">
+                      {density === 'compact'
+                        ? isAr
+                          ? 'مضغوط'
+                          : 'Compact'
+                        : isAr
+                        ? 'مريح'
+                        : 'Confort'}
+                    </span>
+                  </button>
+                )}
+
+                {/* PLEIN ESPACE button */}
+                {handleToggleFocusMode && (
+                  <button
+                    type="button"
+                    onClick={handleToggleFocusMode}
+                    title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold transition cursor-pointer ${
+                      focusMode
+                        ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
+                        : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
+                    }`}
+                  >
+                    {focusMode ? <Minimize2 className="h-2.5 w-2.5" /> : <Maximize2 className="h-2.5 w-2.5" />}
+                    <span className="hidden sm:inline">
+                      {focusMode
+                        ? isAr
+                          ? 'إنهاء التركيز'
+                          : 'Quitter focus'
+                        : isAr
+                        ? 'ملء المساحة'
+                        : 'Plein espace'}
+                    </span>
+                  </button>
+                )}
+
+                {/* Version card (SALGES V3.x) */}
+                <span
+                  className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-sky-300"
+                  title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
+                >
+                  v{APP_VERSION}
+                </span>
+
+                {/* Close button */}
+                <button
+                  type="button"
+                  onClick={handleCloseProgram}
+                  title={isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}
+                  className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-rose-300 text-[9px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+                >
+                  <Power className="h-2.5 w-2.5 shrink-0" />
+                  <span className="hidden sm:inline">{isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}</span>
+                  <span className="sm:hidden">{isAr ? 'إغلاق' : 'Fermer'}</span>
+                </button>
+
+                {/* Language toggle (AR | FR) */}
+                <div
+                  className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-[9px] font-bold shadow-2xs"
+                  title={isAr ? 'التبديل بين العربية والفرنسية' : 'Basculer entre Français et Arabe'}
+                >
+                  <button
+                    type="button"
+                    data-no-translate="true"
+                    onClick={() => setLanguage('ar')}
+                    className={`px-1.5 py-0.5 rounded-md transition cursor-pointer ${
+                      isAr
+                        ? 'bg-[#0284c7] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    AR · العربية
+                  </button>
+                  <button
+                    type="button"
+                    data-no-translate="true"
+                    onClick={() => setLanguage('fr')}
+                    className={`px-1.5 py-0.5 rounded-md transition cursor-pointer ${
+                      !isAr
+                        ? 'bg-[#0284c7] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    FR · Français
+                  </button>
+                </div>
+              </div>
             </div>
           </header>
           )}
