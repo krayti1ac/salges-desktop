@@ -63,6 +63,7 @@ import {
   MessageSquare,
   PanelLeft,
   X,
+  Power,
   SlidersHorizontal,
   Minimize2,
   Maximize2,
@@ -1805,6 +1806,15 @@ export default function SalgesDesktopShell({
     })
   }
 
+  const handleCloseProgram = () => {
+    try {
+      window.close()
+    } catch {}
+    try {
+      router.push('/admin/login')
+    } catch {}
+  }
+
   const localizedSections = useMemo(() => {
     const roleTpl = ROLE_PERMISSION_TEMPLATES.find((t) => t.id === activeSmartRole)
     const isRoleBased = roleTpl !== undefined
@@ -1825,7 +1835,7 @@ export default function SalgesDesktopShell({
         return items
           .filter((item) => {
             if (isRoleBased) {
-              return roleTpl.sidebarVisibility[item.id as MainSectionId] === true
+              return roleTpl.sidebarVisibility[sec.id] === true
             }
             return isSubMenuAllowedByMenuTree(userMenuPermissions, item.id, item.href, activeUsername)
           })
@@ -1885,83 +1895,84 @@ export default function SalgesDesktopShell({
     <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-screen w-screen overflow-hidden bg-[#f0f4f8] font-sans text-slate-800 antialiased select-none ${isAr ? 'text-right' : 'text-left'} ${workspaceMode === 'classic' ? 'ms-access-classic-shell' : 'ms-access-modern-shell'} ${density === 'compact' ? 'salges-density-compact' : ''}`}>
       <Suspense fallback={null}>
         <ShellSearchObserver onQueryChange={setCurrentQuery} />
-      </Suspense>
-        {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
+          </Suspense>
+            {/* ================= TOP BAR: CLASSIQUE / COMPACT / PLEIN ESPACE (full width, top of screen) ================= */}
+            <div className="hidden lg:flex w-full items-center gap-1.5 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-3 py-1.5 shadow-2xs z-30">
+              <button
+                type="button"
+                onClick={handleToggleWorkspaceMode}
+                title={isAr ? 'التبديل بين النمط المكتبي الكلاسيكي والواجهة العصرية' : 'Basculer entre Mode Desktop Classique et Style Moderne'}
+                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold border transition cursor-pointer rounded-xs ${
+                  workspaceMode === 'classic'
+                    ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] shadow-xs'
+                    : 'bg-gradient-to-r from-[#0284c7] to-indigo-600 text-white border-transparent shadow-xs hover:from-[#0369a1] hover:to-indigo-700'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">
+                  {workspaceMode === 'classic'
+                    ? isAr
+                      ? '🪟 النمط المكتبي الكلاسيكي'
+                      : '🪟 Mode Desktop Classique'
+                    : isAr
+                    ? '✨ الواجهة العصرية الحديثة'
+                    : '✨ Style Moderne'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleDensity}
+                title={
+                  density === 'compact'
+                    ? isAr
+                      ? 'الانتقال للعرض المريح'
+                      : 'Passer en affichage Confort'
+                    : isAr
+                    ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
+                    : 'Passer en affichage Compact (écrans denses)'
+                }
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  density === 'compact'
+                    ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
+                    : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
+                }`}
+              >
+                <SlidersHorizontal className="h-3 w-3" />
+                <span className="hidden sm:inline">
+                  {density === 'compact'
+                    ? isAr
+                      ? 'مضغوط'
+                      : 'Compact'
+                    : isAr
+                    ? 'مريح'
+                    : 'Confort'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleFocusMode}
+                title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  focusMode
+                    ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
+                    : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
+                }`}
+              >
+                {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+                <span className="hidden sm:inline">
+                  {focusMode
+                    ? isAr
+                      ? 'إنهاء التركيز'
+                      : 'Quitter focus'
+                    : isAr
+                    ? 'ملء المساحة'
+                    : 'Plein espace'}
+                </span>
+              </button>
+            </div>
+            {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
         <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">
-          {/* ================= TOP BUTTONS GROUP: CLASSIQUE / COMPACT / PLEIN ESPACE ================= */}
-          <div className="hidden lg:flex items-center gap-1.5 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-3 py-1.5 shadow-2xs">
-            <button
-              type="button"
-              onClick={handleToggleWorkspaceMode}
-              title={isAr ? 'التبديل بين النمط المكتبي الكلاسيكي والواجهة العصرية' : 'Basculer entre Mode Desktop Classique et Style Moderne'}
-              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold border transition cursor-pointer rounded-xs ${
-                workspaceMode === 'classic'
-                  ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] shadow-xs'
-                  : 'bg-gradient-to-r from-[#0284c7] to-indigo-600 text-white border-transparent shadow-xs hover:from-[#0369a1] hover:to-indigo-700'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">
-                {workspaceMode === 'classic'
-                  ? isAr
-                    ? '🪟 النمط المكتبي الكلاسيكي'
-                    : '🪟 Mode Desktop Classique'
-                  : isAr
-                  ? '✨ الواجهة العصرية الحديثة'
-                  : '✨ Style Moderne'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleToggleDensity}
-              title={
-                density === 'compact'
-                  ? isAr
-                    ? 'الانتقال للعرض المريح'
-                    : 'Passer en affichage Confort'
-                  : isAr
-                  ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
-                  : 'Passer en affichage Compact (écrans denses)'
-              }
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
-                density === 'compact'
-                  ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
-                  : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
-              }`}
-            >
-              <SlidersHorizontal className="h-3 w-3" />
-              <span className="hidden sm:inline">
-                {density === 'compact'
-                  ? isAr
-                    ? 'مضغوط'
-                    : 'Compact'
-                  : isAr
-                  ? 'مريح'
-                  : 'Confort'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleToggleFocusMode}
-              title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
-                focusMode
-                  ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
-                  : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
-              }`}
-            >
-              {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
-              <span className="hidden sm:inline">
-                {focusMode
-                  ? isAr
-                    ? 'إنهاء التركيز'
-                    : 'Quitter focus'
-                  : isAr
-                  ? 'ملء المساحة'
-                  : 'Plein espace'}
-              </span>
-            </button>
-          </div>
+
         {/* ================= TIER 1: SALGES PRIMARY ICON RAIL ================= */}
         <aside className={`w-14 xl:w-16 shrink-0 bg-[#f8fafc] ${isAr ? 'border-l' : 'border-r'} border-slate-200 flex flex-col justify-between items-center py-2.5 z-30 shadow-2xs`}>
           {/* Top: SALGES Brand Monogram + Section Icons */}
@@ -2146,6 +2157,16 @@ export default function SalgesDesktopShell({
                   </button>
                 )
               })}
+              <button
+                type="button"
+                onClick={handleCloseProgram}
+                title={isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}
+                className="flex items-center gap-1 px-2 py-1 rounded-md border border-rose-300 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+              >
+                <Power className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden xl:inline">{isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}</span>
+                <span className="xl:hidden">{isAr ? 'إغلاق' : 'Fermer'}</span>
+              </button>
             </div>
 
             {/* Right: Language Switcher [AR | FR] + SALGES Command Bar (Ctrl+K) + Telegram Alerts Badge */}
