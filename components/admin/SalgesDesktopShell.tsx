@@ -8,7 +8,6 @@ import { getAllSystemAgencies, ALL_SALGES_AGENCIES } from '@/lib/user-agencies'
 import { safeLocalStorageGetItem, safeLocalStorageSetItem, safeLocalStorageRemoveItem } from '@/lib/safe-storage'
 import { APP_VERSION, APP_BUILD_NUMBER, APP_VERSION_UPDATED_AT } from '@/lib/app-version'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
-import { RoleSwitcherDropdown } from '@/components/admin/RoleSwitcherDropdown'
 import {
   isSectionAllowedByMenuTree,
   isSubMenuAllowedByMenuTree,
@@ -47,7 +46,6 @@ import {
   BarChart3,
   TrendingUp,
   Command,
-  Sparkles,
   Snowflake,
   Warehouse,
   Calculator,
@@ -66,9 +64,7 @@ import {
   PanelLeft,
   X,
   Power,
-  SlidersHorizontal,
-  Minimize2,
-  Maximize2,
+  Smartphone,
 } from 'lucide-react'
 import CommandPalette from '@/components/admin/CommandPalette'
 import SalgesScreenTemplate from '@/components/admin/SalgesScreenTemplate'
@@ -1594,7 +1590,11 @@ export default function SalgesDesktopShell({
     }
 
     const loadPermissionsForActiveUser = async () => {
-      const currentUser = (safeLocalStorageGetItem('salges_active_user') || 'admin').trim() || 'admin'
+      const currentUser = (
+        safeLocalStorageGetItem('salges_active_user') ||
+        safeLocalStorageGetItem('salges_logged_user') ||
+        'admin'
+      ).trim() || 'admin'
       setActiveUsername(currentUser)
       if (currentUser.toLowerCase() === 'admin') {
         setUserMenuPermissions(null)
@@ -1756,9 +1756,9 @@ export default function SalgesDesktopShell({
       return
     }
     setActiveSmartRole(role)
-    setSavedSmartRole(role)
     setWorkspaceMode('smart')
     setSavedWorkspaceMode('smart')
+    setSavedSmartRole(role)
     if (pathname !== '/admin') {
       router.push('/admin')
     }
@@ -1890,87 +1890,161 @@ export default function SalgesDesktopShell({
       <Suspense fallback={null}>
         <ShellSearchObserver onQueryChange={setCurrentQuery} />
           </Suspense>
-            {/* ================= TOP BAR: CLASSIQUE / COMPACT / PLEIN ESPACE (full width, top of screen) ================= */}
-            <div className="hidden w-full items-center gap-1.5 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-3 py-1.5 shadow-2xs z-30">
-              <button
-                type="button"
-                onClick={handleToggleWorkspaceMode}
-                title={isAr ? 'التبديل بين النمط المكتبي الكلاسيكي والواجهة العصرية' : 'Basculer entre Mode Desktop Classique et Style Moderne'}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold border transition cursor-pointer rounded-xs ${
-                  workspaceMode === 'classic'
-                    ? 'bg-[#0000ff] text-[#ffff99] border-[#000080] shadow-xs'
-                    : 'bg-gradient-to-r from-[#0284c7] to-indigo-600 text-white border-transparent shadow-xs hover:from-[#0369a1] hover:to-indigo-700'
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">
-                  {workspaceMode === 'classic'
-                    ? isAr
-                      ? '🪟 النمط المكتبي الكلاسيكي'
-                      : '🪟 Mode Desktop Classique'
-                    : isAr
-                    ? '✨ الواجهة العصرية الحديثة'
-                    : '✨ Style Moderne'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={handleToggleDensity}
-                title={
-                  density === 'compact'
-                    ? isAr
-                      ? 'الانتقال للعرض المريح'
-                      : 'Passer en affichage Confort'
-                    : isAr
-                    ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
-                    : 'Passer en affichage Compact (écrans denses)'
-                }
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
-                  density === 'compact'
-                    ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
-                    : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
-                }`}
-              >
-                <SlidersHorizontal className="h-3 w-3" />
-                <span className="hidden sm:inline">
-                  {density === 'compact'
-                    ? isAr
-                      ? 'مضغوط'
-                      : 'Compact'
-                    : isAr
-                    ? 'مريح'
-                    : 'Confort'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={handleToggleFocusMode}
-                title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
-                  focusMode
-                    ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
-                    : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
-                }`}
-              >
-                {focusMode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
-                <span className="hidden sm:inline">
-                  {focusMode
-                    ? isAr
-                      ? 'إنهاء التركيز'
-                      : 'Quitter focus'
-                    : isAr
-                    ? 'ملء المساحة'
-                    : 'Plein espace'}
-                </span>
-              </button>
+            {/* ================= TOP BAR: SALGES ROLE-BASED SMART WORKSPACES (full width, top of desktop screen) ================= */}
+            {!focusMode && (
+              <div className="w-full shrink-0 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] text-white border-b border-slate-700/80 px-3 sm:px-5 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 shadow-sm z-30 print:hidden">
+                <div className="flex flex-wrap items-center gap-3 min-w-0">
+                  <Link
+                    href="/admin"
+                    className="flex items-center gap-3 min-w-0 group"
+                  >
+                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-black text-lg shadow-md border border-white/15 shrink-0 group-hover:scale-105 transition">
+                      S
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                          {isAr ? 'فضاءات عمل SALGES الذكية' : 'SALGES Role-Based Smart Workspaces'}
+                        </span>
+                        <span className="text-[11px] text-slate-300 font-medium hidden sm:inline">
+                          {isAr ? 'فضاءات العمل الذكية حسب الدور' : 'Espaces de Travail Intelligents par Rôle'}
+                        </span>
+                      </div>
+                      <h1 className="text-sm sm:text-base font-extrabold tracking-tight mt-0.5 truncate">
+                        {activeSmartRole === 'magasinier'
+                          ? isAr
+                            ? 'SALGES المستودع — رصيف الشحن والتفريغ السريع'
+                            : 'SALGES Magasin — Quai de Chargement & Déchargement Rapide'
+                          : activeSmartRole === 'comptable'
+                          ? isAr
+                            ? 'SALGES المالية — شباك الإغلاق الموحد (60 ث) ورادار الشيكات'
+                            : 'SALGES Finance — Guichet de Clôture Unifié (60s) & Radar Chèques'
+                          : activeSmartRole === 'superviseur'
+                          ? isAr
+                            ? 'SALGES المشرف — القيادة الميدانية المباشرة والأهداف'
+                            : 'SALGES Superviseur — Pilotage Terrain en Direct & Objectifs'
+                          : isAr
+                          ? 'SALGES الإدارة — مركز التحكم والحكامة'
+                          : 'SALGES Admin — Centre de Contrôle & Gouvernance'}
+                      </h1>
+                    </div>
+                  </Link>
 
-              {/* ================= ROLE SWITCHER (positioned above the sidebars) ================= */}
-              <RoleSwitcherDropdown
-                activeSmartRole={activeSmartRole}
-                onSwitchRole={handleSwitchRole}
-                isAr={isAr}
-              />
-            </div>
+                  {/* Prominent Session Identity: Utilisateur & Agence (from login) */}
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500/20 via-blue-500/15 to-emerald-500/20 border border-sky-400/45 px-2.5 py-1.5 shadow-md ring-1 ring-white/10">
+                    <div
+                      className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950/60 border border-amber-400/45"
+                      title={isAr ? `المستخدم المتصل: ${activeUsername}` : `Utilisateur connecté : ${activeUsername}`}
+                    >
+                      <UserCheck className="h-4 w-4 text-amber-300 shrink-0" />
+                      <div className="leading-tight">
+                        <div className="text-[9px] uppercase tracking-wider font-bold text-amber-200/85">
+                          {isAr ? 'المستخدم' : 'Utilisateur'}
+                        </div>
+                        <div className="text-xs font-black text-amber-300 max-w-[140px] truncate">
+                          {activeUsername}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTempAgencySelect(currentAgency)
+                        setChangeAgencyModalOpen(true)
+                      }}
+                      title={
+                        isAr
+                          ? `الوكالة النشطة: ${currentAgency} (انقر للتغيير)`
+                          : `Agence active : ${currentAgency} (cliquer pour changer)`
+                      }
+                      className={`flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950/60 hover:bg-slate-900/85 border border-emerald-400/50 hover:border-emerald-300 transition cursor-pointer ${
+                        isAr ? 'text-right' : 'text-left'
+                      }`}
+                    >
+                      <Building2 className="h-4 w-4 text-emerald-300 shrink-0" />
+                      <div className="leading-tight">
+                        <div className="text-[9px] uppercase tracking-wider font-bold text-emerald-200/85">
+                          {isAr ? 'الوكالة' : 'Agence'}
+                        </div>
+                        <div className="text-xs font-black text-white max-w-[220px] sm:max-w-[270px] truncate">
+                          {currentAgency}
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Role Pills + DB Sync */}
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  {(
+                    [
+                      {
+                        id: 'admin',
+                        label: isAr ? 'SALGES الإدارة' : 'SALGES Admin',
+                        sub: isAr ? 'الإدارة العامة' : 'Direction Générale',
+                        icon: ShieldCheck,
+                      },
+                      {
+                        id: 'magasinier',
+                        label: isAr ? 'SALGES المستودع' : 'SALGES Magasin',
+                        sub: isAr ? 'الرصيف والمستودع' : 'Quai & Entrepôt',
+                        icon: Warehouse,
+                      },
+                      {
+                        id: 'comptable',
+                        label: isAr ? 'SALGES المالية' : 'SALGES Finance',
+                        sub: isAr ? 'المحاسبة والصندوق' : 'Comptabilité & Caisse',
+                        icon: Calculator,
+                      },
+                      {
+                        id: 'superviseur',
+                        label: isAr ? 'SALGES المشرف' : 'SALGES Superviseur',
+                        sub: isAr ? 'مشرف المبيعات' : 'Superviseur Ventes',
+                        icon: Radar,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const Icon = tab.icon
+                    const isActive = activeSmartRole === tab.id
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => handleSwitchRole(tab.id)}
+                        className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                          isActive
+                            ? 'bg-[#0284c7] text-white shadow-sm ring-2 ring-sky-300/50'
+                            : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <div className={`${isAr ? 'text-right' : 'text-left'} leading-tight`}>
+                          <div>{tab.label}</div>
+                          <div className="text-[10px] font-normal opacity-80">{tab.sub}</div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                  <div
+                    className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 shadow-sm"
+                    title={
+                      isAr
+                        ? 'مزامنة حصرية عبر قاعدة البيانات المشتركة Supabase'
+                        : 'Synchronisation exclusive via la base de données partagée Supabase'
+                    }
+                  >
+                    <Smartphone className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <div className={`${isAr ? 'text-right' : 'text-left'} leading-tight`}>
+                      <div>{isAr ? 'مزامنة القاعدة (Mobile)' : 'DB Sync (Mobile)'}</div>
+                      <div className="text-[10px] font-normal opacity-90">
+                        {isAr ? 'متصل عبر قاعدة البيانات' : 'Connecté via Base de Données'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
             {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
         <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">
 

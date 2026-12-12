@@ -1,8 +1,16 @@
 {
-  "version": "3.0.89",
-  "build": 90,
+  "version": "3.0.91",
+  "build": 92,
   "updatedAt": "2026-12-12",
   "history": [
+    {
+      "version": "3.0.91",
+      "build": 92,
+      "bumpType": "patch",
+      "date": "2026-12-12",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.89",
       "build": 90,
@@ -114,14 +122,6 @@
       "date": "2026-12-11",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
-    },
-    {
-      "version": "3.0.65",
-      "build": 66,
-      "bumpType": "patch",
-      "date": "2026-12-11",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -958,16 +958,16 @@
       "lines": 412
     },
     "components/admin/RoleSmartCockpit.tsx": {
-      "hash": "6eb77d918dd517652eccaf6a17a23121ba76c1d6c22730917271639635f99715",
-      "lines": 1177
+      "hash": "41376843c26039113108eb05f64850ee0cd5af1f078c3cab60c2049b147be4cd",
+      "lines": 1073
     },
     "components/admin/RoleSwitcherDropdown.tsx": {
       "hash": "ae17a23d484b7831cab7ef12b143c2ddf635383a9d5f5865535071b6267ef2c0",
       "lines": 61
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "2985550e51fb1ffcdf15d1258a1d79ea64ce90c04bea245507467739d54d6f01",
-      "lines": 2364
+      "hash": "3ecf9f763ab12a98eae311996b02963bd0bf07a893598a4dc595432cf8eb3ac5",
+      "lines": 2436
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "0b6a2f538c64975bac757f6304920926e336e4be479ee6212b069032c0ce1932",
