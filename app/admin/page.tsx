@@ -14,11 +14,9 @@ import {
   Building2,
   ArrowRight,
   Calendar,
-  Sparkles,
-  LayoutGrid,
 } from 'lucide-react'
 import RoleSmartCockpit from '@/components/admin/RoleSmartCockpit'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { getCurrentUserAgencies } from '@/lib/user-agencies'
 import { formatDate } from '@/lib/utils'
 import { useLanguage } from '@/lib/context/LanguageContext'
@@ -175,71 +173,67 @@ export default function AdminHomePage() {
         </div>
       </div>
 
-      <Tabs defaultValue="cockpit" className="gap-3">
-        <TabsList className="grid w-full grid-cols-2 h-auto">
-          <TabsTrigger value="cockpit" className="gap-2 py-1.5">
-            <Sparkles className="w-4 h-4" />
-            {isAr ? 'لوحة القيادة الذكية SALGES' : 'Cockpit Intelligent SALGES'}
-          </TabsTrigger>
-          <TabsTrigger value="modules" className="gap-2 py-1.5">
-            <LayoutGrid className="w-4 h-4" />
+      <Tabs defaultValue="modules" className="w-full">
+        <TabsList className="w-full justify-center">
+          <TabsTrigger value="modules" className="w-full">
             {isAr ? 'الوحدات التشغيلية' : 'Modules Opérationnels'}
+          </TabsTrigger>
+          <TabsTrigger value="cartes" className="w-full">
+            {isAr ? 'البطاقات المتبقية' : 'Autres Cartes'}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="cockpit" forceMount className="mt-0">
-          <RoleSmartCockpit />
+        <TabsContent value="modules" className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">
+              {isAr ? 'الوحدات التشغيلية' : 'Modules Opérationnels'}
+            </h2>
+            <Link
+              href="/admin/statistiques"
+              className="text-xs font-semibold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1"
+            >
+              {isAr ? 'عرض الإحصائيات الشاملة' : 'Voir les statistiques globales'}
+              <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {QUICK_MODULES.map((mod) => {
+              const Icon = mod.icon
+              return (
+                <Link
+                  key={mod.href}
+                  href={mod.href}
+                  className="group bg-white border border-slate-200 hover:border-sky-400 rounded-xl p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className={`p-2 rounded-lg border ${mod.accentClass}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      {isAr ? mod.badgeAr : mod.badge}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-sky-700 transition">
+                      {isAr ? mod.titleAr : mod.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                      {isAr ? mod.subtitleAr : mod.subtitle}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 text-xs font-semibold text-sky-700 group-hover:translate-x-0.5 transition">
+                    <span>{isAr ? 'فتح الوحدة' : 'Ouvrir le module'}</span>
+                    <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
         </TabsContent>
 
-        <TabsContent value="modules" forceMount className="mt-0">
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">
-                {isAr ? 'الوحدات التشغيلية' : 'Modules Opérationnels'}
-              </h2>
-              <Link
-                href="/admin/statistiques"
-                className="text-xs font-semibold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1"
-              >
-                {isAr ? 'عرض الإحصائيات الشاملة' : 'Voir les statistiques globales'}
-                <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {QUICK_MODULES.map((mod) => {
-                const Icon = mod.icon
-                return (
-                  <Link
-                    key={mod.href}
-                    href={mod.href}
-                    className="group bg-white border border-slate-200 hover:border-sky-400 rounded-xl p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className={`p-2 rounded-lg border ${mod.accentClass}`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                        {isAr ? mod.badgeAr : mod.badge}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-sky-700 transition">
-                        {isAr ? mod.titleAr : mod.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                        {isAr ? mod.subtitleAr : mod.subtitle}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1 text-xs font-semibold text-sky-700 group-hover:translate-x-0.5 transition">
-                      <span>{isAr ? 'فتح الوحدة' : 'Ouvrir le module'}</span>
-                      <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          </section>
+        <TabsContent value="cartes" className="space-y-4">
+          <RoleSmartCockpit />
         </TabsContent>
       </Tabs>
     </div>

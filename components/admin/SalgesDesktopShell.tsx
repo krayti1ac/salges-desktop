@@ -69,6 +69,11 @@ import {
   SlidersHorizontal,
   Minimize2,
   Maximize2,
+  Toolbox,
+  Printer,
+  Database,
+  RefreshCw,
+  Import,
 } from 'lucide-react'
 import CommandPalette from '@/components/admin/CommandPalette'
 import SalgesScreenTemplate from '@/components/admin/SalgesScreenTemplate'
@@ -630,6 +635,14 @@ const SECTIONS: MainSection[] = [
           { id: 'vnd-perf-pos', label: 'Performance POS & Couverture', href: '/admin/statistiques?view=pos_stats' },
         ],
       },
+      {
+        id: 'vnd-perms-hub',
+        label: 'Permissions Mobile',
+        icon: Smartphone,
+        children: [
+          { id: 'vnd-mobile-perms', label: 'Autorisations App Mobile', href: '/admin/vendeurs/mobile-permissions' },
+        ],
+      },
     ],
   },
   {
@@ -824,9 +837,9 @@ const SECTIONS: MainSection[] = [
   {
     id: 'outils',
     label: 'Outils',
-    icon: Settings,
+    icon: Toolbox,
     items: [
-      { id: 'o-services', label: 'Services', icon: Settings, href: '/admin/services' },
+      { id: 'o-services', label: 'Services', icon: SlidersHorizontal, href: '/admin/services' },
       {
         id: 'o-creations-rapides',
         label: 'Créations Rapides & Référentiels',
@@ -846,16 +859,16 @@ const SECTIONS: MainSection[] = [
         label: 'Paramètres',
         icon: Settings,
         children: [
-          { id: 'op-hub', label: 'Hub Paramètres (Vue Générale)', href: '/admin/settings' },
-          { id: 'op-ventes', label: 'Paramètres Ventes & POS', href: '/admin/settings/ventes' },
-          { id: 'op-retours', label: 'Politique & Contrôle des Retours', href: '/admin/settings/retours' },
-          { id: 'op-stock', label: 'Paramètres Stock & PMP', href: '/admin/settings/stock' },
-          { id: 'op-achats', label: 'Paramètres Achats & Fournisseurs', href: '/admin/settings/achats' },
-          { id: 'op-agences', label: 'Paramètres Agences & Sécurité', href: '/admin/settings/agences' },
-          { id: 'op-impression', label: 'Paramètres Impression & Modèles', href: '/admin/settings/impression' },
-          { id: 'op-compteurs', label: 'Numérotation & Compteurs Factures', href: '/admin/settings/compteurs' },
-          { id: 'op-telegram', label: 'Chaîne Telegram (Alertes Live)', href: '/admin/settings/telegram' },
-          { id: 'op-sauvegarde', label: 'Sauvegarde & Système', href: '/admin/settings/sauvegarde' },
+          { id: 'op-hub', label: 'Hub Paramètres (Vue Générale)', icon: Settings, href: '/admin/settings' },
+          { id: 'op-ventes', label: 'Paramètres Ventes & POS', icon: ShoppingCart, href: '/admin/settings/ventes' },
+          { id: 'op-retours', label: 'Politique & Contrôle des Retours', icon: RotateCcw, href: '/admin/settings/retours' },
+          { id: 'op-stock', label: 'Paramètres Stock & PMP', icon: Warehouse, href: '/admin/settings/stock' },
+          { id: 'op-achats', label: 'Paramètres Achats & Fournisseurs', icon: ShoppingBag, href: '/admin/settings/achats' },
+          { id: 'op-agences', label: 'Paramètres Agences & Sécurité', icon: Building, href: '/admin/settings/agences' },
+          { id: 'op-impression', label: 'Paramètres Impression & Modèles', icon: Printer, href: '/admin/settings/impression' },
+          { id: 'op-compteurs', label: 'Numérotation & Compteurs Factures', icon: Calculator, href: '/admin/settings/compteurs' },
+          { id: 'op-telegram', label: 'Chaîne Telegram (Alertes Live)', icon: MessageSquare, href: '/admin/settings/telegram' },
+          { id: 'op-sauvegarde', label: 'Sauvegarde & Système', icon: Database, href: '/admin/settings/sauvegarde' },
         ],
       },
       {
@@ -863,8 +876,8 @@ const SECTIONS: MainSection[] = [
         label: 'Parc Frigos (MDF)',
         icon: Snowflake,
         children: [
-          { id: 'omdf-suivi', label: 'Suivi Frigos & Réparations', href: '/admin/mdf' },
-          { id: 'omdf-migr', label: 'Importation & Reprise de Données', href: '/admin/tools/data-import' },
+          { id: 'omdf-suivi', label: 'Suivi Frigos & Réparations', icon: FileText, href: '/admin/mdf' },
+          { id: 'omdf-migr', label: 'Importation & Reprise de Données', icon: Import, href: '/admin/tools/data-import' },
         ],
       },
       { id: 'o-affect-uu', label: 'Affectation Utilisateurs / Utilisateurs', icon: Users, href: '/admin/affectation?view=users' },
@@ -874,10 +887,10 @@ const SECTIONS: MainSection[] = [
         label: 'Production',
         icon: Factory,
         children: [
-          { id: 'op-prod', label: 'Ordres de Fabrication (OF)', href: '/admin/production' },
-          { id: 'op-nomenclature', label: 'Nomenclature & BOM', href: '/admin/production?tab=bom' },
-          { id: 'op-pmp', label: 'Calcul PMP & Prix Revient', href: '/admin/production?tab=pmp' },
-          { id: 'op-stats', label: 'Historique Production', href: '/admin/production?tab=history' },
+          { id: 'op-prod', label: 'Ordres de Fabrication (OF)', icon: FileText, href: '/admin/production' },
+          { id: 'op-nomenclature', label: 'Nomenclature & BOM', icon: Package, href: '/admin/production?tab=bom' },
+          { id: 'op-pmp', label: 'Calcul PMP & Prix Revient', icon: Calculator, href: '/admin/production?tab=pmp' },
+          { id: 'op-stats', label: 'Historique Production', icon: BarChart3, href: '/admin/production?tab=history' },
         ],
       },
       {
@@ -885,10 +898,10 @@ const SECTIONS: MainSection[] = [
         label: 'Marchés Publics',
         icon: Briefcase,
         children: [
-          { id: 'op-marche', label: 'Contrats Marchés', href: '/admin/marches' },
-          { id: 'om-bl', label: 'Suivi BLs HT', href: '/admin/marches?tab=bl' },
-          { id: 'om-garantie', label: 'Retenue Garantie', href: '/admin/marches?tab=garantie' },
-          { id: 'om-decomptes', label: 'Décomptes Provisoires', href: '/admin/marches?tab=decomptes' },
+          { id: 'op-marche', label: 'Contrats Marchés', icon: FileText, href: '/admin/marches' },
+          { id: 'om-bl', label: 'Suivi BLs HT', icon: Truck, href: '/admin/marches?tab=bl' },
+          { id: 'om-garantie', label: 'Retenue Garantie', icon: ShieldCheck, href: '/admin/marches?tab=garantie' },
+          { id: 'om-decomptes', label: 'Décomptes Provisoires', icon: RefreshCw, href: '/admin/marches?tab=decomptes' },
         ],
       },
       {
@@ -896,9 +909,9 @@ const SECTIONS: MainSection[] = [
         label: 'Codes-barres',
         icon: Barcode,
         children: [
-          { id: 'op-barcodes', label: 'Impression Planche A4', href: '/admin/barcodes' },
-          { id: 'ob-thermique', label: 'Impression Thermique', href: '/admin/barcodes?format=thermal' },
-          { id: 'ob-gen', label: 'Générateur EAN13', href: '/admin/barcodes?mode=generator' },
+          { id: 'op-barcodes', label: 'Impression Planche A4', icon: FileText, href: '/admin/barcodes' },
+          { id: 'ob-thermique', label: 'Impression Thermique', icon: Printer, href: '/admin/barcodes?format=thermal' },
+          { id: 'ob-gen', label: 'Générateur EAN13', icon: LinkIcon, href: '/admin/barcodes?mode=generator' },
         ],
       },
     ],
@@ -1166,6 +1179,8 @@ const AR_MENU_LABELS: Record<string, string> = {
   'vnd-motifs-nonvente': 'أسباب عدم البيع',
   'vnd-stats-vendeur': 'إحصائيات مبيعات البائع',
   'vnd-perf-pos': 'أداء البيع المتنقل ونسبة التغطية',
+  'vnd-perms-hub': 'أذواق تطبيق الموبايل',
+  'vnd-mobile-perms': 'أذونات تطبيق الموبايل',
 
   // Articles & Statistiques
   'art-catalogue-hub': 'دليل وملفات المواد والتسعيرات',
@@ -1362,7 +1377,7 @@ function resolveSectionFromPath(pathname: string): MainSectionId {
   if (pathname.includes('/products') || pathname.includes('/tarifs') || pathname.includes('/promotions')) return 'articles'
   if (pathname.includes('/clients')) return 'clients'
   if (pathname.includes('/fournisseurs')) return 'fournisseurs'
-  if (pathname.includes('/sellers') || pathname.includes('/chauffeurs') || pathname.includes('/affectation') || pathname.includes('/sectors')) return 'vendeurs'
+  if (pathname.includes('/sellers') || pathname.includes('/chauffeurs') || pathname.includes('/affectation') || pathname.includes('/sectors') || pathname.includes('/mobile-permissions')) return 'vendeurs'
   if (pathname.includes('/objectives') || pathname.includes('/commissions')) return 'objectifs'
   if (pathname.includes('/emballages-rendus')) return 'emballages-rendus'
   if (pathname.includes('/cheques') || pathname.includes('/banques') || pathname.includes('/comptabilite')) return 'comptabilite'
@@ -1559,9 +1574,9 @@ export default function SalgesDesktopShell({
   const [focusMode, setFocusMode] = useState<boolean>(false)
   const [telegramAlertCount, setTelegramAlertCount] = useState<number>(4)
   const [activeUsername, setActiveUsername] = useState<string>('admin')
+  const [activeUserCode, setActiveUserCode] = useState<string>('')
+  const [userCardOpen, setUserCardOpen] = useState<boolean>(true)
   const [userMenuPermissions, setUserMenuPermissions] = useState<MenuItemNode[] | null>(null)
-  const [utilisateurMenuOpen, setUtilisateurMenuOpen] = useState(false)
-  const utilisateurMenuRef = useRef<HTMLDivElement>(null)
 
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     'v-direct-depot-hub': true,
@@ -1570,24 +1585,6 @@ export default function SalgesDesktopShell({
     'stk-inventaire-hub': true,
     'art-catalogue-hub': true,
   })
-
-  useEffect(() => {
-    if (!utilisateurMenuOpen) return
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (utilisateurMenuRef.current && !utilisateurMenuRef.current.contains(event.target as Node)) {
-        setUtilisateurMenuOpen(false)
-      }
-    }
-    const handleEscapeKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setUtilisateurMenuOpen(false)
-    }
-    document.addEventListener('mousedown', handleOutsideClick)
-    document.addEventListener('keydown', handleEscapeKey)
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick)
-      document.removeEventListener('keydown', handleEscapeKey)
-    }
-  }, [utilisateurMenuOpen])
 
   useEffect(() => {
     setActiveSectionId(resolveSectionFromPath(pathname))
@@ -1620,6 +1617,20 @@ export default function SalgesDesktopShell({
         'admin'
       ).trim() || 'admin'
       setActiveUsername(currentUser)
+
+      try {
+        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('seller_session') : null
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          const seller = parsed?.seller
+          if (seller && seller.seller_code) {
+            setActiveUserCode(String(seller.seller_code))
+          } else if (seller && seller.id) {
+            setActiveUserCode(String(seller.id))
+          }
+        }
+      } catch {}
+
       if (currentUser.toLowerCase() === 'admin') {
         setUserMenuPermissions(null)
         return
@@ -2192,146 +2203,165 @@ export default function SalgesDesktopShell({
                 </span>
               </button>
 
-              {/* UTILISATEUR menu trigger (controls live in its dropdown) at far right */}
-              <div ref={utilisateurMenuRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setUtilisateurMenuOpen((prev) => !prev)}
-                  aria-expanded={utilisateurMenuOpen}
-                  aria-haspopup="true"
-                  title={isAr ? `المستخدم المتصل: ${activeUsername}` : `Utilisateur connecté : ${activeUsername}`}
-                  className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 shadow-sm hover:bg-slate-100 transition-colors cursor-pointer"
-                >
-                  <UserCheck className="h-3 w-3 text-amber-300 shrink-0" />
-                  <span className="text-left leading-tight">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-500">Utilisateur</span>
-                    <span className="block text-xs font-semibold text-slate-700">{activeUsername}</span>
-                  </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${utilisateurMenuOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {utilisateurMenuOpen && (
-                  <div className="absolute end-0 top-full z-50 mt-1.5 flex w-56 flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-                    {/* CLASSIQUE button */}
-                    <button
-                      type="button"
-                      onClick={handleToggleWorkspaceMode}
-                      title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Desktop Classique'}
-                      className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 transition cursor-pointer w-full justify-start text-left"
-                    >
-                      <Monitor className="h-2.5 w-2.5" />
-                      <span className="hidden sm:inline">{isAr ? 'كلاسيكي' : 'Classique'}</span>
-                    </button>
-
-                    {/* CONFORT COMPACT (density) button */}
-                    {handleToggleDensity && (
-                      <button
-                        type="button"
-                        onClick={handleToggleDensity}
-                        title={
-                          density === 'compact'
-                            ? isAr
-                              ? 'الانتقال للعرض المريح'
-                              : 'Passer en affichage Confort'
-                            : isAr
-                              ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
-                              : 'Passer en affichage Compact (écrans denses)'
-                        }
-                        className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold transition cursor-pointer ${
-                          density === 'compact'
-                            ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
-                            : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
-                        } w-full justify-start text-left`}
-                      >
-                        <SlidersHorizontal className="h-2.5 w-2.5" />
-                        <span className="hidden sm:inline">
-                          {density === 'compact'
-                            ? isAr
-                              ? 'مضغوط'
-                              : 'Compact'
-                            : isAr
-                              ? 'مريح'
-                              : 'Confort'}
-                        </span>
-                      </button>
-                    )}
-
-                    {/* PLEIN ESPACE button */}
-                    {handleToggleFocusMode && (
-                      <button
-                        type="button"
-                        onClick={handleToggleFocusMode}
-                        title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
-                        className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold transition cursor-pointer ${
-                          focusMode
-                            ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
-                            : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
-                        } w-full justify-start text-left`}
-                      >
-                        {focusMode ? <Minimize2 className="h-2.5 w-2.5" /> : <Maximize2 className="h-2.5 w-2.5" />}
-                        <span className="hidden sm:inline">
-                          {focusMode
-                            ? isAr
-                              ? 'إنهاء التركيز'
-                              : 'Quitter focus'
-                            : isAr
-                              ? 'ملاء المساحة'
-                              : 'Plein espace'}
-                        </span>
-                      </button>
-                    )}
-
-                    {/* Version card (SALGES V3.x) */}
-                    <span
-                      className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-sky-300 w-full justify-start text-left"
-                      title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
-                    >
-                      v{APP_VERSION}
-                    </span>
-
-                    {/* Language toggle (AR | FR) */}
+              {/* Merged UTILISATEUR + controls card at far right */}
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 shadow-sm">
+                {/* UTILISATEUR card */}
+                {userCardOpen && (
+                  <div className="flex items-center gap-2 px-2 py-1 rounded-lg bg-white border border-amber-100 shadow-xs relative">
                     <div
-                      className="flex w-full flex-col gap-1 rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-[9px] font-bold shadow-2xs"
-                      title={isAr ? 'التبديل بين العربية والفرنسية' : 'Basculer entre Français et Arabe'}
+                      className="flex items-center gap-2 px-1.5 py-0.5 rounded-lg bg-slate-950/60 border border-amber-400/45"
+                      title={isAr ? `المستخدم المتصل: ${activeUsername}` : `Utilisateur connecté : ${activeUsername}`}
                     >
-                      <button
-                        type="button"
-                        data-no-translate="true"
-                        onClick={() => { setLanguage('ar'); setUtilisateurMenuOpen(false); }}
-                        className={`w-full justify-start text-left px-1.5 py-0.5 rounded-md transition cursor-pointer ${
-                          isAr
-                            ? 'bg-[#0284c7] text-white shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        AR · العربية
-                      </button>
-                      <button
-                        type="button"
-                        data-no-translate="true"
-                        onClick={() => { setLanguage('fr'); setUtilisateurMenuOpen(false); }}
-                        className={`w-full justify-start text-left px-1.5 py-0.5 rounded-md transition cursor-pointer ${
-                          !isAr
-                            ? 'bg-[#0284c7] text-white shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        FR · Français
-                      </button>
+                      <UserCheck className="h-3 w-3 text-amber-300 shrink-0" />
+                      <div className="leading-tight">
+                        <div className="text-[8px] uppercase tracking-wider font-bold text-amber-200/85">
+                          {isAr ? 'المستخدم' : 'Utilisateur'}
+                        </div>
+                        <div className="text-[10px] font-black text-amber-300 max-w-[120px] truncate">
+                          {activeUsername}
+                        </div>
+                        {activeUserCode && (
+                          <div className="text-[8px] uppercase tracking-wider font-bold text-amber-200/85 mt-0.5">
+                            {isAr ? 'رقم المستخدم' : 'Numéro utilisateur'}
+                          </div>
+                        )}
+                        {activeUserCode && (
+                          <div className="text-[10px] font-mono font-bold text-amber-300 max-w-[120px] truncate">
+                            {activeUserCode}
+                          </div>
+                        )}
+                      </div>
                     </div>
-
-                    {/* Close button */}
                     <button
                       type="button"
-                      onClick={() => { handleCloseProgram(); setUtilisateurMenuOpen(false); }}
-                      title={isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}
-                      className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-rose-300 text-[9px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer w-full justify-start text-left"
+                      onClick={() => setUserCardOpen(false)}
+                      title={isAr ? 'إغلاق البطاقة' : 'Fermer la carte'}
+                      className="absolute top-1 right-1 p-0.5 rounded hover:bg-amber-50 text-amber-500 hover:text-amber-700 transition cursor-pointer"
                     >
-                      <Power className="h-2.5 w-2.5 shrink-0" />
-                      <span className="hidden sm:inline">{isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}</span>
-                      <span className="sm:hidden">{isAr ? 'إغلاق' : 'Fermer'}</span>
+                      <X className="h-3 w-3 shrink-0" />
                     </button>
                   </div>
                 )}
+
+                {/* CLASSIQUE button */}
+                <button
+                  type="button"
+                  onClick={handleToggleWorkspaceMode}
+                  title={isAr ? 'التبديل إلى النمط المكتبي الكلاسيكي' : 'Basculer vers le Mode Desktop Classique'}
+                  className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 transition cursor-pointer"
+                >
+                  <Monitor className="h-2.5 w-2.5" />
+                  <span className="hidden sm:inline">{isAr ? 'كلاسيكي' : 'Classique'}</span>
+                </button>
+
+                {/* CONFORT COMPACT (density) button */}
+                {handleToggleDensity && (
+                  <button
+                    type="button"
+                    onClick={handleToggleDensity}
+                    title={
+                      density === 'compact'
+                        ? isAr
+                          ? 'الانتقال للعرض المريح'
+                          : 'Passer en affichage Confort'
+                        : isAr
+                        ? 'الانتقال للعرض المضغوط للشاشات الكثيفة'
+                        : 'Passer en affichage Compact (écrans denses)'
+                    }
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold transition cursor-pointer ${
+                      density === 'compact'
+                        ? 'bg-sky-500/25 border-sky-400/50 text-sky-100 hover:bg-sky-500/35'
+                        : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20'
+                    }`}
+                  >
+                    <SlidersHorizontal className="h-2.5 w-2.5" />
+                    <span className="hidden sm:inline">
+                      {density === 'compact'
+                        ? isAr
+                          ? 'مضغوط'
+                          : 'Compact'
+                        : isAr
+                        ? 'مريح'
+                        : 'Confort'}
+                    </span>
+                  </button>
+                )}
+
+                {/* PLEIN ESPACE button */}
+                {handleToggleFocusMode && (
+                  <button
+                    type="button"
+                    onClick={handleToggleFocusMode}
+                    title={isAr ? 'وضع ملء المساحة (Alt+F)' : 'Mode Plein Espace (Alt+F)'}
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold transition cursor-pointer ${
+                      focusMode
+                        ? 'bg-amber-500 hover:bg-amber-600 border-amber-300 text-slate-950 shadow-xs'
+                        : 'bg-white/10 hover:bg-white/20 border-white/20 text-amber-200'
+                    }`}
+                  >
+                    {focusMode ? <Minimize2 className="h-2.5 w-2.5" /> : <Maximize2 className="h-2.5 w-2.5" />}
+                    <span className="hidden sm:inline">
+                      {focusMode
+                        ? isAr
+                          ? 'إنهاء التركيز'
+                          : 'Quitter focus'
+                        : isAr
+                        ? 'ملء المساحة'
+                        : 'Plein espace'}
+                    </span>
+                  </button>
+                )}
+
+                {/* Version card (SALGES V3.x) */}
+                <span
+                  className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-sky-300"
+                  title={`Build #${APP_BUILD_NUMBER} • ${APP_VERSION_UPDATED_AT}`}
+                >
+                  v{APP_VERSION}
+                </span>
+
+                {/* Close button */}
+                <button
+                  type="button"
+                  onClick={handleCloseProgram}
+                  title={isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}
+                  className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-rose-300 text-[9px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+                >
+                  <Power className="h-2.5 w-2.5 shrink-0" />
+                  <span className="hidden sm:inline">{isAr ? 'إغلاق البرنامج' : 'Fermer le programme'}</span>
+                  <span className="sm:hidden">{isAr ? 'إغلاق' : 'Fermer'}</span>
+                </button>
+
+                {/* Language toggle (AR | FR) */}
+                <div
+                  className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-[9px] font-bold shadow-2xs"
+                  title={isAr ? 'التبديل بين العربية والفرنسية' : 'Basculer entre Français et Arabe'}
+                >
+                  <button
+                    type="button"
+                    data-no-translate="true"
+                    onClick={() => setLanguage('ar')}
+                    className={`px-1.5 py-0.5 rounded-md transition cursor-pointer ${
+                      isAr
+                        ? 'bg-[#0284c7] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    AR · العربية
+                  </button>
+                  <button
+                    type="button"
+                    data-no-translate="true"
+                    onClick={() => setLanguage('fr')}
+                    className={`px-1.5 py-0.5 rounded-md transition cursor-pointer ${
+                      !isAr
+                        ? 'bg-[#0284c7] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    FR · Français
+                  </button>
+                </div>
               </div>
             </div>
           </header>

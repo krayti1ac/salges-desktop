@@ -1,8 +1,24 @@
 {
-  "version": "3.0.94",
-  "build": 95,
-  "updatedAt": "2026-12-12",
+  "version": "3.0.98",
+  "build": 99,
+  "updatedAt": "2026-12-14",
   "history": [
+    {
+      "version": "3.0.98",
+      "build": 99,
+      "bumpType": "patch",
+      "date": "2026-12-14",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
+    {
+      "version": "3.0.97",
+      "build": 98,
+      "bumpType": "patch",
+      "date": "2026-12-14",
+      "deployId": "local",
+      "summary": "ترقية محلية (patch) إلى v3.0.97"
+    },
     {
       "version": "3.0.94",
       "build": 95,
@@ -106,22 +122,6 @@
       "date": "2026-12-12",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.74"
-    },
-    {
-      "version": "3.0.72",
-      "build": 73,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
-    },
-    {
-      "version": "3.0.70",
-      "build": 71,
-      "bumpType": "patch",
-      "date": "2026-12-11",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
     }
   ],
   "files": {
@@ -330,8 +330,8 @@
       "lines": 622
     },
     "app/admin/page.tsx": {
-      "hash": "72a3e1e8966c9aa12fa95467b02826e6ef3fc1037fd2d55c317523182f3dfc7c",
-      "lines": 218
+      "hash": "cce69cdbcb1a8743e3d7e53d2e14f33cacf0fdd5bdf78a99d59646ac1587cc38",
+      "lines": 231
     },
     "app/admin/permissions/page.tsx": {
       "hash": "c27078cdf725a3949738bd191ef40d7f893149d0f39e972813a469b2576d81d8",
@@ -360,6 +360,10 @@
     "app/admin/reports/page.tsx": {
       "hash": "e685a226449382f720ab72018359f83ee311e41b1556fa3d410ec2ada2600c9e",
       "lines": 587
+    },
+    "app/admin/roles/page.tsx": {
+      "hash": "5970b4faf6a9358cc521572826eba35da7808ddcb2658e6746f7aeb4b99ccef8",
+      "lines": 151
     },
     "app/admin/sales/page.tsx": {
       "hash": "f69d71148910a48df77cf13fb10d0c0cacaa43d76c37de43f98c36f55db43b99",
@@ -468,6 +472,10 @@
     "app/admin/users/page.tsx": {
       "hash": "6353a6bc9b2ad1ad3f9988660eeaf6059f5e7fdae37aeb04035f74c2d638f0e3",
       "lines": 1402
+    },
+    "app/admin/vendeurs/mobile-permissions/page.tsx": {
+      "hash": "cd8bda498a7913a171e6327b64b83f998ec314cfbdafda5aceebdb10ce0c5cf7",
+      "lines": 602
     },
     "app/admin/ventes/avoirs/page.tsx": {
       "hash": "1fbf458605115b7e02446828488ac9735d0e1e2fc834aa670a1e92051474a204",
@@ -704,6 +712,10 @@
     "app/sales/new/page.tsx": {
       "hash": "627f0cca18275809479f408ca799e705c98eef260e3bccc7f8d1261dc76f5a5b",
       "lines": 611
+    },
+    "app/users/role-selection/page.tsx": {
+      "hash": "4990864200d3f6c6e426652be96021020b3c44223d2967309804e93a5e359c84",
+      "lines": 126
     },
     "components/achats/DanoneSuiviRapprochementView.tsx": {
       "hash": "0c6e9d455aef324f12bf85ca2a1cc78a9d32b0d10b6402fb6caaae8abf357964",
@@ -966,8 +978,8 @@
       "lines": 61
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "6cd946ccfa9ba09a340b77322af79b8d58c10b64d88e02a83bfd69bf14d700bd",
-      "lines": 2485
+      "hash": "cce8fadabd328f7e465f1fbfcc745b16247edf929e7b90ae27465739295aa9da",
+      "lines": 2534
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "23ff396079797a982ac5c223ee88cc76e3e8a337fce080a22950218cf1f4b30d",
