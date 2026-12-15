@@ -1,8 +1,24 @@
 {
-  "version": "3.0.110",
-  "build": 111,
+  "version": "3.0.113",
+  "build": 114,
   "updatedAt": "2026-12-15",
   "history": [
+    {
+      "version": "3.0.113",
+      "build": 114,
+      "bumpType": "patch",
+      "date": "2026-12-15",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
+    {
+      "version": "3.0.112",
+      "build": 113,
+      "bumpType": "patch",
+      "date": "2026-12-15",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.110",
       "build": 111,
@@ -106,22 +122,6 @@
       "date": "2026-12-12",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.85",
-      "build": 86,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.85"
-    },
-    {
-      "version": "3.0.83",
-      "build": 84,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.83"
     }
   ],
   "files": {
@@ -362,7 +362,7 @@
       "lines": 587
     },
     "app/admin/roles/page.tsx": {
-      "hash": "22a5f4369d83c27311f0b990a2e48959890df7e1a69caffb2f9ec24daa2bed36",
+      "hash": "fd83820c67c158bb2d0c07139832dc32c0a2cb02c4753e4b7739bfb031ec8f35",
       "lines": 146
     },
     "app/admin/sales/page.tsx": {
@@ -474,7 +474,7 @@
       "lines": 1402
     },
     "app/admin/vendeurs/mobile-permissions/page.tsx": {
-      "hash": "cd8bda498a7913a171e6327b64b83f998ec314cfbdafda5aceebdb10ce0c5cf7",
+      "hash": "350ca3e1e0ddebc33f14b7b4172f92b35be7aa60ac71ce4233d5e0df450ba71a",
       "lines": 602
     },
     "app/admin/ventes/avoirs/page.tsx": {
@@ -718,7 +718,7 @@
       "lines": 611
     },
     "app/users/role-selection/page.tsx": {
-      "hash": "a3d477d2db0240cc24b5ae058c0a95d05217b9862fe24df717f668fc49961690",
+      "hash": "94520f4830295e7e120d73cf8aeb2c3e8bc6b832bfb841bd41bb45218c308723",
       "lines": 122
     },
     "components/achats/DanoneSuiviRapprochementView.tsx": {

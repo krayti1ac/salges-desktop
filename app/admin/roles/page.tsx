@@ -16,28 +16,28 @@ import {
 import { toast } from 'sonner'
 
 import { useLanguage } from '@/lib/context/LanguageContext'
-import { ROLE_PERMISSION_TEMPLATES } from '@/components/admin/SalgesDesktopShell'
+import { ROLE_PERMISSION_TEMPLATES, type MainSectionId } from '@/components/admin/SalgesDesktopShell'
 
 type SectionVisibility = {
   [key: string]: boolean
 }
 
-const SIDEBAR_SECTIONS = [
-  { key: 'achats', label: isAr ? 'الأشغال' : 'Purchases' },
-  { key: 'ventes', label: isAr ? 'المبيعات' : 'Sales' },
-  { key: 'commandes', label: isAr ? 'الطلبات' : 'Orders' },
-  { key: 'stock', label: isAr ? 'المخزون' : 'Stock' },
-  { key: 'articles', label: isAr ? 'المنتجات' : 'Articles' },
-  { key: 'clients', label: isAr ? 'الزبائن' : 'Clients' },
-  { key: 'fournisseurs', label: isAr ? 'الموردين' : 'Suppliers' },
-  { key: 'vendeurs', label: isAr ? 'الباعة' : 'Salespersons' },
-  { key: 'objectifs', label: isAr ? 'الأهداف' : 'Objectives' },
-  { key: 'emballages-rendus', label: isAr ? 'التغليف والإرجاع' : 'Packaging Returns' },
-  { key: 'comptabilite', label: isAr ? 'المحاسبة' : 'Accounting' },
-  { key: 'outils', label: isAr ? 'الأدوات' : 'Tools' },
-  { key: 'situations', label: isAr ? 'الحالات' : 'Situations' },
-  { key: 'agences', label: isAr ? 'الوكالات' : 'Agencies' },
-  { key: 'utilisateurs', label: isAr ? 'المستخدمين' : 'Users' },
+const SIDEBAR_SECTIONS: { key: MainSectionId; label: string }[] = [
+  { key: 'achats', label: isAr() ? 'الأشغال' : 'Purchases' },
+  { key: 'ventes', label: isAr() ? 'المبيعات' : 'Sales' },
+  { key: 'commandes', label: isAr() ? 'الطلبات' : 'Orders' },
+  { key: 'stock', label: isAr() ? 'المخزون' : 'Stock' },
+  { key: 'articles', label: isAr() ? 'المنتجات' : 'Articles' },
+  { key: 'clients', label: isAr() ? 'الزبائن' : 'Clients' },
+  { key: 'fournisseurs', label: isAr() ? 'الموردين' : 'Suppliers' },
+  { key: 'vendeurs', label: isAr() ? 'الباعة' : 'Salespersons' },
+  { key: 'objectifs', label: isAr() ? 'الأهداف' : 'Objectives' },
+  { key: 'emballages-rendus', label: isAr() ? 'التغليف والإرجاع' : 'Packaging Returns' },
+  { key: 'comptabilite', label: isAr() ? 'المحاسبة' : 'Accounting' },
+  { key: 'outils', label: isAr() ? 'الأدوات' : 'Tools' },
+  { key: 'situations', label: isAr() ? 'الحالات' : 'Situations' },
+  { key: 'agences', label: isAr() ? 'الوكالات' : 'Agencies' },
+  { key: 'utilisateurs', label: isAr() ? 'المستخدمين' : 'Users' },
 ]
 
 function isAr(): boolean {
@@ -78,7 +78,7 @@ export default function RolesManagementPage() {
       roleIds.forEach((roleId) => {
         const roleTpl = ROLE_PERMISSION_TEMPLATES.find((t) => t.id === roleId)
         if (roleTpl) {
-          roleTpl.sidebarVisibility = roles[roleId]
+          roleTpl.sidebarVisibility = { ...roleTpl.sidebarVisibility, ...roles[roleId] }
         }
       })
       try {
@@ -99,7 +99,7 @@ export default function RolesManagementPage() {
     <div className="w-full font-sans select-none text-slate-800">
       <div className="max-w-7xl mx-auto p-6">
         <h1 className="text-2xl font-bold mb-6">
-          {isAr ? 'إدارة أذونات الشريط الجانبي' : 'Sidebar Permissions Management'}
+          {isAr() ? 'إدارة أذونات الشريط الجانبي' : 'Sidebar Permissions Management'}
         </h1>
 
         <div className="bg-white rounded-lg shadow-sm p-6">
@@ -118,7 +118,7 @@ export default function RolesManagementPage() {
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-500 mb-3">
-                  {isAr
+                  {isAr()
                     ? 'تحكم في أي أقسام تظهر في الشريط الجانبي لهذا الدور'
                     : 'Control which sections appear in the sidebar for this role'}
                 </p>
@@ -133,7 +133,7 @@ export default function RolesManagementPage() {
                           onChange={(e) => handleSectionChange(roleTpl.id, section.key, e)}
                           className="h-4 w-4 rounded border-sky-600 text-sky-600"
                         />
-                        <span className="text-sm {isAr ? 'text-right' : 'text-left'}">
+                        <span className="text-sm {isAr() ? 'text-right' : 'text-left'}">
                           {section.label}
                         </span>
                       </label>
@@ -150,7 +150,7 @@ export default function RolesManagementPage() {
               className={`w-full py-2.5 px-6 rounded-lg bg-sky-600 text-white font-medium hover:bg-sky-700 transition flex items-center justify-center gap-2`}
             >
               <Save className="h-3.5 w-3.5" />
-              {isAr ? 'حفظ الإعدادات' : 'Save Settings'}
+              {isAr() ? 'حفظ الإعدادات' : 'Save Settings'}
             </button>
           </div>
         </div>

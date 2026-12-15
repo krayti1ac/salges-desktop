@@ -15,10 +15,10 @@ import { toast } from 'sonner'
 type Role = 'admin' | 'seller' | 'operator'
 type PosType = 'ADMIN' | 'VENDEUR' | 'OTHER'
 
-const ROLE_OPTIONS = [
-  { value: 'admin', label: isAr ? 'الإدارة' : 'Admin', posTypes: ['ADMIN'] },
-  { value: 'seller', label: isAr ? 'بائع' : 'Seller', posTypes: ['VENDEUR'] },
-  { value: 'operator', label: isAr ? 'مشغل' : 'Operator', posTypes: ['OTHER'] },
+const ROLE_OPTIONS: { value: Role; label: string; posTypes: PosType[] }[] = [
+  { value: 'admin', label: isAr() ? 'الإدارة' : 'Admin', posTypes: ['ADMIN'] },
+  { value: 'seller', label: isAr() ? 'بائع' : 'Seller', posTypes: ['VENDEUR'] },
+  { value: 'operator', label: isAr() ? 'مشغل' : 'Operator', posTypes: ['OTHER'] },
 ]
 
 function isAr(): boolean {
@@ -81,12 +81,12 @@ export default function UserRoleSelectionPage() {
     <div className="w-full font-sans select-none text-slate-800">
       <div className="max-w-md mx-auto p-6">
         <h1 className="text-2xl font-bold mb-6">
-          {isAr ? 'اختيار الدور' : 'Role Selection'}
+          {isAr() ? 'اختيار الدور' : 'Role Selection'}
         </h1>
 
         <div className="bg-white rounded-lg shadow-sm p-8">
           <p className="text-[11px] text-slate-500 mb-6">
-            {isAr
+            {isAr()
               ? 'حدد دورك للوصول إلى الميزات المناسبة'
               : 'Select your role to access appropriate features'}
           </p>
@@ -117,8 +117,8 @@ export default function UserRoleSelectionPage() {
 
           <div className="mt-6 pt-4 border-t border-slate-200 bg-[#f8fafc]">
             <p className="text-[10px] text-slate-500 mb-3">
-              {isAr
-                ? 'Type POS: القيمة المختارة تحدد الأذونات والوصول للميزات'
+            {isAr()
+              ? 'Type POS: القيمة المختارة تحدد الأذونات والوصول للميزات'
                 : 'POS Type: The selected type determines permissions and feature access'}
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -126,7 +126,7 @@ export default function UserRoleSelectionPage() {
                 <button
                   key={pt}
                   onClick={() => handlePosTypeChange(pt as PosType)}
-                  className={`px-3 py-1 rounded text-[10px] font-medium transition ${isAr ? 'text-right' : 'text-left'} ${posType === pt ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 border-slate-300'}`}
+                  className={`px-3 py-1 rounded text-[10px] font-medium transition ${isAr() ? 'text-right' : 'text-left'} ${posType === pt ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 border-slate-300'}`}
                 >
                   {pt}
                 </button>

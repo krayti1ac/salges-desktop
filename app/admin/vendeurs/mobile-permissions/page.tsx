@@ -598,7 +598,7 @@ export default function MobilePermissionsPage() {
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={router.push.bind(router, '/admin')}
+              onClick={() => router.push('/admin')}
               className="px-3 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
             >
               إغلاق
