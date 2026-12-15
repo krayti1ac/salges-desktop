@@ -938,15 +938,15 @@ export function getUserAuthorizedAgenciesMap(username: string): Record<string, b
   if (typeof window !== 'undefined' && isClientHydrated) {
     try {
       const variants = getUserIdentifierVariants(clean)
+      const mergedMap: Record<string, boolean> = {}
+      let foundAny = false
       for (const v of variants) {
         const saved = localStorage.getItem('salges_user_agencies_' + v)
         if (saved) {
           const parsed = JSON.parse(saved)
           if (parsed && typeof parsed === 'object') {
-            const res: Record<string, boolean> = {}
             allAgencies.forEach((ag) => {
               const code = ag.split(':')[0]?.trim()
-              // Check direct key, code key, or matching agency
               let isAuth = Boolean(parsed[ag])
               if (!isAuth && code && parsed[code] !== undefined) {
                 isAuth = Boolean(parsed[code])
@@ -955,14 +955,16 @@ export function getUserAuthorizedAgenciesMap(username: string): Record<string, b
                 const matchedKey = Object.keys(parsed).find((k) => isAgencyMatch(k, ag))
                 if (matchedKey) isAuth = Boolean(parsed[matchedKey])
               }
-              res[ag] = isAuth
+              if (isAuth) {
+                mergedMap[ag] = true
+                foundAny = true
+              }
             })
-            // If at least one agency is authorized, return this resolved map
-            if (Object.values(res).some(Boolean)) {
-              return res
-            }
           }
         }
+      }
+      if (foundAny) {
+        return mergedMap
       }
     } catch {}
   }

@@ -1,8 +1,16 @@
 {
-  "version": "3.0.98",
-  "build": 99,
-  "updatedAt": "2026-12-14",
+  "version": "3.0.100",
+  "build": 101,
+  "updatedAt": "2026-12-15",
   "history": [
+    {
+      "version": "3.0.100",
+      "build": 101,
+      "bumpType": "patch",
+      "date": "2026-12-15",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
     {
       "version": "3.0.98",
       "build": 99,
@@ -114,14 +122,6 @@
       "date": "2026-12-12",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.74",
-      "build": 75,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.74"
     }
   ],
   "files": {
@@ -362,8 +362,8 @@
       "lines": 587
     },
     "app/admin/roles/page.tsx": {
-      "hash": "5970b4faf6a9358cc521572826eba35da7808ddcb2658e6746f7aeb4b99ccef8",
-      "lines": 151
+      "hash": "7ad6fb7faac25823d9d5e96d58dbd9f23ce56c51ca0cc6512b23490617b479c6",
+      "lines": 149
     },
     "app/admin/sales/page.tsx": {
       "hash": "f69d71148910a48df77cf13fb10d0c0cacaa43d76c37de43f98c36f55db43b99",
@@ -681,6 +681,10 @@
       "hash": "8a398d85234fc9b53fac74afc5fea6318ee297c60f7a6d3d7507d1134c6eef5d",
       "lines": 73
     },
+    "app/api/user-agencies/route.ts": {
+      "hash": "f7de70df0bd26e80fda60fdbd8ba8783fb15c39b5ceeb0f96989d4ef33da5f6a",
+      "lines": 83
+    },
     "app/api/ventes/yocom-history/route.ts": {
       "hash": "98351a46780d9be2afd92c997390bc3975512fd01855c1a56b0459ee3c9ec235",
       "lines": 23
@@ -714,8 +718,8 @@
       "lines": 611
     },
     "app/users/role-selection/page.tsx": {
-      "hash": "4990864200d3f6c6e426652be96021020b3c44223d2967309804e93a5e359c84",
-      "lines": 126
+      "hash": "a3d477d2db0240cc24b5ae058c0a95d05217b9862fe24df717f668fc49961690",
+      "lines": 122
     },
     "components/achats/DanoneSuiviRapprochementView.tsx": {
       "hash": "0c6e9d455aef324f12bf85ca2a1cc78a9d32b0d10b6402fb6caaae8abf357964",
@@ -1374,8 +1378,8 @@
       "lines": 508
     },
     "lib/user-agencies.ts": {
-      "hash": "f1a4a98665626fd7daab9449c9117f66d697cac0be505861bda42d8b0a71037e",
-      "lines": 1008
+      "hash": "4d08a58cc2a11f2add76be39ec433a7298986b43fdd6934ef9a3e4190bbb7b6a",
+      "lines": 1012
     },
     "lib/user-banks.ts": {
       "hash": "bb2ef9f1db0b4bb39d4ca22f4e89ee3349b600c64b8e21419a772dc0c6738ba3",

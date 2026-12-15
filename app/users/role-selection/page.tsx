@@ -126,11 +126,7 @@ export default function UserRoleSelectionPage() {
                 <button
                   key={pt}
                   onClick={() => handlePosTypeChange(pt as PosType)}
-                  className`
-                    px-3 py-1 rounded text-[10px] font-medium transition
-                    ${isAr ? 'text-right' : 'text-left'}
-                    ${posType === pt ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 border-slate-300'}
-                  `
+                  className={`px-3 py-1 rounded text-[10px] font-medium transition ${isAr ? 'text-right' : 'text-left'} ${posType === pt ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 border-slate-300'}`}
                 >
                   {pt}
                 </button>

@@ -107,9 +107,7 @@ export default function RolesManagementPage() {
             {ROLE_PERMISSION_TEMPLATES.map((roleTpl) => (
               <div
                 key={roleTpl.id}
-                className`
-                  rounded-lg border border-slate-200 bg-slate-50 p-4 hover:border-sky-300 transition
-                `
+                className={`rounded-lg border border-slate-200 bg-slate-50 p-4 hover:border-sky-300 transition`}
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium">
