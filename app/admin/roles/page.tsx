@@ -147,10 +147,7 @@ export default function RolesManagementPage() {
           <div className="pt-6 border-t border-slate-200 bg-[#f8fafc]">
             <button
               onClick={handleSave}
-              className`
-                w-full py-2.5 px-6 rounded-lg bg-sky-600 text-white font-medium hover:bg-sky-700 transition
-                flex items-center justify-center gap-2
-              `
+              className={`w-full py-2.5 px-6 rounded-lg bg-sky-600 text-white font-medium hover:bg-sky-700 transition flex items-center justify-center gap-2`}
             >
               <Save className="h-3.5 w-3.5" />
               {isAr ? 'حفظ الإعدادات' : 'Save Settings'}

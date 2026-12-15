@@ -1,8 +1,16 @@
 {
-  "version": "3.0.100",
-  "build": 101,
+  "version": "3.0.102",
+  "build": 103,
   "updatedAt": "2026-12-15",
   "history": [
+    {
+      "version": "3.0.102",
+      "build": 103,
+      "bumpType": "patch",
+      "date": "2026-12-15",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
     {
       "version": "3.0.100",
       "build": 101,
@@ -110,14 +118,6 @@
     {
       "version": "3.0.77",
       "build": 78,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.75",
-      "build": 76,
       "bumpType": "patch",
       "date": "2026-12-12",
       "deployId": "git-commit",
@@ -362,8 +362,8 @@
       "lines": 587
     },
     "app/admin/roles/page.tsx": {
-      "hash": "7ad6fb7faac25823d9d5e96d58dbd9f23ce56c51ca0cc6512b23490617b479c6",
-      "lines": 149
+      "hash": "22a5f4369d83c27311f0b990a2e48959890df7e1a69caffb2f9ec24daa2bed36",
+      "lines": 146
     },
     "app/admin/sales/page.tsx": {
       "hash": "f69d71148910a48df77cf13fb10d0c0cacaa43d76c37de43f98c36f55db43b99",
