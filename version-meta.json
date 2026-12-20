@@ -1,8 +1,24 @@
 {
-  "version": "3.0.124",
-  "build": 125,
+  "version": "3.0.126",
+  "build": 127,
   "updatedAt": "2026-12-20",
   "history": [
+    {
+      "version": "3.0.126",
+      "build": 127,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
+    },
+    {
+      "version": "3.0.125",
+      "build": 126,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.124",
       "build": 125,
@@ -106,22 +122,6 @@
       "date": "2026-12-15",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.107"
-    },
-    {
-      "version": "3.0.104",
-      "build": 105,
-      "bumpType": "patch",
-      "date": "2026-12-15",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.104"
-    },
-    {
-      "version": "3.0.102",
-      "build": 103,
-      "bumpType": "patch",
-      "date": "2026-12-15",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
     }
   ],
   "files": {
@@ -445,6 +445,10 @@
       "hash": "57b0bb5383874e93969ff32dee12c7c9ab63ba1fe77fab2ae3de6f855369e973",
       "lines": 598
     },
+    "app/admin/sync-health/page.tsx": {
+      "hash": "7e647e1f795bf0a7c169699e338b832ba39655147910dfa41c202c5c23c20e31",
+      "lines": 536
+    },
     "app/admin/tarifs/page.tsx": {
       "hash": "76adb2ab91c4a877359448515790f33647f31e60781435a8bf5e1dc775f36f5c",
       "lines": 1343
@@ -608,6 +612,10 @@
     "app/api/sync-emballages-saisie/route.ts": {
       "hash": "87f9f93cf75e4f0456a696229e8a044b6e260fa9b9f86a0298077f232c686fcd",
       "lines": 84
+    },
+    "app/api/sync-health/route.ts": {
+      "hash": "8110c5abdbda48979a054d580d592959709e41ca0c58b014a897ddb67d4aef2a",
+      "lines": 123
     },
     "app/api/sync-loading-requests/route.ts": {
       "hash": "a736bd4a70559cc7aaac77da0db43898964f213151f4fd52a58897e36b030c09",
@@ -818,8 +826,8 @@
       "lines": 174
     },
     "components/admin/CommandPalette.tsx": {
-      "hash": "845f0621be24a3f0059c206bd92e1cd16b40cb767b453a650d9c265b8d461230",
-      "lines": 543
+      "hash": "dc7908c6d89aa38df7dd33be46b78abaca8bfdd1ceb3db0051a036f0358d5d77",
+      "lines": 554
     },
     "components/admin/EnregistrerSousModal.tsx": {
       "hash": "d8e94ace43c23b5acf3b9c3cc0bbf87df1370e7ee0cc390b77560d41d3f1ff4b",
@@ -990,8 +998,8 @@
       "lines": 61
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "58cb933265aaaffa00be0b75825ca16ad1f5106f5735cb491c9f2629b313c184",
-      "lines": 2838
+      "hash": "29574e7efe1727d53350891b616a33ce5e4c518351007834376018e9ef1fcf87",
+      "lines": 2840
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "b2a3f8a6fb60f11d99d07767662b8030e099be45916e04243c617eca58694e15",
@@ -1230,8 +1238,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "4bc454f308031e118a358011b38812d4709abd762647a16f3e70f7ff13400c2a",
-      "lines": 1056
+      "hash": "38c01655fed59cbbbda87f9510e3993ea2728054bf46d41e496216a6995fcc7b",
+      "lines": 1061
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",
@@ -1334,20 +1342,20 @@
       "lines": 130
     },
     "lib/salges-roles-engine.ts": {
-      "hash": "a56f247f083a1cd149d48b19354358a607e50afb2eddd22b006d4088537bbf49",
+      "hash": "a85d3b21cdb9e47102431224ca281042592de230ec8d6ff5c5465b66758e2fe3",
       "lines": 675
     },
     "lib/salges-ui-template.ts": {
-      "hash": "0bca99199b8ba2db865422f686e1d048916c1c8a791d6d86e0cfd49b88787022",
-      "lines": 1071
+      "hash": "63b8c3814bc762783c8081ccfec6f64aa541cfe01dc961f9def071f08a0fdaa2",
+      "lines": 1086
     },
     "lib/shared-json-route.ts": {
       "hash": "86c48a1185c3012e2290a16d2e39f12d0a3f17eab9f510853be8a35318f399b5",
       "lines": 128
     },
     "lib/shared-paths.ts": {
-      "hash": "a9c0bc2bed95ab44548bde0feed9d6a6e54a4c53198147a8aa61079f683154b6",
-      "lines": 404
+      "hash": "f8cdf713a419440e597071b4aed7f4893e1544344d094e5ab647e9b3a14f5897",
+      "lines": 406
     },
     "lib/smart-alerts.ts": {
       "hash": "34b38b09a8e011f15548bea4c7b5f5c3f83a5164df5c6b337ebb8c9e26f6edb3",
@@ -1364,6 +1372,10 @@
     "lib/supabase/server.ts": {
       "hash": "c7a2d62d62a8afd684422c7363717aa9a37bea2340f831941c7fc386e72005ae",
       "lines": 56
+    },
+    "lib/sync-health-engine.ts": {
+      "hash": "6b2d0c93b4f7ff3f73d3d5940571da6c0e12d6cd70c399c3d89ac43dd062a37f",
+      "lines": 185
     },
     "lib/system-settings.ts": {
       "hash": "6bf6b97b672e189d8d9dcf0e09adaecbd2bd8add0cedfc6784dde32df8d89539",

@@ -259,6 +259,7 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
           { id: 'pos-cloture-ecarts', label: 'Validation des Écarts Caisse & Stock POS', allowed: true },
           { id: 'pos-cloture-comptoir', label: 'Clôture & Décharge Vendeur (Comptoir)', allowed: true },
           { id: 'pos-quittances-clients', label: 'Encaissements & Quittances Clients POS', allowed: true },
+          { id: 'pos-sync-health', label: 'Santé Synchronisation & Flotte POS', allowed: true },
         ],
       },
       {
@@ -668,9 +669,12 @@ export function mergeMenuTreeWithMaster(
   function applyMaster(nodes: MenuItemNode[]): MenuItemNode[] {
     return nodes.map((m) => {
       const entry = savedMap.get(m.id)
-      const fallbackPos = m.id.startsWith('pos') ? savedMap.get('v-pos') : undefined
+      const fallbackSyncHealth =
+        m.id === 'pos-sync-health' ? savedMap.get('pos-cloture-caisse-hub') : undefined
+      const fallbackPos =
+        m.id !== 'pos-sync-health' && m.id.startsWith('pos') ? savedMap.get('v-pos') : undefined
       const fallbackRoles = m.id === 'gu-roles' ? savedMap.get('gu-auth') || savedMap.get('gu-mod') : undefined
-      const source = entry || fallbackPos || fallbackRoles
+      const source = entry || fallbackSyncHealth || fallbackPos || fallbackRoles
 
       const allowed = source ? Boolean(source.allowed) : false
       const canEdit = allowed
@@ -961,6 +965,7 @@ const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => bool
   { test: (id, href) => href.includes('/admin/roles'), nodeIds: ['gu-roles', 'g-users'] },
   { test: (id, href) => href.includes('/admin/users') || href === '/admin/permissions', nodeIds: ['gu-mod', 'gu-auth', 'g-users'] },
   { test: (id, href) => href.includes('/agencies/details') || href.includes('/finance/agences'), nodeIds: ['g-agencies', 'ocr-agences'] },
+  { test: (id, href) => id === 'pos-sync-health' || href.includes('/admin/sync-health'), nodeIds: ['pos-sync-health', 'pos-cloture-caisse-hub'] },
   { test: (id, href) => id.startsWith('pos-') || href.startsWith('/sales/') || href.includes('/mobile-permissions') || href.includes('/chargement-prep'), nodeIds: ['pos', 'v-pos'] },
   { test: (id, href) => href.includes('/achats/avoirs'), nodeIds: ['a-avoirs'] },
   { test: (id, href) => href.includes('/achats/facturation'), nodeIds: ['a-fact'] },

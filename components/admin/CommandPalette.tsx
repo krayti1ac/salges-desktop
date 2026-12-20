@@ -21,6 +21,7 @@ import {
   Warehouse,
   Calculator,
   Radar,
+  Activity,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { setSavedSmartRole, setSavedWorkspaceMode, type SmartRoleId } from '@/lib/smart-alerts'
@@ -131,6 +132,16 @@ export default function CommandPalette({
         badge: 'POS',
         href: '/admin/vendeurs/mobile-permissions',
         icon: ShieldCheck,
+      },
+      {
+        id: 'win-pos-sync-health',
+        category: 'Fenêtres & Menus',
+        title: 'Santé Synchronisation & Flotte POS (Sync Health)',
+        subtitle: 'POS > Supervision Terminaux Vendeurs, Files Offline, Erreurs Sync & Versions App',
+        keywords: 'pos sync health sante synchronisation flotte pda versions offline مراقبة صحة المزامنة اجهزة البائعين',
+        badge: 'SYNC',
+        href: '/admin/sync-health',
+        icon: Activity,
       },
       {
         id: 'win-cloture',

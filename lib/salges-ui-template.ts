@@ -159,6 +159,22 @@ export function resolveScreenHeaderMeta(
         }
   }
 
+  if (pathname.includes('/admin/sync-health')) {
+    return isAr
+      ? {
+          code: 'POS-SYNC',
+          title: 'مراقبة صحة المزامنة وإصدارات الأجهزة — Sync Health',
+          subtitle: 'متابعة نبضات أجهزة البائعين، الفواتير المعلّقة والفاشلة، وإصدار التطبيق المثبّت قبل الإغلاق المسائي',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-SYNC',
+          title: 'SANTÉ SYNCHRONISATION & FLOTTE POS',
+          subtitle: 'Supervision en Temps Réel des Terminaux Vendeurs, Files Offline & Versions App POS',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
   if (pathname.includes('/vendeurs/mobile-permissions')) {
     return isAr
       ? {

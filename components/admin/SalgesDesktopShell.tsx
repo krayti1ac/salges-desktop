@@ -356,6 +356,7 @@ const SECTIONS: MainSection[] = [
           { id: 'pos-cloture-ecarts', label: 'Validation des Écarts Caisse & Stock POS', href: '/admin/comptabilite/cloture?tab=ecarts' },
           { id: 'pos-cloture-comptoir', label: 'Clôture & Décharge Vendeur (Comptoir)', href: '/admin/loading?tab=cloture_vendeur_comptoir' },
           { id: 'pos-quittances-clients', label: 'Encaissements & Quittances Clients POS', href: '/admin/comptabilite/clients?mode=reglement' },
+          { id: 'pos-sync-health', label: 'Santé Synchronisation & Flotte POS', href: '/admin/sync-health' },
         ],
       },
       {
@@ -1163,6 +1164,7 @@ const AR_MENU_LABELS: Record<string, string> = {
   'pos-cloture-ecarts': 'تسوية ومصادقة فوارق الصندوق والمخزون',
   'pos-cloture-comptoir': 'إغلاق وإبراء ذمة البائع (Comptoir)',
   'pos-quittances-clients': 'تحصيلات ووصولات قبض الزبائن POS',
+  'pos-sync-health': 'مراقبة صحة المزامنة وإصدارات POS',
   'pos-terrain-gps-hub': 'الجولات، التتبع GPS، الزيارات والثلاجات',
   'pos-visites-gps': 'تتبع الزيارات والخريطة المباشرة GPS',
   'pos-motifs-nonvente': 'أسباب عدم البيع الميدانية POS',
