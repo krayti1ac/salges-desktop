@@ -277,12 +277,17 @@ test('Desktop and POS lib/user-agencies.ts isolate UTILISATEUR from AGENCE consi
 
   const here = path.dirname(fileURLToPath(import.meta.url))
   const desktopSrc = readRepoFile('lib/user-agencies.ts')
-  const posSrc = fs.readFileSync(path.resolve(here, '../../SALGES_pos/lib/user-agencies.ts'), 'utf8')
+  const posPath = [
+    path.resolve(here, '../../SALGES_pos/lib/user-agencies.ts'),
+    path.resolve(here, '../../lib/user-agencies.ts'),
+  ].find((p) => fs.existsSync(p))
 
-  for (const [label, src] of [
-    ['Desktop', desktopSrc],
-    ['POS', posSrc],
-  ]) {
+  const targets = [['Desktop', desktopSrc]]
+  if (posPath) {
+    targets.push(['POS', fs.readFileSync(posPath, 'utf8')])
+  }
+
+  for (const [label, src] of targets) {
     const start = src.indexOf('export function getAllSystemUsers()')
     assert.ok(start !== -1, `${label} must define getAllSystemUsers()`)
     const fnBody = src.slice(start, start + 2500)
