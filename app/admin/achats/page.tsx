@@ -104,6 +104,7 @@ import {
   Snowflake,
   PackageX,
   Target,
+  Clock,
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { toast } from 'sonner'
@@ -257,6 +258,7 @@ function AchatsAccessContent() {
   const [fournisseur, setFournisseur] = useState<string>('')
   const [chauffeur, setChauffeur] = useState<string>('NADOR .IHADDADENE')
   const [dateAchat, setDateAchat] = useState<string>('2026-10-30')
+  const [dueDate, setDueDate] = useState<string | null>(null)
   // Hydration-safe: localStorage-backed referentials are loaded after mount.
   const [purchaseAgencies, setPurchaseAgencies] = useState<AgenceRecord[]>([])
   const [otherAgencies, setOtherAgencies] = useState<AgenceRecord[]>([])
@@ -528,6 +530,7 @@ function AchatsAccessContent() {
     setFournisseur(resolveDisplaySupplier(rec.fournisseur))
     setChauffeur(resolveDisplayChauffeur(rec.chauffeur))
     setDateAchat(rec.dateAchat)
+    setDueDate(rec.due_date || null)
     const purchaseAgs = getPurchaseAgencies()
     const resolved = resolveDisplayAgency(rec.agency)
     const validAgency =
@@ -1180,6 +1183,7 @@ function AchatsAccessContent() {
           fournisseur,
           chauffeur,
           dateAchat,
+          dueDate,
           agency,
           lines,
           embRecus,
@@ -1970,7 +1974,7 @@ function AchatsAccessContent() {
             </select>
           </div>
 
-          {/* Date */}
+              {/* Date */}
           <div className="col-span-1">
             <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-tight mb-0.5 truncate flex items-center gap-1">
               <Calendar className="w-3 h-3 text-slate-400" />
@@ -1981,6 +1985,21 @@ function AchatsAccessContent() {
               disabled={!isEditing}
               value={dateAchat}
               onChange={(e) => setDateAchat(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-slate-900 disabled:bg-slate-100 dark:disabled:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md px-1 py-0.5 text-[11px] font-mono font-semibold h-7 outline-none"
+            />
+          </div>
+
+          {/* Due Date (تاريخ الاستحقاق) */}
+          <div className="col-span-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-tight mb-0.5 truncate flex items-center gap-1">
+              <Clock className="w-3 h-3 text-slate-400" />
+              {isAr ? "تاريخ الاستحقاق" : "Date Échéance"}
+            </label>
+            <input
+              type="date"
+              disabled={!isEditing}
+              value={dueDate || ""}
+              onChange={(e) => setDueDate(e.target.value || null)}
               className="w-full bg-slate-50 dark:bg-slate-900 disabled:bg-slate-100 dark:disabled:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md px-1 py-0.5 text-[11px] font-mono font-semibold h-7 outline-none"
             />
           </div>

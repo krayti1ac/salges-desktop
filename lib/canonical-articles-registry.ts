@@ -36,7 +36,7 @@ const BASELINE_ACCESS_ARTICLES: CanonicalArticleMasterRecord[] = [
   { code: '1011', ref: 'C1102', altRefs: ['C110', 'C1104'], designation: 'LAIT DEMI-ECREME 200ML', pu: 2.25, packagingQty: 24, category: 'LAIT', codeEmballage: 'Casier Tetra' },
   { code: '1022', ref: 'C1180', altRefs: ['C118', 'C1182'], designation: 'CENTRALE JIBI *24', pu: 3.55, packagingQty: 24, category: 'LAIT', codeEmballage: 'Casier Tetra' },
   { code: '1030', ref: 'C1005', altRefs: ['C100', 'C1003'], designation: 'LAIT DE CROISSANCE 500ML', pu: 8.3572, packagingQty: 24, category: 'UHT', codeEmballage: 'Casier Tetra' },
-  { code: '1040', ref: 'C1187', altRefs: ['C1192'], designation: 'SALIM 1L ENTIER', pu: 10.1, packagingQty: 6, category: 'UHT', codeEmballage: 'Pack' },
+  { code: '1040', ref: 'C1187', altRefs: [], designation: 'SALIM 1L ENTIER', pu: 10.1, packagingQty: 6, category: 'UHT', codeEmballage: 'Pack' },
   { code: '1041', ref: 'C1192', altRefs: ['C1190'], designation: 'LAIT UHT ENTIER SALIM 1L SQUAR', pu: 10.1, packagingQty: 6, category: 'UHT', codeEmballage: 'Pack' },
   { code: '1050', ref: 'C1189', altRefs: ['C1181'], designation: 'SALIM 1/2L ENTIER', pu: 5.5, packagingQty: 12, category: 'UHT', codeEmballage: 'Pack' },
   { code: '1070', ref: 'C1267', altRefs: ['C1260'], designation: 'DANONE MAX 250G', pu: 3.47, packagingQty: 24, category: 'YAOURT', codeEmballage: 'D40 HAUT' },

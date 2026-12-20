@@ -1927,46 +1927,45 @@ export default function SalgesDesktopShell({
           </Suspense>
             {/* ================= TOP BAR: SALGES ROLE-BASED SMART WORKSPACES (full width, top of desktop screen) ================= */}
             {!focusMode && (
-              <div className="w-full shrink-0 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] text-white border-b border-slate-700/80 px-3 sm:px-5 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 shadow-sm z-30 print:hidden">
-                <div className="flex flex-wrap items-center gap-3 min-w-0">
-                  <Link
-                    href="/admin"
-                    className="flex items-center gap-3 min-w-0 group"
-                  >
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-black text-lg shadow-md border border-white/15 shrink-0 group-hover:scale-105 transition">
-                      S
+              <div className="w-full shrink-0 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] text-white border-b border-slate-700/80 px-3 sm:px-5 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 xl:gap-4 shadow-sm z-30 print:hidden">
+                <Link
+                  href="/admin"
+                  className="flex items-center gap-3 min-w-0 group"
+                >
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-black text-lg shadow-md border border-white/15 shrink-0 group-hover:scale-105 transition">
+                    S
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                        {isAr ? 'فضاءات عمل SALGES الذكية' : 'SALGES Role-Based Smart Workspaces'}
+                      </span>
+                      <span className="text-[11px] text-slate-300 font-medium hidden sm:inline">
+                        {isAr ? 'فضاءات العمل الذكية حسب الدور' : 'Espaces de Travail Intelligents par Rôle'}
+                      </span>
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
-                          {isAr ? 'فضاءات عمل SALGES الذكية' : 'SALGES Role-Based Smart Workspaces'}
-                        </span>
-                        <span className="text-[11px] text-slate-300 font-medium hidden sm:inline">
-                          {isAr ? 'فضاءات العمل الذكية حسب الدور' : 'Espaces de Travail Intelligents par Rôle'}
-                        </span>
-                      </div>
-                      <h1 className="text-sm sm:text-base font-extrabold tracking-tight mt-0.5 truncate">
-                        {activeSmartRole === 'magasinier'
-                          ? isAr
-                            ? 'SALGES المستودع — رصيف الشحن والتفريغ السريع'
-                            : 'SALGES Magasin — Quai de Chargement & Déchargement Rapide'
-                          : activeSmartRole === 'comptable'
-                          ? isAr
-                            ? 'SALGES المالية — شباك الإغلاق الموحد (60 ث) ورادار الشيكات'
-                            : 'SALGES Finance — Guichet de Clôture Unifié (60s) & Radar Chèques'
-                          : activeSmartRole === 'superviseur'
-                          ? isAr
-                            ? 'SALGES المشرف — القيادة الميدانية المباشرة والأهداف'
-                            : 'SALGES Superviseur — Pilotage Terrain en Direct & Objectifs'
-                          : isAr
-                          ? 'SALGES الإدارة — مركز التحكم والحكامة'
-                          : 'SALGES Admin — Centre de Contrôle & Gouvernance'}
-                      </h1>
-                    </div>
-                  </Link>
+                    <h1 className="text-sm sm:text-base font-extrabold tracking-tight mt-0.5 truncate">
+                      {activeSmartRole === 'magasinier'
+                        ? isAr
+                          ? 'SALGES المستودع — رصيف الشحن والتفريغ السريع'
+                          : 'SALGES Magasin — Quai de Chargement & Déchargement Rapide'
+                        : activeSmartRole === 'comptable'
+                        ? isAr
+                          ? 'SALGES المالية — شباك الإغلاق الموحد (60 ث) ورادار الشيكات'
+                          : 'SALGES Finance — Guichet de Clôture Unifié (60s) & Radar Chèques'
+                        : activeSmartRole === 'superviseur'
+                        ? isAr
+                          ? 'SALGES المشرف — القيادة الميدانية المباشرة والأهداف'
+                          : 'SALGES Superviseur — Pilotage Terrain en Direct & Objectifs'
+                        : isAr
+                        ? 'SALGES الإدارة — مركز التحكم والحكامة'
+                        : 'SALGES Admin — Centre de Contrôle & Gouvernance'}
+                    </h1>
+                  </div>
+                </Link>
 
-                  {/* Role Pills + DB Sync */}
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                {/* Role Pills + DB Sync */}
+                <div className="flex flex-wrap items-center gap-1.5 xl:justify-end min-w-0">
                   {(
                     [
                       {
@@ -2002,7 +2001,7 @@ export default function SalgesDesktopShell({
                         key={tab.id}
                         type="button"
                         onClick={() => handleSwitchRole(tab.id)}
-                        className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold transition cursor-pointer shrink-0 ${
                           isActive
                             ? 'bg-[#0284c7] text-white shadow-sm ring-2 ring-sky-300/50'
                             : 'bg-white/10 text-slate-200 hover:bg-white/15'
@@ -2017,7 +2016,7 @@ export default function SalgesDesktopShell({
                     )
                   })}
                   <div
-                    className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 shadow-sm"
+                    className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 shadow-sm shrink-0"
                     title={
                       isAr
                         ? 'مزامنة حصرية عبر قاعدة البيانات المشتركة Supabase'
@@ -2034,7 +2033,6 @@ export default function SalgesDesktopShell({
                   </div>
                 </div>
               </div>
-            </div>
             )}
             {/* ================= UPPER WORKSPACE ROW (SIDEBARS + MAIN PANE) ================= */}
         <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-row flex-1 min-h-0 min-w-0 overflow-hidden relative">

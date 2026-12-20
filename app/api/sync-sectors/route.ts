@@ -1,5 +1,6 @@
+import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
-import { getSharedFilePath, readJsonSafely, writeJsonAtomically } from '@/lib/shared-paths'
+import { getSharedFilePath, readJsonSafely, updateJsonAtomically } from '@/lib/shared-paths'
 
 function getSharedSectorsPath() {
   return getSharedFilePath('shared-sectors.json')
@@ -152,31 +153,49 @@ export async function POST(req: Request) {
     const sectorsPayload = schedule || sectors || rows
 
     const filePath = getSharedSectorsPath()
-    const sharedData = await readJsonSafely<any>(filePath, {
-      allSectors: [],
-      vendorSectors: {},
-      userAffectations: {},
-    })
-
-    if (allSectors && Array.isArray(allSectors)) {
-      sharedData.allSectors = allSectors
-    }
-
-    if (ownerCode && Array.isArray(sectorsPayload)) {
-      const clean = String(ownerCode).replace(/^dafouane\./i, '').trim()
-      const codeOnly = clean.includes(':') ? clean.split(':')[0].trim() : clean
-      const normalized = normalizeScheduleRows(sectorsPayload)
-
-      if (!sharedData.userAffectations) sharedData.userAffectations = {}
-      sharedData.userAffectations[clean] = normalized
-      if (codeOnly) {
-        sharedData.userAffectations[codeOnly] = normalized
-        sharedData.userAffectations[codeOnly.padStart(3, '0')] = normalized
+    await updateJsonAtomically<any>(
+      filePath,
+      { allSectors: [], vendorSectors: {}, userAffectations: {} },
+      (current) => {
+        const next = {
+          allSectors: Array.isArray(current?.allSectors) ? current.allSectors : [],
+          vendorSectors: current?.vendorSectors && typeof current.vendorSectors === 'object' ? { ...current.vendorSectors } : {},
+          userAffectations: current?.userAffectations && typeof current.userAffectations === 'object' ? { ...current.userAffectations } : {},
+        }
+        if (allSectors && Array.isArray(allSectors)) {
+          next.allSectors = allSectors
+        }
+        if (ownerCode && Array.isArray(sectorsPayload)) {
+          const clean = String(ownerCode).replace(/^dafouane\./i, '').trim()
+          const codeOnly = clean.includes(':') ? clean.split(':')[0].trim() : clean
+          const normalized = normalizeScheduleRows(sectorsPayload)
+          next.userAffectations[clean] = normalized
+          if (codeOnly) {
+            next.userAffectations[codeOnly] = normalized
+            if (/^\d+$/.test(codeOnly)) {
+              const stripped = codeOnly.replace(/^0+/, '') || '0'
+              next.userAffectations[stripped] = normalized
+              next.userAffectations[stripped.padStart(3, '0')] = normalized
+            }
+          }
+        }
+        return next
       }
+    )
+
+    if (ownerCode && Array.isArray(sectorsPayload) && !process.env.NODE_TEST_CONTEXT && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      try {
+        const clean = String(ownerCode).replace(/^dafouane\./i, '').trim()
+        const supabase = await createClient()
+        await Promise.race([
+          supabase.rpc('pos_sync_sectors', {
+            p_owner_code: clean,
+            p_rows: normalizeScheduleRows(sectorsPayload),
+          }),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ])
+      } catch {}
     }
-
-    await writeJsonAtomically(filePath, sharedData)
-
     return NextResponse.json({ success: true })
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Failed' }, { status: 500 })

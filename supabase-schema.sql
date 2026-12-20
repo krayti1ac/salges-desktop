@@ -362,6 +362,7 @@ create table if not exists public.purchases (
   total_charges numeric default 0,
   remise numeric default 0,
   net_a_payer numeric not null default 0,
+  due_date date,
   status text not null default 'validated' check (status in ('draft', 'validated', 'cancelled')),
   notes text,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,

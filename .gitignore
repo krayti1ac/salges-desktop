@@ -43,3 +43,6 @@ next-env.d.ts
 # shared root bus files (canonical copies live in parent SALGES root)
 /shared-clients-data.json
 /shared-clients-data.json.bak
+
+.vercel
+.env*

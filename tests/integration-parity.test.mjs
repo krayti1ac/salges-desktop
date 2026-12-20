@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { SHARED_DATA_FILES as desktopSharedFiles } from '../lib/shared-paths.ts'
-import { SHARED_DATA_FILES as posSharedFiles } from '../../SALGES_pos/lib/shared-paths.ts'
+import { SHARED_DATA_FILES as posSharedFiles } from '../../lib/shared-paths.ts'
 import {
   SALGES_MENU_PERMISSIONS_TREE,
   cloneMenuTree,
@@ -61,10 +61,10 @@ test('Menu permissions tree enforces section & submenu visibility while protecti
 
 test('POS system-settings and master-data APIs require seller session & legacy import path redirects cleanly', () => {
   for (const posApi of [
-    '../SALGES_pos/app/api/sync-system-settings/route.ts',
-    '../SALGES_pos/app/api/sync-charges/route.ts',
-    '../SALGES_pos/app/api/sync-remarques/route.ts',
-    '../SALGES_pos/app/api/sync-client-types/route.ts',
+    '../app/api/sync-system-settings/route.ts',
+    '../app/api/sync-charges/route.ts',
+    '../app/api/sync-remarques/route.ts',
+    '../app/api/sync-client-types/route.ts',
   ]) {
     const src = fs.readFileSync(path.resolve(posApi), 'utf8')
     assert.match(src, /requireSellerSessionApi\s*\(\)/, `${posApi} must enforce requireSellerSessionApi()`)

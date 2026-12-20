@@ -1,8 +1,8 @@
 import { createBrowserClient } from '@supabase/ssr'
 
 let supabaseBrowserCircuitOpenUntil = 0
-const SUPABASE_BROWSER_TIMEOUT_MS = 350
-const SUPABASE_BROWSER_COOLDOWN_MS = 180_000
+const SUPABASE_BROWSER_TIMEOUT_MS = 3500
+const SUPABASE_BROWSER_COOLDOWN_MS = 20_000
 
 const fastBrowserOfflineResponse = () =>
   new Response(JSON.stringify({ message: 'Fast offline fallback', data: null }), {

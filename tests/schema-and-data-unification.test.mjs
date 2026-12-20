@@ -16,7 +16,7 @@ import { getSharedFilePath, readJsonSafely, updateJsonAtomically } from '../lib/
 
 const desktopRoot = path.resolve(import.meta.dirname, '..')
 const workspaceRoot = path.resolve(desktopRoot, '..')
-const posRoot = path.resolve(workspaceRoot, 'SALGES_pos')
+const posRoot = workspaceRoot
 
 test('Canonical articles registry resolves priority order and preserves MS Access crate sizes over SQL DEFAULT 1', async () => {
   const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'salges-canon-art-'))

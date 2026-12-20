@@ -133,23 +133,139 @@ export function markClientAgenciesHydrated(): void {
   isClientHydrated = true
 }
 
+function collectLocalUserAgenciesFromBrowser(): Record<string, Record<string, boolean>> {
+  const result: Record<string, Record<string, boolean>> = {}
+  if (typeof window === 'undefined') return result
+
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i)
+      if (!key) continue
+      if (!key.startsWith('salges_user_agencies_')) continue
+      if (key.startsWith('salges_user_agencies_ts_')) continue
+      const uKey = key.slice('salges_user_agencies_'.length).trim()
+      if (!uKey || uKey.startsWith('_') || uKey.toLowerCase() === 'admin') continue
+      const raw = window.localStorage.getItem(key)
+      if (!raw) continue
+      try {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          if (Object.values(parsed).some(Boolean)) {
+            result[uKey] = parsed as Record<string, boolean>
+          }
+        }
+      } catch {}
+    }
+  } catch {}
+
+  try {
+    const savedRaw = safeLocalStorageGetItem('salges_users_list')
+    const localUsers: any[] = savedRaw ? JSON.parse(savedRaw) : []
+    if (Array.isArray(localUsers)) {
+      const existingVariants = new Set<string>()
+      for (const k of Object.keys(result)) {
+        for (const v of getUserIdentifierVariants(k)) {
+          existingVariants.add(v.toLowerCase())
+        }
+      }
+      for (const item of localUsers) {
+        if (!item?.username || String(item.username).trim().toLowerCase() === 'admin') continue
+        if (!Array.isArray(item.authorizedAgencies) || item.authorizedAgencies.length === 0) continue
+        const uVariants = getUserIdentifierVariants(String(item.username))
+        if (uVariants.some((v) => existingVariants.has(v.toLowerCase()))) continue
+        const agMap: Record<string, boolean> = {}
+        for (const ag of item.authorizedAgencies) {
+          if (typeof ag !== 'string' || !ag.trim()) continue
+          const cleanAg = normalizeAgencyString(ag)
+          agMap[cleanAg] = true
+          const code = cleanAg.split(':')[0]?.trim()
+          if (code) agMap[code] = true
+        }
+        if (Object.values(agMap).some(Boolean)) {
+          const cleanUser = String(item.username).trim()
+          result[cleanUser] = agMap
+          for (const v of uVariants) existingVariants.add(v.toLowerCase())
+        }
+      }
+    }
+  } catch {}
+
+  return result
+}
+
 export function initAgenciesAutoSync(): void {
   if (typeof window === 'undefined') return
   isClientHydrated = true
   if (hasAutoSyncedAgencies) return
   hasAutoSyncedAgencies = true
+
+  const agMigrated = Boolean(safeLocalStorageGetItem('salges_blob_ag_migrated_v1'))
   fetch('/api/sync-agencies')
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
       if (data && data.success && Array.isArray(data.agencies) && data.agencies.length > 0) {
+        const serverAgencies = data.agencies as AgenceRecord[]
         const currentSaved = safeLocalStorageGetItem('salges_quick_agences')
-        const newJson = JSON.stringify(data.agencies)
+
+        if (!agMigrated) {
+          let localAgencies: AgenceRecord[] = []
+          try {
+            if (currentSaved) {
+              const parsed = JSON.parse(currentSaved)
+              if (Array.isArray(parsed) && parsed.length > 0) localAgencies = parsed
+            }
+          } catch {}
+
+          const nowIso = new Date().toISOString()
+          if (localAgencies.length > 0) {
+            const byNormNom = new Map<string, AgenceRecord>()
+            for (const ag of serverAgencies) {
+              if (!ag?.nom) continue
+              byNormNom.set(normalizeAgencyString(ag.nom).toLowerCase(), ag)
+            }
+            for (const ag of localAgencies) {
+              if (!ag?.nom) continue
+              byNormNom.set(normalizeAgencyString(ag.nom).toLowerCase(), ag)
+            }
+            const merged = Array.from(byNormNom.values())
+            const mergedJson = JSON.stringify(merged)
+            const serverJson = JSON.stringify(serverAgencies)
+            if (currentSaved !== mergedJson) {
+              safeLocalStorageSetItem('salges_quick_agences', mergedJson)
+              window.dispatchEvent(new CustomEvent('salges_agences_updated', { detail: { agencies: merged, agences: merged } }))
+              window.dispatchEvent(
+                new CustomEvent('salges_depots_updated', {
+                  detail: { depots: merged.filter((a: any) => a.isAchat || a.isDepot || a.agencyType === 'depot_achats').map((a: any) => a.nom) },
+                })
+              )
+              window.dispatchEvent(new Event('storage'))
+            }
+            if (mergedJson !== serverJson) {
+              fetch('/api/sync-agencies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ agencies: merged }),
+              })
+                .then((r) => {
+                  if (r.ok) safeLocalStorageSetItem('salges_blob_ag_migrated_v1', nowIso)
+                })
+                .catch(() => {})
+            } else {
+              safeLocalStorageSetItem('salges_blob_ag_migrated_v1', nowIso)
+            }
+            return
+          } else {
+            safeLocalStorageSetItem('salges_blob_ag_migrated_v1', nowIso)
+          }
+        }
+
+        const newJson = JSON.stringify(serverAgencies)
         if (currentSaved !== newJson) {
           safeLocalStorageSetItem('salges_quick_agences', newJson)
-          window.dispatchEvent(new CustomEvent('salges_agences_updated', { detail: { agencies: data.agencies, agences: data.agencies } }))
+          window.dispatchEvent(new CustomEvent('salges_agences_updated', { detail: { agencies: serverAgencies, agences: serverAgencies } }))
           window.dispatchEvent(
             new CustomEvent('salges_depots_updated', {
-              detail: { depots: data.agencies.filter((a: any) => a.isAchat || a.isDepot || a.agencyType === 'depot_achats').map((a: any) => a.nom) },
+              detail: { depots: serverAgencies.filter((a: any) => a.isAchat || a.isDepot || a.agencyType === 'depot_achats').map((a: any) => a.nom) },
             })
           )
           window.dispatchEvent(new Event('storage'))
@@ -158,23 +274,96 @@ export function initAgenciesAutoSync(): void {
     })
     .catch(() => {})
 
-  // Hydrate server-side users & user-agency authorizations across browsers
+  // Hydrate server-side users & user-agency authorizations across browsers (local-first migration on first load)
+  const uaMigrated = Boolean(safeLocalStorageGetItem('salges_blob_ua_migrated_v1'))
   Promise.all([
     fetch('/api/sync-user-credentials').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('/api/sync-user-agencies').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ])
     .then(([credJson, uaJson]) => {
       let changed = false
-      if (uaJson?.success && uaJson.userAgencies && typeof uaJson.userAgencies === 'object') {
-        for (const [uKey, agMap] of Object.entries(uaJson.userAgencies)) {
-          if (!uKey || !agMap || typeof agMap !== 'object') continue
+      const nowIso = new Date().toISOString()
+      const serverMap: Record<string, Record<string, boolean>> =
+        uaJson?.success && uaJson.userAgencies && typeof uaJson.userAgencies === 'object'
+          ? uaJson.userAgencies
+          : {}
+      const serverMetaTs: Record<string, string> =
+        uaJson?.metaTs && typeof uaJson.metaTs === 'object' ? uaJson.metaTs : {}
+
+      if (!uaMigrated) {
+        const localBulk = collectLocalUserAgenciesFromBrowser()
+        const localVariantSet = new Set<string>()
+        for (const k of Object.keys(localBulk)) {
+          for (const v of getUserIdentifierVariants(k)) {
+            localVariantSet.add(v)
+            localVariantSet.add(v.toLowerCase())
+          }
+        }
+
+        // Only hydrate server entries that do NOT have a local Desktop override
+        for (const [uKey, agMap] of Object.entries(serverMap)) {
+          if (!uKey || uKey.startsWith('_') || !agMap || typeof agMap !== 'object') continue
+          if (localVariantSet.has(uKey) || localVariantSet.has(uKey.toLowerCase())) continue
           const serialized = JSON.stringify(agMap)
           if (safeLocalStorageGetItem('salges_user_agencies_' + uKey) !== serialized) {
             safeLocalStorageSetItem('salges_user_agencies_' + uKey, serialized)
             changed = true
           }
+          if (serverMetaTs[uKey]) {
+            safeLocalStorageSetItem('salges_user_agencies_ts_' + uKey, serverMetaTs[uKey])
+          }
+        }
+
+        // Push local Desktop user-agency assignments to cloud store once
+        if (Object.keys(localBulk).length > 0) {
+          fetch('/api/sync-user-agencies', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bulkUserAgencies: localBulk, updatedAt: nowIso }),
+          })
+            .then((r) => {
+              if (r.ok) {
+                safeLocalStorageSetItem('salges_blob_ua_migrated_v1', nowIso)
+                for (const k of Object.keys(localBulk)) {
+                  safeLocalStorageSetItem('salges_user_agencies_ts_' + k, nowIso)
+                }
+              }
+            })
+            .catch(() => {})
+        } else {
+          safeLocalStorageSetItem('salges_blob_ua_migrated_v1', nowIso)
+        }
+      } else {
+        const staleOnServer: Record<string, Record<string, boolean>> = {}
+        for (const [uKey, agMap] of Object.entries(serverMap)) {
+          if (!uKey || uKey.startsWith('_') || !agMap || typeof agMap !== 'object') continue
+          const serialized = JSON.stringify(agMap)
+          const currentLocal = safeLocalStorageGetItem('salges_user_agencies_' + uKey)
+          const localTs = safeLocalStorageGetItem('salges_user_agencies_ts_' + uKey) || ''
+          const srvTs = serverMetaTs[uKey] || ''
+
+          if (currentLocal && localTs && (!srvTs || localTs > srvTs) && currentLocal !== serialized) {
+            try {
+              const parsedLocal = JSON.parse(currentLocal)
+              if (parsedLocal && typeof parsedLocal === 'object' && !Array.isArray(parsedLocal)) {
+                staleOnServer[uKey] = parsedLocal as Record<string, boolean>
+              }
+            } catch {}
+          } else if (currentLocal !== serialized) {
+            safeLocalStorageSetItem('salges_user_agencies_' + uKey, serialized)
+            if (srvTs) safeLocalStorageSetItem('salges_user_agencies_ts_' + uKey, srvTs)
+            changed = true
+          }
+        }
+        if (Object.keys(staleOnServer).length > 0) {
+          fetch('/api/sync-user-agencies', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bulkUserAgencies: staleOnServer }),
+          }).catch(() => {})
         }
       }
+
       if (credJson?.success && credJson.users && typeof credJson.users === 'object') {
         const savedRaw = safeLocalStorageGetItem('salges_users_list')
         const localUsers: any[] = savedRaw ? JSON.parse(savedRaw) : []
@@ -1043,11 +1232,13 @@ export function saveUserAuthorizedAgencies(username: string, agenciesMap: Record
 
   const variants = getUserIdentifierVariants(username)
   const jsonStr = JSON.stringify(agenciesMap)
+  const nowIso = new Date().toISOString()
 
   // 1. Write to all variants (salges_user_agencies_088, salges_user_agencies_88, etc.)
   variants.forEach((v) => {
     try {
       safeLocalStorageSetItem('salges_user_agencies_' + v, jsonStr)
+      safeLocalStorageSetItem('salges_user_agencies_ts_' + v, nowIso)
     } catch {}
   })
 
@@ -1104,7 +1295,7 @@ export function saveUserAuthorizedAgencies(username: string, agenciesMap: Record
     fetch('/api/sync-user-agencies', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, agenciesMap }),
+      body: JSON.stringify({ username, agenciesMap, updatedAt: nowIso }),
     }).catch(() => {})
   } catch {}
 

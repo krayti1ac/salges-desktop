@@ -37,6 +37,7 @@ export interface PurchaseDocumentRecord {
   fournisseur: string
   chauffeur: string
   dateAchat: string
+  due_date?: string | null
   agency: string
   lines: PurchaseLineRecord[]
   embRecus: EmballageTracking
@@ -229,6 +230,7 @@ export async function POST(request: Request) {
         fournisseur: body.fournisseur || current[existingByIdIdx].fournisseur,
         chauffeur: body.chauffeur || current[existingByIdIdx].chauffeur,
         dateAchat: body.dateAchat || current[existingByIdIdx].dateAchat,
+        due_date: body.due_date ?? current[existingByIdIdx].due_date ?? null,
         agency: body.agency || current[existingByIdIdx].agency,
         lines: cleanLines,
         embRecus: body.embRecus || current[existingByIdIdx].embRecus,
@@ -262,6 +264,7 @@ export async function POST(request: Request) {
         fournisseur: body.fournisseur || existing.fournisseur,
         chauffeur: body.chauffeur || existing.chauffeur,
         dateAchat: body.dateAchat || existing.dateAchat,
+        due_date: body.due_date ?? existing.due_date ?? null,
         agency: body.agency || existing.agency,
         lines: cleanLines.length > 0 ? cleanLines : existing.lines,
         embRecus: body.embRecus || existing.embRecus,
@@ -291,6 +294,7 @@ export async function POST(request: Request) {
       fournisseur: body.fournisseur || 'Centrale laitiére',
       chauffeur: body.chauffeur || 'NADOR .IHADDADENE',
       dateAchat: body.dateAchat || now.split('T')[0],
+      due_date: body.due_date || null,
       agency: body.agency || 'DEPOT',
       lines: cleanLines,
       embRecus: body.embRecus || {

@@ -99,13 +99,15 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
 
       const { data: todaySales, error: err1 } = await supabase
         .from('sales')
-        .select('total, reg_amount, payment_method')
+        .select('total, reg_amount, payment_method, status')
         .gte('created_at', start)
         .lte('created_at', end)
 
       if (err1) return null
 
-      const salesRows = (todaySales || []) as Record<string, unknown>[]
+      const salesRows = ((todaySales || []) as Record<string, unknown>[]).filter(
+        (row) => asString(row.status).toLowerCase() !== 'cancelled'
+      )
       const dailyRevenue = salesRows.reduce((sum, row) => sum + toNum(row.total), 0)
       const dailyCash = salesRows
         .filter((row) => asString(row.payment_method) === 'ESPECE')
@@ -244,12 +246,13 @@ export async function getSellersOverview(): Promise<SellerOverview[]> {
 
       const { data: todaySales } = await supabase
         .from('sales')
-        .select('seller_id, total, reg_amount, payment_method, created_at')
+        .select('seller_id, total, reg_amount, payment_method, status, created_at')
         .gte('created_at', start)
         .lte('created_at', end)
 
       const salesBySeller = new Map<string, { invoices: number; revenue: number; cash: number; lastSaleAt: string | null }>()
       ;(todaySales || []).forEach((sale: Record<string, unknown>) => {
+        if (asString(sale.status).toLowerCase() === 'cancelled') return
         const sellerId = asString(sale.seller_id)
         if (!sellerId) return
         const existing = salesBySeller.get(sellerId) || { invoices: 0, revenue: 0, cash: 0, lastSaleAt: null }
@@ -1796,45 +1799,93 @@ export async function deleteProduct(id: string): Promise<{ success: boolean; err
   return { success: true }
 }
 
+function parseCleanAgencyForAdmin(input: { id?: unknown; code?: unknown; name?: unknown; nom?: unknown }): { id: string; code: string; name: string } | null {
+  const rawLabel = String(input.nom ?? input.name ?? '').trim()
+  const rawCode = String(input.code ?? '').trim()
+  const code = rawCode || (rawLabel.includes(':') ? rawLabel.split(':')[0].trim() : rawLabel)
+  if (!code) return null
+  const lowerCode = code.toLowerCase()
+  if (lowerCode === 'xxx' || lowerCode === 's') return null
+
+  let name = rawLabel.includes(':')
+    ? rawLabel.split(':').slice(1).join(':').trim()
+    : (rawLabel || code)
+  if (name.toLowerCase().startsWith(lowerCode + ':')) {
+    name = name.slice(code.length + 1).trim() || code
+  }
+
+  // Skip corrupted Supabase rows where code & name are both "ag-<n>"
+  if (/^ag-\d+$/i.test(code) && (!name || name.toLowerCase() === lowerCode)) {
+    return null
+  }
+
+  return { id: String(input.id || code), code, name: name || code }
+}
+
 export async function getAgenciesForSelect(): Promise<{ id: string; code: string; name: string }[]> {
+  const byCode = new Map<string, { id: string; code: string; name: string }>()
+  const disabledCodes = new Set<string>()
+
+  // 1. Seed from ALL_SALGES_AGENCIES
+  ALL_SALGES_AGENCIES.forEach((label, idx) => {
+    const parsed = parseCleanAgencyForAdmin({ id: `ag-fallback-${idx}`, nom: label })
+    if (parsed) byCode.set(parsed.code.toLowerCase(), parsed)
+  })
+
+  // 2. Merge shared-agencies.json
+  for (const p of getCandidateFilePaths('shared-agencies.json')) {
+    const raw = await readJsonSafely<any[]>(p, [])
+    if (Array.isArray(raw) && raw.length > 0) {
+      for (const a of raw) {
+        if (!a) continue
+        const parsed = parseCleanAgencyForAdmin(a)
+        if (!parsed) continue
+        const key = parsed.code.toLowerCase()
+        if (a.active === false) {
+          disabledCodes.add(key)
+          byCode.delete(key)
+          continue
+        }
+        const ex = byCode.get(key)
+        byCode.set(key, {
+          id: ex && ex.id.length === 36 && ex.id.includes('-') && parsed.id.startsWith('ag-') ? ex.id : parsed.id,
+          code: parsed.code,
+          name: parsed.name,
+        })
+      }
+      break
+    }
+  }
+
+  // 3. Overlay valid Supabase rows (preserving real UUIDs when code matches)
   try {
     const supabase = await createClient()
-
     const { data, error } = await supabase
       .from('agencies')
       .select('id, code, name')
       .order('code', { ascending: true })
 
     if (!error && data && data.length > 0) {
-      return data.map((row: Record<string, unknown>) => ({
-        id: asString(row.id),
-        code: asString(row.code),
-        name: asString(row.name),
-      }))
+      for (const row of data as Record<string, unknown>[]) {
+        const parsed = parseCleanAgencyForAdmin(row)
+        if (!parsed) continue
+        const key = parsed.code.toLowerCase()
+        if (disabledCodes.has(key)) continue
+        const ex = byCode.get(key)
+        if (ex) {
+          byCode.set(key, { id: asString(row.id) || ex.id, code: ex.code, name: ex.name })
+        } else {
+          byCode.set(key, { id: asString(row.id) || parsed.id, code: parsed.code, name: parsed.name })
+        }
+      }
     }
   } catch (err) {
     console.error('Error fetching agencies:', err)
   }
 
-  for (const p of getCandidateFilePaths('shared-agencies.json')) {
-    const raw = await readJsonSafely<any[]>(p, [])
-    if (Array.isArray(raw) && raw.length > 0) {
-      return raw
-        .filter((a: any) => a && a.active !== false && (a.nom || a.name))
-        .map((a: any) => {
-          const nom = String(a.nom || a.name || '')
-          const code = String(a.code || (nom.includes(':') ? nom.split(':')[0].trim() : nom))
-          return { id: String(a.id || code), code, name: nom }
-        })
-        .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }))
-    }
-  }
-
-  return ALL_SALGES_AGENCIES.map((label, idx) => ({
-    id: `ag-fallback-${idx}`,
-    code: label.includes(':') ? label.split(':')[0].trim() : label,
-    name: label,
-  }))
+  return Array.from(byCode.values()).sort((a, b) =>
+    a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' })
+  )
 }
 
 export async function getSectorsForAdmin(): Promise<{ id: string; agency_id: string; code: string; name: string }[]> {
@@ -3781,39 +3832,123 @@ export async function updateProductPrice(productId: string, pu: number): Promise
 // ============================================================
 
 export async function getAgenciesForAdmin(): Promise<AgencyDetails[]> {
+  const byCode = new Map<string, AgencyDetails>()
+  const disabledCodes = new Set<string>()
+
+  // 1. Seed from fallback details + ALL_SALGES_AGENCIES
+  for (const ag of FALLBACK_AGENCIES_DETAILS) {
+    const parsed = parseCleanAgencyForAdmin(ag)
+    if (!parsed) continue
+    byCode.set(parsed.code.toLowerCase(), { ...ag, code: parsed.code, name: parsed.name })
+  }
+  ALL_SALGES_AGENCIES.forEach((label, idx) => {
+    const parsed = parseCleanAgencyForAdmin({ id: `ag-fallback-${idx}`, nom: label })
+    if (!parsed) return
+    const key = parsed.code.toLowerCase()
+    if (!byCode.has(key)) {
+      byCode.set(key, {
+        id: parsed.id,
+        code: parsed.code,
+        name: parsed.name,
+        phone: null,
+        address: null,
+        header1: null,
+        header2: null,
+        header3: null,
+        header4: null,
+        header5: null,
+        footer1: null,
+        footer2: null,
+        footer3: null,
+        statut: 'Actif',
+        active: true,
+        is_active: true,
+      })
+    }
+  })
+
+  // 2. Merge shared-agencies.json
+  for (const p of getCandidateFilePaths('shared-agencies.json')) {
+    const raw = await readJsonSafely<any[]>(p, [])
+    if (Array.isArray(raw) && raw.length > 0) {
+      for (const a of raw) {
+        if (!a) continue
+        const parsed = parseCleanAgencyForAdmin(a)
+        if (!parsed) continue
+        const key = parsed.code.toLowerCase()
+        if (a.active === false) {
+          disabledCodes.add(key)
+          byCode.delete(key)
+          continue
+        }
+        const ex = byCode.get(key)
+        byCode.set(key, {
+          ...(ex || {
+            phone: null,
+            address: null,
+            header1: null,
+            header2: null,
+            header3: null,
+            header4: null,
+            header5: null,
+            footer1: null,
+            footer2: null,
+            footer3: null,
+            statut: 'Actif',
+          }),
+          id: ex && ex.id.length === 36 && ex.id.includes('-') && parsed.id.startsWith('ag-') ? ex.id : parsed.id,
+          code: parsed.code,
+          name: parsed.name,
+          active: true,
+          is_active: true,
+        })
+      }
+      break
+    }
+  }
+
+  // 3. Overlay valid Supabase rows (skip corrupted "ag-N" rows)
   try {
     const supabase = await createClient()
-
     const { data, error } = await supabase
       .from('agencies')
       .select('*')
       .order('code', { ascending: true })
 
     if (!error && data && data.length > 0) {
-      return data.map((row: Record<string, unknown>) => ({
-        id: asString(row.id),
-        code: asString(row.code),
-        name: asString(row.name),
-        phone: row.phone ? asString(row.phone) : null,
-        address: row.address ? asString(row.address) : null,
-        header1: row.header1 ? asString(row.header1) : null,
-        header2: row.header2 ? asString(row.header2) : null,
-        header3: row.header3 ? asString(row.header3) : null,
-        header4: row.header4 ? asString(row.header4) : null,
-        header5: row.header5 ? asString(row.header5) : null,
-        footer1: row.footer1 ? asString(row.footer1) : null,
-        footer2: row.footer2 ? asString(row.footer2) : null,
-        footer3: row.footer3 ? asString(row.footer3) : null,
-        statut: row.statut ? asString(row.statut) : 'Actif',
-        active: Boolean(row.is_active ?? row.active ?? true),
-        is_active: Boolean(row.is_active ?? row.active ?? true),
-      }))
+      for (const row of data as Record<string, unknown>[]) {
+        const parsed = parseCleanAgencyForAdmin(row)
+        if (!parsed) continue
+        const key = parsed.code.toLowerCase()
+        if (disabledCodes.has(key)) continue
+        const ex = byCode.get(key)
+        byCode.set(key, {
+          id: asString(row.id) || ex?.id || parsed.id,
+          code: ex ? ex.code : parsed.code,
+          name: ex ? ex.name : parsed.name,
+          phone: row.phone ? asString(row.phone) : ex?.phone ?? null,
+          address: row.address ? asString(row.address) : ex?.address ?? null,
+          header1: row.header1 ? asString(row.header1) : ex?.header1 ?? null,
+          header2: row.header2 ? asString(row.header2) : ex?.header2 ?? null,
+          header3: row.header3 ? asString(row.header3) : ex?.header3 ?? null,
+          header4: row.header4 ? asString(row.header4) : ex?.header4 ?? null,
+          header5: row.header5 ? asString(row.header5) : ex?.header5 ?? null,
+          footer1: row.footer1 ? asString(row.footer1) : ex?.footer1 ?? null,
+          footer2: row.footer2 ? asString(row.footer2) : ex?.footer2 ?? null,
+          footer3: row.footer3 ? asString(row.footer3) : ex?.footer3 ?? null,
+          statut: row.statut ? asString(row.statut) : ex?.statut ?? 'Actif',
+          active: Boolean(row.is_active ?? row.active ?? true),
+          is_active: Boolean(row.is_active ?? row.active ?? true),
+        })
+      }
     }
   } catch (err) {
     console.error('Error fetching agencies for admin:', err)
   }
 
-  return [...FALLBACK_AGENCIES_DETAILS].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: "base" }))
+  return Array.from(byCode.values()).sort((a, b) =>
+    a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' })
+  )
 }
 
 export async function getAgencyById(id: string): Promise<AgencyDetails | null> {

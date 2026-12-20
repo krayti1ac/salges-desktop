@@ -1,103 +1,139 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getAgenciesForAdmin } from '@/lib/actions/admin'
+import { getCandidateFilePaths, readJsonSafely } from '@/lib/shared-paths'
+import { findUserCredentialRecord, getUserLookupVariants } from '@/lib/user-credentials-store'
 
 export const dynamic = 'force-dynamic'
+
+function parseSynthesizedAgency(rawLabel: string): { id: string; code: string; name: string; active: boolean } | null {
+  const clean = rawLabel.trim()
+  if (!clean) return null
+  const code = clean.includes(':') ? clean.split(':')[0].trim() : clean
+  if (!code) return null
+  let name = clean.includes(':') ? clean.split(':').slice(1).join(':').trim() : clean
+  if (name.toLowerCase().startsWith(code.toLowerCase() + ':')) {
+    name = name.slice(code.length + 1).trim() || code
+  }
+  return { id: code, code, name: name || code, active: true }
+}
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
-    const username = searchParams.get('username')?.trim()
+    const rawUsername = searchParams.get('username')?.trim()
 
-    if (!username) {
+    if (!rawUsername) {
       return NextResponse.json(
         { error: 'Username parameter required' },
         { status: 400 }
       )
     }
 
-    const supabase = await createClient()
+    const username = rawUsername.replace(/^dafouane\./i, '').trim()
+    const isAdmin = username.toLowerCase() === 'admin'
+    const allAgencies = await getAgenciesForAdmin()
 
-    // Fetch user profile from Supabase
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('username', username)
-      .single()
-
-    if (profileError || !profile) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      )
-    }
-
-    // If user is admin, authorized for all active agencies
-    if (profile.role === 'admin' || profile.username.toLowerCase() === 'admin') {
-      // Fetch all active agencies
-      const { data: agencies, error: agenciesError } = await supabase
-        .from('agencies')
-        .select('id, code, name, active')
-        .eq('active', true)
-
-      if (agenciesError) {
-        return NextResponse.json(
-          { error: agenciesError.message },
-          { status: 500 }
-        )
-      }
-
+    if (isAdmin) {
       return NextResponse.json({
         success: true,
-        username: profile.username,
-        userRole: profile.role,
-        authorizedAgencies: agencies || [],
+        username,
+        authorizedAgencies: allAgencies.map((a) => ({
+          id: a.id,
+          code: a.code,
+          name: a.name,
+          active: a.active !== false,
+        })),
         isAdmin: true,
       })
     }
 
-    // For non-admin users, fetch ALL agencies assigned to this user from user_agencies table
-    const { data: userAgencies, error: userAgenciesError } = await supabase
-      .from('user_agencies')
-      .select('agency_id, can_edit, can_view')
-      .eq('user_id', profile.id)
+    const sharedRaw = await readJsonSafely<Record<string, unknown>>(
+      getCandidateFilePaths('shared-user-agencies.json'),
+      {}
+    )
+    const variants = getUserLookupVariants(username)
+    let userAgMap: Record<string, boolean> | null = null
 
-    if (userAgenciesError) {
-      return NextResponse.json(
-        { error: userAgenciesError.message },
-        { status: 500 }
-      )
+    if (sharedRaw && typeof sharedRaw === 'object') {
+      const merged: Record<string, boolean> = {}
+      let foundAny = false
+      for (const v of variants) {
+        if (v.startsWith('_')) continue
+        const entry = sharedRaw[v]
+        if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+          for (const [k, val] of Object.entries(entry as Record<string, unknown>)) {
+            if (!k.startsWith('_') && Boolean(val)) {
+              merged[k] = true
+              foundAny = true
+            }
+          }
+        }
+      }
+      if (foundAny) userAgMap = merged
     }
 
-    // Fetch agency details for all assigned agencies
-    const agencyIds = userAgencies?.map((ua: any) => ua.agency_id) || []
-    
-    let agencies: any[] = []
-    if (agencyIds.length > 0) {
-      const { data: agencyDetails, error: agencyDetailsError } = await supabase
-        .from('agencies')
-        .select('id, code, name, active')
-        .in('id', agencyIds)
+    if (!userAgMap) {
+      const cred = await findUserCredentialRecord(username)
+      if (cred?.authorizedAgencies && typeof cred.authorizedAgencies === 'object') {
+        userAgMap = cred.authorizedAgencies
+      }
+    }
 
-      if (agencyDetailsError) {
-        return NextResponse.json(
-          { error: agencyDetailsError.message },
-          { status: 500 }
+    const authorizedAgencies: Array<{ id: string; code: string; name: string; active: boolean }> = []
+    if (userAgMap) {
+      const trueParsed = Object.entries(userAgMap)
+        .filter(([k, val]) => !k.startsWith('_') && Boolean(val))
+        .map(([k]) => {
+          const trimmed = k.trim()
+          const normFull = trimmed.replace(/\s*:\s*/, ':').toLowerCase()
+          const codeLower = (trimmed.includes(':') ? trimmed.split(':')[0] : trimmed).trim().toLowerCase()
+          return { raw: trimmed, normFull, codeLower }
+        })
+        .filter((item) => Boolean(item.codeLower))
+
+      const matchedCodes = new Set<string>()
+      for (const ag of allAgencies) {
+        const agCodeLower = ag.code.toLowerCase()
+        const agNameLower = ag.name.toLowerCase()
+        const agFullLower = `${ag.code}:${ag.name}`.toLowerCase()
+        const hit = trueParsed.some(
+          (tk) => tk.codeLower === agCodeLower || tk.normFull === agNameLower || tk.normFull === agFullLower
         )
+        if (hit) {
+          authorizedAgencies.push({ id: ag.id, code: ag.code, name: ag.name, active: ag.active !== false })
+          matchedCodes.add(agCodeLower)
+        }
       }
 
-      agencies = agencyDetails || []
+      // Synthesize any authorized agency missing from catalog
+      const unmatchedByCode = new Map<string, string>()
+      for (const tk of trueParsed) {
+        if (matchedCodes.has(tk.codeLower)) continue
+        const existing = unmatchedByCode.get(tk.codeLower)
+        if (!existing || (!existing.includes(':') && tk.raw.includes(':'))) {
+          unmatchedByCode.set(tk.codeLower, tk.raw)
+        }
+      }
+      for (const rawLabel of unmatchedByCode.values()) {
+        const synth = parseSynthesizedAgency(rawLabel)
+        if (synth) authorizedAgencies.push(synth)
+      }
     }
+
+    authorizedAgencies.sort((a, b) =>
+      a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' })
+    )
 
     return NextResponse.json({
       success: true,
-      username: profile.username,
-      userRole: profile.role,
-      authorizedAgencies: agencies,
+      username,
+      authorizedAgencies,
       isAdmin: false,
     })
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed'
     return NextResponse.json(
-      { error: err?.message || 'Failed' },
+      { error: message },
       { status: 500 }
     )
   }
