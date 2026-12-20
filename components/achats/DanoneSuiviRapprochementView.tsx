@@ -8,17 +8,35 @@ import {
   toggleDanonePaymentLettrage,
   type SupplierReglementRecord,
 } from '@/lib/danoneAccountingBridge'
-import type { SuiviInvoiceRecord } from '@/lib/danone-suivi-data'
+import { INITIAL_SUIVI_DANONE, type SuiviRapprochementData } from '@/lib/danone-suivi-data'
+import {
+  auditDanoneDiscrepancies,
+  buildDanoneDiscrepancyTelegramPayload,
+  exportDiscrepanciesToCsv,
+  type DiscrepancyCategory,
+  type PurchaseDocAuditLike,
+  type ReceptionAuditRecord,
+} from '@/lib/danoneDiscrepancyEngine'
+import { triggerTelegramSmartAlert } from '@/lib/smart-alerts'
 import { formatAmount } from '@/lib/utils'
+
+type AuditFilterKey = 'ALL' | 'CRITICAL' | 'EMBALLAGE' | 'PRIX_TVA' | 'CHEQUE'
 
 interface DanoneSuiviRapprochementViewProps {
   onOpenInvoiceInF32?: (factureFormatee: string) => void
+  receptions?: ReceptionAuditRecord[]
+  purchaseDocs?: PurchaseDocAuditLike[]
+  suiviOverride?: SuiviRapprochementData | null
 }
 
 export default function DanoneSuiviRapprochementView({
   onOpenInvoiceInF32,
+  receptions,
+  purchaseDocs,
+  suiviOverride,
 }: DanoneSuiviRapprochementViewProps) {
-  const [viewMode, setViewMode] = useState<'PAYMENTS' | 'INVOICES' | 'EXTRAIT'>('PAYMENTS')
+  const [viewMode, setViewMode] = useState<'PAYMENTS' | 'INVOICES' | 'EXTRAIT' | 'AUDIT'>('PAYMENTS')
+  const [auditFilter, setAuditFilter] = useState<AuditFilterKey>('ALL')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [accountingState, setAccountingState] = useState(() => loadDanoneAccountingState())
 
@@ -40,6 +58,82 @@ export default function DanoneSuiviRapprochementView({
   }, [])
 
   const data = accountingState
+
+  // تدقيق الفوارق الآلي (أسعار، كميات/خصومات RT، TVA 0/14/20%، عهدة الأغلفة، وربط الشيكات)
+  const auditReport = useMemo(
+    () =>
+      auditDanoneDiscrepancies({
+        suivi: suiviOverride ?? INITIAL_SUIVI_DANONE,
+        receptions,
+        purchaseDocs,
+      }),
+    [suiviOverride, receptions, purchaseDocs]
+  )
+
+  const filteredAuditItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return auditReport.items.filter((it) => {
+      if (auditFilter === 'CRITICAL' && it.severity !== 'CRITICAL') return false
+      if (auditFilter === 'EMBALLAGE' && it.category !== 'EMBALLAGE') return false
+      if (
+        auditFilter === 'PRIX_TVA' &&
+        it.category !== 'UNIT_PRICE' &&
+        it.category !== 'QTY_DISCOUNT' &&
+        it.category !== 'TVA'
+      ) {
+        return false
+      }
+      if (auditFilter === 'CHEQUE' && it.category !== 'CHEQUE_LINKING') return false
+      if (!q) return true
+      return (
+        it.invoiceRef.toLowerCase().includes(q) ||
+        (it.chequeRef || '').toLowerCase().includes(q) ||
+        (it.articleCode || '').toLowerCase().includes(q) ||
+        it.label.toLowerCase().includes(q) ||
+        it.detail.toLowerCase().includes(q)
+      )
+    })
+  }, [auditReport.items, auditFilter, searchQuery])
+
+  const handleExportAuditCsv = () => {
+    const csv = exportDiscrepanciesToCsv(auditReport)
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `audit_ecarts_danone_${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
+  const handleSendAuditTelegram = () => {
+    const payload = buildDanoneDiscrepancyTelegramPayload(auditReport)
+    triggerTelegramSmartAlert({
+      type: 'ECART_STOCK',
+      severity: payload.severity,
+      title: payload.title,
+      message: payload.message,
+      agency: data.depositaire || 'NADOR',
+      user: 'Audit Factures Danone',
+    })
+  }
+
+  const categoryLabel = (cat: DiscrepancyCategory) => {
+    switch (cat) {
+      case 'UNIT_PRICE':
+        return 'Prix Unitaire'
+      case 'QTY_DISCOUNT':
+        return 'Qté / Remise RT'
+      case 'TVA':
+        return 'TVA 0/14/20%'
+      case 'EMBALLAGE':
+        return 'Emballages / Palettes'
+      case 'CHEQUE_LINKING':
+        return 'Chèques & Lettrage'
+    }
+  }
 
   // تصفية الشيكات البنكية (27 شيكاً - البنك الشعبي)
   const filteredPayments = useMemo(() => {
@@ -138,6 +232,21 @@ export default function DanoneSuiviRapprochementView({
           >
             📜 Extrait de Compte ({data.extraitCompte.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('AUDIT')}
+            className={`px-3 py-0.5 font-bold border border-black cursor-pointer shadow-2xs ${
+              viewMode === 'AUDIT'
+                ? 'bg-yellow-300 text-black'
+                : auditReport.summary.criticalCount > 0
+                  ? 'bg-rose-600 text-white hover:bg-rose-700'
+                  : auditReport.summary.warningCount > 0
+                    ? 'bg-amber-300 text-black hover:bg-amber-200'
+                    : 'bg-emerald-200 text-emerald-950 hover:bg-emerald-100'
+            }`}
+          >
+            🛡️ Audit Écarts ({auditReport.summary.totalDiscrepanciesCount})
+          </button>
           <Link
             href="/admin/comptabilite/lettrage?type=fournisseurs"
             className="px-2.5 py-0.5 bg-sky-200 text-sky-950 hover:bg-sky-100 font-bold border border-black cursor-pointer shadow-2xs"
@@ -169,6 +278,66 @@ export default function DanoneSuiviRapprochementView({
           <div className="text-sm font-mono font-bold text-emerald-800 mt-0.5">
             {formatAmount(data.soldeActuel)} DH ({data.tauxLettragePct}% Lettré ✓)
           </div>
+        </div>
+      </div>
+
+      {/* 2.2 شريط تدقيق الفوارق الآلي قبل تسليم الشيك البنكي */}
+      <div
+        className={`border-2 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs ${
+          auditReport.summary.overallStatus === 'CRITICAL'
+            ? 'bg-rose-50 border-rose-700 text-rose-950'
+            : auditReport.summary.overallStatus === 'WARNING'
+              ? 'bg-amber-50 border-amber-700 text-amber-950'
+              : 'bg-emerald-50 border-emerald-700 text-emerald-950'
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-extrabold text-xs">
+            {auditReport.summary.overallStatus === 'CRITICAL'
+              ? `🚨 Audit Écarts Danone : ${auditReport.summary.criticalCount} écart(s) critique(s)`
+              : auditReport.summary.overallStatus === 'WARNING'
+                ? `⚠️ Audit Écarts Danone : ${auditReport.summary.warningCount} alerte(s)`
+                : `✅ Audit Écarts Danone : 0 écart (tolérance ≤ ${auditReport.summary.toleranceDH.toFixed(2)} DH)`}
+          </span>
+          <span className="font-mono text-[11px] bg-white/80 border border-gray-500 px-2 py-0.5">
+            Factures auditées: <strong>{auditReport.summary.invoicesAuditedCount}</strong> · OK:{' '}
+            <strong>{auditReport.summary.okInvoicesCount}</strong>
+          </span>
+          <span className="font-mono text-[11px] bg-white/80 border border-gray-500 px-2 py-0.5">
+            Surfact. Usine:{' '}
+            <strong className="text-rose-800">
+              {formatAmount(auditReport.summary.overchargedFactoryFavorDH)} DH
+            </strong>{' '}
+            · Faveur Agence:{' '}
+            <strong className="text-emerald-800">
+              {formatAmount(auditReport.summary.underchargedAgencyFavorDH)} DH
+            </strong>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setViewMode('AUDIT')}
+            className="px-2.5 py-0.5 bg-[#000080] text-white font-bold border border-black text-[11px] hover:bg-blue-900 cursor-pointer"
+          >
+            🔍 Détails Audit ({auditReport.summary.totalDiscrepanciesCount})
+          </button>
+          <button
+            type="button"
+            onClick={handleExportAuditCsv}
+            className="px-2.5 py-0.5 bg-white text-black font-bold border border-gray-700 text-[11px] hover:bg-gray-100 cursor-pointer"
+          >
+            📥 Exporter CSV/Excel
+          </button>
+          <button
+            type="button"
+            onClick={handleSendAuditTelegram}
+            className="px-2.5 py-0.5 bg-amber-300 text-black font-bold border border-black text-[11px] hover:bg-amber-200 cursor-pointer"
+            title="Envoyer le résumé des écarts à la direction sur Telegram avant remise du chèque"
+          >
+            ✈️ Alerte Telegram Direction
+          </button>
         </div>
       </div>
 
@@ -389,6 +558,150 @@ export default function DanoneSuiviRapprochementView({
               ))}
             </tbody>
           </table>
+        </div>
+      ) : viewMode === 'AUDIT' ? (
+        /* وضع تدقيق الفوارق الآلي (Audit Écarts Danone) */
+        <div className="space-y-2">
+          <div className="bg-[#c0c0c0] border border-gray-600 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'ALL', label: `الكل / Tous (${auditReport.items.length})` },
+                  { id: 'CRITICAL', label: `فوارق حرجة فقط / Critiques (${auditReport.summary.criticalCount})` },
+                  { id: 'EMBALLAGE', label: `فوارق أغلفة / Emballages (${auditReport.summary.byCategory.EMBALLAGE})` },
+                  {
+                    id: 'PRIX_TVA',
+                    label: `فوارق أسعار وTVA / Prix & TVA (${
+                      auditReport.summary.byCategory.UNIT_PRICE +
+                      auditReport.summary.byCategory.QTY_DISCOUNT +
+                      auditReport.summary.byCategory.TVA
+                    })`,
+                  },
+                  { id: 'CHEQUE', label: `شيكات وربط / Chèques (${auditReport.summary.byCategory.CHEQUE_LINKING})` },
+                ] as Array<{ id: AuditFilterKey; label: string }>
+              ).map((flt) => (
+                <button
+                  key={flt.id}
+                  type="button"
+                  onClick={() => setAuditFilter(flt.id)}
+                  className={`px-2.5 py-0.5 text-[11px] font-bold border border-black cursor-pointer ${
+                    auditFilter === flt.id
+                      ? 'bg-yellow-300 text-black'
+                      : 'bg-white text-gray-800 hover:bg-gray-100'
+                  }`}
+                >
+                  {flt.label}
+                </button>
+              ))}
+            </div>
+            <span className="font-mono text-[11px] font-bold text-slate-900">
+              Impact Net: {auditReport.summary.netImpactDH > 0 ? '+' : ''}
+              {formatAmount(auditReport.summary.netImpactDH)} DH
+            </span>
+          </div>
+
+          <div className="bg-white border-2 border-gray-700 overflow-x-auto max-h-[380px]">
+            <table className="w-full border-collapse text-[11px]">
+              <thead>
+                <tr className="bg-[#000080] text-white sticky top-0">
+                  <th className="border border-gray-400 px-2 py-1 text-center w-20">Gravité</th>
+                  <th className="border border-gray-400 px-2 py-1 text-left w-32">Catégorie</th>
+                  <th className="border border-gray-400 px-2 py-1 text-left w-28">N° Facture</th>
+                  <th className="border border-gray-400 px-2 py-1 text-left">Anomalie &amp; Détail</th>
+                  <th className="border border-gray-400 px-2 py-1 text-right w-24">Attendu</th>
+                  <th className="border border-gray-400 px-2 py-1 text-right w-24">Facturé</th>
+                  <th className="border border-gray-400 px-2 py-1 text-right w-28">Impact (DH)</th>
+                  <th className="border border-gray-400 px-2 py-1 text-center w-24">F32</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAuditItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-8 text-center font-bold text-emerald-800 bg-emerald-50/50">
+                      ✅ Aucun écart détecté pour ce filtre (tolérance d&apos;arrondi ≤{' '}
+                      {auditReport.summary.toleranceDH.toFixed(2)} DH).
+                    </td>
+                  </tr>
+                ) : (
+                  filteredAuditItems.map((item) => (
+                    <tr
+                      key={item.id}
+                      className={`border-b border-gray-200 ${
+                        item.severity === 'CRITICAL'
+                          ? 'bg-rose-50/60 hover:bg-rose-100/60'
+                          : 'bg-amber-50/50 hover:bg-amber-100/50'
+                      }`}
+                    >
+                      <td className="border border-gray-300 px-2 py-1 text-center">
+                        <span
+                          className={`px-1.5 py-0.5 font-bold text-[10px] border border-black ${
+                            item.severity === 'CRITICAL'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-amber-300 text-black'
+                          }`}
+                        >
+                          {item.severity}
+                        </span>
+                      </td>
+                      <td className="border border-gray-300 px-2 py-1 font-bold text-slate-800">
+                        {categoryLabel(item.category)}
+                      </td>
+                      <td className="border border-gray-300 px-2 py-1 font-mono font-bold bg-[#ffffcc]">
+                        <div>{item.invoiceRef}</div>
+                        {item.chequeRef && (
+                          <div className="text-[10px] text-[#800000]">{item.chequeRef}</div>
+                        )}
+                      </td>
+                      <td className="border border-gray-300 px-2 py-1">
+                        <div className="font-bold text-slate-900">{item.label}</div>
+                        <div className="text-[10px] text-slate-600">{item.detail}</div>
+                      </td>
+                      <td className="border border-gray-300 px-2 py-1 text-right font-mono">
+                        {formatAmount(item.expectedAmountDH)}
+                      </td>
+                      <td className="border border-gray-300 px-2 py-1 text-right font-mono">
+                        {formatAmount(item.invoicedAmountDH)}
+                      </td>
+                      <td
+                        className={`border border-gray-300 px-2 py-1 text-right font-mono font-bold ${
+                          item.direction === 'FACTORY_FAVOR'
+                            ? 'text-rose-700'
+                            : item.direction === 'AGENCY_FAVOR'
+                              ? 'text-emerald-700'
+                              : 'text-slate-700'
+                        }`}
+                      >
+                        <div>
+                          {item.impactDH > 0 ? '+' : ''}
+                          {formatAmount(item.impactDH)} DH
+                        </div>
+                        <div className="text-[9px] font-sans">
+                          {item.direction === 'FACTORY_FAVOR'
+                            ? 'Surfact. Usine'
+                            : item.direction === 'AGENCY_FAVOR'
+                              ? 'Faveur Agence'
+                              : 'Neutre'}
+                        </div>
+                      </td>
+                      <td className="border border-gray-300 px-2 py-1 text-center">
+                        {onOpenInvoiceInF32 ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpenInvoiceInF32(item.invoiceRef)}
+                            className="bg-[#e0e0e0] border border-gray-700 px-2 py-0.5 font-bold text-[10px] hover:bg-yellow-300 cursor-pointer"
+                          >
+                            Ouvrir F32
+                          </button>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         /* وضع كشف حساب المورد (Extrait de Compte Tiers) */

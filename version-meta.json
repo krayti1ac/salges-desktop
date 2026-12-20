@@ -1,8 +1,24 @@
 {
-  "version": "3.0.126",
-  "build": 127,
+  "version": "3.0.128",
+  "build": 129,
   "updatedAt": "2026-12-20",
   "history": [
+    {
+      "version": "3.0.128",
+      "build": 129,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
+    {
+      "version": "3.0.127",
+      "build": 128,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.126",
       "build": 127,
@@ -106,22 +122,6 @@
       "date": "2026-12-15",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.110",
-      "build": 111,
-      "bumpType": "patch",
-      "date": "2026-12-15",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.110"
-    },
-    {
-      "version": "3.0.107",
-      "build": 108,
-      "bumpType": "patch",
-      "date": "2026-12-15",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.107"
     }
   ],
   "files": {
@@ -146,8 +146,8 @@
       "lines": 55
     },
     "app/admin/achats/page.tsx": {
-      "hash": "40a3270c5df970d980edbf1e613d6f0429f8a1222676b24c28024e323f4b492b",
-      "lines": 3114
+      "hash": "9097fcb19293d79f363e5e0055566624416bfa51ec6d141321f181918c134ab2",
+      "lines": 3181
     },
     "app/admin/achats/recap/page.tsx": {
       "hash": "e3cfe2ca650b5ba27055b8f67c7da5a99983602ff25ffb3115a269406aca7cb2",
@@ -738,8 +738,8 @@
       "lines": 122
     },
     "components/achats/DanoneSuiviRapprochementView.tsx": {
-      "hash": "0c6e9d455aef324f12bf85ca2a1cc78a9d32b0d10b6402fb6caaae8abf357964",
-      "lines": 413
+      "hash": "ce59f1c8947828fbd33048816e1b7f94e64ce481b132c41e168e0500300082b0",
+      "lines": 716
     },
     "components/achats/F32RecapManquantsModal.tsx": {
       "hash": "438e3fcd350f7f760c65f413a6a32e9c6b4eb2036657f24812271d1c01d70b46",
@@ -1204,6 +1204,10 @@
     "lib/danoneAccountingBridge.ts": {
       "hash": "e23490ba2d5b5e9eb5ab48dcb934f0f2270cd8c0d2c73359f2077ed8dbacc681",
       "lines": 201
+    },
+    "lib/danoneDiscrepancyEngine.ts": {
+      "hash": "779e8f73944daedfb09a8de857a764015ef5104a65d01a9290d2f02df8b96ec2",
+      "lines": 930
     },
     "lib/data/access_control_ventes.json": {
       "hash": "0986d22233f49d094801ca8dc529831256f631efd5c57cf0592615d666d82b3c",

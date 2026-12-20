@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -40,6 +40,11 @@ import {
   type ChauffeurRecord,
 } from '@/lib/user-chauffeurs'
 import { DANONE_SUPPLIER_CATALOG } from '@/lib/danone-supplier-catalog'
+import {
+  auditDanoneDiscrepancies,
+  buildDanoneDiscrepancyTelegramPayload,
+} from '@/lib/danoneDiscrepancyEngine'
+import { triggerTelegramSmartAlert } from '@/lib/smart-alerts'
 import {
   calculerEmballageAccess,
   formatNCommandeAfterUpdate,
@@ -1398,7 +1403,7 @@ function AchatsAccessContent() {
         QteCommandee: Number(l.qteEmb) || 0,
         PrixUnitaireC: Number(l.prixUnitaire) || 0,
         TauxRemise: cat?.tauxRemiseUnitaire || 0,
-        Tva: cat?.tauxTva || 20,
+        Tva: cat ? cat.tauxTva : 0.2,
         CodeEmballage: cat?.codeEmballage || '100',
         UniteEmballage: Number(l.uniteEmb) || 1,
         QteTotal: qteTot,
@@ -2049,6 +2054,7 @@ function AchatsAccessContent() {
       {viewMode === 'rapprochement' ? (
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-3 shadow-xs">
           <DanoneSuiviRapprochementView
+            purchaseDocs={records}
             onOpenInvoiceInF32={(factureFormatee) => {
               const found = allT32Receptions.find(
                 (r) => r.NFACTURE.includes(factureFormatee) || r.NCommande === factureFormatee
@@ -2068,7 +2074,68 @@ function AchatsAccessContent() {
           />
         </div>
       ) : viewMode === 'rendus' ? (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-xs">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-xs space-y-3">
+          {(() => {
+            const blAudit = auditDanoneDiscrepancies({
+              receptions: [{ entete: currentT32Entete, details: currentT32Details }],
+            })
+            const s = blAudit.summary
+            return (
+              <div
+                className={`rounded-lg border px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 ${
+                  s.overallStatus === 'CRITICAL'
+                    ? 'bg-rose-50 border-rose-300 text-rose-900'
+                    : s.overallStatus === 'WARNING'
+                      ? 'bg-amber-50 border-amber-300 text-amber-900'
+                      : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-extrabold">
+                    {s.overallStatus === 'CRITICAL'
+                      ? `🚨 Audit Écarts Danone (BL ${currentT32Entete.NCommande || '—'}) : ${s.criticalCount} écart(s) critique(s)`
+                      : s.overallStatus === 'WARNING'
+                        ? `⚠️ Audit Écarts Danone (BL ${currentT32Entete.NCommande || '—'}) : ${s.warningCount} alerte(s)`
+                        : `✅ Audit Écarts Danone (BL ${currentT32Entete.NCommande || '—'}) : conforme (≤ 0,05 DH)`}
+                  </span>
+                  {s.totalDiscrepanciesCount > 0 && (
+                    <span className="font-mono text-[11px] bg-white/80 border border-current/25 rounded px-2 py-0.5">
+                      Impact net: {s.netImpactDH > 0 ? '+' : ''}
+                      {s.netImpactDH.toFixed(2)} DH · Prix:{s.byCategory.UNIT_PRICE} · TVA:{s.byCategory.TVA} · Emb:{s.byCategory.EMBALLAGE}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('rapprochement')}
+                    className="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-800 font-bold text-[11px] hover:bg-slate-100 cursor-pointer"
+                  >
+                    🛡️ Audit Global Danone
+                  </button>
+                  {s.totalDiscrepanciesCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const payload = buildDanoneDiscrepancyTelegramPayload(blAudit)
+                        triggerTelegramSmartAlert({
+                          type: 'ECART_STOCK',
+                          severity: payload.severity,
+                          title: payload.title,
+                          message: payload.message,
+                          agency: agency || 'NADOR',
+                          user: 'F32 Facturation Danone',
+                        })
+                      }}
+                      className="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[11px] hover:bg-amber-300 cursor-pointer"
+                    >
+                      ✈️ Alerte Telegram
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
           <F32RendusAgenceView
             entete={currentT32Entete}
             details={currentT32Details}
