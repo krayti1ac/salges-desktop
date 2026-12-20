@@ -5,7 +5,7 @@ import path from 'node:path'
 const loaderCode = `
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL, fileURLToPath } from 'node:url'
 
 const rootDir = ${JSON.stringify(path.resolve(import.meta.dirname, '..'))}
 
@@ -21,9 +21,11 @@ function resolveFileCandidate(base) {
     path.join(base, 'index.js'),
   ]
   for (const candidate of candidates) {
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return candidate
-    }
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate
+      }
+    } catch {}
   }
   return null
 }
@@ -45,6 +47,19 @@ export async function resolve(specifier, context, nextResolve) {
     } catch {}
   }
   return nextResolve(specifier, context)
+}
+
+export async function load(url, context, nextLoad) {
+  if (url.endsWith('.json')) {
+    const text = await fs.promises.readFile(fileURLToPath(url), 'utf8')
+    JSON.parse(text)
+    return {
+      format: 'module',
+      shortCircuit: true,
+      source: 'export default ' + JSON.stringify(JSON.parse(text)) + ';',
+    }
+  }
+  return nextLoad(url, context)
 }
 `
 

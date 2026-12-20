@@ -33,13 +33,24 @@ test('SALGES_Desktop has custom high-resolution app icons and desktop manifest',
   assert.equal(manifest.theme_color, '#0f766e')
 })
 
-test('SALGES_Desktop icons are distinct from SALGES_pos icons', () => {
+test('SALGES_Desktop icons are distinct from SALGES_pos icons', (t) => {
+  const candidatePosRoots = [POS_ROOT, path.resolve(DESKTOP_ROOT, '..')]
+  const resolvedPosRoot = candidatePosRoots.find(
+    (dir) =>
+      fs.existsSync(path.join(dir, 'app', 'favicon.ico')) &&
+      fs.existsSync(path.join(dir, 'public', 'icon.svg'))
+  )
+  if (!resolvedPosRoot) {
+    t.skip('Sibling SALGES POS repository not checked out in standalone CI')
+    return
+  }
+
   const deskFavicon = fs.readFileSync(path.join(DESKTOP_ROOT, 'app', 'favicon.ico'))
-  const posFavicon = fs.readFileSync(path.join(POS_ROOT, 'app', 'favicon.ico'))
+  const posFavicon = fs.readFileSync(path.join(resolvedPosRoot, 'app', 'favicon.ico'))
   assert.notDeepEqual(deskFavicon, posFavicon)
 
   const deskSvg = fs.readFileSync(path.join(DESKTOP_ROOT, 'public', 'icon.svg'), 'utf8')
-  const posSvg = fs.readFileSync(path.join(POS_ROOT, 'public', 'icon.svg'), 'utf8')
+  const posSvg = fs.readFileSync(path.join(resolvedPosRoot, 'public', 'icon.svg'), 'utf8')
   assert.notEqual(deskSvg, posSvg)
   assert.ok(deskSvg.includes('#0F766E'))
   assert.ok(posSvg.includes('#2563EB'))

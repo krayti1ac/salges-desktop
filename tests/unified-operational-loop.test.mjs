@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fsSync from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -394,8 +395,114 @@ test('archive-excel-consolidator extracts 101 YOCOM articles and 3 Nador supplie
   process.env.SALGES_ROOT_DIR = tmpRoot
 
   try {
-    await fs.copyFile(articlesXlsx, path.join(tmpRoot, 'articles.xlsx'))
-    await fs.copyFile(commandeXlsx, path.join(tmpRoot, 'commande dépositaire   nador 11-2026.xlsx'))
+    const hasRealArchives =
+      fsSync.existsSync(articlesXlsx) && fsSync.existsSync(commandeXlsx)
+
+    if (hasRealArchives) {
+      await fs.copyFile(articlesXlsx, path.join(tmpRoot, 'articles.xlsx'))
+      await fs.copyFile(commandeXlsx, path.join(tmpRoot, 'commande dépositaire   nador 11-2026.xlsx'))
+    } else {
+      const xlsxMod = await import('xlsx')
+      const XLSX = xlsxMod.default || xlsxMod
+
+      // Build deterministic self-contained fixtures matching the YOCOM & Nador Excel layouts
+      const articleRows = [
+        {
+          Numero: '1010',
+          Ref: 'C1035',
+          Nom: '1010 LP SALIM ELO 47CL',
+          POSName: 'حليب طري 47CL',
+          PrixVente: 3.7,
+          PMP: 3.5,
+          PrixMin: 3.5,
+          TVA: 0,
+          Marque: 'LAIT',
+          sous_colisage: 24,
+          Info: 'DANONE',
+          IsMobile: 'True',
+          Activer: 'True',
+        },
+        {
+          Numero: '1111',
+          Ref: 'C1364',
+          Nom: '1111 DANAO 240ML',
+          POSName: 'داناو 240ML',
+          PrixVente: 3.49,
+          PMP: 3.2,
+          PrixMin: 3.2,
+          TVA: 0,
+          Marque: 'BOISSON',
+          sous_colisage: 24,
+          Info: 'DANONE',
+          IsMobile: 'True',
+          Activer: 'True',
+        },
+      ]
+      for (let i = 0; i < 99; i++) {
+        const code = String(2000 + i)
+        articleRows.push({
+          Numero: code,
+          Ref: `C${2000 + i}`,
+          Nom: `${code} ARTICLE TEST ${i + 1}`,
+          POSName: `منتج ${i + 1}`,
+          PrixVente: 4.5,
+          PMP: 4.0,
+          PrixMin: 4.0,
+          TVA: 0,
+          Marque: 'YAOURT',
+          sous_colisage: 12,
+          Info: 'TEST',
+          IsMobile: 'True',
+          Activer: 'True',
+        })
+      }
+      const artWb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(artWb, XLSX.utils.json_to_sheet(articleRows), 'Articles')
+      XLSX.writeFile(artWb, path.join(tmpRoot, 'articles.xlsx'))
+
+      const makeOrderSheet = (cartonQty) => {
+        const rows = [
+          ['BON DE COMMANDE DEPOSITAIRE NADOR'],
+          ['FOURNISSEUR: CENTRALE DANONE'],
+          [''],
+          [''],
+          [''],
+          [''],
+          [''],
+          ['Famille', 'Type', 'Ref', 'Nom', 'UV/Cas', 'Cas/Pal', 'UV/Pal', 'PU', 'Stock', 'QtCarton'],
+        ]
+        rows.push([
+          'Lait',
+          'Lait Frais',
+          'C1035',
+          'LP SALIM ELO 47CL',
+          24,
+          80,
+          1920,
+          3.5,
+          0,
+          cartonQty,
+        ])
+        rows.push([
+          '',
+          '',
+          'C1180',
+          'CENTRALE JIBI *24',
+          24,
+          80,
+          1920,
+          2.8,
+          0,
+          cartonQty > 0 ? 10 : 0,
+        ])
+        return XLSX.utils.aoa_to_sheet(rows)
+      }
+      const cmdWb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(cmdWb, makeOrderSheet(20), '1')
+      XLSX.utils.book_append_sheet(cmdWb, makeOrderSheet(15), '2')
+      XLSX.utils.book_append_sheet(cmdWb, makeOrderSheet(0), '3')
+      XLSX.writeFile(cmdWb, path.join(tmpRoot, 'commande dépositaire   nador 11-2026.xlsx'))
+    }
 
     const articles = await consolidateYocomArticlesExcel(true)
     assert.ok(articles.length >= 90, `Expected >= 90 distinct YOCOM articles, got ${articles.length}`)

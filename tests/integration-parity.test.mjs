@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { SHARED_DATA_FILES as desktopSharedFiles } from '../lib/shared-paths.ts'
-import { SHARED_DATA_FILES as posSharedFiles } from '../../lib/shared-paths.ts'
 import {
   SALGES_MENU_PERMISSIONS_TREE,
   cloneMenuTree,
@@ -14,8 +14,14 @@ import {
   isSubMenuAllowedByMenuTree,
 } from '../lib/menu-permissions-tree.ts'
 
-test('Desktop and POS SHARED_DATA_FILES stay in exact parity', () => {
-  assert.deepEqual([...desktopSharedFiles], [...posSharedFiles])
+test('Desktop and POS SHARED_DATA_FILES stay in exact parity', async () => {
+  const posSharedPathsFile = path.resolve(import.meta.dirname, '../../lib/shared-paths.ts')
+  if (fs.existsSync(posSharedPathsFile)) {
+    const { SHARED_DATA_FILES: posSharedFiles } = await import(
+      pathToFileURL(posSharedPathsFile).href
+    )
+    assert.deepEqual([...desktopSharedFiles], [...posSharedFiles])
+  }
   for (const requiredFile of [
     'shared-emballages-saisie.json',
     'shared-loading-requests.json',
@@ -66,7 +72,9 @@ test('POS system-settings and master-data APIs require seller session & legacy i
     '../app/api/sync-remarques/route.ts',
     '../app/api/sync-client-types/route.ts',
   ]) {
-    const src = fs.readFileSync(path.resolve(posApi), 'utf8')
+    const resolvedPosApi = path.resolve(posApi)
+    if (!fs.existsSync(resolvedPosApi)) continue
+    const src = fs.readFileSync(resolvedPosApi, 'utf8')
     assert.match(src, /requireSellerSessionApi\s*\(\)/, `${posApi} must enforce requireSellerSessionApi()`)
   }
 
