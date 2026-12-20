@@ -46,3 +46,10 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# operational data / backups / temp scripts (keep locally, not in Git)
+backups/
+doc_rptObjects.pdf
+app/admin/clients/fix.js
+fix.ps1
+update.ps1
