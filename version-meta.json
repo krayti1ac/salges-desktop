@@ -1,8 +1,24 @@
 {
-  "version": "3.0.119",
-  "build": 120,
+  "version": "3.0.121",
+  "build": 122,
   "updatedAt": "2026-12-20",
   "history": [
+    {
+      "version": "3.0.121",
+      "build": 122,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
+    {
+      "version": "3.0.120",
+      "build": 121,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.119",
       "build": 120,
@@ -106,22 +122,6 @@
       "date": "2026-12-14",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.97"
-    },
-    {
-      "version": "3.0.94",
-      "build": 95,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
-    },
-    {
-      "version": "3.0.93",
-      "build": 94,
-      "bumpType": "patch",
-      "date": "2026-12-12",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.93"
     }
   ],
   "files": {
@@ -302,16 +302,16 @@
       "lines": 12
     },
     "app/admin/loading/page.tsx": {
-      "hash": "26cd3b00a559bc45dfca533c8699170459443ff0646e18dd50eae582f968cc76",
-      "lines": 3013
+      "hash": "254b44a12dbb3a536effb1e2a63518602d424090997872d8434a1d5de85b228e",
+      "lines": 3064
     },
     "app/admin/loading.tsx": {
       "hash": "81f7b571e9b9780241c5c25eff79d899dc62cf03fb7dc8f4a62724222687cb38",
       "lines": 26
     },
     "app/admin/login/page.tsx": {
-      "hash": "f8b3937493a3047faaaf712067e940b5481322b4abd46a5e78e38926a01af799",
-      "lines": 348
+      "hash": "4c2451f0a9c5bedd39063918c57f10b59df1b9cf3b3ea5d1fffd2b3011d5651c",
+      "lines": 357
     },
     "app/admin/marches/page.tsx": {
       "hash": "87c8e3cd7c8ede7f3c0cda5e2d392c01fe03d3813efd620f7127b870af3605f3",
@@ -334,8 +334,8 @@
       "lines": 231
     },
     "app/admin/permissions/page.tsx": {
-      "hash": "c27078cdf725a3949738bd191ef40d7f893149d0f39e972813a469b2576d81d8",
-      "lines": 385
+      "hash": "0f58fbf34af29365bb2edb27bade67980e2a409b29b822f195504785b7bc6f23",
+      "lines": 396
     },
     "app/admin/production/page.tsx": {
       "hash": "5ade31fba0bb6d136d9f39812419a90c73297b4d2c809c787335bacf93eb689a",
@@ -362,8 +362,8 @@
       "lines": 587
     },
     "app/admin/roles/page.tsx": {
-      "hash": "fd83820c67c158bb2d0c07139832dc32c0a2cb02c4753e4b7739bfb031ec8f35",
-      "lines": 146
+      "hash": "424b73efc0bcab1bcb44c875e5a39de96bd74e4a3af091a0256dbc84c2723851",
+      "lines": 1605
     },
     "app/admin/sales/page.tsx": {
       "hash": "f69d71148910a48df77cf13fb10d0c0cacaa43d76c37de43f98c36f55db43b99",
@@ -462,8 +462,8 @@
       "lines": 1569
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "7cf1667606fc5f2ce52c228877306e660f84a985607aa09a313bdc24b4c9e321",
-      "lines": 3658
+      "hash": "17cafb46106f71bbaeb8a060855f82adf74897102b0d364afe3f6eead8c528bc",
+      "lines": 3983
     },
     "app/admin/users/new/page.tsx": {
       "hash": "25708f46d559c4c15cd586f96e241c350183b86db620ec711efd8e9c8b912bd3",
@@ -562,8 +562,8 @@
       "lines": 24
     },
     "app/api/sync-articles/route.ts": {
-      "hash": "a57f26a417738065ab40ca866274858e4a8809300e45a2b486fa05813c2b89cb",
-      "lines": 312
+      "hash": "85c663e71485906f97958b12b217d6a5cd804b3c95c9a104006432c08aee035b",
+      "lines": 309
     },
     "app/api/sync-banks/route.ts": {
       "hash": "269ae7b725fba461dc643d40ebcea8bd77678375defb9bbc776f00903e9ecd99",
@@ -598,8 +598,8 @@
       "lines": 124
     },
     "app/api/sync-commandes-tournees/route.ts": {
-      "hash": "669715b0fcf5e8919bf670e92253bc71bec4bcc361eb61bf7dccca2c0af1eb92",
-      "lines": 70
+      "hash": "f925c983e623f1642fd09f1347eb5ea35d70be23ce8ef2b18b89436e2dda017f",
+      "lines": 86
     },
     "app/api/sync-emballages/route.ts": {
       "hash": "d94e30a5fa7d838b8fa3f32b16c16f9a3c88bce880b715754788c1d853b305b1",
@@ -618,8 +618,8 @@
       "lines": 70
     },
     "app/api/sync-permissions/route.ts": {
-      "hash": "5795526c901abaa102200097333176bc0c3de1f879cf554ddcb11a09669cf6d3",
-      "lines": 131
+      "hash": "25112431298204164aa892e436d0eaaac0ccffcbb67513d80b9d4ebddd60395e",
+      "lines": 133
     },
     "app/api/sync-pos-operations/route.ts": {
       "hash": "db84ff6c64bcff07020123265f1960c68e875c30827541558ed7b4575ea1ba18",
@@ -632,6 +632,10 @@
     "app/api/sync-remarques/route.ts": {
       "hash": "1ceb4652df2ac0502dd8498c44e50398686b1dceb65049b39c3c2c83a375bda2",
       "lines": 70
+    },
+    "app/api/sync-roles/route.ts": {
+      "hash": "8eac1f8f9f570eda94c24607ca07ae9a74b615d9cf040fe19ac7bd7dff88ff2f",
+      "lines": 144
     },
     "app/api/sync-rrecup/route.ts": {
       "hash": "d13e0b8259b8146985a495041f59d380e3911b6b905beffefb50a7059639c7bb",
@@ -662,8 +666,8 @@
       "lines": 151
     },
     "app/api/sync-user-credentials/route.ts": {
-      "hash": "595b494ff23806dda5eceb6c49b4b3d3893094bd894ca18827f783d1cd34b748",
-      "lines": 88
+      "hash": "9a3cabe1c7bda86397d78f82599e7134e2f7d49c5a4db1cec75b8f07a287035d",
+      "lines": 93
     },
     "app/api/sync-ventes-commandes/route.ts": {
       "hash": "d174dfcf79a61e586d541b4402b3140ee889b431528d21f4b4518f2de37393a1",
@@ -702,19 +706,23 @@
       "lines": 1198
     },
     "app/layout.tsx": {
-      "hash": "4cbf68ed3068b6d0f85c416dbba0281576b8ca95054bc8470f8558db332b6f81",
-      "lines": 53
+      "hash": "254396cc3125a314da9ebbca8bd0a1d3749f1576835196fdafa0cb7cfb3a29c2",
+      "lines": 58
     },
     "app/page.tsx": {
       "hash": "525949db171f790f9642d502f9c66a2a6c47e8b45e59eec64967e373788cb9c0",
       "lines": 4
     },
+    "app/sales/layout.tsx": {
+      "hash": "c5bd297415c692b47b9f74fb91fab5fd30b66348e75d108c8dd80d0bd7325d9a",
+      "lines": 8
+    },
     "app/sales/map/page.tsx": {
-      "hash": "a27ca30a9cec09d3c5118a1f24b5b258e86b8e77e80deb14bad907ea9a2b68a9",
+      "hash": "ed581467dc20d952e8c66b6725055b86e8ba7196112ae43e15a3667d203cc3d4",
       "lines": 45
     },
     "app/sales/new/page.tsx": {
-      "hash": "627f0cca18275809479f408ca799e705c98eef260e3bccc7f8d1261dc76f5a5b",
+      "hash": "ddc1225a204c8c68b597e9b1188cc22578d6f7cde556c32e6a2d2bbd134deaa5",
       "lines": 611
     },
     "app/users/role-selection/page.tsx": {
@@ -810,8 +818,8 @@
       "lines": 174
     },
     "components/admin/CommandPalette.tsx": {
-      "hash": "f4a41b2835b880a708869e7eb0fb0698f416053f17864ef6eb84846a57d71342",
-      "lines": 513
+      "hash": "845f0621be24a3f0059c206bd92e1cd16b40cb767b453a650d9c265b8d461230",
+      "lines": 543
     },
     "components/admin/EnregistrerSousModal.tsx": {
       "hash": "d8e94ace43c23b5acf3b9c3cc0bbf87df1370e7ee0cc390b77560d41d3f1ff4b",
@@ -834,7 +842,7 @@
       "lines": 860
     },
     "components/admin/F16RendusAccessForm.tsx": {
-      "hash": "2cba2acb82635db88090103b1f9e6e0e7daa95c0b8af6900ed325c731b721c26",
+      "hash": "4a16a7a4586734ccdda68f4a00451fc99cff44b87edf58644a66deb1c98eba55",
       "lines": 1116
     },
     "components/admin/F16SyntheseVentesPeriodeDialog.tsx": {
@@ -954,7 +962,7 @@
       "lines": 575
     },
     "components/admin/HistoriqueDesCommandesAccessForm.tsx": {
-      "hash": "834c1e24579ca55254b746c19af970b5602b415aea58f011e036dec59917c891",
+      "hash": "aeba4af61a491e519e6d23a5d26105b526e3ac1baee46533f78c513e403483bb",
       "lines": 490
     },
     "components/admin/MarquesModal.tsx": {
@@ -982,12 +990,12 @@
       "lines": 61
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "a610af705e08518251040e5e9b8fede0876efc19a9317fb1c332425cefa6c120",
-      "lines": 2532
+      "hash": "636ae00cf9be726e09c1f3c364f49ba735c137c6588fde2a309eaf248301bf73",
+      "lines": 2834
     },
     "components/admin/SalgesScreenTemplate.tsx": {
-      "hash": "23ff396079797a982ac5c223ee88cc76e3e8a337fce080a22950218cf1f4b30d",
-      "lines": 385
+      "hash": "e43c1ecb08dbb7c2fd8bba96be751b0ccd9e50d38e774a911bca7198e34ddff7",
+      "lines": 528
     },
     "components/admin/T01ArticlesAccessForm.tsx": {
       "hash": "fa7238905cc031faf8c767e90fb4ed04a509bcb530969c0f475853f523b717fb",
@@ -1222,8 +1230,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "ee86e0b6aba51e3c783a604e0327ab6f5c377fe22fc64a13fd39df764244d24c",
-      "lines": 791
+      "hash": "4bc454f308031e118a358011b38812d4709abd762647a16f3e70f7ff13400c2a",
+      "lines": 1056
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",
@@ -1325,17 +1333,21 @@
       "hash": "40ee8c8f911d7b3eb754117d18bd3666c26e73760975b12d635e249a3e7abce8",
       "lines": 130
     },
+    "lib/salges-roles-engine.ts": {
+      "hash": "3a0f0d353b6364bbce20f6b284015d37629397087e58dab30847b6aced02e515",
+      "lines": 666
+    },
     "lib/salges-ui-template.ts": {
-      "hash": "7a076b6bf9a9da070d4934b3e70d04b559946537b5cb63ef88b6a39d5240b4eb",
-      "lines": 996
+      "hash": "0bca99199b8ba2db865422f686e1d048916c1c8a791d6d86e0cfd49b88787022",
+      "lines": 1071
     },
     "lib/shared-json-route.ts": {
       "hash": "86c48a1185c3012e2290a16d2e39f12d0a3f17eab9f510853be8a35318f399b5",
       "lines": 128
     },
     "lib/shared-paths.ts": {
-      "hash": "f179c23016239c859cd7b53e2e7f2b72aff25751b319e766a3816ca469d7fbc8",
-      "lines": 402
+      "hash": "a9c0bc2bed95ab44548bde0feed9d6a6e54a4c53198147a8aa61079f683154b6",
+      "lines": 404
     },
     "lib/smart-alerts.ts": {
       "hash": "34b38b09a8e011f15548bea4c7b5f5c3f83a5164df5c6b337ebb8c9e26f6edb3",
@@ -1406,8 +1418,8 @@
       "lines": 227
     },
     "lib/user-credentials-store.ts": {
-      "hash": "ebfa58a92947dd899003727c9e324a477b5cd94e92f134703e21d86be085c98c",
-      "lines": 257
+      "hash": "86720d709f1905282a913bbaf9ba6ffdb3b5b29ed4846a085b8f5026d7c67b40",
+      "lines": 266
     },
     "lib/user-emballages.ts": {
       "hash": "3be3210646bf377a395706d17b0bac926018c4a4687e9dd4f0d99a4ae504a27f",

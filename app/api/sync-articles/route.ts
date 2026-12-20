@@ -24,7 +24,6 @@ export interface SyncArticleItem {
   stock: number
   supplierId: string | null
   supplierName: string | null
-  imageUrl?: string | null
   codeBare?: string | null
   prixAchat?: number
   prixAchatHT?: number
@@ -161,7 +160,6 @@ export async function GET() {
           stock: Number(item.stock ?? existing?.stock ?? 0),
           supplierId: item.supplierId ?? existing?.supplierId ?? null,
           supplierName: item.supplierName ?? existing?.supplierName ?? null,
-          imageUrl: item.imageUrl ?? existing?.imageUrl ?? null,
           codeBare: item.codeBare ?? existing?.codeBare ?? null,
           prixAchat: item.prixAchat !== undefined ? Number(item.prixAchat) : existing?.prixAchat,
           prixAchatHT: item.prixAchatHT !== undefined ? Number(item.prixAchatHT) : existing?.prixAchatHT,
@@ -266,7 +264,6 @@ export async function POST(req: Request) {
             stock: Number(raw.stock ?? existing.stock ?? 0),
             supplierId: raw.supplierId ?? existing.supplierId ?? null,
             supplierName: raw.supplierName ?? raw.Codefournisseur ?? existing.supplierName ?? null,
-            imageUrl: raw.imageUrl !== undefined ? raw.imageUrl : existing.imageUrl ?? null,
             codeBare: raw.codeBare ?? raw.codebare ?? existing.codeBare ?? null,
             prixAchat: raw.prixAchat ?? raw.PrixAchat ?? existing.prixAchat,
             prixAchatHT: raw.prixAchatHT ?? raw.PrixAchatHT ?? existing.prixAchatHT,
