@@ -196,7 +196,15 @@ function CommandesTourneesLoadingContent() {
       .then((json) => {
         if (!active) return
         if (Array.isArray(json?.bons) && json.bons.length > 0) {
-          setBonsList(json.bons)
+          const seen = new Set<string>()
+          const uniqueBons = (json.bons as T15CommandeEntete[]).filter((b) => {
+            if (!b?.nCommande) return false
+            const k = String(b.nCommande).trim().toUpperCase()
+            if (seen.has(k)) return false
+            seen.add(k)
+            return true
+          })
+          setBonsList(uniqueBons)
         }
         setBonsHydrated(true)
       })
@@ -339,6 +347,40 @@ function CommandesTourneesLoadingContent() {
       ? 'pos_requests'
       : 'f15_saisie'
   )
+
+  useEffect(() => {
+    if (initialOp === 'dechargement' || initialTab === 'f16_rendus') setViewTab('dechargement_soir')
+    else if (initialTab === 'historique') setViewTab('historique')
+    else if (initialTab === 'feuille_chargement') setViewTab('feuille_chargement')
+    else if (initialTab === 'journal_ventes' || initialTab === 'f18') setViewTab('journal_ventes')
+    else if (initialTab === 'recap_ventes' || initialTab === 'recap') setViewTab('recap_ventes')
+    else if (initialTab === 'ventes_gammes' || initialTab === 'f49') setViewTab('ventes_gammes')
+    else if (initialTab === 'journal_rendus' || initialTab === 'f181') setViewTab('journal_rendus')
+    else if (initialTab === 'analyse_rendus' || initialTab === 'f182') setViewTab('analyse_rendus')
+    else if (initialTab === 'vente_tournee_f20' || initialTab === 'f20') setViewTab('vente_tournee_f20')
+    else if (initialTab === 'ventes_tournee_mois' || initialTab === 'f201') setViewTab('ventes_tournee_mois')
+    else if (initialTab === 'variation_ca_tournee' || initialTab === 'f202') setViewTab('variation_ca_tournee')
+    else if (initialTab === 'f05_tournees' || initialTab === 'f05' || initialTab === 'tournees') setViewTab('f05_tournees')
+    else if (initialTab === 'ventes_grossiste' || initialTab === 'f203') setViewTab('ventes_grossiste_f203')
+    else if (initialTab === 'controle_emballages' || initialTab === 'f33' || initialTab === 'emballages') setViewTab('controle_emballages_f33')
+    else if (initialTab === 'vente_chauffeur' || initialTab === 'f19' || initialTab === 'chauffeur') setViewTab('vente_chauffeur_f19')
+    else if (initialTab === 'commission_chauffeurs' || initialTab === 'f19_comm' || initialTab === 'commission') setViewTab('commission_chauffeurs_f19')
+    else if (initialTab === 'comparatif_ventes' || initialTab === 'f32d' || initialTab === 'comparatif') setViewTab('comparatif_ventes_f32d')
+    else if (initialTab === 'f50' || initialTab === 'comparatif_f50' || initialTab === 'comparatif_global') setViewTab('comparatif_ventes_f50')
+    else if (initialTab === 'f51' || initialTab === 'comparatif_trn' || initialTab === 'comparatif_f51') setViewTab('comparatif_ventes_f51')
+    else if (initialTab === 'f70' || initialTab === 'comparatif_obj' || initialTab === 'comparatif_obj_achat_f70') setViewTab('comparatif_obj_achat_f70')
+    else if (initialTab === 'f70_obj' || initialTab === 'objectif_agence' || initialTab === 'f70_saisie') setViewTab('objectif_agence_f70')
+    else if (initialTab === 'edition_objectif' || initialTab === 'f70_edition' || initialTab === 'e70') setViewTab('edition_objectif_f70')
+    else if (initialTab === 'f80' || initialTab === 'f80_maj' || initialTab === 'maj_obj_tournee' || initialTab === 'f80_objectif_tournee') setViewTab('f80_objectif_tournee')
+    else if (initialTab === 'edition_tournee' || initialTab === 'e80' || initialTab === 'edition_objectif_tournee_e80') setViewTab('edition_objectif_tournee_e80')
+    else if (initialTab === 'validation_tournee' || initialTab === 'val_tournee' || initialTab === 'validation_objectif_tournee_f80') setViewTab('validation_objectif_tournee_f80')
+    else if (initialTab === 'comparatif_tournee' || initialTab === 'comparatif_obj_tournee' || initialTab === 'comparatif_obj_vente_tournee_f80' || initialTab === 'f80_comp') setViewTab('comparatif_obj_vente_tournee_f80')
+    else if (initialTab === 'f81' || initialTab === 'f81_generation_obj_tournee' || initialTab === 'objectif_tournee' || initialTab === 'tournees_obj') setViewTab('f81_generation_obj_tournee')
+    else if (initialTab === 'cloture_vendeur' || initialTab === 'cloture_comptoir' || initialTab === 'cloture') setViewTab('cloture_vendeur_comptoir')
+    else if (initialTab === 'synthese_periode' || initialTab === 'ventes_periode' || initialTab === 'manques_vendeurs') setViewTab('synthese_ventes_periode')
+    else if (initialTab === 'demandes_pos' || initialTab === 'pos_requests') setViewTab('pos_requests')
+    else if (initialTab === 'f15') setViewTab('f15_saisie')
+  }, [initialOp, initialTab])
 
   // ModeMàJ VBA ("Consultation" | "Modification" | "Ajout")
     // État du menu déroulant actif dans la barre d'outils
@@ -766,7 +808,12 @@ function CommandesTourneesLoadingContent() {
       mntArtPVN: Number(nextLines.reduce((a, c) => a + c.chargementPVN, 0).toFixed(2)),
     }
 
-    setBonsList((prev) => [newBon, ...prev])
+    setBonsList((prev) => [
+      newBon,
+      ...prev.filter(
+        (b) => String(b.nCommande).trim().toUpperCase() !== String(newBon.nCommande).trim().toUpperCase()
+      ),
+    ])
     setCurrentBonIndex(0)
     setModeMaj('Modification')
     setViewTab('f15_saisie')
@@ -1125,7 +1172,12 @@ function CommandesTourneesLoadingContent() {
       lignes: emptyLines,
     }
 
-    setBonsList((prev) => [newBon, ...prev])
+    setBonsList((prev) => [
+      newBon,
+      ...prev.filter(
+        (b) => String(b.nCommande).trim().toUpperCase() !== String(newBon.nCommande).trim().toUpperCase()
+      ),
+    ])
     setCurrentBonIndex(0)
     setFilterOnlyNonZero(false)
     setModeMaj('Ajout')
@@ -1618,7 +1670,7 @@ function CommandesTourneesLoadingContent() {
             className="bg-yellow-100 text-slate-950 font-bold text-xs px-2 py-0.5 rounded border border-amber-400 cursor-pointer min-w-[320px]"
           >
             {bonsList.map((b, i) => (
-              <option key={b.nCommande} value={i}>
+              <option key={`${b.nCommande}-${i}`} value={i}>
                 N° {b.nCommande} — {b.tourneeLabel} ({b.vendeurLabel}) [{b.dateCommande}]
               </option>
             ))}

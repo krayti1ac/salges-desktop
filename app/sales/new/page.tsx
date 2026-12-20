@@ -332,7 +332,7 @@ export default function SalesNewPosPage() {
   }, [ticketsHistory])
 
   return (
-    <div className="flex flex-col h-screen bg-slate-100 font-sans select-none text-slate-800">
+    <div className="flex flex-col flex-1 min-h-[620px] h-full bg-slate-100 font-sans select-none text-slate-800">
       {/* Top Header Bar */}
       <header className="bg-sky-800 text-white px-4 py-2 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">

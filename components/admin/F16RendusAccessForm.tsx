@@ -563,7 +563,7 @@ export function F16RendusAccessForm({
             className="bg-white text-black font-bold px-2 py-0.5 border border-gray-600 rounded-none text-xs focus:outline-none shadow-inner min-w-[280px]"
           >
             {bonsList.map((b, idx) => (
-              <option key={b.nCommande} value={idx}>
+              <option key={`${b.nCommande}-${idx}`} value={idx}>
                 {b.nCommande} - {b.tourneeLabel} ({b.dateCommande})
               </option>
             ))}

@@ -8,9 +8,26 @@ import {
 import { type T15CommandeEntete } from '@/lib/msAccessCommandesTourneesEngine'
 import { getSharedFilePath, readJsonSafely, writeJsonAtomically } from '@/lib/shared-paths'
 
+function dedupeBonsByNumero(list: T15CommandeEntete[]): T15CommandeEntete[] {
+  const seen = new Set<string>()
+  const out: T15CommandeEntete[] = []
+  for (const b of list) {
+    if (!b || !b.nCommande) continue
+    const key = String(b.nCommande).trim().toUpperCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(b)
+  }
+  return out
+}
+
 export async function GET() {
   try {
-    const bons = await loadCommandesTournees()
+    const rawBons = await loadCommandesTournees()
+    const bons = dedupeBonsByNumero(rawBons)
+    if (bons.length !== rawBons.length) {
+      await saveCommandesTournees(bons).catch(() => {})
+    }
     return NextResponse.json({
       success: true,
       bons,
@@ -35,7 +52,7 @@ export async function POST(req: Request) {
     let nextBons: T15CommandeEntete[] = []
 
     if (Array.isArray(body?.bons)) {
-      nextBons = body.bons
+      nextBons = dedupeBonsByNumero(body.bons)
       await saveCommandesTournees(nextBons)
     } else if (body?.bon) {
       const current = await loadCommandesTournees()

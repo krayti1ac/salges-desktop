@@ -427,12 +427,12 @@ export function HistoriqueDesCommandesAccessForm({
                 Aucune commande enregistrée pour la date du {selectedDate}.
               </div>
             ) : (
-              filteredRecords.map((row) => {
+              filteredRecords.map((row, idx) => {
                 const isSelected = row.nCommande === selectedNCommande
 
                 return (
                   <div
-                    key={row.nCommande}
+                    key={`${row.nCommande}-${idx}`}
                     onClick={() => setSelectedNCommande(row.nCommande)}
                     onDoubleClick={() => {
                       if (onOpenCommande) onOpenCommande(row.nCommande)

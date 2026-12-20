@@ -24,7 +24,7 @@ export default function MapTourPage() {
     );
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex flex-1 min-h-[560px] h-full flex-col bg-white">
       <header className="p-4 text-lg font-bold">Suivi du parcours du jour</header>
       <div className="flex flex-1 gap-4 p-4">
         <iframe

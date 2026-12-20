@@ -1,8 +1,16 @@
 {
-  "version": "3.0.123",
-  "build": 124,
+  "version": "3.0.124",
+  "build": 125,
   "updatedAt": "2026-12-20",
   "history": [
+    {
+      "version": "3.0.124",
+      "build": 125,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
+    },
     {
       "version": "3.0.123",
       "build": 124,
@@ -114,14 +122,6 @@
       "date": "2026-12-15",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.100",
-      "build": 101,
-      "bumpType": "patch",
-      "date": "2026-12-15",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
     }
   ],
   "files": {
