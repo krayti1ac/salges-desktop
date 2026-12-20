@@ -1,18 +1,54 @@
 'use client'
 
-import React, { useMemo, useRef } from 'react'
+import React, { createContext, useContext, useMemo, useRef } from 'react'
 import {
   ArrowDown,
   ArrowUp,
   Building2,
   Layers,
+  Lock,
   Maximize2,
   PanelLeft,
+  ShieldAlert,
   Sparkles,
   X,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { WorkspaceDensity, WorkspaceUiMode } from '@/lib/smart-alerts'
 import { resolveScreenHeaderMeta } from '@/lib/salges-ui-template'
+import type { ScreenCrudPermissions } from '@/lib/menu-permissions-tree'
+
+export interface ActiveScreenPermissionContextValue extends ScreenCrudPermissions {
+  roleLabel: string
+}
+
+const DEFAULT_SCREEN_PERMS: ActiveScreenPermissionContextValue = {
+  canView: true,
+  canEdit: true,
+  canDelete: true,
+  matchedNodeIds: [],
+  roleLabel: 'SALGES Admin',
+}
+
+const SalgesScreenPermissionsContext = createContext<ActiveScreenPermissionContextValue>(
+  DEFAULT_SCREEN_PERMS
+)
+
+export function useSalgesScreenPermissions(): ActiveScreenPermissionContextValue {
+  return useContext(SalgesScreenPermissionsContext)
+}
+
+const DELETE_ACTION_PATTERN = /(\bsupprimer\b|\bsuppression\b|\bdelete\b|\bannuler\s+bl\b|\bannuler\s+ticket\b|حذف|مسح)/i
+const EDIT_ACTION_PATTERN = /(\benregistrer\b|\bsauvegarder\b|\bmodifier\b|\bajouter\b|\bnouveau\b|\bnouvelle\b|\bcréer\b|\bvalider\b|\bimporter\b|\bsave\b|\bcreate\b|\bupdate\b|حفظ|تعديل|إضافة|جديد|مصادقة|تأكيد)/i
+const READ_SAFE_PATTERN = /(\bfiltrer\b|\brechercher\b|\bimprimer\b|\bexporter\b|\bexcel\b|\bpdf\b|\bconsulter\b|\bfermer\b|\bouvrir\b|\bmode\s+liste\b|\bmode\s+saisie\b|\bactualiser\b|طباعة|تصدير|بحث|تحديث|إغلاق)/i
+
+function extractButtonIntent(el: HTMLElement): string {
+  const explicit = el.getAttribute('data-perm-action') || ''
+  const text = (el.textContent || '').trim()
+  const title = el.getAttribute('title') || ''
+  const aria = el.getAttribute('aria-label') || ''
+  return `${explicit} ${text} ${title} ${aria}`.trim()
+}
 
 export interface SalgesScreenTemplateProps {
   pathname: string
@@ -26,6 +62,8 @@ export interface SalgesScreenTemplateProps {
   currentTime: string
   secondaryCollapsed: boolean
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>
+  screenPermissions?: ScreenCrudPermissions
+  activeRoleLabel?: string
   onToggleSidebar: () => void
   onMaximizePane: () => void
   onCloseToHome: () => void
@@ -47,6 +85,8 @@ export default function SalgesScreenTemplate({
   currentTime,
   secondaryCollapsed,
   scrollContainerRef,
+  screenPermissions,
+  activeRoleLabel = 'SALGES Admin',
   onToggleSidebar,
   onMaximizePane,
   onCloseToHome,
@@ -57,10 +97,114 @@ export default function SalgesScreenTemplate({
 }: SalgesScreenTemplateProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
 
+  const effectivePerms = useMemo<ActiveScreenPermissionContextValue>(
+    () => ({
+      canView: screenPermissions ? screenPermissions.canView : true,
+      canEdit: screenPermissions ? screenPermissions.canEdit : true,
+      canDelete: screenPermissions ? screenPermissions.canDelete : true,
+      matchedNodeIds: screenPermissions?.matchedNodeIds || [],
+      roleLabel: activeRoleLabel,
+    }),
+    [screenPermissions, activeRoleLabel]
+  )
+
+  const handlePermissionClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (effectivePerms.canEdit && effectivePerms.canDelete) return
+    const target = e.target as HTMLElement | null
+    if (!target) return
+    const interactive = target.closest('button, [role="button"], a[data-perm-action]') as HTMLElement | null
+    if (!interactive) return
+
+    const explicit = (interactive.getAttribute('data-perm-action') || '').toLowerCase()
+    const intent = extractButtonIntent(interactive)
+
+    if (!effectivePerms.canDelete && (explicit === 'delete' || DELETE_ACTION_PATTERN.test(intent))) {
+      e.preventDefault()
+      e.stopPropagation()
+      toast.error(
+        isAr
+          ? `⛔ الحذف غير مسموح: دورك (${effectivePerms.roleLabel}) لا يمنح صلاحية الحذف في هذه الشاشة`
+          : `⛔ Suppression refusée : votre rôle (${effectivePerms.roleLabel}) n’autorise pas la suppression sur cet écran`
+      )
+      return
+    }
+
+    if (
+      !effectivePerms.canEdit &&
+      !READ_SAFE_PATTERN.test(intent) &&
+      (explicit === 'edit' || EDIT_ACTION_PATTERN.test(intent))
+    ) {
+      e.preventDefault()
+      e.stopPropagation()
+      toast.error(
+        isAr
+          ? `⛔ وضع القراءة فقط: دورك (${effectivePerms.roleLabel}) لا يمنح صلاحية تعديل البيانات في هذه الشاشة`
+          : `⛔ Lecture seule : votre rôle (${effectivePerms.roleLabel}) n’autorise pas la modification des données sur cet écran`
+      )
+    }
+  }
+
+  const handlePermissionSubmitCapture = (e: React.FormEvent<HTMLDivElement>) => {
+    if (effectivePerms.canEdit) return
+    e.preventDefault()
+    e.stopPropagation()
+    toast.error(
+      isAr
+        ? `⛔ وضع القراءة فقط: دورك (${effectivePerms.roleLabel}) لا يسمح بحفظ أو تغيير البيانات`
+        : `⛔ Lecture seule : votre rôle (${effectivePerms.roleLabel}) n’autorise pas l’enregistrement de modifications`
+    )
+  }
+
   const headerMeta = useMemo(
     () => resolveScreenHeaderMeta(pathname, searchQuery, isAr),
     [pathname, searchQuery, isAr]
   )
+
+  const renderRestrictedScreen = () => (
+    <div className="flex-1 flex items-center justify-center p-6">
+      <div className="max-w-md w-full rounded-xl border border-rose-200 bg-white shadow-md p-6 text-center space-y-3">
+        <div className="mx-auto h-12 w-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+          <ShieldAlert className="h-6 w-6" />
+        </div>
+        <h3 className="text-base font-extrabold text-slate-900">
+          {isAr ? 'غير مصرح بالولوج إلى هذه الشاشة' : 'Accès Refusé à cet Écran'}
+        </h3>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          {isAr
+            ? `الدور الممنوح لحسابك (${effectivePerms.roleLabel}) لا يتضمن صلاحية الولوج إلى "${headerMeta.title}". تواصل مع مدير النظام لتعديل صلاحيات الدور.`
+            : `Le rôle attribué à votre compte (${effectivePerms.roleLabel}) n’inclut pas l’accès à « ${headerMeta.title} ». Contactez l’administrateur pour ajuster ce rôle.`}
+        </p>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={onCloseToHome}
+            className="px-4 py-2 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold cursor-pointer"
+          >
+            {isAr ? 'العودة إلى لوحة القيادة' : 'Retour au Tableau de Bord'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  const permissionStatusBadge =
+    !effectivePerms.canEdit ? (
+      <span
+        title={isAr ? 'صلاحية القراءة فقط (بدون تعديل أو حذف)' : 'Mode Consultation seule (Modification & Suppression bloquées)'}
+        className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 border border-amber-400/50 px-2 py-0.5 text-[10px] font-bold text-amber-200 shrink-0"
+      >
+        <Lock className="h-2.5 w-2.5" />
+        <span>{isAr ? 'قراءة فقط' : 'Lecture seule'}</span>
+      </span>
+    ) : !effectivePerms.canDelete ? (
+      <span
+        title={isAr ? 'ولوج وتعديل بدون صلاحية الحذف' : 'Accès & Modification autorisés (Suppression bloquée)'}
+        className="inline-flex items-center gap-1 rounded-md bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-bold text-sky-200 shrink-0"
+      >
+        <Lock className="h-2.5 w-2.5" />
+        <span>{isAr ? 'بدون حذف' : 'Sans supp.'}</span>
+      </span>
+    ) : null
 
   const scrollBodyTo = (position: 'top' | 'bottom') => {
     const bodyEl = bodyRef.current
@@ -221,14 +365,20 @@ export default function SalgesScreenTemplate({
         </div>
 
         {/* Corps unifié du formulaire Classique */}
-        <div
-          ref={bodyRef}
-          data-salges-template-body="classic"
-          className="salges-template-body flex-1 flex flex-col min-h-0 min-w-0 overflow-y-auto p-1.5 print:overflow-visible print:p-0 print:bg-white"
-          style={{ backgroundColor: '#c0c0c0' }}
-        >
-          {children}
-        </div>
+        <SalgesScreenPermissionsContext.Provider value={effectivePerms}>
+          <div
+            ref={bodyRef}
+            data-salges-template-body="classic"
+            data-perm-readonly={!effectivePerms.canEdit ? 'true' : undefined}
+            data-perm-no-delete={!effectivePerms.canDelete ? 'true' : undefined}
+            onClickCapture={handlePermissionClickCapture}
+            onSubmitCapture={handlePermissionSubmitCapture}
+            className="salges-template-body flex-1 flex flex-col min-h-0 min-w-0 overflow-y-auto p-1.5 print:overflow-visible print:p-0 print:bg-white"
+            style={{ backgroundColor: '#c0c0c0' }}
+          >
+            {effectivePerms.canView ? children : renderRestrictedScreen()}
+          </div>
+        </SalgesScreenPermissionsContext.Provider>
 
         {/* Barre inférieure unifiée Mode Desktop Classique */}
         <div
@@ -332,6 +482,7 @@ export default function SalgesScreenTemplate({
           <span className="hidden md:inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200 shrink-0">
             {headerMeta.sectionBadge}
           </span>
+          {permissionStatusBadge}
           {density !== 'compact' && (
             <span className="hidden 2xl:inline text-[11px] text-slate-300/85 truncate">
               — {headerMeta.subtitle}
@@ -389,15 +540,21 @@ export default function SalgesScreenTemplate({
       </header>
 
       {/* Corps unifié Mode Moderne */}
-      <div
-        ref={bodyRef}
-        data-salges-template-body="smart"
-        className={`salges-template-body flex-1 flex flex-col min-h-0 min-w-0 overflow-y-auto bg-[#f8fafc] print:overflow-visible print:p-0 print:bg-white ${
-          density === 'compact' ? 'p-1.5 sm:p-2' : 'p-2.5 sm:p-3.5'
-        }`}
-      >
-        {children}
-      </div>
+      <SalgesScreenPermissionsContext.Provider value={effectivePerms}>
+        <div
+          ref={bodyRef}
+          data-salges-template-body="smart"
+          data-perm-readonly={!effectivePerms.canEdit ? 'true' : undefined}
+          data-perm-no-delete={!effectivePerms.canDelete ? 'true' : undefined}
+          onClickCapture={handlePermissionClickCapture}
+          onSubmitCapture={handlePermissionSubmitCapture}
+          className={`salges-template-body flex-1 flex flex-col min-h-0 min-w-0 overflow-y-auto bg-[#f8fafc] print:overflow-visible print:p-0 print:bg-white ${
+            density === 'compact' ? 'p-1.5 sm:p-2' : 'p-2.5 sm:p-3.5'
+          }`}
+        >
+          {effectivePerms.canView ? children : renderRestrictedScreen()}
+        </div>
+      </SalgesScreenPermissionsContext.Provider>
     </div>
   )
 }

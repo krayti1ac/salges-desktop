@@ -110,6 +110,71 @@ export function resolveScreenHeaderMeta(
         }
   }
 
+  // Terminal POS, Parcours Carte POS & Permissions Mobile POS
+  if (pathname === '/sales/new') {
+    return isAr
+      ? {
+          code: 'POS-01',
+          title: 'محطة نقطة البيع المتنقلة — SALGES POS',
+          subtitle: 'البيع المباشر، التحصيل، الفوترة وإغلاق يومية البائع',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-01',
+          title: 'TERMINAL MOBILE POS — Vente Embarquée',
+          subtitle: 'Facturation Directe, Encaissements & Clôture Fin de Journée POS',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
+  if (pathname === '/sales/map') {
+    return isAr
+      ? {
+          code: 'POS-MAP',
+          title: 'خريطة مسار الجولة اليومية — POS',
+          subtitle: 'تتبع نقاط البيع والزيارات المنجزة والمتبقية على الخريطة',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-MAP',
+          title: 'SUIVI PARCOURS JOURNÉE — Carte POS',
+          subtitle: 'Suivi Géographique des Points de Vente Visités & Restants',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
+  if (pathname.includes('/chargement-prep') || (pathname.includes('/loading') && (view === 'pos_requests' || view === 'demandes_pos'))) {
+    return isAr
+      ? {
+          code: 'POS-CHG',
+          title: 'طلبات وتحضير شحن البائعين — POS',
+          subtitle: 'استقبال ومراجعة والمصادقة على طلبات الشحن الواردة من أجهزة POS',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-CHG',
+          title: 'DEMANDES & PRÉPARATION CHARGEMENT POS',
+          subtitle: 'Réception, Ajustement Stock & Validation des Demandes Terminaux POS',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
+  if (pathname.includes('/vendeurs/mobile-permissions')) {
+    return isAr
+      ? {
+          code: 'POS-PRM',
+          title: 'صلاحيات وأذونات تطبيق البائعين — Mobile POS',
+          subtitle: 'ضبط الصلاحيات الميدانية، طرق الأداء، والقيود الأمنية لكل بائع',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-PRM',
+          title: 'AUTORISATIONS & PERMISSIONS MOBILE POS',
+          subtitle: 'Contrôle Granulaire des Droits Terrain, Règlements & Restrictions POS',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
   // Chargement & Commandes Agences
   if (pathname.includes('/loading') || pathname.includes('/orders')) {
     return isAr
@@ -940,6 +1005,22 @@ export function resolveScreenHeaderMeta(
           title: 'GESTION DES MARCHÉS & CONTRATS',
           subtitle: 'Suivi des Marchés Publics, Conditions & Engagements',
           sectionBadge: 'Commerce',
+        }
+  }
+
+  if (pathname.includes('/admin/roles')) {
+    return isAr
+      ? {
+          code: 'ROL-01',
+          title: 'تعريف الأدوار وصلاحيات الشاشات — SALGES RÔLES',
+          subtitle: 'إدارة الأدوار وتحديد الشاشات وصلاحيات الولوج وتغيير البيانات والحذف',
+          sectionBadge: 'الإدارة والحكامة',
+        }
+      : {
+          code: 'ROL-01',
+          title: 'DÉFINITION DES RÔLES & PERMISSIONS ÉCRANS',
+          subtitle: 'Configuration des Rôles SALGES, Écrans Autorisés & Droits (Accès · Modification · Suppression)',
+          sectionBadge: 'Gouvernance',
         }
   }
 

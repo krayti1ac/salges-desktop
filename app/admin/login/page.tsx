@@ -61,6 +61,7 @@ export default function DesktopLoginPage() {
     setError('')
     setLoading(true)
 
+    let verifiedRoles: string[] | null = null
     try {
       const verifyRes = await fetch('/api/sync-user-credentials', {
         method: 'POST',
@@ -79,6 +80,11 @@ export default function DesktopLoginPage() {
           setLoading(false)
           return
         }
+        if (Array.isArray(verifyData?.user?.assignedRoles) && verifyData.user.assignedRoles.length > 0) {
+          verifiedRoles = verifyData.user.assignedRoles
+        } else if (verifyData?.user?.roleId) {
+          verifiedRoles = [verifyData.user.roleId]
+        }
       }
     } catch {
       // Offline / network fallback keeps existing behavior
@@ -87,6 +93,9 @@ export default function DesktopLoginPage() {
     try {
       safeLocalStorageSetItem('salges_active_user', cleanUser)
       safeLocalStorageSetItem('salges_logged_user', cleanUser)
+      if (verifiedRoles && verifiedRoles.length > 0) {
+        safeLocalStorageSetItem('salges_user_roles_' + cleanUser, JSON.stringify(verifiedRoles))
+      }
       if (selectedAgency) {
         const matched = agencies.find((a) => a.code === selectedAgency)
         const agencyLabel = matched ? `${matched.code}:${matched.name}` : selectedAgency

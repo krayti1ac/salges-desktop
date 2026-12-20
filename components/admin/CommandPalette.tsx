@@ -103,6 +103,36 @@ export default function CommandPalette({
 
       // Windows & Menus
       {
+        id: 'win-pos-terminal',
+        category: 'Fenêtres & Menus',
+        title: 'Terminal Mobile POS — Vente Directe & Facturation',
+        subtitle: 'POS > Terminal & Ventes POS (Vente Embarquée, Encaissement & Clôture Journée)',
+        keywords: 'pos terminal vente mobile pda caisse نقطة البيع بيع متنقل',
+        badge: 'POS',
+        href: '/sales/new',
+        icon: Smartphone,
+      },
+      {
+        id: 'win-pos-demandes-chg',
+        category: 'Fenêtres & Menus',
+        title: 'Demandes & Validation de Chargement POS (J+1)',
+        subtitle: 'POS > Chargement POS (Demandes Téléphones Vendeurs & Préparation Magasinier)',
+        keywords: 'pos chargement demandes preparation magasinier طلبات تحضير الشحن الهاتف',
+        badge: 'POS',
+        href: '/admin/loading?tab=pos_requests',
+        icon: Truck,
+      },
+      {
+        id: 'win-pos-permissions',
+        category: 'Fenêtres & Menus',
+        title: 'Autorisations & Permissions Application Mobile POS',
+        subtitle: 'POS > Permissions, Droits Terrain, Règlements & Restrictions par Vendeur',
+        keywords: 'pos permissions mobile autorisations vendeurs صلاحيات اذونات تطبيق الموبايل',
+        badge: 'POS',
+        href: '/admin/vendeurs/mobile-permissions',
+        icon: ShieldCheck,
+      },
+      {
         id: 'win-cloture',
         category: 'Fenêtres & Menus',
         title: 'Guichet Clôture Vendeur & Réconciliation Quai',

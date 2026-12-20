@@ -1,8 +1,24 @@
 {
-  "version": "3.0.121",
-  "build": 122,
+  "version": "3.0.123",
+  "build": 124,
   "updatedAt": "2026-12-20",
   "history": [
+    {
+      "version": "3.0.123",
+      "build": 124,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (15 ملف)"
+    },
+    {
+      "version": "3.0.122",
+      "build": 123,
+      "bumpType": "patch",
+      "date": "2026-12-20",
+      "deployId": "local",
+      "summary": "تحديث تلقائي مع تغييرات محلية"
+    },
     {
       "version": "3.0.121",
       "build": 122,
@@ -106,22 +122,6 @@
       "date": "2026-12-15",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
-    },
-    {
-      "version": "3.0.98",
-      "build": 99,
-      "bumpType": "patch",
-      "date": "2026-12-14",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
-    },
-    {
-      "version": "3.0.97",
-      "build": 98,
-      "bumpType": "patch",
-      "date": "2026-12-14",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.97"
     }
   ],
   "files": {
@@ -362,7 +362,7 @@
       "lines": 587
     },
     "app/admin/roles/page.tsx": {
-      "hash": "424b73efc0bcab1bcb44c875e5a39de96bd74e4a3af091a0256dbc84c2723851",
+      "hash": "453e222a68fbf036d6fc1d71d1e24c7a5d665b72ae51acb9fa511c25623c3d1a",
       "lines": 1605
     },
     "app/admin/sales/page.tsx": {
@@ -462,8 +462,8 @@
       "lines": 1569
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "17cafb46106f71bbaeb8a060855f82adf74897102b0d364afe3f6eead8c528bc",
-      "lines": 3983
+      "hash": "d287c44de15366eb287d7ff40e595f73adc93b1994e4daf4aba9c3cf938392d6",
+      "lines": 3982
     },
     "app/admin/users/new/page.tsx": {
       "hash": "25708f46d559c4c15cd586f96e241c350183b86db620ec711efd8e9c8b912bd3",
@@ -990,11 +990,11 @@
       "lines": 61
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "636ae00cf9be726e09c1f3c364f49ba735c137c6588fde2a309eaf248301bf73",
-      "lines": 2834
+      "hash": "58cb933265aaaffa00be0b75825ca16ad1f5106f5735cb491c9f2629b313c184",
+      "lines": 2838
     },
     "components/admin/SalgesScreenTemplate.tsx": {
-      "hash": "e43c1ecb08dbb7c2fd8bba96be751b0ccd9e50d38e774a911bca7198e34ddff7",
+      "hash": "b2a3f8a6fb60f11d99d07767662b8030e099be45916e04243c617eca58694e15",
       "lines": 528
     },
     "components/admin/T01ArticlesAccessForm.tsx": {
@@ -1334,8 +1334,8 @@
       "lines": 130
     },
     "lib/salges-roles-engine.ts": {
-      "hash": "3a0f0d353b6364bbce20f6b284015d37629397087e58dab30847b6aced02e515",
-      "lines": 666
+      "hash": "a56f247f083a1cd149d48b19354358a607e50afb2eddd22b006d4088537bbf49",
+      "lines": 675
     },
     "lib/salges-ui-template.ts": {
       "hash": "0bca99199b8ba2db865422f686e1d048916c1c8a791d6d86e0cfd49b88787022",

@@ -53,6 +53,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: true,
         status: check.status,
+        user: check.record ? sanitizeUserRecord(check.record) : null,
         valid:
           check.status === 'verified' ||
           check.status === 'no_password_set' ||
@@ -75,6 +76,10 @@ export async function POST(req: Request) {
           ? body.role
           : undefined,
       type: typeof body?.type === 'string' ? body.type : undefined,
+      roleId: typeof body?.roleId === 'string' ? body.roleId : undefined,
+      assignedRoles: Array.isArray(body?.assignedRoles)
+        ? (body.assignedRoles as string[]).filter((x) => typeof x === 'string' && x.trim())
+        : undefined,
       defaultAgency: typeof body?.defaultAgency === 'string' ? body.defaultAgency : undefined,
       authorizedAgencies:
         body?.authorizedAgencies && typeof body.authorizedAgencies === 'object'

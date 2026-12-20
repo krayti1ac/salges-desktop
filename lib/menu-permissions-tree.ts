@@ -9,10 +9,21 @@
 
 import type { SmartRoleId } from '@/lib/smart-alerts'
 
+export type CrudPermAction = 'view' | 'edit' | 'delete'
+
+export interface ScreenCrudPermissions {
+  canView: boolean
+  canEdit: boolean
+  canDelete: boolean
+  matchedNodeIds: string[]
+}
+
 export interface MenuItemNode {
   id: string
   label: string
   allowed: boolean
+  canEdit?: boolean
+  canDelete?: boolean
   children?: MenuItemNode[]
 }
 
@@ -54,6 +65,7 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
         label: 'Utilisateurs & Droits d’Accès',
         allowed: true,
         children: [
+          { id: 'gu-roles', label: 'Définition des Rôles & Permissions Écrans (Accès / Modif / Supp)', allowed: true },
           { id: 'gu-mod', label: 'Fiche & Permissions Utilisateur (Mobile + Bureau)', allowed: true },
           { id: 'gu-add', label: 'Création de Nouveaux Utilisateurs', allowed: true },
           { id: 'gu-auth', label: 'Matrice des Autorisations Menus', allowed: true },
@@ -204,6 +216,86 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
         children: [
           { id: 'vpos-vente', label: 'Terminal Vente Directe & Facturation POS', allowed: true },
           { id: 'vpos-sync', label: 'Synchronisation Cloud & Clôture Vendeur', allowed: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pos',
+    label: 'POS (Système Mobile & Terrain)',
+    allowed: true,
+    children: [
+      {
+        id: 'pos-terminal-ventes-hub',
+        label: 'Terminal & Ventes POS',
+        allowed: true,
+        children: [
+          { id: 'pos-terminal', label: 'Terminal Mobile POS (Vente Directe)', allowed: true },
+          { id: 'pos-bl-vendeurs', label: 'Bons de Livraison Vendeurs (Flux POS)', allowed: true },
+          { id: 'pos-journal-vendeurs', label: 'Journal des Ventes POS (Consultations)', allowed: true },
+          { id: 'pos-preventes', label: 'Bons de Commande & Préventes POS', allowed: true },
+          { id: 'pos-avoirs', label: 'Avoirs & Retours Clients POS', allowed: true },
+        ],
+      },
+      {
+        id: 'pos-chargement-stock-hub',
+        label: 'Chargement, Stock & Casiers POS',
+        allowed: true,
+        children: [
+          { id: 'pos-demandes-chg', label: 'Demandes de Chargement POS (J+1)', allowed: true },
+          { id: 'pos-prep-magasinier', label: 'Validation & Préparation Chargement POS', allowed: true },
+          { id: 'pos-prep-preventes', label: 'Préparations Chargement (Préventes)', allowed: true },
+          { id: 'pos-quai-soir', label: 'Rapprochement Quai Soir (Invendus POS)', allowed: true },
+          { id: 'pos-casiers-mvt', label: 'Mouvements Casiers Terrain (Sync POS)', allowed: true },
+          { id: 'pos-changes', label: 'Échanges & Périmés Synchronisés (POS)', allowed: true },
+        ],
+      },
+      {
+        id: 'pos-cloture-caisse-hub',
+        label: 'Clôture, Caisse & Règlements POS',
+        allowed: true,
+        children: [
+          { id: 'pos-cloture-60s', label: 'Guichet Clôture Vendeur POS (60s & QR)', allowed: true },
+          { id: 'pos-cloture-ecarts', label: 'Validation des Écarts Caisse & Stock POS', allowed: true },
+          { id: 'pos-cloture-comptoir', label: 'Clôture & Décharge Vendeur (Comptoir)', allowed: true },
+          { id: 'pos-quittances-clients', label: 'Encaissements & Quittances Clients POS', allowed: true },
+        ],
+      },
+      {
+        id: 'pos-terrain-gps-hub',
+        label: 'Tournées, GPS, Visites & Frigos POS',
+        allowed: true,
+        children: [
+          { id: 'pos-visites-gps', label: 'Suivi des Visites & Carte GPS Live', allowed: true },
+          { id: 'pos-motifs-nonvente', label: 'Motifs de Non-Vente Terrain POS', allowed: true },
+          { id: 'pos-map-parcours', label: 'Suivi Parcours Journée (Carte POS)', allowed: true },
+          { id: 'pos-jours-secteurs', label: 'Secteurs & Jours d’Affichage Mobile POS', allowed: true },
+          { id: 'pos-affect-clients', label: 'Affectation Clients / Vendeurs POS', allowed: true },
+          { id: 'pos-remarques-visites', label: 'Remarques & Justifications Visites POS', allowed: true },
+          { id: 'pos-frigos-sav', label: 'Contrôle & Pannes Frigos Terrain (POS)', allowed: true },
+        ],
+      },
+      {
+        id: 'pos-catalogue-stats-hub',
+        label: 'Catalogue, Tarifs & Statistiques POS',
+        allowed: true,
+        children: [
+          { id: 'pos-articles-tarifs', label: 'Articles — Arabe, Photos & Tarifs POS', allowed: true },
+          { id: 'pos-points-fidelite', label: 'Barème de Points & Fidélité [POS]', allowed: true },
+          { id: 'pos-familles-mobile', label: 'Tarifs par Famille [Mobile POS]', allowed: true },
+          { id: 'pos-stats-globales', label: 'Performance & Statistiques Globales POS', allowed: true },
+          { id: 'pos-stats-vendeurs', label: 'Détail des Ventes par Vendeur POS', allowed: true },
+        ],
+      },
+      {
+        id: 'pos-admin-params-hub',
+        label: 'Permissions, Utilisateurs & Paramètres POS',
+        allowed: true,
+        children: [
+          { id: 'pos-mobile-perms', label: 'Autorisations Application Mobile POS', allowed: true },
+          { id: 'pos-users-quotas', label: 'Utilisateurs, Rôles & Quotas POS', allowed: true },
+          { id: 'pos-param-ventes', label: 'Paramètres Ventes, Caisse & Options POS', allowed: true },
+          { id: 'pos-param-retours', label: 'Politique & Contrôle des Retours (Sync POS)', allowed: true },
         ],
       },
     ],
@@ -536,6 +628,8 @@ export function cloneMenuTree(nodes: MenuItemNode[]): MenuItemNode[] {
     id: node.id,
     label: node.label,
     allowed: node.allowed,
+    canEdit: typeof node.canEdit === 'boolean' ? node.canEdit : node.allowed,
+    canDelete: typeof node.canDelete === 'boolean' ? node.canDelete : node.allowed,
     children: node.children ? cloneMenuTree(node.children) : undefined,
   }))
 }
@@ -543,7 +637,7 @@ export function cloneMenuTree(nodes: MenuItemNode[]): MenuItemNode[] {
 /**
  * Merges a saved permissions tree from localStorage with the master tree.
  * Guarantees that all 3 levels from the master tree are ALWAYS present,
- * updated labels are applied, while user's custom `allowed` values are preserved.
+ * updated labels are applied, while user's custom `allowed`, `canEdit`, and `canDelete` values are preserved.
  */
 export function mergeMenuTreeWithMaster(
   savedTree: MenuItemNode[] | null | undefined,
@@ -554,11 +648,15 @@ export function mergeMenuTreeWithMaster(
   }
 
   // Create lookup map of saved nodes by ID
-  const savedMap = new Map<string, boolean>()
+  const savedMap = new Map<string, { allowed: boolean; canEdit?: boolean; canDelete?: boolean }>()
   function indexNodes(nodes: MenuItemNode[]) {
     for (const n of nodes) {
       if (typeof n.allowed === 'boolean') {
-        savedMap.set(n.id, n.allowed)
+        savedMap.set(n.id, {
+          allowed: n.allowed,
+          canEdit: typeof n.canEdit === 'boolean' ? n.canEdit : undefined,
+          canDelete: typeof n.canDelete === 'boolean' ? n.canDelete : undefined,
+        })
       }
       if (n.children && Array.isArray(n.children)) {
         indexNodes(n.children)
@@ -569,11 +667,29 @@ export function mergeMenuTreeWithMaster(
 
   function applyMaster(nodes: MenuItemNode[]): MenuItemNode[] {
     return nodes.map((m) => {
-      const allowed = savedMap.has(m.id) ? Boolean(savedMap.get(m.id)) : false
+      const entry = savedMap.get(m.id)
+      const fallbackPos = m.id.startsWith('pos') ? savedMap.get('v-pos') : undefined
+      const fallbackRoles = m.id === 'gu-roles' ? savedMap.get('gu-auth') || savedMap.get('gu-mod') : undefined
+      const source = entry || fallbackPos || fallbackRoles
+
+      const allowed = source ? Boolean(source.allowed) : false
+      const canEdit = allowed
+        ? typeof source?.canEdit === 'boolean'
+          ? source.canEdit
+          : allowed
+        : false
+      const canDelete = allowed
+        ? typeof source?.canDelete === 'boolean'
+          ? source.canDelete
+          : allowed
+        : false
+
       return {
         id: m.id,
         label: m.label,
         allowed,
+        canEdit,
+        canDelete,
         children: m.children ? applyMaster(m.children) : undefined,
       }
     })
@@ -586,49 +702,14 @@ export function mergeMenuTreeWithMaster(
  * Toggle Level 1 (Rubrique) and cascade to all children
  */
 export function toggleLevel1(tree: MenuItemNode[], l1Id: string): MenuItemNode[] {
-  return tree.map((l1) => {
-    if (l1.id !== l1Id) return l1
-    const nextVal = !l1.allowed
-    return {
-      ...l1,
-      allowed: nextVal,
-      children: l1.children?.map((l2) => ({
-        ...l2,
-        allowed: nextVal,
-        children: l2.children?.map((l3) => ({
-          ...l3,
-          allowed: nextVal,
-        })),
-      })),
-    }
-  })
+  return toggleNodeCrud(tree, 1, { l1Id }, 'view')
 }
 
 /**
  * Toggle Level 2 (Module) and cascade to all Level 3 children
  */
 export function toggleLevel2(tree: MenuItemNode[], l1Id: string, l2Id: string): MenuItemNode[] {
-  return tree.map((l1) => {
-    if (l1.id !== l1Id) return l1
-    const nextChildren = l1.children?.map((l2) => {
-      if (l2.id !== l2Id) return l2
-      const nextVal = !l2.allowed
-      return {
-        ...l2,
-        allowed: nextVal,
-        children: l2.children?.map((l3) => ({
-          ...l3,
-          allowed: nextVal,
-        })),
-      }
-    })
-    const anyAllowed = nextChildren?.some((c) => c.allowed) ?? false
-    return {
-      ...l1,
-      allowed: anyAllowed,
-      children: nextChildren,
-    }
-  })
+  return toggleNodeCrud(tree, 2, { l1Id, l2Id }, 'view')
 }
 
 /**
@@ -640,49 +721,175 @@ export function toggleLevel3(
   l2Id: string,
   l3Id: string
 ): MenuItemNode[] {
-  return tree.map((l1) => {
-    if (l1.id !== l1Id) return l1
-    const nextL2Children = l1.children?.map((l2) => {
-      if (l2.id !== l2Id) return l2
-      const nextL3Children = l2.children?.map((l3) => {
-        if (l3.id !== l3Id) return l3
-        return {
-          ...l3,
-          allowed: !l3.allowed,
-        }
-      })
-      const l2Allowed = nextL3Children?.some((c) => c.allowed) ?? false
-      return {
-        ...l2,
-        allowed: l2Allowed,
-        children: nextL3Children,
-      }
-    })
-    const l1Allowed = nextL2Children?.some((c) => c.allowed) ?? false
+  return toggleNodeCrud(tree, 3, { l1Id, l2Id, l3Id }, 'view')
+}
+
+function getNodeFlag(node: MenuItemNode, action: CrudPermAction): boolean {
+  if (action === 'view') return Boolean(node.allowed)
+  if (action === 'edit') return Boolean(node.allowed && (node.canEdit ?? node.allowed))
+  return Boolean(node.allowed && (node.canDelete ?? false))
+}
+
+function applyFlagToNode(node: MenuItemNode, action: CrudPermAction, nextVal: boolean): MenuItemNode {
+  const curView = Boolean(node.allowed)
+  const curEdit = Boolean(curView && (node.canEdit ?? curView))
+  const curDelete = Boolean(curView && (node.canDelete ?? false))
+
+  if (action === 'view') {
     return {
-      ...l1,
-      allowed: l1Allowed,
-      children: nextL2Children,
+      ...node,
+      allowed: nextVal,
+      canEdit: nextVal ? curEdit || true : false,
+      canDelete: nextVal ? curDelete : false,
     }
+  }
+  if (action === 'edit') {
+    return {
+      ...node,
+      allowed: nextVal ? true : curView,
+      canEdit: nextVal,
+      canDelete: nextVal ? curDelete : false,
+    }
+  }
+  return {
+    ...node,
+    allowed: nextVal ? true : curView,
+    canEdit: nextVal ? true : curEdit,
+    canDelete: nextVal,
+  }
+}
+
+function recomputeParentFlags(node: MenuItemNode): MenuItemNode {
+  if (!node.children || node.children.length === 0) return node
+  const children = node.children.map(recomputeParentFlags)
+  const anyView = children.some((c) => Boolean(c.allowed))
+  const anyEdit = children.some((c) => Boolean(c.allowed && (c.canEdit ?? c.allowed)))
+  const anyDelete = children.some((c) => Boolean(c.allowed && (c.canDelete ?? false)))
+  return {
+    ...node,
+    allowed: anyView,
+    canEdit: anyView && anyEdit,
+    canDelete: anyView && anyDelete,
+    children,
+  }
+}
+
+/**
+ * Granular CRUD toggle (Accès / Modification / Suppression) at Level 1, 2, or 3
+ */
+export function toggleNodeCrud(
+  tree: MenuItemNode[],
+  level: 1 | 2 | 3,
+  ids: { l1Id: string; l2Id?: string; l3Id?: string },
+  action: CrudPermAction
+): MenuItemNode[] {
+  const cascadeDown = (node: MenuItemNode, nextVal: boolean): MenuItemNode => {
+    const updated = applyFlagToNode(node, action, nextVal)
+    return {
+      ...updated,
+      children: node.children?.map((c) => cascadeDown(c, nextVal)),
+    }
+  }
+
+  return tree.map((l1) => {
+    if (l1.id !== ids.l1Id) return l1
+    if (level === 1) {
+      const nextVal = !getNodeFlag(l1, action)
+      return recomputeParentFlags(cascadeDown(l1, nextVal))
+    }
+    const nextL2 = l1.children?.map((l2) => {
+      if (l2.id !== ids.l2Id) return l2
+      if (level === 2) {
+        const nextVal = !getNodeFlag(l2, action)
+        return recomputeParentFlags(cascadeDown(l2, nextVal))
+      }
+      const nextL3 = l2.children?.map((l3) => {
+        if (l3.id !== ids.l3Id) return l3
+        const nextVal = !getNodeFlag(l3, action)
+        return applyFlagToNode(l3, action, nextVal)
+      })
+      return recomputeParentFlags({ ...l2, children: nextL3 })
+    })
+    return recomputeParentFlags({ ...l1, children: nextL2 })
   })
+}
+
+export type MenuCrudPreset = 'full' | 'view_edit' | 'readonly' | 'none'
+
+export function setAllMenuCrudPreset(
+  tree: MenuItemNode[],
+  preset: MenuCrudPreset
+): MenuItemNode[] {
+  const allowed = preset !== 'none'
+  const canEdit = preset === 'full' || preset === 'view_edit'
+  const canDelete = preset === 'full'
+
+  const walk = (nodes: MenuItemNode[]): MenuItemNode[] =>
+    nodes.map((n) => ({
+      ...n,
+      allowed,
+      canEdit,
+      canDelete,
+      children: n.children ? walk(n.children) : undefined,
+    }))
+
+  return walk(tree)
 }
 
 /**
  * Bulk toggle all menu nodes
  */
 export function setAllMenuPermissions(tree: MenuItemNode[], allowed: boolean): MenuItemNode[] {
-  return tree.map((l1) => ({
-    ...l1,
-    allowed,
-    children: l1.children?.map((l2) => ({
-      ...l2,
-      allowed,
-      children: l2.children?.map((l3) => ({
-        ...l3,
+  return setAllMenuCrudPreset(tree, allowed ? 'full' : 'none')
+}
+
+/**
+ * Combine multiple role permission trees using logical OR (union of granted rights)
+ */
+export function mergeMenuTreesUnion(
+  trees: Array<MenuItemNode[] | null | undefined>,
+  masterTree: MenuItemNode[] = SALGES_MENU_PERMISSIONS_TREE
+): MenuItemNode[] {
+  const normalized = trees
+    .filter((t): t is MenuItemNode[] => Array.isArray(t) && t.length > 0)
+    .map((t) => mergeMenuTreeWithMaster(t, masterTree))
+
+  if (normalized.length === 0) {
+    return setAllMenuCrudPreset(cloneMenuTree(masterTree), 'none')
+  }
+  if (normalized.length === 1) {
+    return normalized[0]
+  }
+
+  const maps = normalized.map((tree) => {
+    const map = new Map<string, MenuItemNode>()
+    const index = (nodes: MenuItemNode[]) => {
+      for (const n of nodes) {
+        map.set(n.id, n)
+        if (n.children) index(n.children)
+      }
+    }
+    index(tree)
+    return map
+  })
+
+  const build = (nodes: MenuItemNode[]): MenuItemNode[] =>
+    nodes.map((m) => {
+      const matches = maps.map((mp) => mp.get(m.id)).filter(Boolean) as MenuItemNode[]
+      const allowed = matches.some((x) => Boolean(x.allowed))
+      const canEdit = allowed && matches.some((x) => Boolean(x.allowed && (x.canEdit ?? x.allowed)))
+      const canDelete = allowed && matches.some((x) => Boolean(x.allowed && (x.canDelete ?? false)))
+      return {
+        id: m.id,
+        label: m.label,
         allowed,
-      })),
-    })),
-  }))
+        canEdit,
+        canDelete,
+        children: m.children ? build(m.children) : undefined,
+      }
+    })
+
+  return build(masterTree)
 }
 
 /**
@@ -697,37 +904,47 @@ export function applyRoleMenuTemplate(
   }
 
   const allowedL1ByRole: Record<SmartRoleId, string[]> = {
-    admin: ['gestion', 'achats', 'ventes', 'objectifs', 'emballages-rendus', 'comptabilite', 'situations', 'outils'],
-    magasinier: ['stock', 'achats', 'emballages-rendus', 'agences'],
-    comptable: ['comptabilite', 'situations', 'outils', 'agences'],
-    superviseur: ['ventes', 'objectifs', 'clients', 'agences'],
-    vendeur_pda: ['ventes', 'clients', 'agences'],
+    admin: ['gestion', 'achats', 'ventes', 'pos', 'objectifs', 'emballages-rendus', 'comptabilite', 'situations', 'outils'],
+    magasinier: ['achats', 'pos', 'emballages-rendus', 'situations', 'outils'],
+    comptable: ['comptabilite', 'pos', 'situations', 'outils', 'objectifs'],
+    superviseur: ['ventes', 'pos', 'objectifs', 'situations', 'outils'],
+    vendeur_pda: ['ventes', 'pos'],
   }
 
   const allowedL1 = allowedL1ByRole[role] || []
 
   return tree.map((l1) => {
     const isL1Allowed = allowedL1.includes(l1.id)
-      return {
-        ...l1,
+    const canDeleteDefault = false
+    return {
+      ...l1,
+      allowed: isL1Allowed,
+      canEdit: isL1Allowed,
+      canDelete: canDeleteDefault,
+      children: l1.children?.map((l2) => ({
+        ...l2,
         allowed: isL1Allowed,
-        children: l1.children?.map((l2) => ({
-          ...l2,
+        canEdit: isL1Allowed,
+        canDelete: canDeleteDefault,
+        children: l2.children?.map((l3) => ({
+          ...l3,
           allowed: isL1Allowed,
-          children: l2.children?.map((l3) => ({
-            ...l3,
-            allowed: isL1Allowed,
-          })),
+          canEdit: isL1Allowed,
+          canDelete: canDeleteDefault,
         })),
-      }
-    })
-  }
+      })),
+    }
+  })
+}
 
-const SECTION_PERMISSION_MAP: Record<string, string[]> = {
+export const SECTION_PERMISSION_MAP: Record<string, string[]> = {
   gestion: ['gestion'],
+  agences: ['g-agencies', 'g-change-agency', 'ocr-agences'],
+  utilisateurs: ['g-users', 'gu-roles', 'gu-mod', 'gu-auth'],
   achats: ['achats'],
   ventes: ['ventes'],
-  commandes: ['a-cmd', 'v-cmd', 'v-devis', 'otr-prep'],
+  pos: ['pos', 'v-pos'],
+  commandes: ['a-cmd', 'v-cmd', 'v-devis', 'otr-prep', 'pos-chargement-stock-hub'],
   stock: ['s-stock', 'o-transferts', 'oi-ref', 'o-articles-achats-stock'],
   articles: ['o-articles', 'o-articles-achats-stock', 'ot-ref'],
   clients: ['o-clients', 'o-secteurs', 'o-visites', 'c-clients', 's-tiers-hub'],
@@ -736,25 +953,49 @@ const SECTION_PERMISSION_MAP: Record<string, string[]> = {
   objectifs: ['objectifs'],
   'emballages-rendus': ['emballages-rendus'],
   comptabilite: ['comptabilite'],
+  situations: ['situations', 's-tiers-hub', 's-stock', 's-stats-hub'],
   outils: ['outils'],
 }
 
 const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => boolean; nodeIds: string[] }> = [
+  { test: (id, href) => href.includes('/admin/roles'), nodeIds: ['gu-roles', 'g-users'] },
+  { test: (id, href) => href.includes('/admin/users') || href === '/admin/permissions', nodeIds: ['gu-mod', 'gu-auth', 'g-users'] },
+  { test: (id, href) => href.includes('/agencies/details') || href.includes('/finance/agences'), nodeIds: ['g-agencies', 'ocr-agences'] },
+  { test: (id, href) => id.startsWith('pos-') || href.startsWith('/sales/') || href.includes('/mobile-permissions') || href.includes('/chargement-prep'), nodeIds: ['pos', 'v-pos'] },
+  { test: (id, href) => href.includes('/achats/avoirs'), nodeIds: ['a-avoirs'] },
+  { test: (id, href) => href.includes('/achats/facturation'), nodeIds: ['a-fact'] },
+  { test: (id, href) => href.includes('/achats/commandes'), nodeIds: ['a-cmd'] },
+  { test: (id, href) => href.includes('/achats/recap') || href.includes('/statistiques/achats'), nodeIds: ['a-etats'] },
+  { test: (id, href) => href === '/admin/achats' || href.startsWith('/admin/achats?'), nodeIds: ['a-bl', 'achats'] },
   { test: (id, href) => id.includes('avoir') || href.includes('/avoirs'), nodeIds: ['a-avoirs', 'v-avoirs'] },
   { test: (id, href) => id.includes('fact') || href.includes('facture'), nodeIds: ['a-fact', 'v-fact'] },
   { test: (id, href) => id.includes('cmd') || href.includes('/commandes'), nodeIds: ['a-cmd', 'v-cmd'] },
   { test: (id, href) => id.includes('devis') || href.includes('/devis'), nodeIds: ['v-devis'] },
   { test: (id, href) => href.includes('/visites'), nodeIds: ['v-visites'] },
+  { test: (id, href) => href.includes('/admin/sales') || href.includes('/statistiques/ventes') || href.includes('/admin/reports'), nodeIds: ['v-bl', 'ventes'] },
   { test: (id, href) => href.includes('/cloture'), nodeIds: ['c-cloture-vendeur'] },
+  { test: (id, href) => href.includes('/comptabilite/clients'), nodeIds: ['c-clients'] },
+  { test: (id, href) => href.includes('/comptabilite/fournisseurs'), nodeIds: ['c-fournisseurs'] },
+  { test: (id, href) => href.includes('/comptabilite/caisse') || href.includes('/comptabilite/mvm'), nodeIds: ['c-caisse-divers'] },
   { test: (id, href) => href.includes('/banques') || href.includes('/cheques'), nodeIds: ['c-banques'] },
   { test: (id, href) => href.includes('/impaye'), nodeIds: ['c-impayes'] },
-  { test: (id, href) => href.includes('/lettrage'), nodeIds: ['c-lettrage'] },
+  { test: (id, href) => href.includes('/lettrage') || href.includes('/delettrage'), nodeIds: ['c-lettrage'] },
+  { test: (id, href) => href.includes('/emballages-rendus'), nodeIds: ['emballages-rendus'] },
+  { test: (id, href) => href.includes('/objectives') || href.includes('/commissions'), nodeIds: ['objectifs'] },
+  { test: (id, href) => href.includes('/clients'), nodeIds: ['o-clients', 'c-clients', 's-tiers-hub'] },
+  { test: (id, href) => href.includes('/fournisseurs'), nodeIds: ['o-fournisseurs', 'c-fournisseurs', 'achats'] },
+  { test: (id, href) => href.includes('/sectors'), nodeIds: ['o-secteurs'] },
+  { test: (id, href) => href.includes('/affectation'), nodeIds: ['o-affect-cv', 'gu-affect'] },
+  { test: (id, href) => href.includes('/tarifs') || href.includes('/promotions'), nodeIds: ['ot-ref'] },
+  { test: (id, href) => href.includes('/situations'), nodeIds: ['situations', 's-tiers-hub', 's-stock'] },
+  { test: (id, href) => href.includes('/inventory') || href.includes('/stock'), nodeIds: ['s-stock', 'oi-ref', 'o-transferts'] },
   { test: (id, href) => href.includes('/settings'), nodeIds: ['o-param-hub'] },
-  { test: (id, href) => href.includes('/loading') || href.includes('/transfers'), nodeIds: ['o-transferts'] },
+  { test: (id, href) => href.includes('/loading') || href.includes('/transfers') || href.includes('/exchanges'), nodeIds: ['o-transferts', 'pos-chargement-stock-hub'] },
   { test: (id, href) => href.includes('/production'), nodeIds: ['o-production-hub'] },
   { test: (id, href) => href.includes('/marches'), nodeIds: ['o-marches-hub'] },
   { test: (id, href) => href.includes('/barcodes'), nodeIds: ['o-barcodes-hub'] },
   { test: (id, href) => href.includes('/mdf'), nodeIds: ['o-mdf-parc'] },
+  { test: (id, href) => href.includes('/finance/'), nodeIds: ['o-referentiel', 'comptabilite'] },
   {
     test: (id, href) =>
       id.includes('achats-stock') ||
@@ -765,7 +1006,7 @@ const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => bool
   },
   {
     test: (id, href) =>
-      (id === 'art-liste' || href === '/admin/products') && !href.includes('/achats-stock'),
+      (id === 'art-liste' || href.includes('/admin/products')) && !href.includes('/achats-stock'),
     nodeIds: ['o-articles'],
   },
 ]
@@ -812,4 +1053,56 @@ export function isSubMenuAllowedByMenuTree(
     const node = findPermissionNode(tree, nid)
     return node ? Boolean(node.allowed) : false
   })
+}
+
+/**
+ * Resolves exact screen CRUD permissions (Accès / Modification / Suppression)
+ * from a user's or role's MenuItemNode[] tree for any given pathname + query.
+ */
+export function resolveScreenCrudFromMenuTree(
+  tree: MenuItemNode[] | null | undefined,
+  pathname: string,
+  searchQuery: string = '',
+  activeUsername?: string
+): ScreenCrudPermissions {
+  if (activeUsername && activeUsername.trim().toLowerCase() === 'admin') {
+    return { canView: true, canEdit: true, canDelete: true, matchedNodeIds: ['admin'] }
+  }
+
+  const cleanPath = (pathname || '').trim().toLowerCase()
+  if (cleanPath === '/admin' || cleanPath === '/admin/' || cleanPath === '/admin/login') {
+    return { canView: true, canEdit: true, canDelete: false, matchedNodeIds: ['g-cockpit'] }
+  }
+
+  if (!tree || !Array.isArray(tree) || tree.length === 0) {
+    return { canView: true, canEdit: true, canDelete: true, matchedNodeIds: [] }
+  }
+
+  const fullHref = searchQuery
+    ? `${cleanPath}?${searchQuery.replace(/^\?/, '').toLowerCase()}`
+    : cleanPath
+
+  const matchedRule = SUBITEM_PERMISSION_RULES.find((r) => r.test('', fullHref))
+  if (!matchedRule) {
+    return { canView: true, canEdit: true, canDelete: false, matchedNodeIds: [] }
+  }
+
+  const nodes = matchedRule.nodeIds
+    .map((id) => findPermissionNode(tree, id))
+    .filter((n): n is MenuItemNode => Boolean(n))
+
+  if (nodes.length === 0) {
+    return { canView: false, canEdit: false, canDelete: false, matchedNodeIds: matchedRule.nodeIds }
+  }
+
+  const canView = nodes.some((n) => Boolean(n.allowed))
+  const canEdit = canView && nodes.some((n) => Boolean(n.allowed && (n.canEdit ?? n.allowed)))
+  const canDelete = canView && nodes.some((n) => Boolean(n.allowed && (n.canDelete ?? false)))
+
+  return {
+    canView,
+    canEdit,
+    canDelete,
+    matchedNodeIds: matchedRule.nodeIds,
+  }
 }

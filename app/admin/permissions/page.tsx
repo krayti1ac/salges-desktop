@@ -23,10 +23,15 @@ import { ROLE_PERMISSION_TEMPLATES } from '@/components/admin/SalgesDesktopShell
 
 const INITIAL_TREE: MenuItemNode[] = SALGES_MENU_PERMISSIONS_TREE
 
+const INITIAL_USERS = getAllSystemUsers()
+
 export default function UserPermissionsPage() {
   const router = useRouter()
 
-  const [usersList] = useState(() => getAllSystemUsers())
+  const [usersList, setUsersList] = useState(INITIAL_USERS)
+  useEffect(() => {
+    setUsersList(getAllSystemUsers())
+  }, [])
   const [selectedUser, setSelectedUser] = useState('088')
   const [selectedAgency, setSelectedAgency] = useState('Toutes les agences')
   const authorizedAgenciesList = getUserAuthorizedAgenciesList(selectedUser)
@@ -161,6 +166,13 @@ export default function UserPermissionsPage() {
             ⚡ Modèles de Rôles (1-Click) :
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => router.push('/admin/roles')}
+              className="px-2.5 py-1 rounded border border-sky-400 bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition cursor-pointer"
+            >
+              ⚙️ Définir les Rôles &amp; Droits (Accès / Modif / Supp)
+            </button>
             {ROLE_PERMISSION_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.id}

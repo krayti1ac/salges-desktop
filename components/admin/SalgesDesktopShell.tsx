@@ -12,9 +12,19 @@ import {
   isSectionAllowedByMenuTree,
   isSubMenuAllowedByMenuTree,
   mergeMenuTreeWithMaster,
+  resolveScreenCrudFromMenuTree,
   SALGES_MENU_PERMISSIONS_TREE,
   type MenuItemNode,
 } from '@/lib/menu-permissions-tree'
+import {
+  getDefaultSalgesRoles,
+  getCachedSalgesRoles,
+  setCachedSalgesRoles,
+  mergeRolesWithDefaults,
+  computeEffectivePermissionsForRoles,
+  inferRoleIdFromLegacyPosType,
+  type SalgesRoleDefinition,
+} from '@/lib/salges-roles-engine'
 import {
   ShoppingBag,
   ShoppingCart,
@@ -94,6 +104,7 @@ import {
 export type MainSectionId =
   | 'achats'
   | 'ventes'
+  | 'pos'
   | 'commandes'
   | 'stock'
   | 'articles'
@@ -174,6 +185,12 @@ const SECTIONS: MainSection[] = [
     label: 'Utilisateurs, Rôles & Autorisations',
     icon: Users,
     items: [
+      {
+        id: 'u-roles',
+        label: 'Définition des Rôles & Permissions',
+        icon: ShieldCheck,
+        href: '/admin/roles',
+      },
       {
         id: 'u-users',
         label: 'Utilisateurs & Autorisations',
@@ -274,12 +291,10 @@ const SECTIONS: MainSection[] = [
       },
       {
         id: 'v-tournee-vendeurs-hub',
-        label: 'Ventes Vendeurs (Agence & POS)',
+        label: 'Ventes Vendeurs (Agence)',
         icon: Users,
         children: [
           { id: 'vvd-bl', label: 'Bons de Livraison Vendeurs (Agence)', href: '/admin/sales?channel=vendeur' },
-          { id: 'vvd-pos', label: 'Terminal Mobile POS (Vente Embarquée)', href: '/sales/new' },
-          { id: 'vvd-map-tour', label: 'Suivi parcours journée (Carte)', href: '/sales/map' },
           { id: 'vvd-cmd', label: 'Bons de Commande Clients (Préventes)', href: '/admin/ventes/commandes?channel=vendeur' },
           { id: 'vvd-avoirs', label: 'Avoirs & Retours Clients Agence', href: '/admin/ventes/avoirs?channel=vendeur' },
           { id: 'vvd-visites', label: 'Suivi des Visites & Carte GPS Live', href: '/admin/ventes/visites' },
@@ -298,6 +313,86 @@ const SECTIONS: MainSection[] = [
           { id: 'vcs-livraisons', label: 'Liste & Situation des Livraisons', href: '/admin/situations?view=livraisons' },
           { id: 'vcs-stats', label: 'Statistiques & Analyses des Ventes', href: '/admin/statistiques/ventes' },
           { id: 'vcs-rapports', label: 'Rapports Journaliers des Ventes', href: '/admin/reports' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pos',
+    label: 'POS',
+    icon: Smartphone,
+    items: [
+      {
+        id: 'pos-terminal-ventes-hub',
+        label: 'Terminal & Ventes POS',
+        icon: Smartphone,
+        children: [
+          { id: 'pos-terminal', label: 'Terminal Mobile POS (Vente Directe)', href: '/sales/new' },
+          { id: 'pos-bl-vendeurs', label: 'Bons de Livraison Vendeurs (Flux POS)', href: '/admin/sales?channel=vendeur' },
+          { id: 'pos-journal-vendeurs', label: 'Journal des Ventes POS (Consultations)', href: '/admin/sales?mode=consultations&channel=vendeur' },
+          { id: 'pos-preventes', label: 'Bons de Commande & Préventes POS', href: '/admin/ventes/commandes?channel=vendeur' },
+          { id: 'pos-avoirs', label: 'Avoirs & Retours Clients POS', href: '/admin/ventes/avoirs?channel=vendeur' },
+        ],
+      },
+      {
+        id: 'pos-chargement-stock-hub',
+        label: 'Chargement, Stock & Casiers POS',
+        icon: Truck,
+        children: [
+          { id: 'pos-demandes-chg', label: 'Demandes de Chargement POS (J+1)', href: '/admin/loading?tab=pos_requests' },
+          { id: 'pos-prep-magasinier', label: 'Validation & Préparation Chargement POS', href: '/admin/chargement-prep' },
+          { id: 'pos-prep-preventes', label: 'Préparations Chargement (Préventes)', href: '/admin/transfers?mode=preparations' },
+          { id: 'pos-quai-soir', label: 'Rapprochement Quai Soir (Invendus POS)', href: '/admin/transfers?mode=reconciliation_soir' },
+          { id: 'pos-casiers-mvt', label: 'Mouvements Casiers Terrain (Sync POS)', href: '/admin/emballages-rendus?tab=f_general_saisie' },
+          { id: 'pos-changes', label: 'Échanges & Périmés Synchronisés (POS)', href: '/admin/exchanges' },
+        ],
+      },
+      {
+        id: 'pos-cloture-caisse-hub',
+        label: 'Clôture, Caisse & Règlements POS',
+        icon: Calculator,
+        children: [
+          { id: 'pos-cloture-60s', label: 'Guichet Clôture Vendeur POS (60s & QR)', href: '/admin/comptabilite/cloture' },
+          { id: 'pos-cloture-ecarts', label: 'Validation des Écarts Caisse & Stock POS', href: '/admin/comptabilite/cloture?tab=ecarts' },
+          { id: 'pos-cloture-comptoir', label: 'Clôture & Décharge Vendeur (Comptoir)', href: '/admin/loading?tab=cloture_vendeur_comptoir' },
+          { id: 'pos-quittances-clients', label: 'Encaissements & Quittances Clients POS', href: '/admin/comptabilite/clients?mode=reglement' },
+        ],
+      },
+      {
+        id: 'pos-terrain-gps-hub',
+        label: 'Tournées, GPS, Visites & Frigos POS',
+        icon: MapPin,
+        children: [
+          { id: 'pos-visites-gps', label: 'Suivi des Visites & Carte GPS Live', href: '/admin/ventes/visites' },
+          { id: 'pos-motifs-nonvente', label: 'Motifs de Non-Vente Terrain POS', href: '/admin/ventes/visites?view=motifs' },
+          { id: 'pos-map-parcours', label: 'Suivi Parcours Journée (Carte POS)', href: '/sales/map' },
+          { id: 'pos-jours-secteurs', label: 'Secteurs & Jours d’Affichage Mobile POS', href: '/admin/affectation?view=sectors' },
+          { id: 'pos-affect-clients', label: 'Affectation Clients / Vendeurs POS', href: '/admin/affectation?view=clients' },
+          { id: 'pos-remarques-visites', label: 'Remarques & Justifications Visites POS', href: '/admin/finance/remarques-visites' },
+          { id: 'pos-frigos-sav', label: 'Contrôle & Pannes Frigos Terrain (POS)', href: '/admin/mdf' },
+        ],
+      },
+      {
+        id: 'pos-catalogue-stats-hub',
+        label: 'Catalogue, Tarifs & Statistiques POS',
+        icon: BarChart3,
+        children: [
+          { id: 'pos-articles-tarifs', label: 'Articles — Arabe, Photos & Tarifs POS', href: '/admin/products' },
+          { id: 'pos-points-fidelite', label: 'Barème de Points & Fidélité [POS]', href: '/admin/tarifs?view=points_pos' },
+          { id: 'pos-familles-mobile', label: 'Tarifs par Famille [Mobile POS]', href: '/admin/tarifs?view=type_famille' },
+          { id: 'pos-stats-globales', label: 'Performance & Statistiques Globales POS', href: '/admin/statistiques/ventes?view=pos_stats' },
+          { id: 'pos-stats-vendeurs', label: 'Détail des Ventes par Vendeur POS', href: '/admin/statistiques/ventes?view=pos_vente' },
+        ],
+      },
+      {
+        id: 'pos-admin-params-hub',
+        label: 'Permissions, Utilisateurs & Paramètres POS',
+        icon: ShieldCheck,
+        children: [
+          { id: 'pos-mobile-perms', label: 'Autorisations Application Mobile POS', href: '/admin/vendeurs/mobile-permissions' },
+          { id: 'pos-users-quotas', label: 'Utilisateurs, Rôles & Quotas POS', href: '/admin/users/edit' },
+          { id: 'pos-param-ventes', label: 'Paramètres Ventes, Caisse & Options POS', href: '/admin/settings/ventes' },
+          { id: 'pos-param-retours', label: 'Politique & Contrôle des Retours (Sync POS)', href: '/admin/settings/retours' },
         ],
       },
     ],
@@ -923,11 +1018,12 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     id: 'admin',
     label: isAr ? 'Admin complet' : 'Full Admin',
     arLabel: 'الإدارة الكاملة',
-    allowedSections: ['achats', 'ventes', 'commandes', 'stock', 'articles', 'clients', 'fournisseurs', 'vendeurs', 'objectifs', 'emballages-rendus', 'comptabilite', 'outils', 'agences', 'utilisateurs'],
+    allowedSections: ['achats', 'ventes', 'pos', 'commandes', 'stock', 'articles', 'clients', 'fournisseurs', 'vendeurs', 'objectifs', 'emballages-rendus', 'comptabilite', 'outils', 'agences', 'utilisateurs'],
     restrictedSections: [],
     sidebarVisibility: {
       'achats': true,
       'ventes': true,
+      'pos': true,
       'commandes': true,
       'stock': true,
       'articles': true,
@@ -947,11 +1043,12 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     id: 'magasinier',
     label: isAr ? 'Magasinier' : 'Warehouse Manager',
     arLabel: 'مدير المستودع',
-    allowedSections: ['stock', 'achats', 'emballages-rendus', 'agences'],
+    allowedSections: ['stock', 'achats', 'pos', 'emballages-rendus', 'agences'],
     restrictedSections: ['comptabilite', 'outils'],
     sidebarVisibility: {
       'achats': true,
       'ventes': false,
+      'pos': true,
       'commandes': true,
       'stock': true,
       'articles': true,
@@ -971,11 +1068,12 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     id: 'comptable',
     label: isAr ? 'Comptable' : 'Accountant',
     arLabel: 'المحاسب',
-    allowedSections: ['comptabilite', 'situations', 'outils', 'agences'],
+    allowedSections: ['comptabilite', 'pos', 'situations', 'outils', 'agences'],
     restrictedSections: ['ventes', 'achats'],
     sidebarVisibility: {
       'achats': false,
       'ventes': false,
+      'pos': true,
       'commandes': false,
       'stock': true,
       'articles': false,
@@ -995,11 +1093,12 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     id: 'superviseur',
     label: isAr ? 'مشرف مبيعات' : 'Sales Supervisor',
     arLabel: 'مشرف المبيعات',
-    allowedSections: ['ventes', 'objectifs', 'clients', 'agences'],
+    allowedSections: ['ventes', 'pos', 'objectifs', 'clients', 'agences'],
     restrictedSections: ['stock', 'comptabilite'],
     sidebarVisibility: {
       'achats': false,
       'ventes': true,
+      'pos': true,
       'commandes': true,
       'stock': false,
       'articles': false,
@@ -1019,11 +1118,12 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
     id: 'vendeur_pda',
     label: isAr ? 'بائع' : 'Salesperson',
     arLabel: 'بائع',
-    allowedSections: ['ventes', 'clients', 'agences'],
+    allowedSections: ['ventes', 'pos', 'clients', 'agences'],
     restrictedSections: ['achats', 'stock', 'comptabilite', 'outils'],
     sidebarVisibility: {
       'achats': false,
       'ventes': true,
+      'pos': true,
       'commandes': true,
       'stock': false,
       'articles': false,
@@ -1044,6 +1144,44 @@ export const ROLE_PERMISSION_TEMPLATES: RolePermissionTemplate[] = [
 const AR_MENU_LABELS: Record<string, string> = {
   achats: 'المشتريات',
   ventes: 'المبيعات',
+  pos: 'نظام POS',
+  'pos-terminal-ventes-hub': 'محطة ومبيعات POS',
+  'pos-terminal': 'محطة البيع المتنقل المباشر (POS)',
+  'pos-bl-vendeurs': 'وصولات تسليم البائعين (مزامنة POS)',
+  'pos-journal-vendeurs': 'دفتر يومية مبيعات POS',
+  'pos-preventes': 'طلبيات الزبائن والمبيعات المسبقة POS',
+  'pos-avoirs': 'مرتجعات وإشعارات خصم الزبائن POS',
+  'pos-chargement-stock-hub': 'الشحن، المخزون والصناديق POS',
+  'pos-demandes-chg': 'طلبات تحضير الشحن الواردة من POS',
+  'pos-prep-magasinier': 'مراجعة وتأكيد تحضير الشحن للمخزن',
+  'pos-prep-preventes': 'تحضير الشحن من الطلبيات المسبقة',
+  'pos-quai-soir': 'مطابقة رصيف المساء (السلع غير المباعة)',
+  'pos-casiers-mvt': 'حركة الصناديق الميدانية المتزامنة POS',
+  'pos-changes': 'المبادلات والتوالف المتزامنة (Changes POS)',
+  'pos-cloture-caisse-hub': 'إغلاق الصندوق والتحصيلات POS',
+  'pos-cloture-60s': 'شباك إغلاق البائع اليومي (60 ثانية و QR)',
+  'pos-cloture-ecarts': 'تسوية ومصادقة فوارق الصندوق والمخزون',
+  'pos-cloture-comptoir': 'إغلاق وإبراء ذمة البائع (Comptoir)',
+  'pos-quittances-clients': 'تحصيلات ووصولات قبض الزبائن POS',
+  'pos-terrain-gps-hub': 'الجولات، التتبع GPS، الزيارات والثلاجات',
+  'pos-visites-gps': 'تتبع الزيارات والخريطة المباشرة GPS',
+  'pos-motifs-nonvente': 'أسباب عدم البيع الميدانية POS',
+  'pos-map-parcours': 'خريطة مسار الجولة اليومية POS',
+  'pos-jours-secteurs': 'القطاعات وأيام ظهور الزبائن في POS',
+  'pos-affect-clients': 'تعيين الزبائن للبائعين في POS',
+  'pos-remarques-visites': 'ملاحظات ومبررات الزيارات الميدانية POS',
+  'pos-frigos-sav': 'مراقبة وأعطال الثلاجات الميدانية POS',
+  'pos-catalogue-stats-hub': 'الكتالوج، الأسعار وإحصائيات POS',
+  'pos-articles-tarifs': 'المواد — التسمية العربية، الصور وأسعار POS',
+  'pos-points-fidelite': 'سلم النقاط والولاء [POS]',
+  'pos-familles-mobile': 'التسعيرات حسب العائلة [Mobile POS]',
+  'pos-stats-globales': 'الأداء والإحصائيات العامة لنقطة البيع POS',
+  'pos-stats-vendeurs': 'تفاصيل مبيعات البائعين عبر POS',
+  'pos-admin-params-hub': 'الصلاحيات، المستخدمون وإعدادات POS',
+  'pos-mobile-perms': 'صلاحيات وأذونات تطبيق الموبايل POS',
+  'pos-users-quotas': 'حسابات، أدوار وسقوف مستخدمي POS',
+  'pos-param-ventes': 'إعدادات المبيعات وخيارات محطة POS',
+  'pos-param-retours': 'سياسة وضوابط المرتجعات المتزامنة مع POS',
   commandes: 'الطلبيات والوكالات',
   stock: 'المخزون',
   articles: 'المواد والمنتجات',
@@ -1226,7 +1364,8 @@ const AR_MENU_LABELS: Record<string, string> = {
   'stk-entrees-achats': 'واردات المشتريات والاستلام',
 
   // Utilisateurs
-  'u-users': 'المستخدمون والصلاحيات',
+  'u-roles': 'تعريف الأدوار وصلاحيات الشاشات',
+  'u-users': 'المستخدمون ومنح الأدوار',
   'u-permissions': 'الصلاحيات وحقوق الوصول',
 
   // Achats
@@ -1369,7 +1508,53 @@ function ShellSearchObserver({ onQueryChange }: { onQueryChange: (q: string) => 
   return null
 }
 
-function resolveSectionFromPath(pathname: string): MainSectionId {
+function sectionContainsHref(sectionId: MainSectionId, pathname: string, query: string = ''): boolean {
+  const sec = SECTIONS.find((s) => s.id === sectionId)
+  if (!sec?.items) return false
+  const activeParams = new URLSearchParams(query)
+  const checkItems = (items: SubMenuItem[]): boolean => {
+    for (const item of items) {
+      if (item.href) {
+        const [itemPath, itemQuery] = item.href.split('?')
+        if (pathname === itemPath) {
+          if (!itemQuery) return true
+          const itemParams = new URLSearchParams(itemQuery)
+          let allMatch = true
+          for (const [k, v] of itemParams.entries()) {
+            if (activeParams.get(k) !== v) {
+              allMatch = false
+              break
+            }
+          }
+          if (allMatch) return true
+        }
+      }
+      if (item.children && checkItems(item.children)) return true
+    }
+    return false
+  }
+  return checkItems(sec.items)
+}
+
+function resolveSectionFromPath(pathname: string, query: string = ''): MainSectionId {
+  const q = query.toLowerCase()
+  if (
+    pathname === '/sales/new' ||
+    pathname === '/sales/map' ||
+    pathname.startsWith('/sales/') ||
+    pathname.includes('/mobile-permissions') ||
+    pathname.includes('/chargement-prep') ||
+    q.includes('pos_requests') ||
+    q.includes('demandes_pos') ||
+    q.includes('pos_stats') ||
+    q.includes('pos_vente') ||
+    q.includes('points_pos')
+  ) {
+    return 'pos'
+  }
+  if (pathname.includes('/users') || pathname.includes('/permissions') || pathname.includes('/roles')) {
+    return 'utilisateurs'
+  }
   if (pathname.includes('/sales') || pathname.includes('/ventes')) return 'ventes'
   if (pathname.includes('/orders') || pathname.includes('/loading') || pathname.includes('/exchanges')) return 'commandes'
   if (pathname.includes('/achats') || pathname.includes('/purchases')) return 'achats'
@@ -1377,7 +1562,7 @@ function resolveSectionFromPath(pathname: string): MainSectionId {
   if (pathname.includes('/products') || pathname.includes('/tarifs') || pathname.includes('/promotions')) return 'articles'
   if (pathname.includes('/clients')) return 'clients'
   if (pathname.includes('/fournisseurs')) return 'fournisseurs'
-  if (pathname.includes('/sellers') || pathname.includes('/chauffeurs') || pathname.includes('/affectation') || pathname.includes('/sectors') || pathname.includes('/mobile-permissions')) return 'vendeurs'
+  if (pathname.includes('/sellers') || pathname.includes('/chauffeurs') || pathname.includes('/affectation') || pathname.includes('/sectors')) return 'vendeurs'
   if (pathname.includes('/objectives') || pathname.includes('/commissions')) return 'objectifs'
   if (pathname.includes('/emballages-rendus')) return 'emballages-rendus'
   if (pathname.includes('/cheques') || pathname.includes('/banques') || pathname.includes('/comptabilite')) return 'comptabilite'
@@ -1569,6 +1754,9 @@ export default function SalgesDesktopShell({
   const [availableAgenciesList, setAvailableAgenciesList] = useState<string[]>(ALL_SALGES_AGENCIES)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [activeSmartRole, setActiveSmartRole] = useState<SmartRoleId>('admin')
+  const [definedRoles, setDefinedRoles] = useState<SalgesRoleDefinition[]>(() => getDefaultSalgesRoles())
+  const [activeRoleId, setActiveRoleId] = useState<string>('admin')
+  const [userAssignedRoles, setUserAssignedRoles] = useState<string[]>(['admin'])
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceUiMode>('classic')
   const [density, setDensity] = useState<WorkspaceDensity>('compact')
   const [focusMode, setFocusMode] = useState<boolean>(false)
@@ -1580,6 +1768,7 @@ export default function SalgesDesktopShell({
 
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     'v-direct-depot-hub': true,
+    'pos-terminal-ventes-hub': true,
     'cmd-chargement-hub': true,
     'c-cloture-vendeur': true,
     'stk-inventaire-hub': true,
@@ -1587,8 +1776,13 @@ export default function SalgesDesktopShell({
   })
 
   useEffect(() => {
-    setActiveSectionId(resolveSectionFromPath(pathname))
-  }, [pathname])
+    setActiveSectionId((prev) => {
+      const explicitResolved = resolveSectionFromPath(pathname, currentQuery)
+      if (explicitResolved === 'pos') return 'pos'
+      if (sectionContainsHref(prev, pathname, currentQuery)) return prev
+      return explicitResolved
+    })
+  }, [pathname, currentQuery])
 
   useEffect(() => {
     const classClassic = 'ms-access-classic-shell'
@@ -1632,22 +1826,57 @@ export default function SalgesDesktopShell({
       } catch {}
 
       if (currentUser.toLowerCase() === 'admin') {
+        setUserAssignedRoles(['admin'])
         setUserMenuPermissions(null)
         return
       }
+      let resolvedRoleIds: string[] | null = null
       try {
-        const res = await fetch(`/api/sync-permissions?user=${encodeURIComponent(currentUser)}`, {
-          cache: 'no-store',
-        })
-        if (res.ok) {
-          const json = await res.json()
-          if (Array.isArray(json?.menuTree)) {
-            setUserMenuPermissions(mergeMenuTreeWithMaster(json.menuTree, SALGES_MENU_PERMISSIONS_TREE))
-            return
-          }
+        const [permRes, credRes] = await Promise.all([
+          fetch(`/api/sync-permissions?user=${encodeURIComponent(currentUser)}`, {
+            cache: 'no-store',
+          }),
+          fetch(`/api/sync-user-credentials?user=${encodeURIComponent(currentUser)}`, {
+            cache: 'no-store',
+          }),
+        ])
+        const permJson = permRes.ok ? await permRes.json() : null
+        const credJson = credRes.ok ? await credRes.json() : null
+
+        const credUser = credJson?.user
+        const permSet = permJson?.settings
+        if (Array.isArray(credUser?.assignedRoles) && credUser.assignedRoles.length > 0) {
+          resolvedRoleIds = credUser.assignedRoles
+        } else if (Array.isArray(permSet?.assignedRoles) && permSet.assignedRoles.length > 0) {
+          resolvedRoleIds = permSet.assignedRoles
+        } else if (credUser?.roleId) {
+          resolvedRoleIds = [credUser.roleId]
+        } else if (permSet?.roleId) {
+          resolvedRoleIds = [permSet.roleId]
+        } else {
+          resolvedRoleIds = [inferRoleIdFromLegacyPosType(credUser?.type || permSet?.posType, credUser?.role)]
+        }
+
+        if (resolvedRoleIds && resolvedRoleIds.length > 0) {
+          setUserAssignedRoles(resolvedRoleIds)
+          try {
+            safeLocalStorageSetItem('salges_user_roles_' + currentUser, JSON.stringify(resolvedRoleIds))
+          } catch {}
+        }
+
+        if (Array.isArray(permJson?.menuTree)) {
+          setUserMenuPermissions(mergeMenuTreeWithMaster(permJson.menuTree, SALGES_MENU_PERMISSIONS_TREE))
+          return
         }
       } catch {}
       try {
+        const localRoles = safeLocalStorageGetItem('salges_user_roles_' + currentUser)
+        if (localRoles) {
+          const parsedRoles = JSON.parse(localRoles)
+          if (Array.isArray(parsedRoles) && parsedRoles.length > 0) {
+            setUserAssignedRoles(parsedRoles)
+          }
+        }
         const localTree = safeLocalStorageGetItem('salges_user_menutree_' + currentUser)
         if (localTree) {
           const parsed = JSON.parse(localTree)
@@ -1660,6 +1889,22 @@ export default function SalgesDesktopShell({
       setUserMenuPermissions(null)
     }
 
+    const loadDefinedRoles = async () => {
+      setDefinedRoles(getCachedSalgesRoles())
+      try {
+        const res = await fetch('/api/sync-roles', { cache: 'no-store' })
+        if (res.ok) {
+          const json = await res.json()
+          if (Array.isArray(json?.roles) && json.roles.length > 0) {
+            const merged = mergeRolesWithDefaults(json.roles)
+            setDefinedRoles(merged)
+            setCachedSalgesRoles(merged, { silent: true })
+          }
+        }
+      } catch {}
+    }
+
+    void loadDefinedRoles()
     void loadPermissionsForActiveUser()
     const syncAgenciesList = () => {
       setAvailableAgenciesList(getAllSystemAgencies())
@@ -1682,6 +1927,10 @@ export default function SalgesDesktopShell({
       syncActiveAgency()
       void loadPermissionsForActiveUser()
     }
+    const onRolesUpdated = () => {
+      setDefinedRoles(getCachedSalgesRoles())
+    }
+    window.addEventListener('salges_roles_updated', onRolesUpdated)
     window.addEventListener('salges_permissions_updated', onPermOrUserChange)
     window.addEventListener('salges-user-change', onPermOrUserChange)
     window.addEventListener('salges_users_updated', onPermOrUserChange)
@@ -1690,6 +1939,7 @@ export default function SalgesDesktopShell({
     window.addEventListener('salges-agency-change', syncActiveAgency)
     window.addEventListener('storage', onStorageSync)
     return () => {
+      window.removeEventListener('salges_roles_updated', onRolesUpdated)
       window.removeEventListener('salges_permissions_updated', onPermOrUserChange)
       window.removeEventListener('salges-user-change', onPermOrUserChange)
       window.removeEventListener('salges_users_updated', onPermOrUserChange)
@@ -1844,29 +2094,113 @@ export default function SalgesDesktopShell({
     } catch {}
   }
 
-  const localizedSections = useMemo(() => {
-    const roleTpl = ROLE_PERMISSION_TEMPLATES.find((t) => t.id === activeSmartRole)
-    const isRoleBased = roleTpl !== undefined
-    
-    // Filter sections based on role visibility
-    let allowedSections: MainSection[]
-    if (isRoleBased) {
-      allowedSections = SECTIONS.filter((sec) => roleTpl.sidebarVisibility[sec.id] === true)
-    } else {
-      allowedSections = SECTIONS.filter((sec) =>
-        isSectionAllowedByMenuTree(userMenuPermissions, sec.id, activeUsername)
-      )
+  const isAdminAccount = useMemo(
+    () =>
+      activeUsername.trim().toLowerCase() === 'admin' ||
+      userAssignedRoles.includes('admin'),
+    [activeUsername, userAssignedRoles]
+  )
+
+  const visibleTopRoles = useMemo(() => {
+    const desktopRoles = definedRoles.filter((r) => r.id !== 'vendeur_pda')
+    if (isAdminAccount) return desktopRoles
+    const granted = definedRoles.filter((r) => userAssignedRoles.includes(r.id))
+    if (granted.length > 0) return granted
+    const nonAdminFallback = desktopRoles.find((r) => r.id === 'magasinier') || desktopRoles.find((r) => r.id !== 'admin')
+    return nonAdminFallback ? [nonAdminFallback] : []
+  }, [definedRoles, isAdminAccount, userAssignedRoles])
+
+  useEffect(() => {
+    if (!visibleTopRoles.length) return
+    const currentVisible = visibleTopRoles.find((r) => r.id === activeRoleId)
+    if (!currentVisible) {
+      const first = visibleTopRoles[0]
+      setActiveRoleId(first.id)
+      setActiveSmartRole(first.workspaceCockpit)
     }
-    
-    // Map menu items based on role visibility
+  }, [visibleTopRoles, activeRoleId])
+
+  const activeRoleDef = useMemo(() => {
+    const fallback = isAdminAccount
+      ? definedRoles[0]
+      : definedRoles.find((r) => r.id === 'magasinier') || definedRoles.find((r) => r.id !== 'admin') || definedRoles[0]
+    return (
+      definedRoles.find((r) => r.id === activeRoleId) ||
+      visibleTopRoles[0] ||
+      fallback
+    )
+  }, [definedRoles, activeRoleId, visibleTopRoles, isAdminAccount])
+
+  const effectiveUserRoleResult = useMemo(() => {
+    if (isAdminAccount && activeRoleDef) {
+      return computeEffectivePermissionsForRoles([activeRoleDef.id], definedRoles)
+    }
+    return computeEffectivePermissionsForRoles(userAssignedRoles, definedRoles)
+  }, [isAdminAccount, activeRoleDef, userAssignedRoles, definedRoles])
+
+  const effectiveMenuTree = useMemo(() => {
+    if (isAdminAccount && activeRoleDef) {
+      return activeRoleDef.menuTree
+    }
+    if (userMenuPermissions && userMenuPermissions.length > 0) {
+      return userMenuPermissions
+    }
+    return effectiveUserRoleResult.menuTree
+  }, [isAdminAccount, activeRoleDef, userMenuPermissions, effectiveUserRoleResult])
+
+  const currentScreenCrud = useMemo(() => {
+    const effectiveUserForGuard =
+      isAdminAccount && activeRoleDef?.id === 'admin' ? 'admin' : activeUsername
+    return resolveScreenCrudFromMenuTree(
+      effectiveMenuTree,
+      pathname,
+      currentQuery,
+      effectiveUserForGuard
+    )
+  }, [isAdminAccount, activeRoleDef, activeUsername, effectiveMenuTree, pathname, currentQuery])
+
+  const activeRoleDisplayLabel = useMemo(() => {
+    if (!activeRoleDef) return 'SALGES Admin'
+    return isAr ? activeRoleDef.nameAr || activeRoleDef.name : activeRoleDef.name
+  }, [activeRoleDef, isAr])
+
+  const handleSelectSalgesRole = (roleDef: SalgesRoleDefinition) => {
+    if (roleDef.id === 'vendeur_pda') {
+      router.push('/sales/new')
+      return
+    }
+    setActiveRoleId(roleDef.id)
+    setActiveSmartRole(roleDef.workspaceCockpit)
+    setWorkspaceMode('smart')
+    setSavedWorkspaceMode('smart')
+    setSavedSmartRole(roleDef.workspaceCockpit)
+    if (pathname !== '/admin') {
+      router.push('/admin')
+    }
+  }
+
+  const localizedSections = useMemo(() => {
+    const allowedSectionSet = new Set<string>(effectiveUserRoleResult.allowedSections || [])
+    const bypassAdmin = isAdminAccount && activeRoleDef?.id === 'admin'
+
+    const allowedSections = SECTIONS.filter((sec) => {
+      if (bypassAdmin) return true
+      if (allowedSectionSet.size > 0 && !allowedSectionSet.has(sec.id)) return false
+      return isSectionAllowedByMenuTree(effectiveMenuTree, sec.id, bypassAdmin ? 'admin' : activeUsername)
+    })
+
     const resultSections = allowedSections.map((sec) => {
       const mapItems = (items: SubMenuItem[]): SubMenuItem[] => {
         return items
           .filter((item) => {
-            if (isRoleBased) {
-              return roleTpl.sidebarVisibility[sec.id] === true
-            }
-            return isSubMenuAllowedByMenuTree(userMenuPermissions, item.id, item.href, activeUsername)
+            if (bypassAdmin) return true
+            if (item.children && item.children.length > 0) return true
+            return isSubMenuAllowedByMenuTree(
+              effectiveMenuTree,
+              item.id,
+              item.href,
+              bypassAdmin ? 'admin' : activeUsername
+            )
           })
           .map((it) => ({
             ...it,
@@ -1875,16 +2209,16 @@ export default function SalgesDesktopShell({
           }))
           .filter((it) => !it.children || it.children.length > 0)
       }
-      
+
       return {
         ...sec,
         label: isAr ? AR_MENU_LABELS[sec.id] || sec.label : sec.label,
         items: sec.items ? mapItems(sec.items) : undefined,
       }
     })
-    
+
     return resultSections
-  }, [isAr, userMenuPermissions, activeUsername, activeSmartRole])
+  }, [isAr, effectiveUserRoleResult, effectiveMenuTree, isAdminAccount, activeRoleDef, activeUsername])
 
   const currentSection = useMemo(() => {
     return localizedSections.find((s) => s.id === activeSectionId) || localizedSections[0] || undefined
@@ -1964,43 +2298,23 @@ export default function SalgesDesktopShell({
                   </div>
                 </Link>
 
-                {/* Role Pills + DB Sync */}
+                {/* Dynamic Role Pills (Filtered by Assigned Roles in Utilisateur) + DB Sync */}
                 <div className="flex flex-wrap items-center gap-1.5 xl:justify-end min-w-0">
-                  {(
-                    [
-                      {
-                        id: 'admin',
-                        label: isAr ? 'SALGES الإدارة' : 'SALGES Admin',
-                        sub: isAr ? 'الإدارة العامة' : 'Direction Générale',
-                        icon: ShieldCheck,
-                      },
-                      {
-                        id: 'magasinier',
-                        label: isAr ? 'SALGES المستودع' : 'SALGES Magasin',
-                        sub: isAr ? 'الرصيف والمستودع' : 'Quai & Entrepôt',
-                        icon: Warehouse,
-                      },
-                      {
-                        id: 'comptable',
-                        label: isAr ? 'SALGES المالية' : 'SALGES Finance',
-                        sub: isAr ? 'المحاسبة والصندوق' : 'Comptabilité & Caisse',
-                        icon: Calculator,
-                      },
-                      {
-                        id: 'superviseur',
-                        label: isAr ? 'SALGES المشرف' : 'SALGES Superviseur',
-                        sub: isAr ? 'مشرف المبيعات' : 'Superviseur Ventes',
-                        icon: Radar,
-                      },
-                    ] as const
-                  ).map((tab) => {
-                    const Icon = tab.icon
-                    const isActive = activeSmartRole === tab.id
+                  {visibleTopRoles.map((roleDef) => {
+                    const Icon =
+                      roleDef.workspaceCockpit === 'magasinier'
+                        ? Warehouse
+                        : roleDef.workspaceCockpit === 'comptable'
+                        ? Calculator
+                        : roleDef.workspaceCockpit === 'superviseur'
+                        ? Radar
+                        : ShieldCheck
+                    const isActive = activeRoleDef?.id === roleDef.id
                     return (
                       <button
-                        key={tab.id}
+                        key={roleDef.id}
                         type="button"
-                        onClick={() => handleSwitchRole(tab.id)}
+                        onClick={() => handleSelectSalgesRole(roleDef)}
                         className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-bold transition cursor-pointer shrink-0 ${
                           isActive
                             ? 'bg-[#0284c7] text-white shadow-sm ring-2 ring-sky-300/50'
@@ -2009,8 +2323,10 @@ export default function SalgesDesktopShell({
                       >
                         <Icon className="h-4 w-4 shrink-0" />
                         <div className={`${isAr ? 'text-right' : 'text-left'} leading-tight`}>
-                          <div>{tab.label}</div>
-                          <div className="text-[10px] font-normal opacity-80">{tab.sub}</div>
+                          <div>{isAr ? roleDef.nameAr || roleDef.name : roleDef.name}</div>
+                          <div className="text-[10px] font-normal opacity-80 max-w-[140px] truncate">
+                            {isAr ? roleDef.subtitleAr || roleDef.subtitle : roleDef.subtitle}
+                          </div>
                         </div>
                       </button>
                     )
@@ -2202,7 +2518,7 @@ export default function SalgesDesktopShell({
               </button>
 
               {/* Merged UTILISATEUR + controls card at far right */}
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 shadow-sm">
+              <div className="flex flex-col items-stretch gap-1 rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-1 shadow-sm [&>button]:w-full [&>button]:justify-start [&>span]:text-center">
                 {/* UTILISATEUR card */}
                 {userCardOpen && (
                   <div className="flex items-center gap-2 px-2 py-1 rounded-lg bg-white border border-amber-100 shadow-xs relative">
@@ -2332,7 +2648,7 @@ export default function SalgesDesktopShell({
 
                 {/* Language toggle (AR | FR) */}
                 <div
-                  className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-[9px] font-bold shadow-2xs"
+                  className="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-[9px] font-bold shadow-2xs [&>button]:flex-1"
                   title={isAr ? 'التبديل بين العربية والفرنسية' : 'Basculer entre Français et Arabe'}
                 >
                   <button
@@ -2522,6 +2838,8 @@ export default function SalgesDesktopShell({
                 currentTime={currentTime}
                 secondaryCollapsed={secondaryCollapsed}
                 scrollContainerRef={mainRef}
+                screenPermissions={currentScreenCrud}
+                activeRoleLabel={activeRoleDisplayLabel}
                 onToggleSidebar={() => setSecondaryCollapsed(!secondaryCollapsed)}
                 onMaximizePane={() => setSecondaryCollapsed(true)}
                 onCloseToHome={() => router.push('/admin')}

@@ -20,9 +20,22 @@ import {
   toggleLevel1,
   toggleLevel2,
   toggleLevel3,
+  toggleNodeCrud,
   setAllMenuPermissions,
   applyRoleMenuTemplate,
+  type CrudPermAction,
 } from '@/lib/menu-permissions-tree'
+import {
+  getDefaultSalgesRoles,
+  getCachedSalgesRoles,
+  setCachedSalgesRoles,
+  mergeRolesWithDefaults,
+  computeEffectivePermissionsForRoles,
+  summarizeRolePermissions,
+  inferRoleIdFromLegacyPosType,
+  ROLE_COLOR_STYLES,
+  type SalgesRoleDefinition,
+} from '@/lib/salges-roles-engine'
 
 import React, { useState, useMemo, Suspense, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -638,7 +651,7 @@ function EditUserContent() {
   const [usersTableSearch, setUsersTableSearch] = useState<string>('')
   const [usersRoleFilter, setUsersRoleFilter] = useState<string>('ALL')
 
-  const [usersList, setUsersList] = useState(getSavedUsersList)
+  const [usersList, setUsersList] = useState<SystemUser[]>(ALL_USERS)
   const liveAgencies = useLiveAgencies()
   const { families: liveFamilies } = useLiveArticles()
   const liveClientTypes = useLiveClientTypes(true)
@@ -664,6 +677,7 @@ function EditUserContent() {
   )
 
   useEffect(() => {
+    setUsersList(getSavedUsersList())
     getUsersForAdmin().then((dbUsers) => {
       if (dbUsers && dbUsers.length > 0) {
         setUsersList((prev) => {
@@ -711,50 +725,148 @@ function EditUserContent() {
   const [transferLimit, setTransferLimit] = useState('-1')
   const [quotaChangeLimit, setQuotaChangeLimit] = useState('350')
   const [activeTemplate, setActiveTemplate] = useState<string>('ADMIN')
+  const [definedRoles, setDefinedRoles] = useState<SalgesRoleDefinition[]>(() => getDefaultSalgesRoles())
+  const [assignedRoles, setAssignedRoles] = useState<string[]>(['admin'])
+  const [usersRoleMap, setUsersRoleMap] = useState<Record<string, string[]>>({})
   const [rfid, setRfid] = useState('')
   const [posType, setPosType] = useState('VENDEUR')
 
-  // Sync user list & saved password indicator from shared server/Blob store
+  // Load dynamic SALGES roles defined in /admin/roles
+  useEffect(() => {
+    setDefinedRoles(getCachedSalgesRoles())
+    const fetchRoles = () => {
+      fetch('/api/sync-roles', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (Array.isArray(json?.roles) && json.roles.length > 0) {
+            const merged = mergeRolesWithDefaults(json.roles)
+            setDefinedRoles(merged)
+            setCachedSalgesRoles(merged, { silent: true })
+          }
+        })
+        .catch(() => {})
+    }
+    fetchRoles()
+    const onRolesUpdated = () => {
+      setDefinedRoles(getCachedSalgesRoles())
+    }
+    window.addEventListener('salges_roles_updated', onRolesUpdated)
+    return () => window.removeEventListener('salges_roles_updated', onRolesUpdated)
+  }, [])
+
+  // Sync user list, assigned SALGES roles & saved password indicator from shared server/Blob store
   useEffect(() => {
     setPassword('')
     setConfirmPassword('')
     let cancelled = false
-    fetch(`/api/sync-user-credentials?user=${encodeURIComponent(selectedUser)}`, { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (cancelled || !json) return
-        setHasSavedPassword(Boolean(json?.user?.hasPassword))
-        if (json?.users && typeof json.users === 'object') {
-          const cloudUsers = Object.values(json.users) as Array<{
-            username: string
-            fullName?: string
-            sellerCode?: string
-            role?: 'admin' | 'seller' | 'operator'
-            type?: string
-            defaultAgency?: string
-            phone?: string | null
-          }>
-          if (cloudUsers.length > 0) {
-            setUsersList((prev) => {
-              const names = new Set(prev.map((u) => u.username.toLowerCase()))
-              const updated = [...prev]
-              for (const cu of cloudUsers) {
-                if (cu?.username && !names.has(cu.username.toLowerCase())) {
-                  updated.push({
-                    username: cu.username,
-                    fullName: cu.fullName || cu.username,
-                    type: cu.type || (cu.role === 'admin' ? 'ADMIN' : cu.role === 'seller' ? 'VENDEUR' : 'OPERATEUR'),
-                    defaultAgency: cu.defaultAgency || '027:ABDELAILAH BOUKATCHA',
-                    role: cu.role || 'seller',
-                    sellerCode: cu.sellerCode,
-                    phone: cu.phone || undefined,
-                  })
-                  names.add(cu.username.toLowerCase())
+    Promise.all([
+      fetch(`/api/sync-user-credentials?user=${encodeURIComponent(selectedUser)}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+      fetch(`/api/sync-permissions?user=${encodeURIComponent(selectedUser)}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+    ])
+      .then(([json, permsJson]) => {
+        if (cancelled) return
+        if (json) {
+          setHasSavedPassword(Boolean(json?.user?.hasPassword))
+          if (json?.users && typeof json.users === 'object') {
+            const cloudUsers = Object.values(json.users) as Array<{
+              username: string
+              fullName?: string
+              sellerCode?: string
+              role?: 'admin' | 'seller' | 'operator'
+              type?: string
+              roleId?: string
+              assignedRoles?: string[]
+              defaultAgency?: string
+              phone?: string | null
+            }>
+            const nextRoleMap: Record<string, string[]> = {}
+            for (const cu of cloudUsers) {
+              if (!cu?.username) continue
+              const permSet = permsJson?.userSettings?.[cu.username]
+              const rIds =
+                Array.isArray(cu.assignedRoles) && cu.assignedRoles.length > 0
+                  ? cu.assignedRoles
+                  : Array.isArray(permSet?.assignedRoles) && permSet.assignedRoles.length > 0
+                  ? permSet.assignedRoles
+                  : cu.roleId
+                  ? [cu.roleId]
+                  : permSet?.roleId
+                  ? [permSet.roleId]
+                  : [inferRoleIdFromLegacyPosType(cu.type, cu.role)]
+              nextRoleMap[cu.username.toLowerCase()] = rIds
+            }
+            setUsersRoleMap((prev) => ({ ...prev, ...nextRoleMap }))
+
+            if (cloudUsers.length > 0) {
+              setUsersList((prev) => {
+                const names = new Set(prev.map((u) => u.username.toLowerCase()))
+                const updated = [...prev]
+                for (const cu of cloudUsers) {
+                  if (cu?.username && !names.has(cu.username.toLowerCase())) {
+                    updated.push({
+                      username: cu.username,
+                      fullName: cu.fullName || cu.username,
+                      type: cu.type || (cu.role === 'admin' ? 'ADMIN' : cu.role === 'seller' ? 'VENDEUR' : 'OPERATEUR'),
+                      defaultAgency: cu.defaultAgency || '027:ABDELAILAH BOUKATCHA',
+                      role: cu.role || 'seller',
+                      sellerCode: cu.sellerCode,
+                      phone: cu.phone || undefined,
+                    })
+                    names.add(cu.username.toLowerCase())
+                  }
                 }
-              }
-              return updated
-            })
+                return updated
+              })
+            }
           }
+        }
+
+        // Resolve assigned SALGES roles for selectedUser
+        const credUser = json?.user
+        const permSetting = permsJson?.settings
+        let resolvedRoles: string[] | null = null
+        if (Array.isArray(credUser?.assignedRoles) && credUser.assignedRoles.length > 0) {
+          resolvedRoles = credUser.assignedRoles
+        } else if (Array.isArray(permSetting?.assignedRoles) && permSetting.assignedRoles.length > 0) {
+          resolvedRoles = permSetting.assignedRoles
+        } else if (credUser?.roleId) {
+          resolvedRoles = [credUser.roleId]
+        } else if (permSetting?.roleId) {
+          resolvedRoles = [permSetting.roleId]
+        } else {
+          try {
+            const localRoles = localStorage.getItem('salges_user_roles_' + selectedUser)
+            if (localRoles) {
+              const parsed = JSON.parse(localRoles)
+              if (Array.isArray(parsed) && parsed.length > 0) resolvedRoles = parsed
+            }
+          } catch {}
+        }
+
+        if (!resolvedRoles || resolvedRoles.length === 0) {
+          const matched = usersList.find((usr) =>
+            getUserIdentifierVariants(usr.username).includes(selectedUser.toLowerCase())
+          )
+          resolvedRoles = [
+            inferRoleIdFromLegacyPosType(
+              credUser?.type || permSetting?.posType || matched?.type,
+              credUser?.role || matched?.role
+            ),
+          ]
+        }
+        setAssignedRoles(resolvedRoles)
+        if (Array.isArray(permsJson?.menuTree)) {
+          setMenuTree(mergeMenuTreeWithMaster(permsJson.menuTree, SALGES_MENU_PERMISSIONS_TREE))
+        }
+        if (permsJson?.mobilePerms && typeof permsJson.mobilePerms === 'object') {
+          setMobilePerms((prev) => ({ ...prev, ...permsJson.mobilePerms }))
+        }
+        if (permSetting?.desktopPerms && typeof permSetting.desktopPerms === 'object') {
+          setDesktopPerms((prev) => ({ ...prev, ...permSetting.desktopPerms }))
         }
       })
       .catch(() => {})
@@ -978,6 +1090,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
   const [newIsPosUser, setNewIsPosUser] = useState(true)
   const [newRfid, setNewRfid] = useState('')
   const [newPosType, setNewPosType] = useState('VENDEUR')
+  const [newAssignedRoleId, setNewAssignedRoleId] = useState('vendeur_pda')
   const [newAuthorizedAgencies, setNewAuthorizedAgencies] = useState<Record<string, boolean>>({
     '105:SAID KENCHOUR': true,
   })
@@ -1473,6 +1586,41 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     })
   }
 
+  const applyAssignedRolesToEditor = (nextRoleIds: string[]) => {
+    const cleanIds = nextRoleIds.length > 0 ? Array.from(new Set(nextRoleIds)) : ['vendeur_pda']
+    setAssignedRoles(cleanIds)
+    const effective = computeEffectivePermissionsForRoles(cleanIds, definedRoles)
+    setMenuTree(effective.menuTree)
+    setDesktopPerms(effective.desktopPerms)
+    setMobilePerms(effective.mobilePerms)
+    setPosType(effective.primaryRole.posTypeDefault || 'OPERATEUR')
+    setAllowAllMenus(effective.roleIds.includes('admin'))
+    const roleNames = effective.roles.map((r) => (isAr ? r.nameAr || r.name : r.name)).join(' + ')
+    toast.success(
+      isAr
+        ? `تم منح الدور (${roleNames}) وتحديث شاشات وصلاحيات الولوج والتعديل والحذف`
+        : `Rôle(s) attribué(s) : ${roleNames} (Écrans, Accès/Modif/Supp et permissions appliqués)`
+    )
+  }
+
+  const handleToggleAssignedRole = (roleId: string) => {
+    const exists = assignedRoles.includes(roleId)
+    if (exists && assignedRoles.length === 1) {
+      toast.info(
+        isAr
+          ? 'يجب أن يحتفظ المستعمل بدور واحد على الأقل'
+          : 'Un utilisateur doit conserver au moins un rôle attribué'
+      )
+      return
+    }
+    const next = exists ? assignedRoles.filter((id) => id !== roleId) : [...assignedRoles, roleId]
+    applyAssignedRolesToEditor(next)
+  }
+
+  const handleAssignSingleRole = (roleId: string) => {
+    applyAssignedRolesToEditor([roleId])
+  }
+
   const handleCreateNewUser = async () => {
     const clean = newUsername.trim()
     if (!clean) {
@@ -1505,15 +1653,22 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     }
 
     const firstAgency = selectedNewAgenciesList[0] || AGENCIES[0]
+    const chosenRoleDef = definedRoles.find((r) => r.id === newAssignedRoleId) || definedRoles[0]
+    const effectiveNew = computeEffectivePermissionsForRoles([chosenRoleDef.id], definedRoles)
+    const resolvedNewPosType = chosenRoleDef?.posTypeDefault || newPosType
     const createdRole: 'admin' | 'seller' | 'operator' =
-      newPosType === 'ADMIN' ? 'admin' : newPosType === 'VENDEUR' ? 'seller' : 'operator'
+      chosenRoleDef.id === 'admin' || resolvedNewPosType === 'ADMIN'
+        ? 'admin'
+        : chosenRoleDef.id === 'vendeur_pda' || resolvedNewPosType === 'VENDEUR'
+        ? 'seller'
+        : 'operator'
     const created: SystemUser = {
       username: clean,
       fullName: clean,
-      type: newPosType,
+      type: resolvedNewPosType,
       defaultAgency: firstAgency,
       role: createdRole,
-      sellerCode: newPosType === 'VENDEUR' ? clean : undefined,
+      sellerCode: resolvedNewPosType === 'VENDEUR' ? clean : undefined,
       active: true,
     }
 
@@ -1526,7 +1681,9 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
           fullName: clean,
           sellerCode: created.sellerCode,
           role: createdRole,
-          type: newPosType,
+          type: resolvedNewPosType,
+          roleId: chosenRoleDef.id,
+          assignedRoles: [chosenRoleDef.id],
           defaultAgency: firstAgency,
           authorizedAgencies: newAuthorizedAgencies,
           rfid: newRfid.trim() || undefined,
@@ -1539,6 +1696,23 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
         toast.error("Erreur lors de l'enregistrement des identifiants sur le serveur")
         return
       }
+      await fetch('/api/sync-permissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          users: { [clean]: effectiveNew.menuTree },
+          mobilePermissions: { [clean]: effectiveNew.mobilePerms },
+          userSettings: {
+            [clean]: {
+              posType: resolvedNewPosType,
+              roleId: chosenRoleDef.id,
+              assignedRoles: [chosenRoleDef.id],
+              desktopPerms: effectiveNew.desktopPerms,
+            },
+          },
+          updatedBy: 'desktop-edit-create',
+        }),
+      }).catch(() => {})
     } catch {
       toast.error("Erreur réseau lors de la création de l'utilisateur")
       return
@@ -1546,8 +1720,11 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
 
     const updated = [...usersList, created]
     setUsersList(updated)
+    setUsersRoleMap((prev) => ({ ...prev, [clean.toLowerCase()]: [chosenRoleDef.id] }))
     try {
       safeLocalStorageSetItem(USERS_STORAGE_KEY, JSON.stringify(updated))
+      safeLocalStorageSetItem('salges_user_roles_' + clean, JSON.stringify([chosenRoleDef.id]))
+      safeLocalStorageSetItem('salges_user_menutree_' + clean, JSON.stringify(effectiveNew.menuTree))
       saveUserAuthorizedAgencies(clean, newAuthorizedAgencies)
       window.dispatchEvent(new CustomEvent('salges_users_updated', { detail: updated }))
       window.dispatchEvent(new CustomEvent('salges_vendeurs_updated', { detail: updated }))
@@ -1557,7 +1734,11 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
 
     setSelectedUser(created.username)
     setUsername(created.username)
-    setPosType(newPosType)
+    setPosType(resolvedNewPosType)
+    setAssignedRoles([chosenRoleDef.id])
+    setMenuTree(effectiveNew.menuTree)
+    setDesktopPerms(effectiveNew.desktopPerms)
+    setMobilePerms(effectiveNew.mobilePerms)
     setAuthorizedAgencies(newAuthorizedAgencies)
     setHasSavedPassword(Boolean(cleanNewPass))
     setNewUsername('')
@@ -1566,7 +1747,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     setActiveHubTab('profil')
     setShowUsersListView(false)
     toast.success(
-      `Utilisateur "${created.username}" créé avec succès pour "${firstAgency}" (sans doublon) et chargé dans l'éditeur !`
+      `Utilisateur "${created.username}" créé avec le rôle [${chosenRoleDef.name}] pour "${firstAgency}" et chargé dans l'éditeur !`
     )
   }
 
@@ -1574,17 +1755,19 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
   const currentL2Node =
     currentL1Node?.children?.find((n) => n.id === selectedL2) || currentL1Node?.children?.[0]
 
-    const toggleL1 = (id: string) => {
-    setMenuTree((prev) => toggleLevel1(prev, id))
+  const toggleL1 = (id: string, action: CrudPermAction = 'view') => {
+    setMenuTree((prev) => toggleNodeCrud(prev, 1, { l1Id: id }, action))
   }
 
-  const toggleL2 = (id: string) => {
-    setMenuTree((prev) => toggleLevel2(prev, selectedL1, id))
+  const toggleL2 = (id: string, action: CrudPermAction = 'view') => {
+    setMenuTree((prev) => toggleNodeCrud(prev, 2, { l1Id: selectedL1, l2Id: id }, action))
   }
 
-  const toggleL3 = (id: string) => {
+  const toggleL3 = (id: string, action: CrudPermAction = 'view') => {
     if (!currentL2Node) return
-    setMenuTree((prev) => toggleLevel3(prev, selectedL1, currentL2Node.id, id))
+    setMenuTree((prev) =>
+      toggleNodeCrud(prev, 3, { l1Id: selectedL1, l2Id: currentL2Node.id, l3Id: id }, action)
+    )
   }
 
   const handleToggleAllMenus = (val: boolean) => {
@@ -1616,6 +1799,9 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
       ...getUserIdentifierVariants(targetUser),
     ])
 
+    const effectiveRoleIds = assignedRoles.length > 0 ? assignedRoles : [inferRoleIdFromLegacyPosType(posType)]
+    const primaryRoleId = effectiveRoleIds[0]
+
     variants.forEach((v) => {
       try {
         safeLocalStorageSetItem('salges_user_agencies_' + v, JSON.stringify(authorizedAgencies))
@@ -1623,6 +1809,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
         safeLocalStorageSetItem('salges_user_mobile_perms_' + v, JSON.stringify(mobilePerms))
         safeLocalStorageSetItem('salges_user_desktop_perms_' + v, JSON.stringify(desktopPerms))
         safeLocalStorageSetItem('salges_user_pos_type_' + v, posType)
+        safeLocalStorageSetItem('salges_user_roles_' + v, JSON.stringify(effectiveRoleIds))
         safeLocalStorageSetItem('salges_user_quota_change_' + v, quotaChangeLimit)
         safeLocalStorageSetItem('salges_user_transfer_limit_' + v, transferLimit)
       } catch {}
@@ -1632,7 +1819,7 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
       safeLocalStorageSetItem('salges_last_edited_user', targetUser)
     } catch {}
 
-    // 3. Persist credentials & authorized agencies to shared server/Blob store (Desktop + Mobile sync)
+    // 3. Persist credentials, assigned SALGES roles & authorized agencies to shared server/Blob store
     const authorizedList = AGENCIES.filter((ag: string) => Boolean(authorizedAgencies[ag]))
     const primaryAg = authorizedList[0] || '027:ABDELAILAH BOUKATCHA'
     const matchedUser = usersList.find((usr) => {
@@ -1640,7 +1827,11 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
       return Array.from(variants).some((v) => uVars.includes(v))
     })
     const resolvedRole: 'admin' | 'seller' | 'operator' =
-      posType === 'ADMIN' ? 'admin' : posType === 'VENDEUR' ? 'seller' : 'operator'
+      primaryRoleId === 'admin' || posType === 'ADMIN'
+        ? 'admin'
+        : primaryRoleId === 'vendeur_pda' || posType === 'VENDEUR'
+        ? 'seller'
+        : 'operator'
 
     try {
       const credRes = await fetch('/api/sync-user-credentials', {
@@ -1653,6 +1844,8 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
           sellerCode: posType === 'VENDEUR' ? targetUser : matchedUser?.sellerCode,
           role: resolvedRole,
           type: posType,
+          roleId: primaryRoleId,
+          assignedRoles: effectiveRoleIds,
           defaultAgency: primaryAg,
           authorizedAgencies,
           rfid: rfid.trim() || undefined,
@@ -1676,9 +1869,24 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
     const syncMobilePermsPayload: Record<string, Record<string, boolean>> = {}
     const syncSettingsPayload: Record<
       string,
-      { posType?: string; quotaChangeLimit?: string; transferLimit?: string; desktopPerms?: Record<string, boolean> }
+      {
+        posType?: string
+        roleId?: string
+        assignedRoles?: string[]
+        quotaChangeLimit?: string
+        transferLimit?: string
+        desktopPerms?: Record<string, boolean>
+      }
     > = {}
-    const extraSettings = { posType, quotaChangeLimit, transferLimit, desktopPerms }
+    const extraSettings = {
+      posType,
+      roleId: primaryRoleId,
+      assignedRoles: effectiveRoleIds,
+      quotaChangeLimit,
+      transferLimit,
+      desktopPerms,
+    }
+    setUsersRoleMap((prev) => ({ ...prev, [targetUser.toLowerCase()]: effectiveRoleIds }))
 
     variants.forEach((v) => {
       syncUsersPayload[v] = menuTree
@@ -1947,6 +2155,14 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
             />
             <button
               type="button"
+              onClick={() => router.push('/admin/roles')}
+              className="px-2.5 py-1 rounded border border-sky-300 bg-sky-50 text-[11px] font-bold flex items-center gap-1 text-sky-900 hover:bg-sky-100 transition cursor-pointer"
+            >
+              <Shield className="h-3.5 w-3.5 text-sky-700" />
+              <span>{isAr ? 'تعريف الأدوار' : 'Définir les Rôles'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => router.push('/admin/affectation')}
               className="px-2.5 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold flex items-center gap-1 text-slate-700 hover:bg-sky-50 hover:text-[#0284c7] transition cursor-pointer"
             >
@@ -2121,9 +2337,22 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                             <td className="py-2 px-3 font-mono font-bold text-sky-900">{u.username}</td>
                             <td className="py-2 px-3 font-semibold">{u.fullName || u.username}</td>
                             <td className="py-2 px-3">
-                              <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-[10px] font-extrabold uppercase">
-                                {u.type}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1">
+                                {(usersRoleMap[u.username.toLowerCase()] || [inferRoleIdFromLegacyPosType(u.type, u.role)]).map((rId) => {
+                                  const rDef = definedRoles.find((r) => r.id === rId)
+                                  const badgeStyle = rDef
+                                    ? (ROLE_COLOR_STYLES[rDef.color] || ROLE_COLOR_STYLES.sky).badge
+                                    : 'bg-slate-100 text-slate-700 border-slate-300'
+                                  return (
+                                    <span
+                                      key={rId}
+                                      className={`px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${badgeStyle}`}
+                                    >
+                                      {rDef ? (isAr ? rDef.nameAr || rDef.name : rDef.name) : u.type}
+                                    </span>
+                                  )
+                                })}
+                              </div>
                             </td>
                             <td className="py-2 px-3 font-mono text-[11px] text-slate-600">
                               {u.defaultAgency || '—'}
@@ -2245,17 +2474,32 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-slate-800">Type de Rôle POS :</label>
+                  <div className="flex items-center justify-between">
+                    <label className="font-semibold text-slate-800">
+                      {isAr ? 'الدور الممنوح (Rôle SALGES) :' : 'Rôle SALGES Attribué :'}
+                    </label>
+                    <Link href="/admin/roles" className="text-[10px] font-bold text-sky-700 hover:underline">
+                      {isAr ? 'تعريف الأدوار ↗' : 'Gérer rôles ↗'}
+                    </Link>
+                  </div>
                   <select
-                    value={newPosType}
-                    onChange={(e) => setNewPosType(e.target.value)}
-                    className="w-full bg-white border border-slate-400 rounded px-2.5 py-1.5 text-xs"
+                    value={newAssignedRoleId}
+                    onChange={(e) => {
+                      const rId = e.target.value
+                      setNewAssignedRoleId(rId)
+                      const found = definedRoles.find((r) => r.id === rId)
+                      if (found) {
+                        setNewPosType(found.posTypeDefault || 'OPERATEUR')
+                        setNewIsAdmin(found.id === 'admin')
+                      }
+                    }}
+                    className="w-full bg-white border border-slate-400 rounded px-2.5 py-1.5 text-xs font-semibold"
                   >
-                    <option value="VENDEUR">VENDEUR (Mobile)</option>
-                    <option value="MAGASINIER">MAGASINIER (Dépôt & Quai)</option>
-                    <option value="COMPTABLE">COMPTABLE (Finance & Caisse)</option>
-                    <option value="SUPERVISEUR">SUPERVISEUR (GPS & Tarifs)</option>
-                    <option value="ADMIN">ADMIN (Direction)</option>
+                    {definedRoles.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {isAr ? r.nameAr || r.name : r.name} — {isAr ? r.subtitleAr || r.subtitle : r.subtitle}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -2440,13 +2684,17 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                   <thead className="bg-[#f8fafc] text-slate-600 border-b border-slate-200">
                     <tr>
                       <th className="w-6 py-1 px-1 text-center"></th>
-                      <th className="py-1 px-3 text-left font-semibold">Menu</th>
-                      <th className="w-14 py-1 px-2 text-center font-semibold border-l border-slate-200">AO</th>
+                      <th className="py-1 px-2 text-left font-semibold">Menu</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-sky-800 border-l border-slate-200">Accès</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-emerald-800 border-l border-slate-200">Modif</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-rose-800 border-l border-slate-200">Supp</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {menuTree.map((l1) => {
                       const isSelected = selectedL1 === l1.id
+                      const canEdit = Boolean(l1.allowed && (l1.canEdit ?? l1.allowed))
+                      const canDelete = Boolean(l1.allowed && (l1.canDelete ?? false))
                       return (
                         <tr
                           key={l1.id}
@@ -2461,14 +2709,29 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                           <td className="py-1.5 px-1 text-center text-sky-700 font-bold text-[10px]">
                             {isSelected && '▶'}
                           </td>
-                          <td className="py-1.5 px-3">{l1.label}</td>
-                          <td className="py-1.5 px-2 text-center border-l border-slate-100">
+                          <td className="py-1.5 px-2">{l1.label}</td>
+                          <td className="py-1.5 px-1 text-center border-l border-slate-100" onClick={(e) => e.stopPropagation()}>
                             <input
                               type="checkbox"
                               checked={l1.allowed}
-                              onChange={() => toggleL1(l1.id)}
-                              onClick={(e) => e.stopPropagation()}
-                              className="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 cursor-pointer"
+                              onChange={() => toggleL1(l1.id, 'view')}
+                              className="h-3.5 w-3.5 rounded accent-[#0284c7] cursor-pointer"
+                            />
+                          </td>
+                          <td className="py-1.5 px-1 text-center border-l border-slate-100" onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={canEdit}
+                              onChange={() => toggleL1(l1.id, 'edit')}
+                              className="h-3.5 w-3.5 rounded accent-emerald-600 cursor-pointer"
+                            />
+                          </td>
+                          <td className="py-1.5 px-1 text-center border-l border-slate-100" onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={canDelete}
+                              onChange={() => toggleL1(l1.id, 'delete')}
+                              className="h-3.5 w-3.5 rounded accent-rose-600 cursor-pointer"
                             />
                           </td>
                         </tr>
@@ -2487,13 +2750,17 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                   <thead className="bg-[#f8fafc] text-slate-600 border-b border-slate-200">
                     <tr>
                       <th className="w-6 py-1 px-1 text-center"></th>
-                      <th className="py-1 px-3 text-left font-semibold">Menu</th>
-                      <th className="w-14 py-1 px-2 text-center font-semibold border-l border-slate-200">AO</th>
+                      <th className="py-1 px-2 text-left font-semibold">Menu</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-sky-800 border-l border-slate-200">Accès</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-emerald-800 border-l border-slate-200">Modif</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-rose-800 border-l border-slate-200">Supp</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {currentL1Node?.children?.map((l2) => {
                       const isSelected = selectedL2 === l2.id
+                      const canEdit = Boolean(l2.allowed && (l2.canEdit ?? l2.allowed))
+                      const canDelete = Boolean(l2.allowed && (l2.canDelete ?? false))
                       return (
                         <tr
                           key={l2.id}
@@ -2505,14 +2772,29 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                           <td className="py-1.5 px-1 text-center text-sky-700 font-bold text-[10px]">
                             {isSelected && '▶'}
                           </td>
-                          <td className="py-1.5 px-3">{l2.label}</td>
-                          <td className="py-1.5 px-2 text-center border-l border-slate-100">
+                          <td className="py-1.5 px-2">{l2.label}</td>
+                          <td className="py-1.5 px-1 text-center border-l border-slate-100" onClick={(e) => e.stopPropagation()}>
                             <input
                               type="checkbox"
                               checked={l2.allowed}
-                              onChange={() => toggleL2(l2.id)}
-                              onClick={(e) => e.stopPropagation()}
-                              className="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 cursor-pointer"
+                              onChange={() => toggleL2(l2.id, 'view')}
+                              className="h-3.5 w-3.5 rounded accent-[#0284c7] cursor-pointer"
+                            />
+                          </td>
+                          <td className="py-1.5 px-1 text-center border-l border-slate-100" onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={canEdit}
+                              onChange={() => toggleL2(l2.id, 'edit')}
+                              className="h-3.5 w-3.5 rounded accent-emerald-600 cursor-pointer"
+                            />
+                          </td>
+                          <td className="py-1.5 px-1 text-center border-l border-slate-100" onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={canDelete}
+                              onChange={() => toggleL2(l2.id, 'delete')}
+                              className="h-3.5 w-3.5 rounded accent-rose-600 cursor-pointer"
                             />
                           </td>
                         </tr>
@@ -2531,34 +2813,56 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
                   <thead className="bg-[#f8fafc] text-slate-600 border-b border-slate-200">
                     <tr>
                       <th className="w-6 py-1 px-1 text-center"></th>
-                      <th className="py-1 px-3 text-left font-semibold">Menu</th>
-                      <th className="w-14 py-1 px-2 text-center font-semibold border-l border-slate-200">AO</th>
+                      <th className="py-1 px-2 text-left font-semibold">Menu</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-sky-800 border-l border-slate-200">Accès</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-emerald-800 border-l border-slate-200">Modif</th>
+                      <th className="w-10 py-1 px-1 text-center font-bold text-rose-800 border-l border-slate-200">Supp</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {currentL2Node?.children && currentL2Node.children.length > 0 ? (
-                      currentL2Node.children.map((l3) => (
-                        <tr
-                          key={l3.id}
-                          className="hover:bg-slate-50 text-slate-700 transition"
-                        >
-                          <td className="py-1.5 px-1 text-center text-slate-300 text-[10px]">
-                            •
-                          </td>
-                          <td className="py-1.5 px-3">{l3.label}</td>
-                          <td className="py-1.5 px-2 text-center border-l border-slate-100">
-                            <input
-                              type="checkbox"
-                              checked={l3.allowed}
-                              onChange={() => toggleL3(l3.id)}
-                              className="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 cursor-pointer"
-                            />
-                          </td>
-                        </tr>
-                      ))
+                      currentL2Node.children.map((l3) => {
+                        const canEdit = Boolean(l3.allowed && (l3.canEdit ?? l3.allowed))
+                        const canDelete = Boolean(l3.allowed && (l3.canDelete ?? false))
+                        return (
+                          <tr
+                            key={l3.id}
+                            className="hover:bg-slate-50 text-slate-700 transition"
+                          >
+                            <td className="py-1.5 px-1 text-center text-slate-300 text-[10px]">
+                              •
+                            </td>
+                            <td className="py-1.5 px-2">{l3.label}</td>
+                            <td className="py-1.5 px-1 text-center border-l border-slate-100">
+                              <input
+                                type="checkbox"
+                                checked={l3.allowed}
+                                onChange={() => toggleL3(l3.id, 'view')}
+                                className="h-3.5 w-3.5 rounded accent-[#0284c7] cursor-pointer"
+                              />
+                            </td>
+                            <td className="py-1.5 px-1 text-center border-l border-slate-100">
+                              <input
+                                type="checkbox"
+                                checked={canEdit}
+                                onChange={() => toggleL3(l3.id, 'edit')}
+                                className="h-3.5 w-3.5 rounded accent-emerald-600 cursor-pointer"
+                              />
+                            </td>
+                            <td className="py-1.5 px-1 text-center border-l border-slate-100">
+                              <input
+                                type="checkbox"
+                                checked={canDelete}
+                                onChange={() => toggleL3(l3.id, 'delete')}
+                                className="h-3.5 w-3.5 rounded accent-rose-600 cursor-pointer"
+                              />
+                            </td>
+                          </tr>
+                        )
+                      })
                     ) : (
                       <tr>
-                        <td colSpan={3} className="py-6 text-center text-slate-400 italic">
+                        <td colSpan={5} className="py-6 text-center text-slate-400 italic">
                           Accès direct (aucun sous-menu supplémentaire)
                         </td>
                       </tr>
@@ -2573,48 +2877,78 @@ const [showUsersCaissesModal, setShowUsersCaissesModal] = useState<boolean>(fals
         {/* ================= TAB 1: PROFIL, CONNEXION, PLAFONDS & MODÈLES DE RÔLES ================= */}
         {!showUsersListView && activeHubTab === 'profil' && (
           <div className="p-4 bg-[#f8fafc] space-y-4 text-xs">
-            {/* 1-Click Role Templates Card */}
+            {/* Dynamic SALGES Roles Assignment Card */}
             <div className="rounded-lg border border-sky-200 bg-gradient-to-r from-sky-50 via-indigo-50/40 to-white p-3.5 space-y-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-extrabold text-sky-950">
-                    ⚡ Modèles de Rôles en 1 Clic (Profils Prédéfinis)
+                    🛡️ {isAr ? 'الأدوار الممنوحة للمستعمل (Rôles SALGES)' : 'Attribution des Rôles SALGES à l’Utilisateur'}
                   </span>
                   <span className="text-[11px] text-slate-500 hidden md:inline">
-                    Pré-configure instantanément les permissions Mobile, Desktop, Menus et Quotas
+                    {isAr
+                      ? 'انقر لتعيين الدور، أو فعّل أكثر من دور لدمج شاشاته وصلاحيات (الولوج / التعديل / الحذف)'
+                      : 'Cliquez pour attribuer un rôle, ou cochez plusieurs rôles pour cumuler leurs écrans et droits (Accès / Modif / Supp)'}
                   </span>
                 </div>
-                <span className="text-[10.5px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
-                  Utilisateur actif : <strong className="text-sky-700">{selectedUser}</strong>
-                </span>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/admin/roles"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-800 bg-white hover:bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-md transition"
+                  >
+                    <Shield className="h-3 w-3" />
+                    <span>{isAr ? 'تعريف وتعديل الأدوار ↗' : 'Définir / Modifier les Rôles ↗'}</span>
+                  </Link>
+                  <span className="text-[10.5px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                    {isAr ? 'المستعمل :' : 'Utilisateur :'} <strong className="text-sky-700">{selectedUser}</strong>
+                  </span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                {ROLE_TEMPLATE_CARDS.map((tpl) => {
-                  const isActive = activeTemplate === tpl.id
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                {definedRoles.map((roleDef) => {
+                  const isAssigned = assignedRoles.includes(roleDef.id)
+                  const styles = ROLE_COLOR_STYLES[roleDef.color] || ROLE_COLOR_STYLES.sky
+                  const sum = summarizeRolePermissions(roleDef)
                   return (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      onClick={() => applyRoleTemplate(tpl.id)}
-                      className={`flex items-start justify-between gap-2 rounded-lg border px-3 py-2 text-left transition cursor-pointer shadow-2xs ${
-                        isActive ? tpl.activeBg : tpl.idleBorder
+                    <div
+                      key={roleDef.id}
+                      onClick={() => handleAssignSingleRole(roleDef.id)}
+                      className={`flex flex-col justify-between gap-1.5 rounded-lg border px-3 py-2 text-left transition cursor-pointer shadow-2xs ${
+                        isAssigned ? styles.activeCard : styles.idleCard
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className="text-[11.5px] font-extrabold leading-tight truncate">
-                          {tpl.label}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-[11.5px] font-extrabold leading-tight truncate">
+                            {isAr ? roleDef.nameAr || roleDef.name : roleDef.name}
+                          </div>
+                          <div
+                            className={`text-[10px] mt-0.5 truncate ${
+                              isAssigned ? 'text-white/90' : 'text-slate-500'
+                            }`}
+                          >
+                            {isAr ? roleDef.subtitleAr || roleDef.subtitle : roleDef.subtitle}
+                          </div>
                         </div>
-                        <div
-                          className={`text-[10px] mt-0.5 truncate ${
-                            isActive ? 'text-white/90' : 'text-slate-500'
-                          }`}
-                        >
-                          {tpl.subtitle}
-                        </div>
+                        <input
+                          type="checkbox"
+                          checked={isAssigned}
+                          title={isAr ? 'تفعيل / إلغاء دمج هذا الدور' : 'Ajouter / Retirer ce rôle'}
+                          onChange={() => handleToggleAssignedRole(roleDef.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="h-4 w-4 rounded border-white/60 accent-sky-500 cursor-pointer shrink-0 mt-0.5"
+                        />
                       </div>
-                      {isActive && <CheckCircle2 className="h-4 w-4 shrink-0 text-white mt-0.5" />}
-                    </button>
+                      <div
+                        className={`pt-1 border-t flex items-center justify-between text-[9.5px] font-bold ${
+                          isAssigned ? 'border-white/25 text-white/95' : 'border-slate-100 text-slate-600'
+                        }`}
+                      >
+                        <span>👁️ {sum.viewScreens}</span>
+                        <span>✏️ {sum.editScreens}</span>
+                        <span>🗑️ {sum.deleteScreens}</span>
+                      </div>
+                    </div>
                   )
                 })}
               </div>

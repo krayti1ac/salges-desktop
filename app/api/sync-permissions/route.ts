@@ -11,6 +11,8 @@ const PERMISSIONS_FILE = 'shared-permissions.json'
 
 export interface StoredUserExtraSettings {
   posType?: string
+  roleId?: string
+  assignedRoles?: string[]
   quotaChangeLimit?: string
   transferLimit?: string
   desktopPerms?: Record<string, boolean>

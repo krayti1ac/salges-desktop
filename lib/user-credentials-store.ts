@@ -15,6 +15,8 @@ export interface StoredUserCredentialRecord {
   sellerCode?: string
   role: 'admin' | 'seller' | 'operator'
   type: string
+  roleId?: string
+  assignedRoles?: string[]
   defaultAgency?: string
   authorizedAgencies?: Record<string, boolean>
   phone?: string | null
@@ -151,6 +153,8 @@ export interface UpsertUserCredentialInput {
   sellerCode?: string
   role?: 'admin' | 'seller' | 'operator'
   type?: string
+  roleId?: string
+  assignedRoles?: string[]
   defaultAgency?: string
   authorizedAgencies?: Record<string, boolean>
   phone?: string | null
@@ -225,6 +229,11 @@ export async function upsertUserCredentialRecord(
             : existing?.sellerCode ?? (resolvedRole === 'seller' ? cleanUsername : undefined),
         role: resolvedRole,
         type: resolvedType,
+        roleId: input.roleId !== undefined ? input.roleId : existing?.roleId,
+        assignedRoles:
+          Array.isArray(input.assignedRoles) && input.assignedRoles.length > 0
+            ? input.assignedRoles
+            : existing?.assignedRoles,
         defaultAgency: input.defaultAgency !== undefined ? input.defaultAgency : existing?.defaultAgency,
         authorizedAgencies: mergedAgencies,
         phone: input.phone !== undefined ? input.phone : existing?.phone ?? null,
