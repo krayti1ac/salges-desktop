@@ -1,8 +1,16 @@
 {
-  "version": "3.0.135",
-  "build": 136,
+  "version": "3.0.136",
+  "build": 137,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.136",
+      "build": 137,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
+    },
     {
       "version": "3.0.135",
       "build": 136,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.120",
-      "build": 121,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -466,8 +466,8 @@
       "lines": 1569
     },
     "app/admin/users/edit/page.tsx": {
-      "hash": "d287c44de15366eb287d7ff40e595f73adc93b1994e4daf4aba9c3cf938392d6",
-      "lines": 3982
+      "hash": "dcff7d9f64b9a09467694537b5ed7b44729e02d9b377c6f66061fde4d8039868",
+      "lines": 306
     },
     "app/admin/users/new/page.tsx": {
       "hash": "25708f46d559c4c15cd586f96e241c350183b86db620ec711efd8e9c8b912bd3",
@@ -1069,6 +1069,34 @@
       "hash": "fa7238905cc031faf8c767e90fb4ed04a509bcb530969c0f475853f523b717fb",
       "lines": 1769
     },
+    "components/admin/users/edit/NewUserAccountTab.tsx": {
+      "hash": "038f3a0c7a1e31d14c9075758d748bf5f94e0fc08dbf6ca5c979dc63e18aea51",
+      "lines": 264
+    },
+    "components/admin/users/edit/UserAgenciesTab.tsx": {
+      "hash": "b14e2dcc5241280078fad8b7e2eac3abb6a45b55c0ba1f35f47d2092595438e7",
+      "lines": 125
+    },
+    "components/admin/users/edit/UserConfigModals.tsx": {
+      "hash": "9e1c3c913bead597a197e2c3301b7f6b56dc5dd1ca07ecdf525cd1c19a7e6ede",
+      "lines": 526
+    },
+    "components/admin/users/edit/UserMenuTreeTab.tsx": {
+      "hash": "b38eb8fb5c4c331d9b4fd55483bc15c5d0b4b9f8bd570f56daa4f134ee2ca38a",
+      "lines": 258
+    },
+    "components/admin/users/edit/UserPermissionsTabs.tsx": {
+      "hash": "401583acc74c4660aa2204fb27975defc05b95dd06487f2bb1b311f6aea1e961",
+      "lines": 467
+    },
+    "components/admin/users/edit/UserProfileAndRolesTab.tsx": {
+      "hash": "1a0830d5111252068b752710fdd83c0cd60668418258b541ef081e38ba9d98c9",
+      "lines": 352
+    },
+    "components/admin/users/edit/UsersListModeView.tsx": {
+      "hash": "86ae9fbc1578bf157660176e76dbddaaff800ce3672b3774e18926a1b03925a1",
+      "lines": 206
+    },
     "components/common/LanguageToggle.tsx": {
       "hash": "f40916c7383074b3723576c60a88451cb18a0d178a6bb8b334edeaa2f86dcb97",
       "lines": 52
@@ -1540,6 +1568,10 @@
     "lib/user-vendeurs.ts": {
       "hash": "b2a4f7b022c0df36ff0af2488c8e297d854d89c9aabf6043b9be7666abbc5c62",
       "lines": 179
+    },
+    "lib/users/user-edit-utils.ts": {
+      "hash": "969761afebfa0de74345e06d24d05caf93c2c08d0c05970fc8070f81b0a22e81",
+      "lines": 1057
     },
     "lib/utils.ts": {
       "hash": "b18059545ef67794f7cd988d43d815d97d18ae5188310d814068ed4453cef341",

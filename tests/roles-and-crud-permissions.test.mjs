@@ -197,10 +197,16 @@ test('setCachedSalgesRoles supports silent hydration and shell/users listeners d
   assert.match(shellSrc, /setCachedSalgesRoles\(merged,\s*\{\s*silent:\s*true\s*\}\)/)
   assert.doesNotMatch(shellSrc, /const onRolesUpdated = \(\) => \{[^}]*loadDefinedRoles\(\)/)
 
-  const usersEditSrc = fs.readFileSync(
+  const usersEditPageSrc = fs.readFileSync(
     path.join(rootDir, 'app', 'admin', 'users', 'edit', 'page.tsx'),
     'utf8'
   )
+  const usersEditControllerSrc = fs.readFileSync(
+    path.join(rootDir, 'hooks', 'useUserEditController.ts'),
+    'utf8'
+  )
+  assert.match(usersEditPageSrc, /useUserEditController\(/)
+  const usersEditSrc = `${usersEditPageSrc}\n${usersEditControllerSrc}`
   assert.match(usersEditSrc, /setCachedSalgesRoles\(merged,\s*\{\s*silent:\s*true\s*\}\)/)
   assert.doesNotMatch(usersEditSrc, /const onRolesUpdated = \(\) => \{[^}]*fetchRoles\(\)/)
 })

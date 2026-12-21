@@ -107,9 +107,12 @@ test('users, shell agencies, finance lists, and banques comptabilite emit and li
   assert.match(usersPage, /salges_vendeurs_updated/)
 
   const usersEditPage = readRepoFile('app/admin/users/edit/page.tsx')
-  assert.match(usersEditPage, /safeLocalStorageSetItem\(USERS_STORAGE_KEY/)
-  assert.match(usersEditPage, /salges_users_updated/)
-  assert.match(usersEditPage, /salges_vendeurs_updated/)
+  const usersEditController = readRepoFile('hooks/useUserEditController.ts')
+  assert.match(usersEditPage, /useUserEditController\(/)
+  const usersEditCombined = `${usersEditPage}\n${usersEditController}`
+  assert.match(usersEditCombined, /safeLocalStorageSetItem\(USERS_STORAGE_KEY/)
+  assert.match(usersEditCombined, /salges_users_updated/)
+  assert.match(usersEditCombined, /salges_vendeurs_updated/)
 
   const shell = readRepoFile('components/admin/SalgesDesktopShell.tsx')
   assert.match(shell, /salges_agences_updated/)
