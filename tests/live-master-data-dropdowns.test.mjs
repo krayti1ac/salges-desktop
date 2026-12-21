@@ -483,6 +483,11 @@ test('Single unified fournisseur source contract across backend actions and all 
     ],
     [
       'app/admin/achats/page.tsx',
+      [/useAchatsController\(/],
+      [/useState<string>\('Centrale laitiére'\)/, /p\.fournisseur \|\| 'Centrale laitiére'/],
+    ],
+    [
+      'hooks/useAchatsController.ts',
       [/getPurchaseSuppliers\(/, /salges_suppliers_updated/, /salges_fournisseurs_updated/],
       [/useState<string>\('Centrale laitiére'\)/, /p\.fournisseur \|\| 'Centrale laitiére'/],
     ],

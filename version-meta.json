@@ -1,8 +1,16 @@
 {
-  "version": "3.0.137",
-  "build": 138,
+  "version": "3.0.138",
+  "build": 139,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.138",
+      "build": 139,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
+    },
     {
       "version": "3.0.137",
       "build": 138,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (15 ملف)"
-    },
-    {
-      "version": "3.0.122",
-      "build": 123,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -146,8 +146,8 @@
       "lines": 55
     },
     "app/admin/achats/page.tsx": {
-      "hash": "9097fcb19293d79f363e5e0055566624416bfa51ec6d141321f181918c134ab2",
-      "lines": 3181
+      "hash": "b23b0cd2ffa49c85da66c7076001e6fb5a100d920549efb3da3d6d26098a5443",
+      "lines": 41
     },
     "app/admin/achats/recap/page.tsx": {
       "hash": "e3cfe2ca650b5ba27055b8f67c7da5a99983602ff25ffb3115a269406aca7cb2",
@@ -817,6 +817,26 @@
       "hash": "aaf40eb60517f5962aacce135432f48595703826e534d942dd7caf67a61f2839",
       "lines": 162
     },
+    "components/admin/achats/AchatsBottomToolbarAndModals.tsx": {
+      "hash": "8154c6fc3537f44bcbc1f54b01c89d54d908bddfd3bdd7c7de4438264ffe4b82",
+      "lines": 534
+    },
+    "components/admin/achats/AchatsHeaderAndDocBar.tsx": {
+      "hash": "244c809592686a9e815d4473170fa94d3b88ca22962bddf7399667d7709ebcf8",
+      "lines": 448
+    },
+    "components/admin/achats/AchatsLinesTableSection.tsx": {
+      "hash": "bfdee9f221e5349b7ba1877fb477bda12a42af1aebfa0eeb42a9ecd174f76086",
+      "lines": 625
+    },
+    "components/admin/achats/AchatsListView.tsx": {
+      "hash": "eb7bff87e62292496e1ce3c1f49a4e199df79c8e8713f0e8015f52ef46297b5d",
+      "lines": 242
+    },
+    "components/admin/achats/AchatsSecondaryModes.tsx": {
+      "hash": "621b200f8a6bd0bb552c11981ae2fd7c59bec77054fc17117ef42ec0be7ec400",
+      "lines": 111
+    },
     "components/admin/AdminFinanceSummary.tsx": {
       "hash": "df47ad9e2c00a6cd8820b46a0bc65f6816cd43f5df128b42b53ad26bf449c6ca",
       "lines": 78
@@ -1188,6 +1208,10 @@
     "components/ui/tabs.tsx": {
       "hash": "78d2d80bb8e51cea668637672cf971567e44ee034dc9b1f0fde58b5824f8e774",
       "lines": 67
+    },
+    "lib/achats/achats-page-utils.ts": {
+      "hash": "5dc1530d8dea7be1398848c1c3b9e930dc3713f8b783dbba827146e024aba206",
+      "lines": 821
     },
     "lib/achats/f32-recap-utils.ts": {
       "hash": "36eff5b4eaf0991dedb49ecb086bf93eefb96de07dae055a05bf08860f4b480f",

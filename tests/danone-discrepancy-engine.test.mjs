@@ -319,10 +319,16 @@ test('danone-discrepancy: DanoneSuiviRapprochementView and achats/page.tsx integ
   assert.match(rapSrc, /EMBALLAGE/)
   assert.match(rapSrc, /PRIX_TVA/)
 
-  const achatsSrc = fs.readFileSync(
+  const achatsPageSrc = fs.readFileSync(
     path.join(rootDir, 'app', 'admin', 'achats', 'page.tsx'),
     'utf8'
   )
+  const achatsSecondarySrc = fs.readFileSync(
+    path.join(rootDir, 'components', 'admin', 'achats', 'AchatsSecondaryModes.tsx'),
+    'utf8'
+  )
+  assert.match(achatsPageSrc, /useAchatsController\(/)
+  const achatsSrc = `${achatsPageSrc}\n${achatsSecondarySrc}`
   assert.match(achatsSrc, /auditDanoneDiscrepancies/)
   assert.match(achatsSrc, /purchaseDocs=\{records\}/)
   assert.match(achatsSrc, /triggerTelegramSmartAlert/)
