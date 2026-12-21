@@ -1,8 +1,16 @@
 {
-  "version": "3.0.132",
-  "build": 133,
+  "version": "3.0.133",
+  "build": 134,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.133",
+      "build": 134,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
     {
       "version": "3.0.132",
       "build": 133,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (18 ملف)"
-    },
-    {
-      "version": "3.0.116",
-      "build": 117,
-      "bumpType": "patch",
-      "date": "2026-12-19",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -162,8 +162,8 @@
       "lines": 1
     },
     "app/admin/affectation/page.tsx": {
-      "hash": "c8c48ee3500a71ad9d7fe26cc4f94afdb12548e92d53e7ff52e6b849b3df693c",
-      "lines": 1583
+      "hash": "3b74c1466efb2972e6b39904066b62bd534cd884ffc707f108aab2529a84c5c0",
+      "lines": 1589
     },
     "app/admin/agencies/details/page.tsx": {
       "hash": "dceffdd941bbf630354eaff157150d87c6fd04486d86bd64c3a95dc8dbd396cb",
@@ -520,6 +520,10 @@
     "app/api/backup/route.ts": {
       "hash": "08cef0eb5510dd1df739b390c952061bb13fb40df609aa5e1c51fe47f9a413c3",
       "lines": 113
+    },
+    "app/api/clients/access-archive/route.ts": {
+      "hash": "6c642fd272f7560c885b68dd492a27e9c87930922b6ffa806817ccef75120213",
+      "lines": 109
     },
     "app/api/clients/route.ts": {
       "hash": "f065e18b2bf446504a1d20b069a31b4424daad90f4e9603ad15903615b8699ba",
@@ -1200,6 +1204,10 @@
     "lib/chunk-processor.ts": {
       "hash": "8e00447a7351ec1202b248c4544f54a4b459d570f402e6830eb13d7fc3bb3f67",
       "lines": 103
+    },
+    "lib/clients/access-clients-loader.ts": {
+      "hash": "e8422f4ee253cd29bacaa309cda17732ed299946a1e8ada88b2bda5af6b3bc07",
+      "lines": 109
     },
     "lib/clients/admin-clients-utils.ts": {
       "hash": "6ffc9a30193e693d0cf2617463ca822c64f59da66a10d8b5892b99e5dd73b162",

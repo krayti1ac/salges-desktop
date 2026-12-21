@@ -11,7 +11,7 @@ import * as XLSX from 'xlsx'
 import { saveAffectations } from '@/lib/actions/admin'
 import { getAllSystemAgencies, getStaticSystemAgencies } from '@/lib/user-agencies'
 import { useLiveClientTypes, mergeStringOptions } from '@/lib/use-live-master-data'
-import MS_ACCESS_CLIENTS_DATA from '@/lib/data/ms_access_clients.json'
+import { loadAccessClientsArchive } from '@/lib/clients/access-clients-loader'
 import { ExcelColumnHeader, type ColumnSortState, type ExcelColumnDef } from '@/components/admin/ExcelTableFilter'
 import { useLanguage } from '@/lib/context/LanguageContext'
 
@@ -112,10 +112,8 @@ function AffectationContent() {
     }
   }, [])
 
-  // All clients loaded from database / localStorage
-  const [clients, setClients] = useState<ClientItem[]>(() => {
-    return (MS_ACCESS_CLIENTS_DATA as unknown as ClientItem[]) || []
-  })
+  // All clients loaded from localStorage / sync-clients API / lazy server archive fallback
+  const [clients, setClients] = useState<ClientItem[]>([])
 
   // Selected source vendor/agency
   const [selectedSourceUser, setSelectedSourceUser] = useState<string>(() => {
@@ -136,17 +134,7 @@ function AffectationContent() {
   const [selectedRowId, setSelectedRowId] = useState<string>('')
 
   // Map of affected client IDs for the current selectedSourceUser
-  const [affectedMap, setAffectedMap] = useState<Record<string, boolean>>(() => {
-    const initialAg = allAgencies[0] || '027:ABDELAILAH BOUKATCHA'
-    const initialClients = (MS_ACCESS_CLIENTS_DATA as unknown as ClientItem[]) || []
-    const map: Record<string, boolean> = {}
-    initialClients.forEach((c) => {
-      if (isClientInAgency(c, initialAg)) {
-        map[c.id] = true
-      }
-    })
-    return map
-  })
+  const [affectedMap, setAffectedMap] = useState<Record<string, boolean>>({})
 
   // Pagination states for smooth rendering of 2,787 clients
   const [page, setPage] = useState(1)
@@ -155,30 +143,50 @@ function AffectationContent() {
   // Other views states
   const [userRows, setUserRows] = useState<string[]>([])
 
-  // On mount: load client list from localStorage and fetch from shared sync-clients API
+  // On mount: load client list from localStorage, fetch from shared sync-clients API,
+  // and lazily fall back to the server-only MS Access archive if needed.
   useEffect(() => {
     let isCancelled = false
+    let hasClients = false
     try {
-      const stored = localStorage.getItem('salges_clients_list')
+      const stored =
+        localStorage.getItem('salges_clients_list') ||
+        localStorage.getItem('salges_clients_data')
       if (stored) {
         const parsed = JSON.parse(stored)
         if (Array.isArray(parsed) && parsed.length > 0 && !isCancelled) {
+          hasClients = true
           setClients(parsed)
         }
       }
     } catch {}
 
+    const fallbackToArchive = () => {
+      if (isCancelled || hasClients) return
+      void loadAccessClientsArchive({ mode: 'compact' }).then((archiveClients) => {
+        if (!isCancelled && !hasClients && archiveClients.length > 0) {
+          hasClients = true
+          setClients(archiveClients as unknown as ClientItem[])
+        }
+      })
+    }
+
     fetch('/api/sync-clients')
       .then((res) => res.json())
       .then((data) => {
         if (!isCancelled && data.success && Array.isArray(data.clients) && data.clients.length > 0) {
+          hasClients = true
           setClients(data.clients)
           try {
             safeLocalStorageSetItem('salges_clients_list', JSON.stringify(data.clients))
           } catch {}
+        } else {
+          fallbackToArchive()
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        fallbackToArchive()
+      })
 
     return () => {
       isCancelled = true

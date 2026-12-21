@@ -13,7 +13,10 @@ import {
   getStaticSystemAgencies,
   getCurrentUsername,
 } from '@/lib/user-agencies'
-import MS_ACCESS_CLIENTS_DATA from '@/lib/data/ms_access_clients.json'
+import {
+  extractClientCatalogMeta,
+  loadAccessClientsArchive,
+} from '@/lib/clients/access-clients-loader'
 import accessRawData from '@/lib/data/access_control_ventes.json'
 import { reportNewFrigoBreakdown, getMdfResponsibleConfig } from '@/lib/actions/mdf'
 import {
@@ -79,40 +82,39 @@ export function computeClientVisitStats(c?: ClientRow | null, isAr = false): Cli
   return computeClientVisitStatsPure(c, ACCESS_STATS_MAP, isAr)
 }
 
-const INITIAL_SECTEURS = Array.from(
-  new Set([
-    'AAR Al Aaroui',
-    'BACH Bouyafar',
-    'Clients Camion',
-    'FAT Nador Jadid',
-    'SEL Selouane Centre',
-    'TIZ Av. Hassan II',
-    'ZAI Zaio Sud',
-    ...(MS_ACCESS_CLIENTS_DATA as Array<{ secteur?: string }>).map((c) => c.secteur).filter(Boolean),
-  ])
-).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })) as string[]
+const INITIAL_SECTEURS: string[] = [
+  'AAR Al Aaroui',
+  'BACH Bouyafar',
+  'Clients Camion',
+  'FAT Nador Jadid',
+  'SEL Selouane Centre',
+  'TIZ Av. Hassan II',
+  'ZAI Zaio Sud',
+]
 
-const INITIAL_COMMERCIAUX = Array.from(
-  new Set([
-    '027:ABDELAILAH BOUKATCHA',
-    '041:KAMAL FAYAD',
-    '082:DAFOUNE ISSAM',
-    '105:SAID KENCHOUR',
-    '256:AGHDOUM MOHAMED AMINE',
-    '309:FATH ABDELKADER',
-    'CAT 050-200',
-    'CAT 200-400',
-    'CAT 400-1000',
-    ...(MS_ACCESS_CLIENTS_DATA as Array<{ commerciale?: string }>).map((c) => c.commerciale).filter(Boolean),
-    ...(MS_ACCESS_CLIENTS_DATA as Array<{ vendeur?: string }>).map((c) => c.vendeur).filter(Boolean),
-  ])
-).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })) as string[]
+const INITIAL_COMMERCIAUX: string[] = [
+  '027:ABDELAILAH BOUKATCHA',
+  '041:KAMAL FAYAD',
+  '082:DAFOUNE ISSAM',
+  '105:SAID KENCHOUR',
+  '256:AGHDOUM MOHAMED AMINE',
+  '309:FATH ABDELKADER',
+  'CAT 050-200',
+  'CAT 200-400',
+  'CAT 400-1000',
+]
 
-const SEED_CLIENTS: ClientRow[] = MS_ACCESS_CLIENTS_DATA as unknown as ClientRow[]
+function mergeSortedUniqueStrings(base: string[], extras: string[]): string[] {
+  if (extras.length === 0) return base
+  return Array.from(new Set([...base, ...extras.filter(Boolean)])).sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  )
+}
 
 export function useAdminClientsController() {
   const { isAr } = useLanguage()
-  const [clients, setClients] = useState<ClientRow[]>(SEED_CLIENTS)
+  const [clients, setClients] = useState<ClientRow[]>([])
+  const hasHydratedInitialSelectionRef = useRef(false)
   const [visibleClientsLimit, setVisibleClientsLimit] = useState<number>(120)
   const [selectedId, setSelectedId] = useState<string>('1')
   const [activeTab, setActiveTab] = useState<AdminClientsTab>('clients')
@@ -361,9 +363,42 @@ export function useAdminClientsController() {
     } catch {}
   }, [])
 
-  // Load clients: Supabase primary, localStorage offline fallback
+  // Hydrate initial form selection once clients arrive asynchronously
+  useEffect(() => {
+    if (hasHydratedInitialSelectionRef.current || clients.length === 0) return
+    const target = clients.find((c) => c.id === selectedId) || clients[0]
+    if (target) {
+      hasHydratedInitialSelectionRef.current = true
+      handleSelectClient(target)
+    }
+  }, [clients, selectedId, handleSelectClient])
+
+  // Load clients: localStorage warm cache + Supabase primary + lazy server archive fallback
   useEffect(() => {
     let mounted = true
+    let loadedFromSupabase = false
+    let hasRichClients = false
+
+    const applyCatalogMetaFromClients = (list: ClientRow[]) => {
+      if (!mounted || list.length === 0) return
+      const meta = extractClientCatalogMeta(list)
+      if (meta.secteurs.length > 0) {
+        setSecteursList((prev) => mergeSortedUniqueStrings(prev, meta.secteurs))
+      }
+      if (meta.commerciaux.length > 0) {
+        setCommerciauxList((prev) => mergeSortedUniqueStrings(prev, meta.commerciaux))
+      }
+    }
+
+    const loadArchiveFallback = () => {
+      if (!mounted || loadedFromSupabase || hasRichClients) return
+      void loadAccessClientsArchive({ mode: 'full' }).then((archiveClients) => {
+        if (!mounted || loadedFromSupabase || hasRichClients || archiveClients.length === 0) return
+        hasRichClients = true
+        setClients(archiveClients)
+        applyCatalogMetaFromClients(archiveClients)
+      })
+    }
 
     try {
       const storedTypes = localStorage.getItem('salges_client_types')
@@ -394,12 +429,30 @@ export function useAdminClientsController() {
       if (storedCommerciaux) setCommerciauxList(JSON.parse(storedCommerciaux))
       const storedVilles = localStorage.getItem('salges_client_villes')
       if (storedVilles) setVillesZonesList(JSON.parse(storedVilles))
+
+      // Warm instant render from localStorage if already cached locally
+      const storedClients =
+        localStorage.getItem('salges_clients_list') ||
+        localStorage.getItem('salges_clients_data')
+      if (storedClients) {
+        const parsed = JSON.parse(storedClients)
+        const hasGps =
+          Array.isArray(parsed) &&
+          parsed.some((c: { latitude?: number; longitude?: number }) => c.latitude && c.longitude)
+        if (Array.isArray(parsed) && parsed.length >= 100 && hasGps) {
+          hasRichClients = true
+          setClients(parsed)
+          applyCatalogMetaFromClients(parsed)
+        }
+      }
     } catch {}
 
     getAllClientsForAdmin()
       .then((rows) => {
         if (!mounted) return
         if (rows.length > 0) {
+          loadedFromSupabase = true
+          hasRichClients = true
           const mapped: ClientRow[] = rows.map((r) => {
             const row = r as unknown as Record<string, unknown>
             return {
@@ -470,37 +523,21 @@ export function useAdminClientsController() {
             }
           })
           setClients(mapped)
+          applyCatalogMetaFromClients(mapped)
           try {
             const payload = JSON.stringify(mapped)
             safeLocalStorageSetItem('salges_clients_list', payload)
             safeLocalStorageSetItem('salges_clients_data', payload)
           } catch {}
+        } else {
+          loadArchiveFallback()
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        loadArchiveFallback()
+      })
 
-    const loadFromLocalStorage = () => {
-      try {
-        const stored =
-          localStorage.getItem('salges_clients_list') ||
-          localStorage.getItem('salges_clients_data')
-        if (stored) {
-          const parsed = JSON.parse(stored)
-          const hasGps =
-            Array.isArray(parsed) &&
-            parsed.some((c: { latitude?: number; longitude?: number }) => c.latitude && c.longitude)
-          if (Array.isArray(parsed) && parsed.length >= 100 && hasGps) {
-            if (mounted) setClients(parsed)
-            return
-          }
-        }
-        if (mounted) setClients(SEED_CLIENTS)
-      } catch {
-        if (mounted) setClients(SEED_CLIENTS)
-      }
-    }
-
-    const fallbackTimer = setTimeout(loadFromLocalStorage, 1500)
+    const fallbackTimer = setTimeout(loadArchiveFallback, 1500)
 
     const handleClientsSync = (e: Event) => {
       try {
