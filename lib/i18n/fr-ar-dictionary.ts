@@ -2514,6 +2514,20 @@ export const RAW_FR_AR_ENTRIES: [string, string][] = [
   ['Recherche Achats, Fournisseurs & Stock', 'بحث الشراء، الموردين والمخزون'],
   ['Unite Emballage (Réf.):', 'وحدة التعبئة (مرجع) :'],
   ['Écart Grossiste', 'فارق الجملة'],
+  // Synchronized packaging & mobile keys from salges-pos dictionary
+  ['SALGES Mobile (Agence Vendeur)', 'نقطة البيع المتنقلة SALGES (وكالة البائع)'],
+  ['Emballage', 'التغليف'],
+  ['Emballages', 'التغليفات'],
+  ['Casier', 'الصندوق'],
+  ['Casiers', 'الصناديق'],
+  ['Consigne', 'العهدة'],
+  ['Consignes', 'العهدة'],
+  ['Carton', 'الكرتون'],
+  ['Packaging', 'التغليف'],
+  ['QteEmballage', 'كمية التغليف'],
+  ['UniteEmballage', 'وحدة التغليف'],
+  ['Fermés', 'مغلق'],
+  ['Réactiver', 'إعادة فتح'],
 ]
 
 // Build fast lookup maps once at module load

@@ -100,13 +100,24 @@ test('fr-ar-dictionary.ts preserves core business keys across Desktop and POS wi
   )
 
   let sharedCount = 0
-  for (const k of deskKeys.keys()) {
-    if (posKeys.has(k)) sharedCount++
+  const missingInDesktop = []
+  for (const k of posKeys.keys()) {
+    if (deskKeys.has(k)) {
+      sharedCount++
+    } else {
+      missingInDesktop.push(k)
+    }
   }
 
+  assert.equal(
+    missingInDesktop.length,
+    0,
+    `Desktop fr-ar-dictionary.ts is missing ${missingInDesktop.length} key(s) present in salges-pos: ${missingInDesktop.join(', ')}`
+  )
+
   assert.ok(
-    sharedCount >= 2200,
-    `Expected at least 2200 synchronized dictionary keys between Desktop & POS, found ${sharedCount}`
+    sharedCount >= 2299,
+    `Expected at least 2299 synchronized dictionary keys between Desktop & POS, found ${sharedCount}`
   )
 
   const CORE_ESSENTIAL_KEYS = [

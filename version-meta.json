@@ -1,8 +1,16 @@
 {
-  "version": "3.0.131",
-  "build": 132,
+  "version": "3.0.132",
+  "build": 133,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.132",
+      "build": 133,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
     {
       "version": "3.0.131",
       "build": 132,
@@ -112,14 +120,6 @@
       "build": 117,
       "bumpType": "patch",
       "date": "2026-12-19",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.114",
-      "build": 115,
-      "bumpType": "patch",
-      "date": "2026-12-17",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
     }
@@ -1258,8 +1258,8 @@
       "lines": 382
     },
     "lib/i18n/fr-ar-dictionary.ts": {
-      "hash": "614ed88e91b4987d046fbeb2f0495d59a87bec883b6f8a0c17f2baa7baa9d50c",
-      "lines": 2640
+      "hash": "80c35335ef8d3e0c435d987f18b6f8e78b27301fa27f62c699b5d23dacc78cf6",
+      "lines": 2653
     },
     "lib/i18n/translations.ts": {
       "hash": "102c84b843c9967f605437d5b5e708991e48099f667fb7c952aa3aeec29b797a",
