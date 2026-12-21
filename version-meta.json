@@ -1,8 +1,16 @@
 {
-  "version": "3.0.128",
-  "build": 129,
-  "updatedAt": "2026-12-20",
+  "version": "3.0.130",
+  "build": 131,
+  "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.130",
+      "build": 131,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
     {
       "version": "3.0.128",
       "build": 129,
@@ -114,14 +122,6 @@
       "date": "2026-12-15",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
-    },
-    {
-      "version": "3.0.112",
-      "build": 113,
-      "bumpType": "patch",
-      "date": "2026-12-15",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -302,8 +302,8 @@
       "lines": 12
     },
     "app/admin/loading/page.tsx": {
-      "hash": "254b44a12dbb3a536effb1e2a63518602d424090997872d8434a1d5de85b228e",
-      "lines": 3064
+      "hash": "e4365739a553fbd2eac47832d5ef813c37c1720d32b805006dcf200ca3a065fb",
+      "lines": 3142
     },
     "app/admin/loading.tsx": {
       "hash": "81f7b571e9b9780241c5c25eff79d899dc62cf03fb7dc8f4a62724222687cb38",
@@ -536,6 +536,10 @@
     "app/api/payments/route.ts": {
       "hash": "4049668273fa48b6601f331866bbe12f6edea64637722704b233979ec80681be",
       "lines": 233
+    },
+    "app/api/product-lots/route.ts": {
+      "hash": "0a0cdfd2e7079d11845637f2d62fe9b6aab4c78d8110e05774d57d6486b552e2",
+      "lines": 272
     },
     "app/api/products/search/route.ts": {
       "hash": "1813c9a6bdcef8381b3922c9ce376429343fd018756db1e84ab2c29f0cbdd05e",
@@ -774,8 +778,8 @@
       "lines": 858
     },
     "components/achats/H15FrigoModal.tsx": {
-      "hash": "d9fe1057db84d66f5fd8623c9d1bcb7078bb609eff59c17da5b9288ba880e220",
-      "lines": 736
+      "hash": "2141581a159daaa63ef61ad17db6f32ae1933fb3b6650d60cda9d51d533086ea",
+      "lines": 1001
     },
     "components/admin/AccessRecordNavigator.tsx": {
       "hash": "aaf40eb60517f5962aacce135432f48595703826e534d942dd7caf67a61f2839",
@@ -1221,6 +1225,10 @@
       "hash": "db4872a329358e17034723eccc86308230307c6b31e47431cdab5edd887f5d6e",
       "lines": 1
     },
+    "lib/fefo-engine.ts": {
+      "hash": "be4fa6fadabbf53f33dcc530ab8bebfdfa6bbe44fdf411083c26b0e284ee1bd7",
+      "lines": 382
+    },
     "lib/i18n/fr-ar-dictionary.ts": {
       "hash": "614ed88e91b4987d046fbeb2f0495d59a87bec883b6f8a0c17f2baa7baa9d50c",
       "lines": 2640
@@ -1358,8 +1366,8 @@
       "lines": 128
     },
     "lib/shared-paths.ts": {
-      "hash": "f8cdf713a419440e597071b4aed7f4893e1544344d094e5ab647e9b3a14f5897",
-      "lines": 406
+      "hash": "22e5dc996e8dfe8ba2dc6be064040dc17caac879f530fcc475d4a4f2d8aaa7b8",
+      "lines": 408
     },
     "lib/smart-alerts.ts": {
       "hash": "34b38b09a8e011f15548bea4c7b5f5c3f83a5164df5c6b337ebb8c9e26f6edb3",

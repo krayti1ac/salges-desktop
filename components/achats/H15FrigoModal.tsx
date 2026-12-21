@@ -25,6 +25,9 @@ import {
   FileText,
   Truck,
   CheckCircle2,
+  AlertTriangle,
+  Send,
+  Clock,
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { toast } from 'sonner'
@@ -37,6 +40,14 @@ import {
   type H15FrigoDetail,
   type FrigoRecapSummary,
 } from '@/lib/msAccessFrigoEngine'
+import {
+  buildNearestExpiryByProduct,
+  formatExpiryBadgeLabel,
+  lookupNearestExpiry,
+  summarizeExpiryMap,
+  type ProductExpiryLot,
+} from '@/lib/fefo-engine'
+import { triggerTelegramSmartAlert } from '@/lib/smart-alerts'
 import { useLiveAgencies, mergeStringOptions } from '@/lib/use-live-master-data'
 
 interface H15FrigoModalProps {
@@ -78,6 +89,127 @@ export default function H15FrigoModal({
   )
   const [isEditing, setIsEditing] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [frigoLots, setFrigoLots] = useState<ProductExpiryLot[]>([])
+  const [onlyUrgentFefo, setOnlyUrgentFefo] = useState(false)
+  const [editingLotCode, setEditingLotCode] = useState<string | null>(null)
+  const [draftDlcDate, setDraftDlcDate] = useState('')
+  const [draftLotNumber, setDraftLotNumber] = useState('')
+  const [savingLot, setSavingLot] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    fetch('/api/product-lots?location=FRIGO', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && Array.isArray(json?.lots)) {
+          setFrigoLots(json.lots)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [isOpen])
+
+  const nearestExpiryByProduct = useMemo(
+    () => buildNearestExpiryByProduct(frigoLots),
+    [frigoLots]
+  )
+  const expirySummary = useMemo(
+    () => summarizeExpiryMap(nearestExpiryByProduct),
+    [nearestExpiryByProduct]
+  )
+
+  const handleOpenDlcEditor = (ligne: H15FrigoDetail) => {
+    const current = lookupNearestExpiry(nearestExpiryByProduct, ligne.codeArticle)
+    setEditingLotCode(ligne.codeArticle)
+    setDraftDlcDate(current?.nearestDlcDate || new Date().toISOString().slice(0, 10))
+    setDraftLotNumber(current?.lotNumber || '')
+  }
+
+  const handleSaveRowDlc = async (ligne: H15FrigoDetail) => {
+    if (!draftDlcDate) {
+      toast.error('Veuillez sélectionner une date DLC valide')
+      return
+    }
+    setSavingLot(true)
+    try {
+      const existing = lookupNearestExpiry(nearestExpiryByProduct, ligne.codeArticle)
+      const res = await fetch('/api/product-lots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: existing?.lotId || undefined,
+          product_code: ligne.codeArticle,
+          product_name: ligne.article,
+          family_code: ligne.codeFamille || ligne.famille,
+          lot_number: draftLotNumber.trim(),
+          dlc_date: draftDlcDate,
+          quantity_units: Math.max(0, Math.round(ligne.qteTotal)),
+          agency_code: '105',
+          location_type: 'FRIGO',
+          status: ligne.qteTotal > 0 ? 'ACTIVE' : 'DEPLETED',
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json?.success || !Array.isArray(json.lots) || !json.lots[0]) {
+        throw new Error(json?.error || 'Erreur de sauvegarde DLC')
+      }
+      const savedLot = json.lots[0] as ProductExpiryLot
+      setFrigoLots((prev) => {
+        const filtered = prev.filter((l) => l.id !== savedLot.id)
+        return [...filtered, savedLot]
+      })
+      setEditingLotCode(null)
+      toast.success(`DLC enregistrée pour [${ligne.codeArticle}] (${draftDlcDate})`)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erreur de sauvegarde DLC'
+      toast.error(msg)
+    } finally {
+      setSavingLot(false)
+    }
+  }
+
+  const handleDeleteRowDlc = async (lotId: string, codeArticle: string) => {
+    try {
+      const res = await fetch(`/api/product-lots?id=${encodeURIComponent(lotId)}`, {
+        method: 'DELETE',
+      })
+      if (res.ok) {
+        setFrigoLots((prev) => prev.filter((l) => l.id !== lotId))
+        setEditingLotCode(null)
+        toast.success(`Suivi DLC supprimé pour [${codeArticle}]`)
+      }
+    } catch {
+      toast.error('Impossible de supprimer la DLC')
+    }
+  }
+
+  const handleSendTelegramFefoAlert = () => {
+    if (expirySummary.urgentItems.length === 0) {
+      toast.info('Aucun lot critique ou proche DLC à signaler dans le FRIGO')
+      return
+    }
+    const topLines = expirySummary.urgentItems
+      .slice(0, 8)
+      .map(
+        (item) =>
+          `• [${item.productCode}] ${item.productName || item.productCode} — ${formatExpiryBadgeLabel(item, false)} (${item.nearestDlcDate}${item.lotNumber ? ` · Lot ${item.lotNumber}` : ''}) : ${item.totalActiveUnits} u`
+      )
+      .join('\n')
+    triggerTelegramSmartAlert({
+      type: 'ECART_STOCK',
+      severity:
+        expirySummary.expiredCount > 0 || expirySummary.criticalCount > 0
+          ? 'critical'
+          : 'warning',
+      title: `❄️ Alerte FEFO Chambre Froide (${expirySummary.expiredCount} expirés, ${expirySummary.criticalCount} critiques, ${expirySummary.warningCount} proches)`,
+      message: `Bon H15 ${frigoRecord.nCommande} (${frigoRecord.frigo}) :\n${topLines}`,
+      agency: frigoRecord.frigo || 'FRIGO',
+      user: 'Chambre Froide (H15 FEFO)',
+    })
+  }
 
   // Index de navigation pour la barre Enr : 1 sur 46
   const [selectedRowIndex, setSelectedRowIndex] = useState<number>(0)
@@ -87,17 +219,26 @@ export default function H15FrigoModal({
     return executeH15FrigoQuery(frigoRecord, groupMode)
   }, [frigoRecord, groupMode])
 
-  // Lignes filtrées par la barre de recherche
+  // Lignes filtrées par la barre de recherche et filtre FEFO
   const displayedLines = useMemo(() => {
     const q = searchQuery.toLowerCase().trim()
-    if (!q) return recapSummary.lignes
-    return recapSummary.lignes.filter(
-      (l) =>
-        l.codeArticle.toLowerCase().includes(q) ||
-        l.article.toLowerCase().includes(q) ||
-        l.famille.toLowerCase().includes(q)
-    )
-  }, [recapSummary.lignes, searchQuery])
+    let list = recapSummary.lignes
+    if (q) {
+      list = list.filter(
+        (l) =>
+          l.codeArticle.toLowerCase().includes(q) ||
+          l.article.toLowerCase().includes(q) ||
+          l.famille.toLowerCase().includes(q)
+      )
+    }
+    if (onlyUrgentFefo) {
+      list = list.filter((l) => {
+        const exp = lookupNearestExpiry(nearestExpiryByProduct, l.codeArticle)
+        return exp && (exp.status === 'EXPIRED' || exp.status === 'CRITICAL' || exp.status === 'WARNING')
+      })
+    }
+    return list
+  }, [recapSummary.lignes, searchQuery, onlyUrgentFefo, nearestExpiryByProduct])
 
   // Calcul dynamique des totaux affichés
   const totalsAffichage = useMemo(() => {
@@ -298,27 +439,69 @@ export default function H15FrigoModal({
               </div>
             </div>
 
-            {/* Barre de recherche rapide indépendante */}
-            <div className="bg-slate-100 border-b border-slate-200 px-6 py-2 flex items-center justify-between gap-3 shrink-0">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Rechercher article..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md w-64 outline-none focus:ring-1 focus:ring-blue-500"
-                />
+            {/* Barre de résumé FEFO / DLC + Recherche rapide */}
+            <div className="bg-slate-100 border-b border-slate-200 px-6 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Rechercher article..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-8 pr-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md w-60 outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-xs text-slate-600 hover:text-slate-900 font-semibold cursor-pointer"
+                  >
+                    Effacer
+                  </button>
+                )}
               </div>
-              {searchQuery && (
+
+              {/* Bandeau synthétique DLC / FEFO + Alerte Telegram */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold bg-white border border-slate-200 rounded-lg px-2.5 py-1 shadow-2xs">
+                  <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span className="text-slate-600">Suivi FEFO :</span>
+                  <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-mono">
+                    {expirySummary.expiredCount} exp.
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-mono">
+                    {expirySummary.criticalCount} crit.
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-mono">
+                    {expirySummary.warningCount} proches
+                  </span>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="text-xs text-slate-600 hover:text-slate-900 font-semibold cursor-pointer"
+                  onClick={() => setOnlyUrgentFefo((v) => !v)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+                    onlyUrgentFefo
+                      ? 'bg-amber-600 text-white border-amber-700 shadow-2xs'
+                      : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-50'
+                  }`}
                 >
-                  Effacer
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>⚡ Urgences FEFO ({expirySummary.urgentCount})</span>
                 </button>
-              )}
+
+                <button
+                  type="button"
+                  onClick={handleSendTelegramFefoAlert}
+                  className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition cursor-pointer flex items-center gap-1"
+                  title="Envoyer la liste des lots critiques/proches DLC sur Telegram"
+                >
+                  <Send className="w-3 h-3" />
+                  <span>Alerte Telegram FEFO</span>
+                </button>
+              </div>
             </div>
 
             {/* Tableau principal des articles en stock physique dans le FRIGO */}
@@ -329,7 +512,10 @@ export default function H15FrigoModal({
                     <thead>
                       <tr className="bg-blue-600 text-white uppercase font-bold border-b border-blue-700 text-[11px]">
                         <th className="p-2 border-r border-blue-500 w-10 text-center">N°</th>
-                        <th className="p-2 border-r border-blue-500 min-w-[220px]">Article</th>
+                        <th className="p-2 border-r border-blue-500 min-w-[210px]">Article</th>
+                        <th className="p-2 border-r border-blue-500 text-center min-w-[165px] bg-indigo-700">
+                          DLC / Lot (FEFO)
+                        </th>
                         <th className="p-2 border-r border-blue-500 text-right w-24">Prix Unitaire</th>
                         <th className="p-2 border-r border-blue-500 text-center w-28">Emballage</th>
                         <th className="p-2 border-r border-blue-500 text-right w-32 bg-blue-700">
@@ -346,7 +532,13 @@ export default function H15FrigoModal({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 font-medium">
-                      {displayedLines.map((ligne, idx) => (
+                      {displayedLines.map((ligne, idx) => {
+                        const lotExpiry = lookupNearestExpiry(
+                          nearestExpiryByProduct,
+                          ligne.codeArticle
+                        )
+                        const isRowEditingDlc = editingLotCode === ligne.codeArticle
+                        return (
                         <tr
                           key={ligne.codeArticle}
                           onClick={() => setSelectedRowIndex(idx)}
@@ -364,6 +556,87 @@ export default function H15FrigoModal({
                           <td className="p-2 border-r border-slate-200 text-slate-900 font-bold">
                             <span className="font-mono text-blue-900 mr-1.5">[{ligne.codeArticle}]</span>
                             <span>{ligne.article}</span>
+                          </td>
+                          <td
+                            className="p-1.5 border-r border-slate-200 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {isRowEditingDlc ? (
+                              <div className="flex flex-col gap-1 bg-indigo-50/80 border border-indigo-200 rounded p-1.5">
+                                <input
+                                  type="date"
+                                  value={draftDlcDate}
+                                  onChange={(e) => setDraftDlcDate(e.target.value)}
+                                  className="px-1.5 py-0.5 text-[11px] font-mono bg-white border border-slate-300 rounded"
+                                />
+                                <input
+                                  type="text"
+                                  value={draftLotNumber}
+                                  onChange={(e) => setDraftLotNumber(e.target.value)}
+                                  placeholder="N° Lot (ex: L2612A)"
+                                  className="px-1.5 py-0.5 text-[11px] font-mono bg-white border border-slate-300 rounded"
+                                />
+                                <div className="flex items-center justify-end gap-1">
+                                  {lotExpiry?.lotId && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleDeleteRowDlc(lotExpiry.lotId, ligne.codeArticle)
+                                      }
+                                      className="p-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer"
+                                      title="Supprimer DLC"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingLotCode(null)}
+                                    className="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer"
+                                  >
+                                    Annul.
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={savingLot}
+                                    onClick={() => handleSaveRowDlc(ligne)}
+                                    className="px-2 py-0.5 text-[10px] rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                                  >
+                                    OK
+                                  </button>
+                                </div>
+                              </div>
+                            ) : lotExpiry ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDlcEditor(ligne)}
+                                className={`inline-flex flex-col items-center px-2 py-0.5 rounded-md border text-[10px] font-bold transition cursor-pointer ${
+                                  lotExpiry.status === 'EXPIRED'
+                                    ? 'bg-rose-600 text-white border-rose-700'
+                                    : lotExpiry.status === 'CRITICAL'
+                                      ? 'bg-red-100 text-red-800 border-red-300'
+                                      : lotExpiry.status === 'WARNING'
+                                        ? 'bg-amber-100 text-amber-800 border-amber-300'
+                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                }`}
+                                title={`DLC: ${lotExpiry.nearestDlcDate}${lotExpiry.lotNumber ? ` | Lot: ${lotExpiry.lotNumber}` : ''} — Cliquer pour modifier`}
+                              >
+                                <span>{formatExpiryBadgeLabel(lotExpiry, false)}</span>
+                                <span className="font-mono text-[9px] opacity-85">
+                                  {lotExpiry.nearestDlcDate}
+                                  {lotExpiry.lotNumber ? ` · ${lotExpiry.lotNumber}` : ''}
+                                </span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDlcEditor(ligne)}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-dashed border-slate-300 text-[10px] font-semibold text-slate-500 hover:border-blue-400 hover:text-blue-700 hover:bg-blue-50 cursor-pointer transition"
+                              >
+                                <Plus className="w-3 h-3" />
+                                <span>DLC / Lot</span>
+                              </button>
+                            )}
                           </td>
                           <td className="p-2 border-r border-slate-200 text-right font-mono text-slate-700">
                             {formatAmount(ligne.prixUnitaireC)}
@@ -411,11 +684,12 @@ export default function H15FrigoModal({
                             {formatAmount(ligne.montantLigne)}
                           </td>
                         </tr>
-                      ))}
+                        )
+                      })}
                     </tbody>
                     <tfoot>
                       <tr className="bg-slate-200 font-black text-slate-900 border-t-2 border-slate-400">
-                        <td colSpan={4} className="p-2.5 text-right uppercase border-r border-slate-300">
+                        <td colSpan={5} className="p-2.5 text-right uppercase border-r border-slate-300">
                           TOTAL DU STOCK PHYSIQUE ({displayedLines.length} ARTICLES) :
                         </td>
                         <td className="p-2.5 text-right font-mono border-r border-slate-300 text-blue-950">

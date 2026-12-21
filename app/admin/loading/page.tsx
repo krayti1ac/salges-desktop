@@ -25,6 +25,7 @@ import {
   ChevronDown,
   Calendar,
   Building2,
+  AlertTriangle,
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { toast } from 'sonner'
@@ -85,6 +86,12 @@ import {
   mergeStringOptions,
 } from '@/lib/use-live-master-data'
 import { resolveEmballageDisplayAbbreviation } from '@/lib/user-emballages'
+import {
+  formatExpiryBadgeLabel,
+  lookupNearestExpiry,
+  summarizeExpiryMap,
+  type NearestExpirySummary,
+} from '@/lib/fefo-engine'
 import { useLanguage } from '@/lib/context/LanguageContext'
 
 const accessBtnClass =
@@ -93,6 +100,27 @@ const accessBtnClass =
 function CommandesTourneesLoadingContent() {
   const { isAr } = useLanguage()
   const [tourneesList, setTourneesList] = useState<TourneeItemFromAgency[]>(() => getTourneesFromAgencies())
+  const [frigoExpiryMap, setFrigoExpiryMap] = useState<Record<string, NearestExpirySummary>>({})
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/product-lots?location=FRIGO', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.nearestByProduct && typeof json.nearestByProduct === 'object') {
+          setFrigoExpiryMap(json.nearestByProduct)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const frigoExpirySummary = useMemo(
+    () => summarizeExpiryMap(frigoExpiryMap),
+    [frigoExpiryMap]
+  )
   const [liveVendeurs, setLiveVendeurs] = useState<T04ChauffeurItem[]>(() => getLiveVendeurs())
   const [availableCarryover, setAvailableCarryover] = useState<RRecupCarryoverPayload | null>(() => getRRecupCarryover())
   const { articles: liveArticles } = useLiveArticles()
@@ -1843,6 +1871,36 @@ function CommandesTourneesLoadingContent() {
             </div>
           </div>
 
+          {/* ======================= BANDEAU ALERTE FEFO (H15 FRIGO) ======================= */}
+          {frigoExpirySummary.urgentCount > 0 && (
+            <div className="bg-amber-50 border-t border-amber-300 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-950">
+              <div className="flex items-center gap-2 font-bold">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  {isAr
+                    ? `تنبيه FEFO (غرفة التبريد H15): ${frigoExpirySummary.expiredCount} منتهي · ${frigoExpirySummary.criticalCount} حرج · ${frigoExpirySummary.warningCount} قريب الانتهاء — يُرجى تحميل الأقدم صلاحية أولاً.`
+                    : `Priorité FEFO (H15 FRIGO) : ${frigoExpirySummary.expiredCount} expiré(s) · ${frigoExpirySummary.criticalCount} critique(s) · ${frigoExpirySummary.warningCount} proche(s) DLC — Charger les lots les plus anciens en premier.`}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1">
+                {frigoExpirySummary.urgentItems.slice(0, 4).map((it) => (
+                  <span
+                    key={`${it.productCode}-${it.nearestDlcDate}`}
+                    className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border ${
+                      it.status === 'EXPIRED'
+                        ? 'bg-rose-600 text-white border-rose-700'
+                        : it.status === 'CRITICAL'
+                          ? 'bg-red-100 text-red-800 border-red-300'
+                          : 'bg-amber-100 text-amber-900 border-amber-300'
+                    }`}
+                  >
+                    {it.productCode} {formatExpiryBadgeLabel(it, isAr)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* ======================= SOUS-FORMULAIRE [T15 Commandes Détails] ======================= */}
           <div className="flex-1 flex flex-col bg-[#c0c0c0] overflow-hidden">
             <div className="flex-1 overflow-y-auto border-t border-b border-gray-600 bg-[#c0c0c0]">
@@ -1902,6 +1960,12 @@ function CommandesTourneesLoadingContent() {
                 <tbody>
                   {displayedLines.map((line, idx) => {
                     const isSelected = idx === selectedRowIndex
+                    const rowExpiry = lookupNearestExpiry(frigoExpiryMap, line.codeArticle)
+                    const showRowFefo =
+                      rowExpiry &&
+                      (rowExpiry.status === 'EXPIRED' ||
+                        rowExpiry.status === 'CRITICAL' ||
+                        rowExpiry.status === 'WARNING')
                     return (
                       <tr
                         key={line.id}
@@ -1913,22 +1977,39 @@ function CommandesTourneesLoadingContent() {
                           {isSelected ? '►' : ''}
                         </td>
 
-                        {/* Article (Liste déroulante R00 Articles Par Code) */}
+                        {/* Article (Liste déroulante R00 Articles Par Code) + Badge FEFO H15 FRIGO */}
                         <td className="bg-[#c0c0c0] border-r border-gray-500 p-0">
-                          <select
-                            value={line.codeArticle}
-                            onChange={(e) =>
-                              handleUpdateDetailLine(line.id, 'codeArticle', e.target.value)
-                            }
-                            className="w-full bg-[#c0c0c0] text-black font-semibold px-1.5 py-0.5 outline-none cursor-pointer"
-                          >
-                            {articlesCommandeCatalog.map((art) => (
-                              <option key={art.codeArticle} value={art.codeArticle}>
-                                {art.article}
-                                {art.codeSusp ? ' [SUSPENDU]' : ''}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="flex items-center gap-1 pr-1">
+                            <select
+                              value={line.codeArticle}
+                              onChange={(e) =>
+                                handleUpdateDetailLine(line.id, 'codeArticle', e.target.value)
+                              }
+                              className="flex-1 min-w-0 bg-[#c0c0c0] text-black font-semibold px-1.5 py-0.5 outline-none cursor-pointer"
+                            >
+                              {articlesCommandeCatalog.map((art) => (
+                                <option key={art.codeArticle} value={art.codeArticle}>
+                                  {art.article}
+                                  {art.codeSusp ? ' [SUSPENDU]' : ''}
+                                </option>
+                              ))}
+                            </select>
+                            {showRowFefo && (
+                              <span
+                                title={`FEFO H15 FRIGO — DLC: ${rowExpiry.nearestDlcDate}${rowExpiry.lotNumber ? ` · Lot: ${rowExpiry.lotNumber}` : ''} (${rowExpiry.totalActiveUnits} u)`}
+                                className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                                  rowExpiry.status === 'EXPIRED'
+                                    ? 'bg-rose-600 text-white border-rose-700'
+                                    : rowExpiry.status === 'CRITICAL'
+                                      ? 'bg-red-100 text-red-800 border-red-400'
+                                      : 'bg-amber-100 text-amber-900 border-amber-400'
+                                }`}
+                              >
+                                {formatExpiryBadgeLabel(rowExpiry, isAr)}
+                                {rowExpiry.lotNumber ? ` · ${rowExpiry.lotNumber}` : ''}
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         {/* Qte en Emb (QteCommandée - Fond orangé #ffae88 et texte rouge gras si modifie=true, comme Capture 1) */}
