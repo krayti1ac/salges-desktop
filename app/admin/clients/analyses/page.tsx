@@ -26,7 +26,11 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import * as XLSX from 'xlsx'
-import accessRawData from '@/lib/data/access_control_ventes.json'
+import {
+  getCachedControlVentesArchive,
+  loadControlVentesArchive,
+} from '@/lib/control-ventes/archive-loader'
+import type { ControlVentesArchiveData } from '@/lib/msAccessControlVentesEngine'
 
 export interface ClientAnalysisItem {
   code: string
@@ -74,6 +78,9 @@ export default function ClientsAnalysesPage() {
   const [selectedVendeur, setSelectedVendeur] = useState<string>('TOUS')
   const [onlyWithMdf, setOnlyWithMdf] = useState(false)
   const [onlyRetard, setOnlyRetard] = useState(false)
+  const [archiveData, setArchiveData] = useState<ControlVentesArchiveData>(() =>
+    getCachedControlVentesArchive()
+  )
   const [yocomClientsMap, setYocomClientsMap] = useState<Record<string, {
     codeClient: string
     latestMonth: string
@@ -91,6 +98,9 @@ export default function ClientsAnalysesPage() {
 
   useEffect(() => {
     let active = true
+    void loadControlVentesArchive().then((archive) => {
+      if (active) setArchiveData(archive)
+    })
     fetch('/api/ventes/yocom-history?section=clients', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
@@ -104,18 +114,18 @@ export default function ClientsAnalysesPage() {
     }
   }, [])
 
-  // Map real data from access_control_ventes.json
+  // Map real data from server-side CONTROL VENTES archive
   const clientsList: ClientAnalysisItem[] = useMemo(() => {
-    if (!accessRawData || !accessRawData.clients) return []
+    if (!archiveData || !archiveData.clients || archiveData.clients.length === 0) return []
 
     const frigoMap = new Map<string, string>()
-    if (accessRawData.frigos) {
-      accessRawData.frigos.forEach((f: any) => {
+    if (archiveData.frigos) {
+      archiveData.frigos.forEach((f: any) => {
         if (f.clientCode) frigoMap.set(String(f.clientCode), String(f.frigo || f.code))
       })
     }
 
-    return (accessRawData.clients as any[]).map((c, idx) => {
+    return (archiveData.clients as any[]).map((c, idx) => {
       const code = String(c.Code || c.code || `CL${idx + 1000}`)
       const nom = String(c.Nom || c.nom || `Client ${code}`)
       const tel = String(c.Tel || c.tel || '')
@@ -182,7 +192,7 @@ export default function ClientsAnalysesPage() {
         gpsAlternatif: c.GPSaltérnatif || c.gpsAlternatif || '',
       }
     })
-  }, [yocomClientsMap])
+  }, [archiveData, yocomClientsMap])
 
   // Classification logic matching Access reports
   const getClientTier = (ca: number) => {

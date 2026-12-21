@@ -13,11 +13,44 @@
  * - توليد روابط الإرسال الفوري لـ WhatsApp و Telegram للفنيين والمشرفين
  */
 
-import accessRawData from '@/lib/data/access_control_ventes.json'
 import {
   buildMdfWhatsAppReportMessage,
   buildResponsableMdfWhatsAppUrl,
 } from '@/lib/mdf-whatsapp'
+
+export interface ControlVentesArchiveData {
+  frigos: any[]
+  vendeurs: any[]
+  actions: any[]
+  clients: any[]
+}
+
+export const EMPTY_CONTROL_VENTES_ARCHIVE: ControlVentesArchiveData = {
+  frigos: [],
+  vendeurs: [],
+  actions: [],
+  clients: [],
+}
+
+let activeArchiveCache: ControlVentesArchiveData = {
+  frigos: [],
+  vendeurs: [],
+  actions: [],
+  clients: [],
+}
+
+export function setControlVentesArchiveCache(data: Partial<ControlVentesArchiveData>): void {
+  activeArchiveCache = {
+    frigos: Array.isArray(data.frigos) ? data.frigos : activeArchiveCache.frigos,
+    vendeurs: Array.isArray(data.vendeurs) ? data.vendeurs : activeArchiveCache.vendeurs,
+    actions: Array.isArray(data.actions) ? data.actions : activeArchiveCache.actions,
+    clients: Array.isArray(data.clients) ? data.clients : activeArchiveCache.clients,
+  }
+}
+
+export function getControlVentesArchiveCache(): ControlVentesArchiveData {
+  return activeArchiveCache
+}
 
 export type ContratStatus = 'CONTRAT_RENDU' | 'CONTRAT_NON_RENDU' | 'EN_ATTENTE' | 'AUCUN'
 
@@ -164,7 +197,8 @@ export function parseCoordinatesFromUrl(url?: string): { lat: number; lng: numbe
  * توليد أو استرجاع ملف الزبون الشامل والتقييم الشهري [r00]
  */
 export function buildCompleteClientsTrackingAndScoring(
-  clientInput: any
+  clientInput: any,
+  archiveData?: Partial<ControlVentesArchiveData>
 ): EvaluatedClientProfile {
   const clientCode = String(
     typeof clientInput === 'string'
@@ -172,9 +206,15 @@ export function buildCompleteClientsTrackingAndScoring(
       : clientInput.code || clientInput.Code || clientInput.CodeClient || ''
   ).trim()
 
-  const rawClients: any[] = (accessRawData as any).clients || []
-  const rawFrigos: any[] = (accessRawData as any).frigos || []
-  const rawActions: any[] = (accessRawData as any).actions || []
+  const rawClients: any[] = Array.isArray(archiveData?.clients)
+    ? archiveData.clients
+    : activeArchiveCache.clients
+  const rawFrigos: any[] = Array.isArray(archiveData?.frigos)
+    ? archiveData.frigos
+    : activeArchiveCache.frigos
+  const rawActions: any[] = Array.isArray(archiveData?.actions)
+    ? archiveData.actions
+    : activeArchiveCache.actions
 
   // البحث في السجلات التاريخية لـ Control Ventes
   const foundRaw = rawClients.find(
@@ -409,9 +449,16 @@ export interface MdfVendeurRow {
 /**
  * حساب مصفوفة توزيع الثلاجات للبائعين (استعلام mdf_vendeur في CONTROL VENTES.accdb)
  */
-export function getMdfVendeurBreakdown(customClientsMap?: Map<string, any>): MdfVendeurRow[] {
-  const rawFrigos: any[] = (accessRawData as any).frigos || []
-  const rawClients: any[] = (accessRawData as any).clients || []
+export function getMdfVendeurBreakdown(
+  customClientsMap?: Map<string, any>,
+  archiveData?: Partial<ControlVentesArchiveData>
+): MdfVendeurRow[] {
+  const rawFrigos: any[] = Array.isArray(archiveData?.frigos)
+    ? archiveData.frigos
+    : activeArchiveCache.frigos
+  const rawClients: any[] = Array.isArray(archiveData?.clients)
+    ? archiveData.clients
+    : activeArchiveCache.clients
 
   const clientsMap = customClientsMap || new Map<string, any>()
   if (!customClientsMap || customClientsMap.size === 0) {
@@ -491,8 +538,16 @@ export interface ClientsFrequaRow {
 /**
  * حساب مصفوفة تكرار الزيارات الأسبوعية (استعلام Clients_frequa في CONTROL VENTES.accdb)
  */
-export function getClientsFrequaMatrix(clientsList?: any[]): ClientsFrequaRow[] {
-  const clients: any[] = clientsList && clientsList.length > 0 ? clientsList : (accessRawData as any).clients || []
+export function getClientsFrequaMatrix(
+  clientsList?: any[],
+  archiveData?: Partial<ControlVentesArchiveData>
+): ClientsFrequaRow[] {
+  const clients: any[] =
+    clientsList && clientsList.length > 0
+      ? clientsList
+      : Array.isArray(archiveData?.clients)
+        ? archiveData.clients
+        : activeArchiveCache.clients
 
   const stats: Record<string, {
     vendeur: string

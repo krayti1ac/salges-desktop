@@ -17,11 +17,15 @@ import {
   extractClientCatalogMeta,
   loadAccessClientsArchive,
 } from '@/lib/clients/access-clients-loader'
-import accessRawData from '@/lib/data/access_control_ventes.json'
+import {
+  getCachedControlVentesArchive,
+  loadControlVentesArchive,
+} from '@/lib/control-ventes/archive-loader'
 import { reportNewFrigoBreakdown, getMdfResponsibleConfig } from '@/lib/actions/mdf'
 import {
   buildCompleteClientsTrackingAndScoring,
   generateMdfDispatchUrls,
+  type ControlVentesArchiveData,
   type EvaluatedClientProfile,
 } from '@/lib/msAccessControlVentesEngine'
 import { getAllClientsForAdmin, saveClientFromAdmin } from '@/lib/actions/clients'
@@ -59,11 +63,7 @@ import {
   type ShopStatusFilter,
 } from '@/lib/clients/admin-clients-utils'
 
-const ACCESS_STATS_MAP = buildAccessStatsMap(
-  Array.isArray((accessRawData as { clients?: Array<Record<string, unknown>> })?.clients)
-    ? ((accessRawData as { clients: Array<Record<string, unknown>> }).clients)
-    : []
-)
+let latestAccessStatsMap = buildAccessStatsMap(getCachedControlVentesArchive().clients)
 
 const VISIT_EVAL_CACHE = new WeakMap<ClientRow, ReturnType<typeof evaluateClientVisitStatus>>()
 
@@ -79,7 +79,7 @@ export function getCachedClientVisitEval(c: ClientRow) {
 }
 
 export function computeClientVisitStats(c?: ClientRow | null, isAr = false): ClientVisitStats {
-  return computeClientVisitStatsPure(c, ACCESS_STATS_MAP, isAr)
+  return computeClientVisitStatsPure(c, latestAccessStatsMap, isAr)
 }
 
 const INITIAL_SECTEURS: string[] = [
@@ -114,6 +114,9 @@ function mergeSortedUniqueStrings(base: string[], extras: string[]): string[] {
 export function useAdminClientsController() {
   const { isAr } = useLanguage()
   const [clients, setClients] = useState<ClientRow[]>([])
+  const [controlVentesArchive, setControlVentesArchive] = useState<ControlVentesArchiveData>(() =>
+    getCachedControlVentesArchive()
+  )
   const hasHydratedInitialSelectionRef = useRef(false)
   const [visibleClientsLimit, setVisibleClientsLimit] = useState<number>(120)
   const [selectedId, setSelectedId] = useState<string>('1')
@@ -122,12 +125,30 @@ export function useAdminClientsController() {
   const [mdfFilter, setMdfFilter] = useState<MdfFilter>('all')
   const [shopStatusFilter, setShopStatusFilter] = useState<ShopStatusFilter>('ACTIF')
 
+  // Lazily hydrate CONTROL VENTES archive (frigos, actions, visit stats) without blocking initial paint
+  useEffect(() => {
+    let active = true
+    void loadControlVentesArchive().then((archive) => {
+      if (!active) return
+      latestAccessStatsMap = buildAccessStatsMap(archive.clients)
+      setControlVentesArchive(archive)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const accessStatsMap = useMemo(
+    () => buildAccessStatsMap(controlVentesArchive.clients),
+    [controlVentesArchive.clients]
+  )
+
   const selectedClient = clients.find((c) => c.id === selectedId) || clients[0]
 
   const evaluatedProfile: EvaluatedClientProfile | null = useMemo(() => {
     if (!selectedClient) return null
-    return buildCompleteClientsTrackingAndScoring(selectedClient)
-  }, [selectedClient])
+    return buildCompleteClientsTrackingAndScoring(selectedClient, controlVentesArchive)
+  }, [selectedClient, controlVentesArchive])
 
   // Dropdown master-data states
   const liveClientTypes = useLiveClientTypes(true)
@@ -156,8 +177,8 @@ export function useAdminClientsController() {
   )
 
   const selectedClientVisitStats = useMemo(
-    () => computeClientVisitStats(selectedClient, isAr),
-    [selectedClient, isAr]
+    () => computeClientVisitStatsPure(selectedClient, accessStatsMap, isAr),
+    [selectedClient, accessStatsMap, isAr]
   )
 
   // Form states
@@ -1257,10 +1278,10 @@ export function useAdminClientsController() {
         mdfFilter,
         columnFilters: clientColumnFilters,
         sortState: clientSortState,
-        getVisitStats: (c) => computeClientVisitStats(c),
+        getVisitStats: (c) => computeClientVisitStatsPure(c, accessStatsMap, false),
         getVisitEval: getCachedClientVisitEval,
         matchesMdfFilter: (c, filter) => {
-          const prof = buildCompleteClientsTrackingAndScoring(c)
+          const prof = buildCompleteClientsTrackingAndScoring(c, controlVentesArchive)
           if (filter === 'mdf_eligible') return Boolean(prof.isEligibleForNewMdf)
           if (filter === 'mdf_contrat_non_rendu') return prof.contratStatus === 'CONTRAT_NON_RENDU'
           if (filter === 'inactive_7j') return prof.Periode > 7
@@ -1269,6 +1290,8 @@ export function useAdminClientsController() {
       }),
     [
       clients,
+      accessStatsMap,
+      controlVentesArchive,
       shopStatusFilter,
       mdfFilter,
       selectedAgence,

@@ -30,7 +30,10 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import * as XLSX from 'xlsx'
-import accessRawData from '@/lib/data/access_control_ventes.json'
+import {
+  getCachedControlVentesArchive,
+  loadControlVentesArchive,
+} from '@/lib/control-ventes/archive-loader'
 import {
   getMdfActions,
   updateMdfActionStatus,
@@ -42,6 +45,7 @@ import {
   getMdfVendeurBreakdown,
   getClientsFrequaMatrix,
   parseCoordinatesFromUrl,
+  type ControlVentesArchiveData,
   type MdfVendeurRow,
   type ClientsFrequaRow,
 } from '@/lib/msAccessControlVentesEngine'
@@ -187,20 +191,34 @@ export default function GestionMdfPage() {
     'reparations' | 'parc' | 'faible_rentabilite' | 'mdf_vendeur' | 'frequa'
   >('reparations')
 
-  // Reference maps from CONTROL VENTES.accdb
+  const [archiveData, setArchiveData] = useState<ControlVentesArchiveData>(() =>
+    getCachedControlVentesArchive()
+  )
+
+  useEffect(() => {
+    let active = true
+    void loadControlVentesArchive().then((archive) => {
+      if (active) setArchiveData(archive)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Reference maps from CONTROL VENTES.accdb (loaded lazily from server-only API)
   const clientsMap = useMemo(() => {
     const map = new Map<string, any>()
-    const rawClients: any[] = (accessRawData as any).clients || []
+    const rawClients: any[] = archiveData.clients || []
     rawClients.forEach((c) => {
       map.set(String(c.Code).trim(), c)
     })
     return map
-  }, [])
+  }, [archiveData.clients])
 
   const frigoByClientMap = useMemo(() => {
     const byClient = new Map<string, { code: string; serial: string; type: string }>()
     const byCode = new Map<string, { code: string; serial: string; type: string }>()
-    const rawFrigos: any[] = (accessRawData as any).frigos || []
+    const rawFrigos: any[] = archiveData.frigos || []
     rawFrigos.forEach((f) => {
       const entry = {
         code: String(f.code || '').trim(),
@@ -212,11 +230,11 @@ export default function GestionMdfPage() {
       if (entry.code) byCode.set(entry.code.toUpperCase(), entry)
     })
     return { byClient, byCode }
-  }, [])
+  }, [archiveData.frigos])
 
   const vendeurTelMap = useMemo(() => {
     const map = new Map<string, string>()
-    const rawVendeurs: any[] = (accessRawData as any).vendeurs || []
+    const rawVendeurs: any[] = archiveData.vendeurs || []
     rawVendeurs.forEach((v) => {
       const label = String(v.vendeur || '').trim()
       const tel = String(v.TelVendeur || '').trim()
@@ -232,7 +250,7 @@ export default function GestionMdfPage() {
       }
     })
     return map
-  }, [])
+  }, [archiveData.vendeurs])
 
   const resolveSellerPhone = useCallback(
     (vendeurRaw?: string): string => {
@@ -293,8 +311,8 @@ export default function GestionMdfPage() {
   )
 
   const realParcList: MdfParcItem[] = useMemo(() => {
-    if (!accessRawData?.frigos) return SEED_PARC
-    return (accessRawData.frigos as any[]).map((f) => {
+    if (!archiveData.frigos || archiveData.frigos.length === 0) return SEED_PARC
+    return (archiveData.frigos as any[]).map((f) => {
       const clientCode = String(f.CodeClient || f.clientCode || '').trim()
       const client = clientsMap.get(clientCode)
       const isEvr = String(f.code || '').toUpperCase().startsWith('EVR')
@@ -325,11 +343,11 @@ export default function GestionMdfPage() {
         caMensuelMoyen: f.Etat === 'Perdu' ? 0 : 2500,
       }
     })
-  }, [clientsMap])
+  }, [archiveData.frigos, clientsMap])
 
   const realActionsList: MdfActionItem[] = useMemo(() => {
-    if (!accessRawData?.actions) return SEED_ACTIONS
-    return (accessRawData.actions as any[]).map((a, idx) => {
+    if (!archiveData.actions || archiveData.actions.length === 0) return SEED_ACTIONS
+    return (archiveData.actions as any[]).map((a, idx) => {
       const refClient = String(a.REFCLIENTS || a.refClient || '').trim()
       const client = clientsMap.get(refClient)
       const clientNom = client?.Nom || (refClient ? `Client ${refClient}` : 'Client Danone')
@@ -370,7 +388,7 @@ export default function GestionMdfPage() {
         ),
       })
     })
-  }, [clientsMap, enrichActionItem, resolveSellerPhone])
+  }, [archiveData.actions, clientsMap, enrichActionItem, resolveSellerPhone])
 
   const [actionsList, setActionsList] = useState<MdfActionItem[]>(SEED_ACTIONS)
   const [parcList, setParcList] = useState<MdfParcItem[]>(SEED_PARC)
@@ -420,10 +438,13 @@ export default function GestionMdfPage() {
   const [savingNewReport, setSavingNewReport] = useState(false)
 
   const mdfVendeurRows: MdfVendeurRow[] = useMemo(
-    () => getMdfVendeurBreakdown(clientsMap),
-    [clientsMap]
+    () => getMdfVendeurBreakdown(clientsMap, archiveData),
+    [clientsMap, archiveData]
   )
-  const frequaRows: ClientsFrequaRow[] = useMemo(() => getClientsFrequaMatrix(), [])
+  const frequaRows: ClientsFrequaRow[] = useMemo(
+    () => getClientsFrequaMatrix(undefined, archiveData),
+    [archiveData]
+  )
 
   const reloadActions = useCallback(async (silent = true) => {
     if (!silent) setRefreshing(true)
@@ -1751,7 +1772,7 @@ export default function GestionMdfPage() {
                     Total Frigos Danone
                   </div>
                   <div className="text-xl font-bold text-blue-900">
-                    {accessRawData.frigos.length}
+                    {archiveData.frigos.length}
                   </div>
                 </div>
                 <Snowflake className="w-7 h-7 text-blue-600 opacity-60" />

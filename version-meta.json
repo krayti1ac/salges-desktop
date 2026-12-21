@@ -1,8 +1,16 @@
 {
-  "version": "3.0.134",
-  "build": 135,
+  "version": "3.0.135",
+  "build": 136,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.135",
+      "build": 136,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
     {
       "version": "3.0.134",
       "build": 135,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.119",
-      "build": 120,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -186,8 +186,8 @@
       "lines": 1229
     },
     "app/admin/clients/analyses/page.tsx": {
-      "hash": "9c92ede5384398aa96ecfd5cd5820045ac7ae023d305065ee034662009dbf844",
-      "lines": 662
+      "hash": "ec6651c46cddf96bc04b9a5ad764a6f9290fb3afef90834a55709c65e9b1b26f",
+      "lines": 672
     },
     "app/admin/clients/page.tsx": {
       "hash": "8a6f3b72659f0969a9bad91eaed089d8dadf0b223b690f6da7f7fe2b83503283",
@@ -318,8 +318,8 @@
       "lines": 467
     },
     "app/admin/mdf/page.tsx": {
-      "hash": "2eaec1686ac22c346334800d8aa8e5f2d241b76482269dcb4bee0bb4b673c671",
-      "lines": 2262
+      "hash": "4646d27b756f9314a9f3693344ba7ca090a8e61481217af083e097f84ff3a962",
+      "lines": 2281
     },
     "app/admin/objectives/page.tsx": {
       "hash": "12d89cb3bb26069fa01e3e6e994961e296317b5e98c6063e9718d06c1382d2c4",
@@ -536,6 +536,10 @@
     "app/api/commandes/export-excel/route.ts": {
       "hash": "d72821b1a7c4988ec4f7a51a65374c956eb93d070021c50a40566a5c202f6f3e",
       "lines": 61
+    },
+    "app/api/control-ventes/archive/route.ts": {
+      "hash": "947682b515be3d1959baf5446efd68602381da5e33b0d8c6c899008fb90d5761",
+      "lines": 80
     },
     "app/api/payments/route.ts": {
       "hash": "4049668273fa48b6601f331866bbe12f6edea64637722704b233979ec80681be",
@@ -1249,6 +1253,10 @@
       "hash": "fae4a9e58923f682e103392e271fa644cbff09b23b370bf512a08ed25eb23e08",
       "lines": 117
     },
+    "lib/control-ventes/archive-loader.ts": {
+      "hash": "2af1def2de371ea68613577480aa1c0feedff21ebc8b083c7642edd2a59b4288",
+      "lines": 116
+    },
     "lib/danone-order-template-items.json": {
       "hash": "561f84982430ede4cd90b70f006c5e589721b0953c7f244440ac5d50296fd094",
       "lines": 722
@@ -1330,8 +1338,8 @@
       "lines": 2046
     },
     "lib/msAccessControlVentesEngine.ts": {
-      "hash": "d53cb786005af1b1c79de4aa9216c00c90c94c7bf82dec529aa290a03eedd093",
-      "lines": 514
+      "hash": "a48ac6a72f1e03483ff8118d6ca88021844cc564a121f7a434f71e6bc20beec5",
+      "lines": 564
     },
     "lib/msAccessEmballageRetourEngine.ts": {
       "hash": "39b4b0c313a5f6b1dbd933f9f9444f05a3e9e419b5deb37b2bf924a64b03cd93",
