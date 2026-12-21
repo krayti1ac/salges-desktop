@@ -1,8 +1,16 @@
 {
-  "version": "3.0.133",
-  "build": 134,
+  "version": "3.0.134",
+  "build": 135,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.134",
+      "build": 135,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
+    },
     {
       "version": "3.0.133",
       "build": 134,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.117",
-      "build": 118,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (18 ملف)"
     }
   ],
   "files": {
@@ -749,13 +749,37 @@
       "hash": "ce59f1c8947828fbd33048816e1b7f94e64ce481b132c41e168e0500300082b0",
       "lines": 716
     },
+    "components/achats/f32-recap/F32RecapComparatifAndMoisSection.tsx": {
+      "hash": "a6d22695d084a884cd568e1d05ad6af1243ee2ed2fcb1be41bbf031c48e946a8",
+      "lines": 562
+    },
+    "components/achats/f32-recap/F32RecapEmballagesAndManquantsSection.tsx": {
+      "hash": "c6bdaa422691f5612a01b5a0bd0e49243bb7106468ab62e8e23b625623f20c27",
+      "lines": 516
+    },
+    "components/achats/f32-recap/F32RecapHeaderAndFilters.tsx": {
+      "hash": "7c1ccfeab5721c0eb7a4f24e3617ed196eee9f5173e633ddd3fa9def44f70641",
+      "lines": 1280
+    },
+    "components/achats/f32-recap/F32RecapJournalAndReceptionsSection.tsx": {
+      "hash": "d9dbca607a0876df45a29629671192cb4ea38a25ca608f01b762670568153eea",
+      "lines": 426
+    },
+    "components/achats/f32-recap/F32RecapRendusSection.tsx": {
+      "hash": "b6f3b413f8ed55894cab5ba48ba6ec660c68190140999dbac7f481c8b1a7d6b3",
+      "lines": 306
+    },
+    "components/achats/f32-recap/report-meta-ui.ts": {
+      "hash": "02374908d9ab95af2eb9528e79dd6112568d36fe71005302d780a4f3af3a9dd0",
+      "lines": 43
+    },
     "components/achats/F32RecapManquantsModal.tsx": {
       "hash": "438e3fcd350f7f760c65f413a6a32e9c6b4eb2036657f24812271d1c01d70b46",
       "lines": 514
     },
     "components/achats/F32RecapReceptionsModal.tsx": {
-      "hash": "0abef0d73c25786bb9630bcb33263baedda7884f2544f5bacb1558e0f165208b",
-      "lines": 3782
+      "hash": "55db5861c3e2a64e2a07f40ff5ca644594eb1d5cedda16c0a0f1571ba3fbc2ba",
+      "lines": 134
     },
     "components/achats/F32RecapRistournesAccessForm.tsx": {
       "hash": "73617b98983baf426c0100fbb4d74c8decb92e065edd92b0faac8edbc968a489",
@@ -1112,6 +1136,10 @@
     "components/ui/tabs.tsx": {
       "hash": "78d2d80bb8e51cea668637672cf971567e44ee034dc9b1f0fde58b5824f8e774",
       "lines": 67
+    },
+    "lib/achats/f32-recap-utils.ts": {
+      "hash": "36eff5b4eaf0991dedb49ecb086bf93eefb96de07dae055a05bf08860f4b480f",
+      "lines": 856
     },
     "lib/actions/admin.ts": {
       "hash": "d9b0cbca99d9c3d1fb65feae93fc8b6b16be462d80290680a0814b4ab12a174c",

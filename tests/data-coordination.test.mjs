@@ -37,13 +37,15 @@ test('supplier stores and consumers unify salges_fournisseurs_updated and salges
     'lib/user-suppliers.ts',
     'app/admin/fournisseurs/page.tsx',
     'app/admin/statistiques/achats/page.tsx',
-    'components/achats/F32RecapReceptionsModal.tsx',
+    'hooks/useF32RecapController.ts',
     'lib/use-live-master-data.ts',
   ]) {
     const src = readRepoFile(relPath)
     assert.match(src, /salges_fournisseurs_updated/, `${relPath} missing salges_fournisseurs_updated`)
     assert.match(src, /salges_suppliers_updated/, `${relPath} missing salges_suppliers_updated`)
   }
+  const f32ModalSrc = readRepoFile('components/achats/F32RecapReceptionsModal.tsx')
+  assert.match(f32ModalSrc, /useF32RecapController\(/, 'F32RecapReceptionsModal must delegate to useF32RecapController')
 })
 
 test('clients and affectation synchronize salges_clients_data and salges_clients_list with events', () => {
@@ -170,7 +172,10 @@ test('packaging abbreviations standardize the 6 consigned codes (C24, D40, C.PLF
   assert.ok(!controleSrc.includes("slotAbbr(5, '252', 'PALETTE')"))
   assert.ok(!controleSrc.includes("slotAbbr(7, '335', 'C.LAIT')"))
 
-  const recapSrc = readRepoFile('components/achats/F32RecapReceptionsModal.tsx')
+  const recapSrc = [
+    readRepoFile('components/achats/F32RecapReceptionsModal.tsx'),
+    readRepoFile('hooks/useF32RecapController.ts'),
+  ].join('\n')
   assert.ok(recapSrc.includes('s.t02Slot === slot'), 'F32 must resolve ConsigneSlotMeta via t02Slot')
   assert.ok(recapSrc.includes("slotAbbr(5, '252', 'PA')"))
   assert.ok(recapSrc.includes("slotAbbr(7, '335', 'CAL')"))

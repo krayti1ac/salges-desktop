@@ -501,7 +501,8 @@ test('Single unified fournisseur source contract across backend actions and all 
     ],
     ['components/achats/F32ReceptionParMoisModal.tsx', [/useLiveSuppliers\(/], [/<option value="Centrale laitiére">/]],
     ['components/achats/F32RendusAgenceView.tsx', [/useLiveSuppliers\(/, /<select[\s\S]*Codefournisseur/], []],
-    ['components/achats/F32RecapReceptionsModal.tsx', [/sup\.nom \|\| sup\.name/, /\(Archivé\)/], []],
+    ['components/achats/F32RecapReceptionsModal.tsx', [/F32RecapContextParameters/], []],
+    ['components/achats/f32-recap/F32RecapHeaderAndFilters.tsx', [/sup\.nom \|\| sup\.name/, /\(Archivé\)/], []],
     [
       'components/admin/F18JournalDesVentesAccessForm.tsx',
       [/useLiveSuppliers\(/],
