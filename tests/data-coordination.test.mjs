@@ -51,7 +51,10 @@ test('clients and affectation synchronize salges_clients_data and salges_clients
   assert.match(userClients, /safeLocalStorageSetItem\('salges_clients_list'/)
   assert.match(userClients, /safeLocalStorageGetItem\('salges_clients_list'\)/)
 
-  const clientsPage = readRepoFile('app/admin/clients/page.tsx')
+  const clientsPage = [
+    readRepoFile('app/admin/clients/page.tsx'),
+    readRepoFile('hooks/useAdminClientsController.ts'),
+  ].join('\n')
   assert.match(clientsPage, /safeLocalStorageSetItem\('salges_clients_data'/)
   assert.match(clientsPage, /salges_clients_updated/)
 
