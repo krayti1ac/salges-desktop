@@ -1,8 +1,16 @@
 {
-  "version": "3.0.136",
-  "build": 137,
+  "version": "3.0.137",
+  "build": 138,
   "updatedAt": "2026-12-21",
   "history": [
+    {
+      "version": "3.0.137",
+      "build": 138,
+      "bumpType": "patch",
+      "date": "2026-12-21",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
+    },
     {
       "version": "3.0.136",
       "build": 137,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.121",
-      "build": 122,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
     }
   ],
   "files": {
@@ -302,8 +302,8 @@
       "lines": 12
     },
     "app/admin/loading/page.tsx": {
-      "hash": "e4365739a553fbd2eac47832d5ef813c37c1720d32b805006dcf200ca3a065fb",
-      "lines": 3142
+      "hash": "97c23ea238329a33507319cef92706acfcfea8ee339e985306dc29b1a5426038",
+      "lines": 38
     },
     "app/admin/loading.tsx": {
       "hash": "81f7b571e9b9780241c5c25eff79d899dc62cf03fb7dc8f4a62724222687cb38",
@@ -1033,6 +1033,26 @@
       "hash": "aeba4af61a491e519e6d23a5d26105b526e3ac1baee46533f78c513e403483bb",
       "lines": 490
     },
+    "components/admin/loading/F15CommandesEditorView.tsx": {
+      "hash": "2d1ddad5bd94dbe79bd79c55da8924cca6bd64cae149fdd929b627589a4bb6ea",
+      "lines": 569
+    },
+    "components/admin/loading/LoadingAccessSubViews.tsx": {
+      "hash": "9f581b09311871ba524ee9ed079e8a053097a382e22763dba039ff3f79ff59c6",
+      "lines": 152
+    },
+    "components/admin/loading/LoadingTopToolbar.tsx": {
+      "hash": "77e21a032c8b399aef3d4502422e350ccecf14faeba148a49cd7b88f4b050ad1",
+      "lines": 352
+    },
+    "components/admin/loading/PosLoadingRequestsView.tsx": {
+      "hash": "77a297c9b52cb7bf2ba94a2cd37ac778eeaa907eff00471ef16edb4c36814fb9",
+      "lines": 419
+    },
+    "components/admin/loading/R15BonChargementView.tsx": {
+      "hash": "07108c60213fcf1278e9d3b4106315be36a10927ddf447296f900bff89c810e8",
+      "lines": 292
+    },
     "components/admin/MarquesModal.tsx": {
       "hash": "00b9cc19b80f18a59abd657a31e22ba3fe3bae24422d830ec1d1ee15069eef2f",
       "lines": 347
@@ -1336,6 +1356,10 @@
     "lib/i18n/translations.ts": {
       "hash": "102c84b843c9967f605437d5b5e708991e48099f667fb7c952aa3aeec29b797a",
       "lines": 534
+    },
+    "lib/loading/loading-utils.ts": {
+      "hash": "86237cf2029662aa04c2fdff30a6a8efd086e24bc73718402efc0e66957f8cde",
+      "lines": 673
     },
     "lib/master-data-utils.ts": {
       "hash": "9a12ef320b64db8a88bdb6bad46957a57bd51aac9aa80c94a956e41287e8b892",

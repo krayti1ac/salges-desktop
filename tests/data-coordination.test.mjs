@@ -185,9 +185,15 @@ test('packaging abbreviations standardize the 6 consigned codes (C24, D40, C.PLF
   assert.ok(!recapSrc.includes("slotAbbr(5, '252', 'PALETTE')"))
   assert.ok(!recapSrc.includes("slotAbbr(7, '335', 'C.LAIT')"))
 
-  const loadingSrc = readRepoFile('app/admin/loading/page.tsx')
-  assert.ok(!loadingSrc.includes("|| 'PALETTE'"), "loading/page.tsx fallback must use 'PA'")
-  assert.ok(!loadingSrc.includes("|| 'C.LAIT'"), "loading/page.tsx fallback must use 'CAL'")
+  const loadingSrc = [
+    readRepoFile('app/admin/loading/page.tsx'),
+    readRepoFile('hooks/useLoadingController.ts'),
+    readRepoFile('components/admin/loading/R15BonChargementView.tsx'),
+  ].join('\n')
+  assert.ok(!loadingSrc.includes("|| 'PALETTE'"), "loading module fallback must use 'PA'")
+  assert.ok(!loadingSrc.includes("|| 'C.LAIT'"), "loading module fallback must use 'CAL'")
+  assert.ok(loadingSrc.includes("|| 'PA'"), "R15BonChargementView fallback must use 'PA'")
+  assert.ok(loadingSrc.includes("|| 'CAL'"), "loading module fallback must use 'CAL'")
 
   const engineFile = fs.readdirSync(path.join(rootDir, 'lib')).find((name) => name.endsWith('EmballageRetourEngine.ts'))
   assert.ok(engineFile, 'Expected packaging return engine file in lib/')

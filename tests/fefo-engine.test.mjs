@@ -148,7 +148,17 @@ test('Desktop FEFO contract: API, H15FrigoModal, loading page, and SQL migration
   const root = process.cwd()
   const apiSrc = fs.readFileSync(path.join(root, 'app/api/product-lots/route.ts'), 'utf8')
   const frigoSrc = fs.readFileSync(path.join(root, 'components/achats/H15FrigoModal.tsx'), 'utf8')
-  const loadingSrc = fs.readFileSync(path.join(root, 'app/admin/loading/page.tsx'), 'utf8')
+  const loadingPageSrc = fs.readFileSync(path.join(root, 'app/admin/loading/page.tsx'), 'utf8')
+  const loadingControllerSrc = fs.readFileSync(
+    path.join(root, 'hooks/useLoadingController.ts'),
+    'utf8'
+  )
+  const loadingEditorSrc = fs.readFileSync(
+    path.join(root, 'components/admin/loading/F15CommandesEditorView.tsx'),
+    'utf8'
+  )
+  assert.ok(loadingPageSrc.includes('useLoadingController('))
+  const loadingSrc = `${loadingPageSrc}\n${loadingControllerSrc}\n${loadingEditorSrc}`
   const migrationSql = fs.readFileSync(
     path.join(root, 'supabase/migrations/20261221_product_expiry_lots.sql'),
     'utf8'
