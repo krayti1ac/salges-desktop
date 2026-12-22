@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
 
 import {
   SEED_T15_COMMANDES_ENTETES,
@@ -208,4 +210,43 @@ test('mergeLiveArticlesIntoCommandeCatalog and buildBonExcelExportRows work clea
   assert.equal(rows.length, 2)
   assert.equal(rows[0].Casier, 'C24')
   assert.equal(rows[0].CodeArticle, SEED_T15_COMMANDES_ENTETES[0].lignes[0].codeArticle)
+})
+
+test('loading controller fetches /api/sync-articles (no 404 /api/products) and keeps FEFO + R.Recup UI wired', () => {
+  const root = process.cwd()
+  const controllerSrc = fs.readFileSync(
+    path.join(root, 'hooks/useLoadingController.ts'),
+    'utf8'
+  )
+  const f15ViewSrc = fs.readFileSync(
+    path.join(root, 'components/admin/loading/F15CommandesEditorView.tsx'),
+    'utf8'
+  )
+  const toolbarSrc = fs.readFileSync(
+    path.join(root, 'components/admin/loading/LoadingTopToolbar.tsx'),
+    'utf8'
+  )
+
+  assert.equal(
+    /fetch\(['"`]\/api\/products['"`]/.test(controllerSrc),
+    false,
+    'useLoadingController must not call nonexistent /api/products (404)'
+  )
+  assert.ok(
+    controllerSrc.includes("fetch('/api/sync-articles'"),
+    'useLoadingController must fetch /api/sync-articles for depot stock fallback'
+  )
+  assert.ok(
+    fs.existsSync(path.join(root, 'app/api/sync-articles/route.ts')),
+    'app/api/sync-articles/route.ts must exist'
+  )
+  assert.ok(
+    f15ViewSrc.includes('frigoExpirySummary.urgentCount > 0'),
+    'F15CommandesEditorView must keep the data-driven H15 FRIGO FEFO banner'
+  )
+  assert.ok(
+    toolbarSrc.includes('availableCarryover') &&
+      toolbarSrc.includes('handleApplyCarryoverToCurrentBon'),
+    'LoadingTopToolbar must keep the R.Recup carryover merge button wired'
+  )
 })

@@ -257,7 +257,7 @@ export function useLoadingController() {
       const [res, stockRes, prodRes] = await Promise.all([
         fetch('/api/sync-loading-requests', { cache: 'no-store' }),
         fetch('/api/sync-stock-daily', { cache: 'no-store' }).catch(() => null),
-        fetch('/api/products', { cache: 'no-store' }).catch(() => null),
+        fetch('/api/sync-articles', { cache: 'no-store' }).catch(() => null),
       ])
       if (res.ok) {
         const json = await res.json()
@@ -269,12 +269,20 @@ export function useLoadingController() {
       const stockMap: Record<string, number> = {}
       if (prodRes && prodRes.ok) {
         const pj = await prodRes.json().catch(() => null)
-        const prods = Array.isArray(pj?.products) ? pj.products : Array.isArray(pj) ? pj : []
+        const prods = Array.isArray(pj?.articles)
+          ? pj.articles
+          : Array.isArray(pj?.products)
+            ? pj.products
+            : Array.isArray(pj)
+              ? pj
+              : []
         prods.forEach((p: { code?: string; ref?: string; stock?: unknown }) => {
-          const code = String(p?.code || p?.ref || '').trim().toUpperCase()
-          if (code && Number.isFinite(Number(p?.stock))) {
-            stockMap[code] = Number(p.stock)
-          }
+          const stockVal = Number(p?.stock)
+          if (!Number.isFinite(stockVal)) return
+          const code = String(p?.code || '').trim().toUpperCase()
+          const ref = String(p?.ref || '').trim().toUpperCase()
+          if (code) stockMap[code] = stockVal
+          if (ref && ref !== code) stockMap[ref] = stockVal
         })
       }
       if (stockRes && stockRes.ok) {
