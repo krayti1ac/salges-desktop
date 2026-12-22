@@ -93,9 +93,12 @@ test('articles, families, POS caisse, and sales consultations stay coordinated',
   assert.match(posNewPage, /salges_articles_updated/)
   assert.match(posNewPage, /salges_pos_sales_updated/)
 
-  const adminSalesPage = readRepoFile('app/admin/sales/page.tsx')
-  assert.match(adminSalesPage, /\/api\/sync-pos-sales/)
-  assert.match(adminSalesPage, /salges_pos_sales_updated/)
+  const adminSalesModule = [
+    readRepoFile('app/admin/sales/page.tsx'),
+    readRepoFile('hooks/useAdminSalesController.ts'),
+  ].join('\n')
+  assert.match(adminSalesModule, /\/api\/sync-pos-sales/)
+  assert.match(adminSalesModule, /salges_pos_sales_updated/)
 
   const promosPage = readRepoFile('app/admin/promotions/page.tsx')
   assert.match(promosPage, /salges_promotions_updated/)

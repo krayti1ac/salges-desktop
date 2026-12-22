@@ -1,8 +1,16 @@
 {
-  "version": "3.0.139",
-  "build": 140,
+  "version": "3.0.140",
+  "build": 141,
   "updatedAt": "2026-12-22",
   "history": [
+    {
+      "version": "3.0.140",
+      "build": 141,
+      "bumpType": "patch",
+      "date": "2026-12-22",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
+    },
     {
       "version": "3.0.139",
       "build": 140,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "local",
       "summary": "تحديث تلقائي مع تغييرات محلية"
-    },
-    {
-      "version": "3.0.124",
-      "build": 125,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
     }
   ],
   "files": {
@@ -366,8 +366,8 @@
       "lines": 1605
     },
     "app/admin/sales/page.tsx": {
-      "hash": "f69d71148910a48df77cf13fb10d0c0cacaa43d76c37de43f98c36f55db43b99",
-      "lines": 2444
+      "hash": "894dca0269e3d8cc1458544759b33672e8a695f3e934e8cbefd62ed0956fbb20",
+      "lines": 62
     },
     "app/admin/sectors/page.tsx": {
       "hash": "5e29407403860ed061009c706e536b80e2534ccaf288f1935233b1a33f2653eb",
@@ -1097,6 +1097,30 @@
       "hash": "ae17a23d484b7831cab7ef12b143c2ddf635383a9d5f5865535071b6267ef2c0",
       "lines": 61
     },
+    "components/admin/sales/FilterBar.tsx": {
+      "hash": "c5091ab6341151c804365dfa89da8d52e71252d997e634f3fe9508e61f51a13f",
+      "lines": 303
+    },
+    "components/admin/sales/MVenteSection.tsx": {
+      "hash": "6ab8a7432860f897927388c21b88e0990cb2a7a786a16bd1a9a17511d6dd8f5a",
+      "lines": 248
+    },
+    "components/admin/sales/SaisieControlsSection.tsx": {
+      "hash": "9cf35ec5fb40cacf5cae87c187b69db0a818bdf3e6bbc2f3603bc2219279f120",
+      "lines": 274
+    },
+    "components/admin/sales/SaleDetailsAndPrintModal.tsx": {
+      "hash": "b557fac3b993cdb0058d016f70e029470bd356548487a8ba4759077ccc9e81ea",
+      "lines": 193
+    },
+    "components/admin/sales/SalesHubHeader.tsx": {
+      "hash": "001fbfeae59f7e5984536a4efa21239a2188117aa6a6decf7295947b4f88c97f",
+      "lines": 57
+    },
+    "components/admin/sales/SalesTableSection.tsx": {
+      "hash": "31688391625b6c15acdbe62693b3cc4ebf3dc3e92b1441cfcaf13ed96f16c92b",
+      "lines": 484
+    },
     "components/admin/SalgesDesktopShell.tsx": {
       "hash": "29574e7efe1727d53350891b616a33ce5e4c518351007834376018e9ef1fcf87",
       "lines": 2840
@@ -1528,6 +1552,10 @@
     "lib/safe-storage.ts": {
       "hash": "bee48ba79a69b1855b032d96b5c480949cfec412cbd5b4de7efe2e3ccd69b129",
       "lines": 107
+    },
+    "lib/sales/admin-sales-utils.ts": {
+      "hash": "076d699073885ba5f509b02d576aafbf94591b6e21feb75613c4b71e8c1b8348",
+      "lines": 297
     },
     "lib/salges-backup-service.ts": {
       "hash": "40ee8c8f911d7b3eb754117d18bd3666c26e73760975b12d635e249a3e7abce8",
