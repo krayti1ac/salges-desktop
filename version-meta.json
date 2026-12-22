@@ -1,8 +1,16 @@
 {
-  "version": "3.0.138",
-  "build": 139,
-  "updatedAt": "2026-12-21",
+  "version": "3.0.139",
+  "build": 140,
+  "updatedAt": "2026-12-22",
   "history": [
+    {
+      "version": "3.0.139",
+      "build": 140,
+      "bumpType": "patch",
+      "date": "2026-12-22",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
+    },
     {
       "version": "3.0.138",
       "build": 139,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
-    },
-    {
-      "version": "3.0.123",
-      "build": 124,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (15 ملف)"
     }
   ],
   "files": {
@@ -1217,9 +1217,41 @@
       "hash": "36eff5b4eaf0991dedb49ecb086bf93eefb96de07dae055a05bf08860f4b480f",
       "lines": 856
     },
+    "lib/actions/admin/clients-finance-actions.ts": {
+      "hash": "9e150742f369cedf1370343064adab2b7dd844b280440333bf8e88dd9aac0882",
+      "lines": 720
+    },
+    "lib/actions/admin/dashboard-reports-actions.ts": {
+      "hash": "04828a25bb2b4f5ba849932ace708281954e02886a2eb0eb2757f2308b7fe19a",
+      "lines": 399
+    },
+    "lib/actions/admin/inventory-sales-actions.ts": {
+      "hash": "aa617f24495a67f5131e13bbe0af35ef202f09e89abf67655ff9ebc8c91ad3ee",
+      "lines": 687
+    },
+    "lib/actions/admin/orders-logistics-actions.ts": {
+      "hash": "2e5772cb3b22adc6b919865c69802722c6e4372b0d3c9d861cb4e3d870d2f20a",
+      "lines": 535
+    },
+    "lib/actions/admin/sectors-agencies-actions.ts": {
+      "hash": "88087753370ced7a4ff8324a111bc2ba847511f3ebe065afd229a361873d63c7",
+      "lines": 440
+    },
+    "lib/actions/admin/shared-helpers.ts": {
+      "hash": "eead959146c8c1f058bf42027f73016309eb50d32cd0374f72d050a11e5fc6d5",
+      "lines": 237
+    },
+    "lib/actions/admin/tarifs-settings-actions.ts": {
+      "hash": "d0e9f9846f8740ed421a8c41cb90f64132b17fa04c3161724d21561c58e2cc80",
+      "lines": 419
+    },
+    "lib/actions/admin/users-sellers-actions.ts": {
+      "hash": "d018c660cfc981a59bb8a322809e4ca4f1a47f02efd655f4615aa2d7ceb4f09c",
+      "lines": 551
+    },
     "lib/actions/admin.ts": {
-      "hash": "d9b0cbca99d9c3d1fb65feae93fc8b6b16be462d80290680a0814b4ab12a174c",
-      "lines": 3899
+      "hash": "432ec6fc818b3fe1a2509ce39104eeba28fdaa758776c301d77237bf284fdf14",
+      "lines": 100
     },
     "lib/actions/avoirs.ts": {
       "hash": "f1d9a07c9147f8a48f09e4cfbc843409b8f96e73452a6bf2b7fb7f9def263381",
