@@ -117,7 +117,11 @@ test('users, shell agencies, finance lists, and banques comptabilite emit and li
   assert.match(usersEditCombined, /salges_users_updated/)
   assert.match(usersEditCombined, /salges_vendeurs_updated/)
 
-  const shell = readRepoFile('components/admin/SalgesDesktopShell.tsx')
+  const shell = [
+    readRepoFile('components/admin/SalgesDesktopShell.tsx'),
+    readRepoFile('hooks/useDesktopShellController.ts'),
+    readRepoFile('components/admin/shell/ChangeAgencyModal.tsx'),
+  ].join('\n')
   assert.match(shell, /salges_agences_updated/)
   assert.match(shell, /salges_user_agencies_updated/)
   assert.match(shell, /availableAgenciesList\.map/)

@@ -1,8 +1,16 @@
 {
-  "version": "3.0.140",
-  "build": 141,
+  "version": "3.0.141",
+  "build": 142,
   "updatedAt": "2026-12-22",
   "history": [
+    {
+      "version": "3.0.141",
+      "build": 142,
+      "bumpType": "patch",
+      "date": "2026-12-22",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (11 ملف)"
+    },
     {
       "version": "3.0.140",
       "build": 141,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
-    },
-    {
-      "version": "3.0.125",
-      "build": 126,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -1122,12 +1122,36 @@
       "lines": 484
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "29574e7efe1727d53350891b616a33ce5e4c518351007834376018e9ef1fcf87",
-      "lines": 2840
+      "hash": "a200267f98466b707a94742cede26411c13965176c0865cd78cf5ab9ae491be9",
+      "lines": 187
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "b2a3f8a6fb60f11d99d07767662b8030e099be45916e04243c617eca58694e15",
       "lines": 528
+    },
+    "components/admin/shell/ChangeAgencyModal.tsx": {
+      "hash": "44a2e7f5d2dd19b8ffd705d2776bb805d8ea7d08c0d527343d215d3f3d0f879e",
+      "lines": 79
+    },
+    "components/admin/shell/ShellClassicHomeBanner.tsx": {
+      "hash": "323c3902d6d14af9b6cd0425afdd476f4d409b826a613bbd3a6083fbf7c96f93",
+      "lines": 141
+    },
+    "components/admin/shell/ShellHeaderBar.tsx": {
+      "hash": "86c3053e4abdda9244273f99a7c7814a2fc3cfbc3e588ab252678bdf31ecfd03",
+      "lines": 229
+    },
+    "components/admin/shell/ShellSidebar.tsx": {
+      "hash": "cd4bc33c3a1de81896cbb1aaeffd0ef43ab5c8522987c4b665690767e9fba8db",
+      "lines": 260
+    },
+    "components/admin/shell/ShellStatusFooter.tsx": {
+      "hash": "6894ad27a7317e5f84436807ed1d1721b7ca1c39e7cacc2a404561111247237f",
+      "lines": 37
+    },
+    "components/admin/shell/ShellTopRoleBar.tsx": {
+      "hash": "fa74b918e2ec97c3f1e63e57d754d721796c85c3aaa95b21f9891b9e24f02060",
+      "lines": 106
     },
     "components/admin/T01ArticlesAccessForm.tsx": {
       "hash": "fa7238905cc031faf8c767e90fb4ed04a509bcb530969c0f475853f523b717fb",
@@ -1344,6 +1368,22 @@
     "lib/actions/treasury.ts": {
       "hash": "ff630dbdc8c2f234670a682b48823ec1301a7a9c7a864c1a856ec639d7acce8b",
       "lines": 478
+    },
+    "lib/admin/desktop-shell-menus.ts": {
+      "hash": "f0fb49400c658946dd02ed867c3f60af8e4d650a983db5b35561e00abc865fe6",
+      "lines": 924
+    },
+    "lib/admin/desktop-shell-roles.ts": {
+      "hash": "06b4c61a2fdbed9fbe976348da25e591fb15db03007009a42f391eac5b25eafc",
+      "lines": 463
+    },
+    "lib/admin/desktop-shell-types.ts": {
+      "hash": "04f94607ba56a426dc64d4447f5dc6486ce5e62f0ea24d1af1bce9e5765db31a",
+      "lines": 41
+    },
+    "lib/admin/desktop-shell-utils.ts": {
+      "hash": "c31f1068c0b097f1d08625a58531186c0444ade8435cf289bf00d004a2322941",
+      "lines": 166
     },
     "lib/archive-excel-consolidator.ts": {
       "hash": "0309556390cf375f2a574c55ed7545c59728e2d8e92b6a2a8c58d8c2c30f440a",

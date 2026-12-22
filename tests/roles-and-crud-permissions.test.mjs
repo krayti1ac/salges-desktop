@@ -190,10 +190,10 @@ test('setCachedSalgesRoles supports silent hydration and shell/users listeners d
   }
 
   const rootDir = path.resolve(import.meta.dirname, '..')
-  const shellSrc = fs.readFileSync(
-    path.join(rootDir, 'components', 'admin', 'SalgesDesktopShell.tsx'),
-    'utf8'
-  )
+  const shellSrc = [
+    fs.readFileSync(path.join(rootDir, 'components', 'admin', 'SalgesDesktopShell.tsx'), 'utf8'),
+    fs.readFileSync(path.join(rootDir, 'hooks', 'useDesktopShellController.ts'), 'utf8'),
+  ].join('\n')
   assert.match(shellSrc, /setCachedSalgesRoles\(merged,\s*\{\s*silent:\s*true\s*\}\)/)
   assert.doesNotMatch(shellSrc, /const onRolesUpdated = \(\) => \{[^}]*loadDefinedRoles\(\)/)
 

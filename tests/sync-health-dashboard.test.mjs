@@ -130,10 +130,10 @@ test('sync-health: RBAC grants admin, superviseur, and comptable while restricti
 })
 
 test('sync-health: Desktop shell, CommandPalette, header meta, API, and UI page are wired', () => {
-  const shellSrc = fs.readFileSync(
-    path.join(rootDir, 'components', 'admin', 'SalgesDesktopShell.tsx'),
-    'utf8'
-  )
+  const shellSrc = [
+    fs.readFileSync(path.join(rootDir, 'components', 'admin', 'SalgesDesktopShell.tsx'), 'utf8'),
+    fs.readFileSync(path.join(rootDir, 'lib', 'admin', 'desktop-shell-menus.ts'), 'utf8'),
+  ].join('\n')
   assert.match(shellSrc, /id:\s*'pos-sync-health'/)
   assert.match(shellSrc, /href:\s*'\/admin\/sync-health'/)
 
