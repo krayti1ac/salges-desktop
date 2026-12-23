@@ -1,8 +1,16 @@
 {
-  "version": "3.0.147",
-  "build": 148,
+  "version": "3.0.149",
+  "build": 150,
   "updatedAt": "2026-12-23",
   "history": [
+    {
+      "version": "3.0.149",
+      "build": 150,
+      "bumpType": "patch",
+      "date": "2026-12-23",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
     {
       "version": "3.0.147",
       "build": 148,
@@ -114,14 +122,6 @@
       "date": "2026-12-21",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.131",
-      "build": 132,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
     }
   ],
   "files": {

@@ -59,6 +59,8 @@ export function useDesktopShellController() {
   const [formattedToday, setFormattedToday] = useState<string>('')
   const [currentAgency, setCurrentAgency] = useState<string>('027:ABDELAILAH BOUKATCHA')
   const [changeAgencyModalOpen, setChangeAgencyModalOpen] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [tempAgencySelect, setTempAgencySelect] = useState('027:ABDELAILAH BOUKATCHA')
   const [availableAgenciesList, setAvailableAgenciesList] = useState<string[]>(ALL_SALGES_AGENCIES)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -364,6 +366,20 @@ export function useDesktopShellController() {
     try { router.push('/admin/login') } catch {}
   }, [activeUsername, router])
 
+  const handleConfirmLogout = useCallback(async () => {
+    setIsLoggingOut(true)
+    try {
+      safeLocalStorageRemoveItem('salges_active_user')
+      safeLocalStorageRemoveItem('salges_logged_user')
+      safeLocalStorageRemoveItem('salges_active_agency_v1')
+      safeLocalStorageRemoveItem('salges_user_menutree_' + activeUsername)
+      safeLocalStorageRemoveItem('seller_session')
+    } catch {}
+    setLogoutConfirmOpen(false)
+    setIsLoggingOut(false)
+    try { router.replace('/admin/login') } catch {}
+  }, [activeUsername, router])
+
   const isAdminAccount = useMemo(
     () => activeUsername.trim().toLowerCase() === 'admin' || userAssignedRoles.includes('admin'),
     [activeUsername, userAssignedRoles]
@@ -470,6 +486,10 @@ export function useDesktopShellController() {
     setCurrentAgency,
     changeAgencyModalOpen,
     setChangeAgencyModalOpen,
+    logoutConfirmOpen,
+    setLogoutConfirmOpen,
+    isLoggingOut,
+    setIsLoggingOut,
     tempAgencySelect,
     setTempAgencySelect,
     availableAgenciesList,
@@ -499,6 +519,7 @@ export function useDesktopShellController() {
     handleToggleDensity,
     handleToggleFocusMode,
     handleCloseProgram,
+    handleConfirmLogout,
     handleSelectSalgesRole,
   }
 }

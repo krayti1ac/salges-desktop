@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, ChevronDown, ChevronLeft, Search } from 'lucide-react'
+import { ChevronRight, ChevronDown, ChevronLeft, Search, LogOut } from 'lucide-react'
 import { SalgesDesktopIcon } from '@/components/common/SalgesDesktopIcon'
 import type { MainSection, MainSectionId, SubMenuItem } from '@/lib/admin/desktop-shell-types'
 import { AR_MENU_LABELS } from '@/lib/admin/desktop-shell-roles'
@@ -157,9 +157,10 @@ interface ShellSidebarProps {
   filteredItems: SubMenuItem[]
   expandedIds: Record<string, boolean>
   onToggleExpand: (id: string) => void
-  onAction: (actionName: string) => void
-  onCollapseMobile: () => void
-}
+   onAction: (actionName: string) => void
+   onCollapseMobile: () => void
+   onLogout?: () => void
+ }
 
 export const ShellSidebar = React.memo(function ShellSidebar({
   isAr,
@@ -176,9 +177,10 @@ export const ShellSidebar = React.memo(function ShellSidebar({
   filteredItems,
   expandedIds,
   onToggleExpand,
-  onAction,
-  onCollapseMobile,
-}: ShellSidebarProps) {
+   onAction,
+   onCollapseMobile,
+   onLogout,
+ }: ShellSidebarProps) {
   return (
     <>
       <aside className={`w-14 xl:w-16 shrink-0 bg-[#f8fafc] ${isAr ? 'border-l' : 'border-r'} border-slate-200 flex flex-col justify-between items-center py-2.5 z-30 shadow-2xs`}>
@@ -216,6 +218,16 @@ export const ShellSidebar = React.memo(function ShellSidebar({
         </div>
 
         <div className="flex flex-col items-center gap-2 pt-2 border-t border-slate-200 w-full px-1">
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              title={isAr ? 'تسجيل خروج' : 'Déconnexion'}
+              className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleCollapsed}

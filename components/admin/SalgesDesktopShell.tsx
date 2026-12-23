@@ -18,6 +18,7 @@ export { ROLE_PERMISSION_TEMPLATES } from '@/lib/admin/desktop-shell-roles'
 
 const CommandPalette = dynamic(() => import('@/components/admin/CommandPalette'), { ssr: false })
 const ChangeAgencyModal = dynamic(() => import('@/components/admin/shell/ChangeAgencyModal'), { ssr: false })
+const LogoutConfirmModal = dynamic(() => import('@/components/admin/shell/LogoutConfirmModal'), { ssr: false })
 
 function ShellSearchObserver({ onQueryChange }: { onQueryChange: (q: string) => void }) {
   const searchParams = useSearchParams()
@@ -100,9 +101,10 @@ export default function SalgesDesktopShell({
           filteredItems={ctrl.filteredItems}
           expandedIds={ctrl.expandedIds}
           onToggleExpand={ctrl.toggleExpand}
-          onAction={ctrl.handleAction}
-          onCollapseMobile={handleCollapseMobile}
-        />
+           onAction={ctrl.handleAction}
+           onCollapseMobile={handleCollapseMobile}
+           onLogout={() => ctrl.setLogoutConfirmOpen(true)}
+         />
 
         <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[#f1f5f9]">
           {!ctrl.focusMode && (
@@ -187,7 +189,7 @@ export default function SalgesDesktopShell({
         />
       )}
 
-      {ctrl.changeAgencyModalOpen && (
+       {ctrl.changeAgencyModalOpen && (
         <ChangeAgencyModal
           isAr={ctrl.isAr}
           tempAgencySelect={ctrl.tempAgencySelect}
@@ -195,6 +197,15 @@ export default function SalgesDesktopShell({
           availableAgenciesList={ctrl.availableAgenciesList}
           onClose={() => ctrl.setChangeAgencyModalOpen(false)}
           onConfirm={ctrl.handleConfirmChangeAgency}
+        />
+      )}
+
+      {ctrl.logoutConfirmOpen && (
+        <LogoutConfirmModal
+          isAr={ctrl.isAr}
+          isLoggingOut={ctrl.isLoggingOut}
+          onClose={() => ctrl.setLogoutConfirmOpen(false)}
+          onConfirm={ctrl.handleConfirmLogout}
         />
       )}
 
