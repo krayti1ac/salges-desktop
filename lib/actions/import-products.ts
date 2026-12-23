@@ -11,15 +11,19 @@ function getArticlesExcelPath() {
   return getSharedFilePath('articles.xlsx')
 }
 
-export async function ImportProductsExcel() {
-  const filePath = getArticlesExcelPath()
-  if (!fs.existsSync(filePath)) {
-    return { success: false, error: `Fichier introuvable: ${filePath}` }
+export async function ImportProductsExcel(base64Data?: string) {
+  let buffer: Buffer
+  if (base64Data) {
+    buffer = Buffer.from(base64Data, 'base64')
+  } else {
+    const filePath = getArticlesExcelPath()
+    if (!fs.existsSync(filePath)) {
+      return { success: false, error: `Fichier introuvable: ${filePath}` }
+    }
+    buffer = fs.readFileSync(filePath)
   }
-
   const supabase = await createClient()
 
-  const buffer = fs.readFileSync(filePath)
   const workbook = XLSX.read(buffer, { type: 'buffer' })
   const sheetName = workbook.SheetNames[0]
   const worksheet = workbook.Sheets[sheetName]

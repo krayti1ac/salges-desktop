@@ -1,8 +1,16 @@
 {
-  "version": "3.0.142",
-  "build": 143,
-  "updatedAt": "2026-12-22",
+  "version": "3.0.144",
+  "build": 145,
+  "updatedAt": "2026-12-23",
   "history": [
+    {
+      "version": "3.0.144",
+      "build": 145,
+      "bumpType": "patch",
+      "date": "2026-12-23",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
+    },
     {
       "version": "3.0.142",
       "build": 143,
@@ -114,14 +122,6 @@
       "date": "2026-12-20",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
-    },
-    {
-      "version": "3.0.127",
-      "build": 128,
-      "bumpType": "patch",
-      "date": "2026-12-20",
-      "deployId": "local",
-      "summary": "تحديث تلقائي مع تغييرات محلية"
     }
   ],
   "files": {
@@ -282,12 +282,12 @@
       "lines": 619
     },
     "app/admin/import/page.tsx": {
-      "hash": "c2903dc6c6346b703081cac012de5aeef50a11f610393cf77cd29a00384d92a7",
-      "lines": 64
+      "hash": "d34132b29f1840d21ab8ff8aac6b1c46f13f3d4243fad388a764a49d53cee22e",
+      "lines": 13
     },
     "app/admin/import-clients/page.tsx": {
-      "hash": "c853ee84eb3517bf0fc7a7f2720a896587cf0f4b9187ea4f81b766cc9b223b3c",
-      "lines": 64
+      "hash": "22c5e9c93fd490277fe3bce8b21ba1032680bfe3f8600dbc753ff3a00152277d",
+      "lines": 13
     },
     "app/admin/inventory/conversion/page.tsx": {
       "hash": "22a6e577cf69785ec6e4eba76c2bf75468522bf948351f9979dd7681175abd2c",
@@ -1053,6 +1053,10 @@
       "hash": "aeba4af61a491e519e6d23a5d26105b526e3ac1baee46533f78c513e403483bb",
       "lines": 490
     },
+    "components/admin/import/ExcelUploadDropzone.tsx": {
+      "hash": "1507bbf623b7a1fafa8f607d80a1036a261148f9500f1c4e0853fbe3e1bcbded",
+      "lines": 149
+    },
     "components/admin/inventory/InventoryComparisonView.tsx": {
       "hash": "9aa8261adf91724b486ee3ecb0f96fd25335ddf4996e4de98c55de49a7549d42",
       "lines": 204
@@ -1354,12 +1358,12 @@
       "lines": 630
     },
     "lib/actions/import-clients.ts": {
-      "hash": "cd80b463a48fcee5ce333f3ae09dd18efab27309f95824a5133f416df625aa4e",
-      "lines": 138
+      "hash": "53df0c1983fbe616ef5a90f4cd2e0a42eb7a077cc176670a82c4cf7e43852bc2",
+      "lines": 143
     },
     "lib/actions/import-products.ts": {
-      "hash": "0267acdca206dd80daac9199992446ec527a4fc5bba2c0c1b10dace6a8649858",
-      "lines": 84
+      "hash": "9f62556636be6f84c21517a4e1792259416c8bb6d6ef1a2b7f9973772f38db60",
+      "lines": 89
     },
     "lib/actions/inventory.ts": {
       "hash": "3c6233d5612cdb47a899ad445ed787404a4bdadd5c4ae8f6c5b5d3a52621cc8f",
@@ -1516,6 +1520,10 @@
     "lib/i18n/translations.ts": {
       "hash": "102c84b843c9967f605437d5b5e708991e48099f667fb7c952aa3aeec29b797a",
       "lines": 534
+    },
+    "lib/import/excel-upload-utils.ts": {
+      "hash": "4ab367938c39dc205f3560da98870325770df869089f33d95a3decee197318db",
+      "lines": 152
     },
     "lib/inventory/admin-inventory-types.ts": {
       "hash": "724cd1664b2aa61e79ebeb048732d9629147f01c5979cc81e2ab427cf921275d",
@@ -1790,8 +1798,8 @@
       "lines": 713
     },
     "next.config.ts": {
-      "hash": "17cb4cf12af91e6c91b59ff04f9d4c32c5e856facf0379e757b1c226bdeb2949",
-      "lines": 52
+      "hash": "bc97fdecc820c10528488e57f33440316fb955ed93db40503013eb6b92dc1206",
+      "lines": 55
     },
     "postcss.config.mjs": {
       "hash": "bfa0dbdfab51712eb2b9108e3cc7e3f8aaeed0bad3f91bfe2615410c1e143222",

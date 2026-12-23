@@ -75,16 +75,21 @@ function buildNotes(row: Record<string, unknown>): string {
   return parts.join(' | ')
 }
 
-export async function ImportClientsExcel() {
-  const excelPath = getExcelPath()
-  if (!fs.existsSync(excelPath)) {
-    return { success: false, error: `Fichier introuvable: ${excelPath}` }
+export async function ImportClientsExcel(base64Data?: string) {
+  let buffer: Buffer
+  if (base64Data) {
+    buffer = Buffer.from(base64Data, 'base64')
+  } else {
+    const excelPath = getExcelPath()
+    if (!fs.existsSync(excelPath)) {
+      return { success: false, error: `Fichier introuvable: ${excelPath}` }
+    }
+    buffer = fs.readFileSync(excelPath)
   }
 
   const supabase = await createClient()
   const agencyId = await resolveAgency(supabase)
 
-  const buffer = fs.readFileSync(excelPath)
   const workbook = XLSX.read(buffer, { type: 'buffer' })
   const sheetName = workbook.SheetNames[0]
   const worksheet = workbook.Sheets[sheetName]

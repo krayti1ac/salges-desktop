@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname, ".."),
   },
   experimental: {
+    serverActions: {
+      bodySizeLimit: '10mb',
+    },
     optimizePackageImports: [
       "lucide-react",
       "@radix-ui/react-avatar",
