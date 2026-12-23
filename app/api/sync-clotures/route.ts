@@ -11,6 +11,11 @@ import {
 } from '@/lib/operational-loop-service'
 import { getCandidateFilePaths, getSharedFilePath, readJsonSafely, updateJsonAtomically } from '@/lib/shared-paths'
 import { createClient } from '@/lib/supabase/server'
+import {
+  mapCloudRowToSavedCloture,
+  mapSavedClotureToCloudRow,
+  mergeClotureEntries,
+} from '@/lib/comptabilite/cloture-cloud-mapper'
 
 export async function GET(req: Request) {
   try {
@@ -18,24 +23,46 @@ export async function GET(req: Request) {
     const seller = searchParams.get('seller') || '105'
     const date = searchParams.get('date') || undefined
 
-    const [liveSnapshot, store] = await Promise.all([
-      computeSellerClotureLiveSnapshot(seller, date),
-      readJsonSafely<CloturesStore>(getCandidateFilePaths(CLOTURES_VENDEURS_FILE), {
+    const [liveSnapshot] = await Promise.all([computeSellerClotureLiveSnapshot(seller, date)])
+
+    let cloudEntries: SavedClotureEntry[] = []
+    try {
+      const supabase = await createClient()
+      const { data } = await supabase
+        .from('pos_cloud_clotures')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (Array.isArray(data)) {
+        cloudEntries = data.map((r) => mapCloudRowToSavedCloture(r))
+      }
+    } catch {
+      cloudEntries = []
+    }
+
+    let localEntries: SavedClotureEntry[] = []
+    try {
+      const store = await readJsonSafely<CloturesStore>(getCandidateFilePaths(CLOTURES_VENDEURS_FILE), {
         updatedAt: '',
         guichetClosures: [],
         comptoirRecords: [],
-      }),
-    ])
+      })
+      localEntries = store?.guichetClosures || []
+    } catch {
+      localEntries = []
+    }
+
+    const merged = mergeClotureEntries(cloudEntries, localEntries)
 
     return NextResponse.json({
       success: true,
       liveSnapshot,
-      savedClotures: store.guichetClosures || [],
-      comptoirRecords: store.comptoirRecords || [],
+      savedClotures: merged,
+      guichetClosures: merged,
+      comptoirRecords: [],
     })
   } catch (err: unknown) {
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : 'Erreur lecture clôtures' },
+      { success: false, error: err instanceof Error ? err.message : 'Erreur lecture clÃ´tures' },
       { status: 500 }
     )
   }
@@ -51,21 +78,28 @@ export async function POST(req: Request) {
       overrideReason?: string
     }
 
-    // Duplicate-prevention: if a closure with status 'CLOTUREE' already exists
-    // for the same (sellerCode + dateCloture), require an explicit overrideReason.
     if (body?.closure) {
-      const existingStore = await readJsonSafely<CloturesStore>(
-        getCandidateFilePaths(CLOTURES_VENDEURS_FILE),
-        { updatedAt: '', guichetClosures: [], comptoirRecords: [] }
-      )
-      const existing = (existingStore?.guichetClosures || []).find(
-        (c) => c.sellerCode === body.closure!.sellerCode && c.dateCloture === body.closure!.dateCloture
-      )
-      if (existing?.status === 'CLOTUREE' && !body?.overrideReason) {
+      // Cloud duplicate check first
+      let alreadyClosed = false
+      try {
+        const supabase = await createClient()
+        const { data } = await supabase
+          .from('pos_cloud_clotures')
+          .select('id,status')
+          .eq('seller_code', body.closure.sellerCode)
+          .eq('date_cloture', body.closure.dateCloture)
+          .eq('status', 'CLOTUREE')
+        if (Array.isArray(data) && data.length > 0 && !(body?.overrideReason && body.overrideReason.trim())) {
+          alreadyClosed = true
+        }
+      } catch {
+        alreadyClosed = false
+      }
+      if (alreadyClosed) {
         return NextResponse.json(
           {
             success: false,
-            error: 'Clôture déjà validée (CLOTUREE) — overrideReason requis pour ré-approbation.',
+            error: 'ClÃ´ture dÃ©jÃ  validÃ©e (CLOTUREE) â€” overrideReason requis pour rÃ©-approbation.',
             alreadyClosed: true,
           },
           { status: 409 }
@@ -127,38 +161,39 @@ export async function POST(req: Request) {
       )
     }
 
+    let syncedToCloud = false
+    let cloudEntry: SavedClotureEntry | null = null
     if (body?.closure) {
+      const closure = { ...body.closure } as any
+      if (!closure.status) closure.status = 'CLOTUREE'
+      if (Array.isArray(body?.auditLog)) {
+        closure.auditLog = [...(closure.auditLog || []), ...body.auditLog]
+      }
+      cloudEntry = closure as SavedClotureEntry
       try {
         const supabase = await createClient()
-        await supabase.from('f16_clotures_vendeurs').upsert({
-          id: body.closure.id,
-          seller_code: body.closure.sellerCode,
-          seller_name: body.closure.sellerName,
-          date_cloture: body.closure.dateCloture,
-          mode: body.closure.mode,
-          expected_cash: body.closure.expectedCash,
-          actual_cash: body.closure.actualCash,
-          cheques_total: body.closure.chequesTotal,
-          credit_total: body.closure.creditTotal,
-          expenses_total: body.closure.expensesTotal,
-          ecart_caisse: body.closure.ecartCaisse,
-          ecart_stock_units: body.closure.ecartStockUnits,
-          payload: body.closure.payload,
-          created_at: body.closure.createdAt,
-        })
+        const payload = mapSavedClotureToCloudRow(cloudEntry as any)
+        const { error } = await supabase.from('pos_cloud_clotures').upsert(payload, { onConflict: 'id' })
+        if (!error) syncedToCloud = true
       } catch {
-        // Offline fallback
+        syncedToCloud = false
       }
     }
+
+    // EROFS-safe local fallback already done above (updateJsonAtomically may throw on read-only fs)
+    // but wrap any remaining local writes defensively (already wrapped).
 
     return NextResponse.json({
       success: true,
       savedClotures: nextStore.guichetClosures,
       comptoirRecords: nextStore.comptoirRecords,
+      guichetClosures: nextStore.guichetClosures,
+      entry: cloudEntry,
+      syncedToCloud,
     })
   } catch (err: unknown) {
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : 'Erreur sauvegarde clôture' },
+      { success: false, error: err instanceof Error ? err.message : 'Erreur sauvegarde clÃ´ture' },
       { status: 500 }
     )
   }

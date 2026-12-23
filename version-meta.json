@@ -1,8 +1,16 @@
 {
-  "version": "3.0.149",
-  "build": 150,
+  "version": "3.0.150",
+  "build": 151,
   "updatedAt": "2026-12-23",
   "history": [
+    {
+      "version": "3.0.150",
+      "build": 151,
+      "bumpType": "patch",
+      "date": "2026-12-23",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.149",
       "build": 150,
@@ -114,14 +122,6 @@
       "date": "2026-12-21",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
-    },
-    {
-      "version": "3.0.132",
-      "build": 133,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
     }
   ],
   "files": {
@@ -610,8 +610,8 @@
       "lines": 169
     },
     "app/api/sync-clotures/route.ts": {
-      "hash": "8cd4a91812904b82165a58bec92a56ef793061dbc06d034bc61c87b24f712c45",
-      "lines": 150
+      "hash": "0a0cbb7829b9dc3ebf749cfa1f8d6a328f5e8fed5eaab66082b6f81756a361d9",
+      "lines": 181
     },
     "app/api/sync-commandes-tournees/route.ts": {
       "hash": "f925c983e623f1642fd09f1347eb5ea35d70be23ce8ef2b18b89436e2dda017f",
@@ -1476,6 +1476,10 @@
     "lib/comptabilite/cloture-audit-utils.ts": {
       "hash": "3d2de7c1bc700c8bd192700997e2ccf435f2fd7f71c92fd47b941aa0fde4bf2a",
       "lines": 274
+    },
+    "lib/comptabilite/cloture-cloud-mapper.ts": {
+      "hash": "2a5feea2fd88947c8af5ac92679f4dd0651b75309b9e0f80619e3b36356ad428",
+      "lines": 71
     },
     "lib/context/LanguageContext.tsx": {
       "hash": "c162bc141e58445292d0034e729274b945037542e939e2da9e023a724e83e905",

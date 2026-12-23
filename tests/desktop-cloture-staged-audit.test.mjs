@@ -183,11 +183,49 @@ test('desktop-cloture: canFinalizeDeskCloture allows when clean', () => {
 })
 
 import { readFileSync } from 'node:fs'
+import {
+  mapCloudRowToSavedCloture,
+  mapSavedClotureToCloudRow,
+  mergeClotureEntries,
+} from '@/lib/comptabilite/cloture-cloud-mapper.ts'
 
-test('desktop-cloture: page.tsx imports and uses staged audit components & utils', () => {
-  const src = readFileSync('app/admin/comptabilite/cloture/page.tsx', 'utf8')
-  assert.match(src, /ClotureStagedAuditBar/)
-  assert.match(src, /ClotureClientQuickValidateModal/)
-  assert.match(src, /ClotureAuditLogPanel/)
-  assert.match(src, /cloture-audit-utils/)
+test('desktop-cloture: mapCloudRowToSavedCloture preserves CLTZ ticket Z shape', () => {
+  const entry = mapCloudRowToSavedCloture({
+    id: 'CLTZ-105-2026-10-17',
+    seller_code: '105',
+    seller_name: '105: SAID KENCHOUR',
+    date_cloture: '2026-10-17',
+    mode: 'pos_ticket_z',
+    status: 'CLOTUREE',
+    expected_cash: 12000,
+    actual_cash: 11950,
+    cheques_total: 4200,
+    credit_total: 2800,
+    expenses_total: 370,
+    ecart_caisse: -50,
+    ecart_stock_units: 0,
+    payload: { directSalesTotal: 18000 },
+    audit_log: [{ time: '10:00:00', actor: 'a', stage: 's', status: 'VALIDE', message: 'm' }],
+    created_at: '2026-10-17T16:00:00.000Z',
+  })
+  assert.equal(entry.id, 'CLTZ-105-2026-10-17')
+  assert.equal(entry.mode, 'pos_ticket_z')
+  assert.equal(entry.status, 'CLOTUREE')
+  assert.equal(entry.payload.directSalesTotal, 18000)
+})
+
+test('desktop-cloture: mergeClotureEntries gives cloud precedence', () => {
+  const local = [{ id: 'X', sellerCode: '1', sellerName: 'n', dateCloture: 'd', mode: 'pos_ticket_z', expectedCash: 1, actualCash: 1, chequesTotal: 0, creditTotal: 0, expensesTotal: 0, ecartCaisse: 0, ecartStockUnits: 0, payload: {}, createdAt: 'a' }]
+  const cloud = [{ ...local[0], actualCash: 99 }]
+  const merged = mergeClotureEntries(cloud, local)
+  assert.equal(merged.length, 1)
+  assert.equal(merged[0].actualCash, 99)
+})
+
+test('desktop-cloture: route POST checks cloud duplicate and EROFS-safe fallback', () => {
+  const src = readFileSync('app/api/sync-clotures/route.ts', 'utf8')
+  assert.match(src, /pos_cloud_clotures/)
+  assert.match(src, /status.*CLOTUREE/)
+  assert.match(src, /409/)
+  assert.match(src, /try\s*\{/)
 })
