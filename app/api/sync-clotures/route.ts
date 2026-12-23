@@ -47,6 +47,30 @@ export async function POST(req: Request) {
       closure?: SavedClotureEntry
       comptoirRecords?: Array<Record<string, any>>
       carryover?: RRecupCarryoverRecord
+      auditLog?: Array<Record<string, any>>
+      overrideReason?: string
+    }
+
+    // Duplicate-prevention: if a closure with status 'CLOTUREE' already exists
+    // for the same (sellerCode + dateCloture), require an explicit overrideReason.
+    if (body?.closure) {
+      const existingStore = await readJsonSafely<CloturesStore>(
+        getCandidateFilePaths(CLOTURES_VENDEURS_FILE),
+        { updatedAt: '', guichetClosures: [], comptoirRecords: [] }
+      )
+      const existing = (existingStore?.guichetClosures || []).find(
+        (c) => c.sellerCode === body.closure!.sellerCode && c.dateCloture === body.closure!.dateCloture
+      )
+      if (existing?.status === 'CLOTUREE' && !body?.overrideReason) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Clôture déjà validée (CLOTUREE) — overrideReason requis pour ré-approbation.',
+            alreadyClosed: true,
+          },
+          { status: 409 }
+        )
+      }
     }
 
     const nextStore = await updateJsonAtomically<CloturesStore>(
@@ -57,11 +81,16 @@ export async function POST(req: Request) {
         let comptoirRecords = current?.comptoirRecords || []
 
         if (body?.closure) {
-          const idx = guichetClosures.findIndex((c) => c.id === body.closure!.id)
+          const closure = { ...body.closure } as any
+          if (!closure.status) closure.status = 'CLOTUREE'
+          if (Array.isArray(body?.auditLog)) {
+            closure.auditLog = [...(closure.auditLog || []), ...body.auditLog]
+          }
+          const idx = guichetClosures.findIndex((c) => c.id === closure.id)
           if (idx >= 0) {
-            guichetClosures[idx] = body.closure!
+            guichetClosures[idx] = closure
           } else {
-            guichetClosures.unshift(body.closure!)
+            guichetClosures.unshift(closure)
           }
         }
 

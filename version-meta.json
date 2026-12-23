@@ -1,8 +1,16 @@
 {
-  "version": "3.0.145",
-  "build": 146,
+  "version": "3.0.147",
+  "build": 148,
   "updatedAt": "2026-12-23",
   "history": [
+    {
+      "version": "3.0.147",
+      "build": 148,
+      "bumpType": "patch",
+      "date": "2026-12-23",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
+    },
     {
       "version": "3.0.145",
       "build": 146,
@@ -114,14 +122,6 @@
       "date": "2026-12-21",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
-    },
-    {
-      "version": "3.0.130",
-      "build": 131,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
     }
   ],
   "files": {
@@ -210,8 +210,8 @@
       "lines": 849
     },
     "app/admin/comptabilite/cloture/page.tsx": {
-      "hash": "284176a895e2b26a11ca25673c629f0cec9e3fb9cc7332ff4c5499eced219f05",
-      "lines": 1341
+      "hash": "36a2b2476c9fe544ef085b853f99e683cead357fd05ccddf7782b527aa20aed5",
+      "lines": 1513
     },
     "app/admin/comptabilite/delettrage/page.tsx": {
       "hash": "c724d848f90bbbd2888ab96c0aa2df699a3b8e5e95ca5870c4af81d053848401",
@@ -610,8 +610,8 @@
       "lines": 169
     },
     "app/api/sync-clotures/route.ts": {
-      "hash": "78079db26fcbc137b1c93924b197910a61197948b7f03a652997d309ac1cdd44",
-      "lines": 124
+      "hash": "8cd4a91812904b82165a58bec92a56ef793061dbc06d034bc61c87b24f712c45",
+      "lines": 150
     },
     "app/api/sync-commandes-tournees/route.ts": {
       "hash": "f925c983e623f1642fd09f1347eb5ea35d70be23ce8ef2b18b89436e2dda017f",
@@ -909,6 +909,18 @@
       "hash": "dc7908c6d89aa38df7dd33be46b78abaca8bfdd1ceb3db0051a036f0358d5d77",
       "lines": 554
     },
+    "components/admin/comptabilite/ClotureAuditLogPanel.tsx": {
+      "hash": "d964685066fb3987f8e1d7046c06e7b4ba2b2e3457c2e8a64a85750c379dee0d",
+      "lines": 64
+    },
+    "components/admin/comptabilite/ClotureClientQuickValidateModal.tsx": {
+      "hash": "388e4c0076eb8a6bb3da777bb13d475e605fe63e1fe7ec56daa3b3fcfdee58f0",
+      "lines": 96
+    },
+    "components/admin/comptabilite/ClotureStagedAuditBar.tsx": {
+      "hash": "2fac1c715f0f4e88569f9631f4e4e8fdbe8df17421ca800627005c93455a80b0",
+      "lines": 66
+    },
     "components/admin/EnregistrerSousModal.tsx": {
       "hash": "d8e94ace43c23b5acf3b9c3cc0bbf87df1370e7ee0cc390b77560d41d3f1ff4b",
       "lines": 406
@@ -1166,8 +1178,8 @@
       "lines": 484
     },
     "components/admin/SalgesDesktopShell.tsx": {
-      "hash": "a200267f98466b707a94742cede26411c13965176c0865cd78cf5ab9ae491be9",
-      "lines": 187
+      "hash": "44ec9d94c49d66d87cbdc1d4ca7b1699dd0261089ef6fa0145653555fba384c2",
+      "lines": 197
     },
     "components/admin/SalgesScreenTemplate.tsx": {
       "hash": "b2a3f8a6fb60f11d99d07767662b8030e099be45916e04243c617eca58694e15",
@@ -1176,6 +1188,10 @@
     "components/admin/shell/ChangeAgencyModal.tsx": {
       "hash": "44a2e7f5d2dd19b8ffd705d2776bb805d8ea7d08c0d527343d215d3f3d0f879e",
       "lines": 79
+    },
+    "components/admin/shell/LogoutConfirmModal.tsx": {
+      "hash": "98df0195206b1819275757a0aa79c6a6028c522d6b4c8480904d28d944ffef52",
+      "lines": 73
     },
     "components/admin/shell/ShellClassicHomeBanner.tsx": {
       "hash": "323c3902d6d14af9b6cd0425afdd476f4d409b826a613bbd3a6083fbf7c96f93",
@@ -1186,8 +1202,8 @@
       "lines": 229
     },
     "components/admin/shell/ShellSidebar.tsx": {
-      "hash": "cd4bc33c3a1de81896cbb1aaeffd0ef43ab5c8522987c4b665690767e9fba8db",
-      "lines": 260
+      "hash": "080f587c9544f6d0cab82a00b851abfbd1440303344e6d3d33156a226606b0ac",
+      "lines": 272
     },
     "components/admin/shell/ShellStatusFooter.tsx": {
       "hash": "6894ad27a7317e5f84436807ed1d1721b7ca1c39e7cacc2a404561111247237f",
@@ -1457,6 +1473,10 @@
       "hash": "6ffc9a30193e693d0cf2617463ca822c64f59da66a10d8b5892b99e5dd73b162",
       "lines": 999
     },
+    "lib/comptabilite/cloture-audit-utils.ts": {
+      "hash": "3d2de7c1bc700c8bd192700997e2ccf435f2fd7f71c92fd47b941aa0fde4bf2a",
+      "lines": 274
+    },
     "lib/context/LanguageContext.tsx": {
       "hash": "c162bc141e58445292d0034e729274b945037542e939e2da9e023a724e83e905",
       "lines": 296
@@ -1630,8 +1650,8 @@
       "lines": 339
     },
     "lib/operational-loop-service.ts": {
-      "hash": "ae0000f48a517c6268d12e2780f409cae1272f19ea88ebbdc9f378d471ece095",
-      "lines": 834
+      "hash": "d30626ce052efa8b5d00d2a140296b528f47f3ccac3aa1b4f2c5d785852be009",
+      "lines": 842
     },
     "lib/print/thermalPrinter.ts": {
       "hash": "e80dacbed77505fe3b7eccc2b675773760e2b3f8f547bafe431613a72551059f",

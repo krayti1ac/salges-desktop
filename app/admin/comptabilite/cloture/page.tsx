@@ -29,6 +29,17 @@ import { triggerTelegramSmartAlert } from '@/lib/smart-alerts'
 import { validateSellerDailyCloture } from '@/lib/actions/admin'
 import { F16ClotureVendeurAccessForm, saveRRecupCarryover } from '@/components/admin/F16ClotureVendeurAccessForm'
 import { useLanguage } from '@/lib/context/LanguageContext'
+import ClotureStagedAuditBar from '@/components/admin/comptabilite/ClotureStagedAuditBar'
+import ClotureClientQuickValidateModal from '@/components/admin/comptabilite/ClotureClientQuickValidateModal'
+import ClotureAuditLogPanel from '@/components/admin/comptabilite/ClotureAuditLogPanel'
+import {
+  extractPosTicketZSnapshot,
+  evaluateClientAuditRows,
+  evaluateStockAndChangeAudit,
+  evaluateFinancialComparison,
+  canFinalizeDeskCloture,
+  createClotureLogEntry,
+} from '@/lib/comptabilite/cloture-audit-utils'
 
 interface TruckStockLine {
   code: string
@@ -317,6 +328,16 @@ function ClotureGuichetContent() {
   const [clotureViewMode, setClotureViewMode] = useState<'guichet_moderne' | 'comptoir_2030_f16'>('guichet_moderne')
   const [liveSyncActive, setLiveSyncActive] = useState<boolean>(false)
 
+  // Batch 2 staged audit state
+  const [guichetClosures, setGuichetClosures] = useState<Array<Record<string, any>>>([])
+  const [posSnapshot, setPosSnapshot] = useState<any>(null)
+  const [auditClients, setAuditClients] = useState<Array<Record<string, any>>>([])
+  const [auditLog, setAuditLog] = useState<any[]>([])
+  const [showClientModal, setShowClientModal] = useState<boolean>(false)
+  const [activeClient, setActiveClient] = useState<any>(null)
+  const [overrideReason, setOverrideReason] = useState<string>('')
+  const [finalizeStatus, setFinalizeStatus] = useState<'idle' | 'success' | 'blocked'>('idle')
+
   const [clotureDateISO, setClotureDateISO] = useState<string>(() => new Date().toISOString().slice(0, 10))
 
   const syncSellerLiveFromServer = async (sellerCode: string, dateOverride?: string) => {
@@ -387,6 +408,33 @@ function ClotureGuichetContent() {
   useEffect(() => {
     void syncSellerLiveFromServer(selectedSellerCode)
   }, [selectedSellerCode])
+
+  // Batch 2: fetch guichet closures (phone pos_ticket_z snapshots)
+  useEffect(() => {
+    let cancelled = false
+    const run = async () => {
+      try {
+        const qs = new URLSearchParams({ seller: selectedSellerCode })
+        if (clotureDateISO) qs.set('date', clotureDateISO)
+        const res = await fetch(`/api/sync-clotures?${qs.toString()}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const json = await res.json()
+        if (cancelled) return
+        const closures = Array.isArray(json?.guichetClosures) ? json.guichetClosures : []
+        setGuichetClosures(closures)
+        const snap = extractPosTicketZSnapshot(closures, selectedSellerCode, clotureDateISO)
+        setPosSnapshot(snap)
+        setAuditLog((prev) => {
+          if (prev.length > 0) return prev
+          return [createClotureLogEntry('Système', 'Clients & Sync', snap ? 'EXISTE_DEJA' : 'VALIDE', snap ? 'Lecture Ticket Z téléphone effectuée' : 'Aucun Ticket Z téléphone')]
+        })
+      } catch {
+        // silent
+      }
+    }
+    void run()
+    return () => { cancelled = true }
+  }, [selectedSellerCode, clotureDateISO])
 
   const currentSeller = useMemo(() => {
     if (sellersState[selectedSellerCode]) return sellersState[selectedSellerCode]
@@ -541,6 +589,89 @@ function ClotureGuichetContent() {
     toast.success(
       `QR Code fin de journÃ©e scannÃ© pour ${currentSeller.name} â€” Ventes POS, ChÃ¨ques, Charges et Stock synchronisÃ©s !`
     )
+  }
+
+  const handleOpenClientValidate = (client: any) => {
+    setActiveClient(client)
+    setShowClientModal(true)
+  }
+
+  const handleClientValidated = (payload: any) => {
+    setAuditClients((prev) => {
+      const exists = prev.find((c) => c.id === payload.clientId)
+      if (exists) {
+        return prev.map((c) =>
+          c.id === payload.clientId
+            ? { ...c, plafond: payload.plafond, sector: payload.sector, phone: payload.phone }
+            : c
+        )
+      }
+      return [...prev, { id: payload.clientId, name: activeClient?.name || payload.clientId, plafond: payload.plafond, sector: payload.sector, phone: payload.phone }]
+    })
+    setAuditLog((prev) => [
+      ...prev,
+      createClotureLogEntry('Comptable', 'Clients & Sync', 'VALIDE', `Client ${payload.clientId} validé (plafond/secteur/téléphone)`),
+    ])
+  }
+
+  const handleFinalizeAudit = async () => {
+    const clientRows = evaluateClientAuditRows(auditClients)
+    const incompleteClients = clientRows.filter((r) => r.status === 'INCOMPLETE').length
+    const stockResult = evaluateStockAndChangeAudit(currentSeller.stockLines.map((l: any) => ({ code: l.code, designation: l.designation, stockMatin: l.stockMatin, ventesBL: l.ventesBL, avoirs: l.avoirs, stockSoir: l.stockSoir })))
+    const hasExisting = posSnapshot?.status === 'CLOTUREE'
+    const hasIncomplete = incompleteClients > 0 || stockResult.hasDiscrepancy
+    const decision = canFinalizeDeskCloture({
+      hasExistingClosure: hasExisting,
+      hasIncomplete,
+      incompleteCount: incompleteClients + (stockResult.hasDiscrepancy ? 1 : 0),
+      overrideReason,
+    })
+    if (!decision.allowed) {
+      setFinalizeStatus('blocked')
+      setAuditLog((prev) => [
+        ...prev,
+        createClotureLogEntry('Comptable', 'Clôture & LOG', 'INCOMPLETE', decision.reason || 'Blocage'),
+      ])
+      toast.error(decision.reason || 'Blocage')
+      return
+    }
+    try {
+      const res = await fetch('/api/sync-clotures', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          closure: {
+            id: `CLT-${currentSeller.code}-${clotureDateISO}`,
+            sellerCode: currentSeller.code,
+            sellerName: currentSeller.name,
+            dateCloture: clotureDateISO,
+            mode: 'guichet_moderne',
+            expectedCash: netAttenduCaisse,
+            actualCash: totalBilletage,
+            chequesTotal: currentSeller.ventesCheque,
+            creditTotal: currentSeller.ventesCredit,
+            expensesTotal: totalExpensesApproved,
+            ecartCaisse,
+            ecartStockUnits: totalEcartUnits,
+            payload: { billets: currentSeller.billets, stockLines: currentSeller.stockLines, expenses: currentSeller.expenses, liveSyncActive },
+            createdAt: new Date().toISOString(),
+          },
+          auditLog: [...auditLog, createClotureLogEntry('Comptable', 'Clôture & LOG', 'VALIDE', 'Approbation finale')],
+          overrideReason: overrideReason || undefined,
+        }),
+      })
+      if (res.status === 409) {
+        setFinalizeStatus('blocked')
+        const j = await res.json().catch(() => ({}))
+        toast.error(j?.error || '409 — Ré-approbation bloquée')
+        return
+      }
+      setFinalizeStatus('success')
+      setAuditLog((prev) => [...prev, createClotureLogEntry('Comptable', 'Clôture & LOG', 'VALIDE', 'Approbation finale enregistrée')])
+      toast.success('Clôture approuvée')
+    } catch (e) {
+      console.warn('finalize error', e)
+    }
   }
 
   const handleValiderCloture = async () => {
@@ -735,6 +866,60 @@ function ClotureGuichetContent() {
         </div>
       ) : (
         <>
+          {/* ===== BATCH 2 STAGED AUDIT ===== */}
+          <ClotureStagedAuditBar
+            stages={[
+              { id: 1, label: 'Clients & Sync', sublabel: `${auditClients.length} client(s)`, status: auditClients.some((c) => evaluateClientAuditRows([c])[0]?.status === 'INCOMPLETE') ? 'blocked' : 'done', color: auditClients.some((c) => evaluateClientAuditRows([c])[0]?.status === 'INCOMPLETE') ? 'red' : 'green' },
+              { id: 2, label: 'Stock & Changes', sublabel: `${totalEcartUnits} u.`, status: totalEcartUnits > 0 ? 'blocked' : 'done', color: totalEcartUnits > 0 ? 'red' : 'green' },
+              { id: 3, label: 'Ventes & Règlements', sublabel: 'Comparaison', status: 'active', color: 'slate' },
+              { id: 4, label: 'Clôture & LOG', sublabel: finalizeStatus, status: finalizeStatus === 'success' ? 'done' : finalizeStatus === 'blocked' ? 'blocked' : 'pending', color: finalizeStatus === 'success' ? 'green' : finalizeStatus === 'blocked' ? 'red' : 'slate' },
+            ]}
+            currentStage={3}
+          />
+
+          {posSnapshot && (
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+              <h3 className="text-xs font-bold text-slate-800 mb-2">Comparaison Ticket Z (téléphone) vs Bureau</h3>
+              <div className="text-[11px] text-slate-500 mb-2">
+                {posSnapshot.status === 'CLOTUREE' && <span className="inline-block rounded bg-sky-100 text-sky-800 px-2 py-0.5 font-bold">EXISTE_DÉJÀ — CLÔTURÉE</span>}
+              </div>
+              <table className="w-full text-[11px] border-collapse">
+                <thead className="bg-slate-100 text-slate-600">
+                  <tr><th className="py-1 px-2 text-left">Libellé</th><th className="py-1 px-2 text-right">Téléphone</th><th className="py-1 px-2 text-right">Bureau</th><th className="py-1 px-2 text-center">Match</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {evaluateFinancialComparison(posSnapshot, { especes: totalBilletage, cheques: currentSeller.ventesCheque, credits: currentSeller.ventesCredit, depenses: totalExpensesApproved, recette: netAttenduCaisse, difference: ecartCaisse, directSalesTotal: currentSeller.ventesEspeceAttendu, actualCash: totalBilletage }).rows.map((r, i) => (
+                    <tr key={i} className={r.match ? '' : 'bg-rose-50'}>
+                      <td className="py-1 px-2">{r.label}</td>
+                      <td className="py-1 px-2 text-right font-mono">{r.posValue}</td>
+                      <td className="py-1 px-2 text-right font-mono">{r.deskValue}</td>
+                      <td className="py-1 px-2 text-center">{r.match ? '✓' : '✗'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => handleOpenClientValidate({ id: selectedSellerCode, name: currentSeller.name })} className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+              Vérifier / Valider Clients
+            </button>
+            <input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="Justification (override)" className="h-8 rounded border border-slate-300 px-2 text-xs flex-1" />
+            <button type="button" onClick={handleFinalizeAudit} className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+              Approuver Clôture
+            </button>
+          </div>
+
+          <ClotureAuditLogPanel entries={auditLog} />
+
+          <ClotureClientQuickValidateModal
+            open={showClientModal}
+            client={activeClient}
+            onClose={() => setShowClientModal(false)}
+            onValidate={handleClientValidated}
+          />
+
           {/* ================= 4 SUMMARY KPI CARDS ================= */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl border border-emerald-200 bg-white p-3.5 shadow-2xs">

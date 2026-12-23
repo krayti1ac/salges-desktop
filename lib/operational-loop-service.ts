@@ -137,7 +137,15 @@ export interface SavedClotureEntry {
   sellerCode: string
   sellerName: string
   dateCloture: string
-  mode: 'guichet_moderne' | 'comptoir_2030_f16'
+  mode: 'guichet_moderne' | 'comptoir_2030_f16' | 'pos_ticket_z'
+  status?: 'CLOTUREE' | 'PENDING'
+  auditLog?: Array<{
+    time: string
+    actor: string
+    stage: string
+    status: 'EXISTE_DEJA' | 'INCOMPLETE' | 'VALIDE'
+    message: string
+  }>
   expectedCash: number
   actualCash: number
   chequesTotal: number
