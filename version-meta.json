@@ -1,8 +1,16 @@
 {
-  "version": "3.0.153",
-  "build": 154,
+  "version": "3.0.154",
+  "build": 155,
   "updatedAt": "2026-12-24",
   "history": [
+    {
+      "version": "3.0.154",
+      "build": 155,
+      "bumpType": "patch",
+      "date": "2026-12-24",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
     {
       "version": "3.0.153",
       "build": 154,
@@ -114,14 +122,6 @@
       "date": "2026-12-21",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
-    },
-    {
-      "version": "3.0.136",
-      "build": 137,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
     }
   ],
   "files": {
@@ -506,8 +506,8 @@
       "lines": 1090
     },
     "app/admin/verify-data-sync/page.tsx": {
-      "hash": "0e05de83c4d0330d6557b70c4d1a948be5514343f238e6061e8a95c7107131ad",
-      "lines": 420
+      "hash": "8378e128fce5b95b691752f951cce8d6e0d73f74b9b97c70093d0ed073b0ea82",
+      "lines": 424
     },
     "app/api/achats/parse-pdf/route.ts": {
       "hash": "3df809af4407846ec913b70f04a306fd695c7f1f08376b9dade053797b63fd09",

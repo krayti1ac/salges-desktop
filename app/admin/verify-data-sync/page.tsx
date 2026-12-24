@@ -1,17 +1,15 @@
 'use client'
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  ExternalLink,
   RefreshCw,
   ShieldAlert,
   Smartphone,
   TrendingDown,
   TrendingUp,
-  Wifi,
   WifiOff,
   XCircle,
 } from 'lucide-react'
@@ -87,6 +85,13 @@ function formatRelativeMinutes(minutes: number, lang: Lang): string {
 
 function formatNumber(n: number): string {
   return n.toLocaleString('fr-FR')
+}
+
+function minutesSinceHeartbeat(lastHeartbeatAt: string | null): number {
+  if (!lastHeartbeatAt) return 999999
+  const hbMs = Date.parse(lastHeartbeatAt)
+  if (!Number.isFinite(hbMs)) return 999999
+  return Math.floor((Date.now() - hbMs) / 60000)
 }
 
 export default function VerifyDataSyncPage() {
@@ -414,7 +419,7 @@ export default function VerifyDataSyncPage() {
                       fr: s.status === 'healthy' ? 'Sain' : s.status === 'warning' ? 'Attention' : s.status === 'critical' ? 'Critique' : 'Inactif',
                       ar: s.status === 'healthy' ? 'سليم' : s.status === 'warning' ? 'تحذير' : s.status === 'critical' ? 'حرج' : 'غير نشط',
                     })}
-                    {s.lastHeartbeatAt && ` · ${formatRelativeMinutes(Math.floor((Date.now() - Date.parse(s.lastHeartbeatAt)) / 60000), lang)}`}
+                    {s.lastHeartbeatAt && ` · ${new Date(s.lastHeartbeatAt).toLocaleDateString(lang === 'ar' ? 'ar-MA' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
                   </div>
                 </div>
               </div>
