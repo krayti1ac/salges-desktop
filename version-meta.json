@@ -1,8 +1,16 @@
 {
-  "version": "3.0.152",
-  "build": 153,
+  "version": "3.0.153",
+  "build": 154,
   "updatedAt": "2026-12-24",
   "history": [
+    {
+      "version": "3.0.153",
+      "build": 154,
+      "bumpType": "patch",
+      "date": "2026-12-24",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.152",
       "build": 153,
@@ -114,14 +122,6 @@
       "date": "2026-12-21",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
-    },
-    {
-      "version": "3.0.135",
-      "build": 136,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
     }
   ],
   "files": {
@@ -505,6 +505,10 @@
       "hash": "5a330b34688dfce17d40b7e9a3be6eeccd83731d32ddc93436cc61272a8d3f9d",
       "lines": 1090
     },
+    "app/admin/verify-data-sync/page.tsx": {
+      "hash": "0e05de83c4d0330d6557b70c4d1a948be5514343f238e6061e8a95c7107131ad",
+      "lines": 420
+    },
     "app/api/achats/parse-pdf/route.ts": {
       "hash": "3df809af4407846ec913b70f04a306fd695c7f1f08376b9dade053797b63fd09",
       "lines": 497
@@ -712,6 +716,10 @@
     "app/api/ventes/yocom-history/route.ts": {
       "hash": "98351a46780d9be2afd92c997390bc3975512fd01855c1a56b0459ee3c9ec235",
       "lines": 23
+    },
+    "app/api/verify-data-sync/route.ts": {
+      "hash": "2e2904b15b2ea62353b47d2816a47b39088d3ad0fa612bd37e2ce80e7f05e425",
+      "lines": 243
     },
     "app/api/version/route.ts": {
       "hash": "9cb6cab9d23165ba4f634e5b780d91e59a4823f0d930d0dbc63ae89a12fa595b",
