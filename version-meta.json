@@ -1,8 +1,16 @@
 {
-  "version": "3.0.154",
-  "build": 155,
+  "version": "3.0.155",
+  "build": 156,
   "updatedAt": "2026-12-24",
   "history": [
+    {
+      "version": "3.0.155",
+      "build": 156,
+      "bumpType": "patch",
+      "date": "2026-12-24",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
+    },
     {
       "version": "3.0.154",
       "build": 155,
@@ -110,14 +118,6 @@
     {
       "version": "3.0.138",
       "build": 139,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
-    },
-    {
-      "version": "3.0.137",
-      "build": 138,
       "bumpType": "patch",
       "date": "2026-12-21",
       "deployId": "git-commit",
@@ -718,8 +718,8 @@
       "lines": 23
     },
     "app/api/verify-data-sync/route.ts": {
-      "hash": "2e2904b15b2ea62353b47d2816a47b39088d3ad0fa612bd37e2ce80e7f05e425",
-      "lines": 243
+      "hash": "dd977979b22f180a50c9735b49bcdea1fd23a792bee5028658f3d09dc3e4edfa",
+      "lines": 257
     },
     "app/api/version/route.ts": {
       "hash": "9cb6cab9d23165ba4f634e5b780d91e59a4823f0d930d0dbc63ae89a12fa595b",
@@ -1700,6 +1700,10 @@
     "lib/salges-ui-template.ts": {
       "hash": "63b8c3814bc762783c8081ccfec6f64aa541cfe01dc961f9def071f08a0fdaa2",
       "lines": 1086
+    },
+    "lib/server-alerts.ts": {
+      "hash": "b72025b4ce5579e4a6dd678877235dd7263f98d949f825de8309edd474a74ffc",
+      "lines": 42
     },
     "lib/shared-json-route.ts": {
       "hash": "86c48a1185c3012e2290a16d2e39f12d0a3f17eab9f510853be8a35318f399b5",

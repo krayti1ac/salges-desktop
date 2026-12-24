@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getSharedFilePath, readJsonSafely, SHARED_DATA_FILES } from '@/lib/shared-paths'
 import { createClient } from '@/lib/supabase/server'
+import { triggerServerTelegramAlert } from '@/lib/server-alerts'
 
 /**
  * Data Sync Verification API (Desktop)
@@ -266,6 +267,22 @@ export async function GET() {
     result.summary.overallStatus = 'warning'
   } else {
     result.summary.overallStatus = 'healthy'
+  }
+
+  // Si critique, envoyer une alerte Telegram automatique si demandé ou par défaut
+  if (result.summary.overallStatus === 'critical') {
+    try {
+      await triggerServerTelegramAlert({
+        title: '🚨 Alerte Critique de Synchronisation (Desktop)',
+        message: `Fichiers illisibles: ${result.summary.unreadableFiles}, Écarts clients: ${result.summary.totalClientMismatches}, Écarts stocks: ${result.summary.totalStockMismatches}, Ventes en échec: ${result.summary.totalFailedSales}, Appareils inactifs: ${result.summary.staleDevices}`,
+        agency: 'SALGES Desktop Central',
+        user: 'Système Automatique',
+        severity: 'critical',
+        type: 'ECART_STOCK',
+      })
+    } catch {
+      // Ignorer les erreurs d'alerte pour ne pas bloquer l'API
+    }
   }
 
   return NextResponse.json({
