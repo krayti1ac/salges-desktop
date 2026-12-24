@@ -1,8 +1,24 @@
 {
-  "version": "3.0.150",
-  "build": 151,
-  "updatedAt": "2026-12-23",
+  "version": "3.0.152",
+  "build": 153,
+  "updatedAt": "2026-12-24",
   "history": [
+    {
+      "version": "3.0.152",
+      "build": 153,
+      "bumpType": "patch",
+      "date": "2026-12-24",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
+    },
+    {
+      "version": "3.0.151",
+      "build": 152,
+      "bumpType": "patch",
+      "date": "2026-12-24",
+      "deployId": "local",
+      "summary": "ترقية محلية (patch) إلى v3.0.151"
+    },
     {
       "version": "3.0.150",
       "build": 151,
@@ -106,22 +122,6 @@
       "date": "2026-12-21",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
-    },
-    {
-      "version": "3.0.134",
-      "build": 135,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
-    },
-    {
-      "version": "3.0.133",
-      "build": 134,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
     }
   ],
   "files": {
@@ -1198,8 +1198,8 @@
       "lines": 141
     },
     "components/admin/shell/ShellHeaderBar.tsx": {
-      "hash": "86c3053e4abdda9244273f99a7c7814a2fc3cfbc3e588ab252678bdf31ecfd03",
-      "lines": 229
+      "hash": "b88002c1ca4084d337db7a1e686906581fee1a79e4dc0621461b60def4a3baee",
+      "lines": 250
     },
     "components/admin/shell/ShellSidebar.tsx": {
       "hash": "080f587c9544f6d0cab82a00b851abfbd1440303344e6d3d33156a226606b0ac",

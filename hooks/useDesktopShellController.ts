@@ -74,7 +74,7 @@ export function useDesktopShellController() {
   const [telegramAlertCount, setTelegramAlertCount] = useState<number>(4)
   const [activeUsername, setActiveUsername] = useState<string>('admin')
   const [activeUserCode, setActiveUserCode] = useState<string>('')
-  const [userCardOpen, setUserCardOpen] = useState<boolean>(true)
+  const [userCardOpen, setUserCardOpen] = useState<boolean>(false)
   const [userMenuPermissions, setUserMenuPermissions] = useState<MenuItemNode[] | null>(null)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     'v-direct-depot-hub': true,
