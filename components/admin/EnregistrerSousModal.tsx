@@ -186,9 +186,9 @@ export default function EnregistrerSousModal({
   )
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-2 sm:p-3 select-none">
       {/* Windows 7 / WinForms "Enregistrer sous" Dialog */}
-      <div className="w-[840px] bg-[#f0f0f0] border border-[#7ba2c7] shadow-2xl rounded-xs overflow-hidden flex flex-col font-sans text-xs">
+      <div className="w-full max-w-[840px] max-h-[92dvh] bg-[#f0f0f0] border border-[#7ba2c7] shadow-2xl rounded-xs overflow-hidden flex flex-col font-sans text-xs">
         {/* Title Bar (Aero Glass Style gradient) */}
         <div className="bg-gradient-to-r from-[#eef4f9] via-[#dce8f4] to-[#cfe0f0] px-2.5 py-1.5 border-b border-[#a8c5df] flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-slate-800 text-[12px] font-normal">

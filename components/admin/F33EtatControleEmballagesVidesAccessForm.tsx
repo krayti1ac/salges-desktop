@@ -640,9 +640,9 @@ export function F33EtatControleEmballagesVidesAccessForm({
       {/* VUE 1 : DIALOGUE OFFICIEL MS ACCESS [F33 Etat Controle Emballage Vide]                     */}
       {/* ======================================================================================== */}
       {viewMode === 'dialog' ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-4 gap-3">
+        <div className="flex-1 flex flex-col items-center justify-center p-2 sm:p-4 gap-3">
           <div
-            className="w-[520px] bg-[#ece9d8] border-2 border-white shadow-2xl relative"
+            className="w-full max-w-[520px] bg-[#ece9d8] border-2 border-white shadow-2xl relative"
             style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}
           >
             {/* Barre de titre de fenêtre Access */}
@@ -673,7 +673,7 @@ export function F33EtatControleEmballagesVidesAccessForm({
             </div>
 
             {/* Corps du dialogue */}
-            <div className="p-6 bg-[#ece9d8] flex justify-between gap-6">
+            <div className="p-3 sm:p-6 bg-[#ece9d8] flex flex-col sm:flex-row justify-between gap-4 sm:gap-6">
               {/* Colonne de gauche : Champs Date Début, Date Fin, Cadre Option */}
               <div className="flex-1 space-y-3.5 pt-1">
                 {/* Date Début */}
@@ -776,7 +776,7 @@ export function F33EtatControleEmballagesVidesAccessForm({
               </div>
 
               {/* Colonne de droite : Boutons MS Access 3D */}
-              <div className="w-32 flex flex-col gap-2.5 pt-1">
+              <div className="w-full sm:w-32 flex flex-row sm:flex-col flex-wrap gap-2 sm:gap-2.5 pt-1">
                 {/* Bouton Imprimer (Standard) */}
                 <button
                   type="button"
@@ -829,7 +829,7 @@ export function F33EtatControleEmballagesVidesAccessForm({
 
           {najahBridge && najahBridge.latestDate && (
             <div
-              className="w-[520px] bg-[#ece9d8] border-2 border-white shadow-md p-2.5 text-[11px]"
+              className="w-full max-w-[520px] bg-[#ece9d8] border-2 border-white shadow-md p-2.5 text-[11px]"
               style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}
             >
               <div className="flex items-center justify-between border-b border-[#aca899] pb-1 mb-1.5">

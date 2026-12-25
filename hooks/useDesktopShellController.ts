@@ -92,7 +92,34 @@ export function useDesktopShellController() {
       if (sectionContainsHref(SECTIONS, prev, pathname, currentQuery)) return prev
       return explicitResolved
     })
+    setUserCardOpen(false)
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSecondaryCollapsed(true)
+    }
   }, [pathname, currentQuery])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    let wasDesktop = window.innerWidth >= 1024
+    const onResize = () => {
+      const isNowDesktop = window.innerWidth >= 1024
+      if (wasDesktop && !isNowDesktop) {
+        setSecondaryCollapsed(true)
+      }
+      wasDesktop = isNowDesktop
+    }
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && window.innerWidth < 1024) {
+        setSecondaryCollapsed(true)
+      }
+    }
+    window.addEventListener('resize', onResize)
+    window.addEventListener('keydown', onEscape)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('keydown', onEscape)
+    }
+  }, [])
 
   useEffect(() => {
     const classClassic = 'ms-access-classic-shell'

@@ -123,54 +123,54 @@ export default function DesktopLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-4 select-none">
+    <div className="flex min-h-screen supports-[min-height:100dvh]:min-h-dvh w-full items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-2.5 sm:p-4 select-none">
       {/* Modal Container */}
-      <div className="relative flex w-full max-w-[840px] min-h-[480px] flex-col md:flex-row overflow-hidden rounded-xl bg-white shadow-2xl border border-slate-300/80">
+      <div className="relative flex w-full max-w-[840px] md:min-h-[480px] flex-col md:flex-row overflow-hidden rounded-xl bg-white shadow-2xl border border-slate-300/80">
         {/* Top-Right Close Button */}
         <button
           type="button"
           onClick={() => router.push('/admin')}
-          className="absolute right-3 top-3 z-30 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+          className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3 z-30 flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-md text-white/85 md:text-slate-400 hover:bg-white/20 md:hover:bg-slate-100 md:hover:text-slate-700 transition cursor-pointer"
           title="Fermer"
         >
           <X className="h-4 w-4" />
         </button>
 
         {/* LEFT COLUMN: Deep Sky/Teal Gradient Banner */}
-        <div className="w-full md:w-[340px] shrink-0 bg-gradient-to-br from-[#0369a1] via-[#0284c7] to-[#0f766e] text-white flex flex-col items-center justify-between p-6 relative">
-          <div className="flex flex-col items-center mt-8">
+        <div className="w-full md:w-[340px] shrink-0 bg-gradient-to-br from-[#0369a1] via-[#0284c7] to-[#0f766e] text-white flex flex-col items-center justify-between gap-4 p-4 sm:p-6 relative">
+          <div className="flex flex-col items-center mt-2 md:mt-8">
             {/* Circular White Badge with SALGES Desktop Emblem */}
-            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-md p-3">
+            <div className="flex h-24 w-24 sm:h-28 sm:w-28 md:h-36 md:w-36 items-center justify-center rounded-full bg-white shadow-md p-2.5 sm:p-3">
               <div className="flex flex-col items-center">
-                <SalgesDesktopIcon className="h-20 w-20 drop-shadow-xs" />
-                <span className="text-[11px] font-black tracking-wider text-[#0f766e] mt-1.5">
+                <SalgesDesktopIcon className="h-12 w-12 sm:h-16 sm:w-16 md:h-20 md:w-20 drop-shadow-xs" />
+                <span className="text-[9px] sm:text-[10px] md:text-[11px] font-black tracking-wider text-[#0f766e] mt-1 md:mt-1.5 text-center leading-tight">
                   SALGES DESKTOP
                 </span>
               </div>
             </div>
 
-            <h2 className="text-3xl font-light tracking-wide text-white mt-6">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-light tracking-wide text-white mt-3 md:mt-6">
               SALGES DESKTOP
             </h2>
           </div>
 
           {/* Bottom Assistance & Device ID */}
-          <div className="w-full flex flex-col items-center gap-2">
-            <div className="flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur-xs w-full justify-center">
-              <Headphones className="h-3.5 w-3.5 text-white" />
+          <div className="w-full flex flex-col items-center gap-1.5 sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold text-white/90 backdrop-blur-xs w-full justify-center text-center">
+              <Headphones className="h-3.5 w-3.5 text-white shrink-0" />
               <span>Assistance</span>
               <span className="font-mono">08 08 61 67 64 / 0668 750 769</span>
             </div>
-            <p className="font-mono text-[10px] text-white/50 tracking-tight">
+            <p className="font-mono text-[10px] text-white/50 tracking-tight truncate max-w-full">
               {DEVICE_ID}
             </p>
           </div>
         </div>
 
         {/* RIGHT COLUMN: Form & Tabs */}
-        <div className="flex-1 flex flex-col p-8 pt-6">
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <h1 className="text-3xl font-normal text-slate-800 tracking-tight">
+        <div className="flex-1 flex flex-col p-4 sm:p-6 md:p-8 md:pt-6 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+            <h1 className="text-2xl sm:text-3xl font-normal text-slate-800 tracking-tight">
               Bienvenue
             </h1>
             <span
@@ -182,11 +182,11 @@ export default function DesktopLoginPage() {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex border-b border-slate-200">
+          <div className="flex border-b border-slate-200 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTab('connexion')}
-              className={`px-5 py-2 text-xs font-semibold transition border-b-2 -mb-[1px] ${
+              className={`px-3 sm:px-5 py-2 text-xs font-semibold whitespace-nowrap transition border-b-2 -mb-[1px] ${
                 activeTab === 'connexion'
                   ? 'border-[#0284c7] text-[#0284c7] bg-white'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -197,7 +197,7 @@ export default function DesktopLoginPage() {
             <button
               type="button"
               onClick={() => setActiveTab('options')}
-              className={`px-5 py-2 text-xs font-semibold transition border-b-2 -mb-[1px] ${
+              className={`px-3 sm:px-5 py-2 text-xs font-semibold whitespace-nowrap transition border-b-2 -mb-[1px] ${
                 activeTab === 'options'
                   ? 'border-[#0284c7] text-[#0284c7] bg-white'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -208,7 +208,7 @@ export default function DesktopLoginPage() {
             <button
               type="button"
               onClick={() => setActiveTab('services')}
-              className={`px-5 py-2 text-xs font-semibold transition border-b-2 -mb-[1px] ${
+              className={`px-3 sm:px-5 py-2 text-xs font-semibold whitespace-nowrap transition border-b-2 -mb-[1px] ${
                 activeTab === 'services'
                   ? 'border-[#0284c7] text-[#0284c7] bg-white'
                   : 'border-transparent text-slate-500 hover:text-slate-800'

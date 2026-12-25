@@ -1870,8 +1870,8 @@ function SituationsManagerContent() {
 
       {/* ================= Exact Print Preview Modal: Etat de Stock (media_1791623600564_a58d73f2.png) ================= */}
       {showEtatStockPreview && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white border-2 border-slate-400 shadow-2xl w-[820px] max-h-[90vh] flex flex-col overflow-hidden text-black font-sans">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-white border-2 border-slate-400 shadow-2xl w-full max-w-[820px] max-h-[90dvh] flex flex-col overflow-hidden text-black font-sans">
             {/* Top Toolbar */}
             <div className="bg-slate-100 px-3 py-1.5 border-b border-slate-300 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700">Aperçu avant impression - Etat de Stock</span>
@@ -1999,8 +1999,8 @@ function SituationsManagerContent() {
 
       {/* ================= Statement Results Modal ================= */}
       {showResults && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-xl w-[900px] max-h-[85vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-xl w-full max-w-[900px] max-h-[90dvh] flex flex-col overflow-hidden">
             <div className="bg-white border-b border-slate-300 px-3 py-1 flex items-center justify-between select-none">
               <span className="text-xs font-bold text-sky-900">
                 Extrait de Compte & Situation : {selectedCompte}

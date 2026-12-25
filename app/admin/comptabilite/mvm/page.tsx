@@ -327,7 +327,7 @@ function HistoriqueMvmContent() {
         </div>
       ) : (
         /* SCREENSHOT 1: MOperationDiver (media_1791476344206_345ee5e6.png) */
-        <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-[480px] mx-auto my-auto">
+        <div className="bg-[#e4ebf2] border border-[#7fa2c4] rounded-sm shadow-md overflow-hidden flex flex-col w-full max-w-[480px] mx-auto my-auto">
           <WindowTitleBar title="MOperationDiver" />
 
           <div className="p-4 flex flex-col gap-4">

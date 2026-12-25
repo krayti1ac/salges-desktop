@@ -93,8 +93,8 @@ export const UserConfigModals = React.memo(function UserConfigModals({
     <>
       {/* 1. MODAL: Quota Commandes */}
       {showQuotaCommandesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="w-[840px] max-w-[96vw] h-[580px] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-2 sm:p-4">
+          <div className="w-full max-w-[840px] h-[min(580px,90dvh)] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
             <ModalChromeTitlebar
               title={`Quota Commandes ==> ${selectedUser}`}
               onClose={onCloseQuotaCommandesModal}
@@ -133,7 +133,7 @@ export const UserConfigModals = React.memo(function UserConfigModals({
             </div>
 
             <div className="p-3 flex-1 flex flex-col gap-3 min-h-0 bg-[#eef4f9]">
-              <div className="flex-1 border border-[#9bbbd9] bg-white rounded-xs overflow-y-scroll overflow-x-hidden win-scrollbar shadow-inner">
+              <div className="flex-1 border border-[#9bbbd9] bg-white rounded-xs overflow-auto win-scrollbar shadow-inner">
                 <table className="w-full border-collapse text-xs select-none">
                   <thead className="bg-[#e2ecf5] border-b border-[#cbd5e1] text-slate-800 sticky top-0 z-10 font-sans">
                     <tr>
@@ -244,8 +244,8 @@ export const UserConfigModals = React.memo(function UserConfigModals({
 
       {/* 2. MODAL: UsersQuotas (Articles Mobile) */}
       {showUsersQuotasModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="w-[780px] max-w-[96vw] h-[580px] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-2 sm:p-4">
+          <div className="w-full max-w-[780px] h-[min(580px,90dvh)] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
             <ModalChromeTitlebar
               title={`UsersQuotas==>${selectedUser}`}
               onClose={onCloseUsersQuotasModal}
@@ -284,7 +284,7 @@ export const UserConfigModals = React.memo(function UserConfigModals({
             </div>
 
             <div className="p-3 flex-1 flex flex-col gap-3 min-h-0 bg-[#eef4f9]">
-              <div className="flex-1 border border-[#9bbbd9] bg-white rounded-xs overflow-y-scroll overflow-x-hidden win-scrollbar shadow-inner">
+              <div className="flex-1 border border-[#9bbbd9] bg-white rounded-xs overflow-auto win-scrollbar shadow-inner">
                 <table className="w-full border-collapse text-xs select-none">
                   <thead className="bg-[#e2ecf5] border-b border-[#cbd5e1] text-slate-800 sticky top-0 z-10 font-sans">
                     <tr>
@@ -346,8 +346,8 @@ export const UserConfigModals = React.memo(function UserConfigModals({
 
       {/* 3. MODAL: UsersClientsTypes */}
       {showUsersClientTypesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="w-[500px] max-w-[95vw] h-[520px] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-2 sm:p-4">
+          <div className="w-full max-w-[500px] h-[min(520px,90dvh)] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
             <ModalChromeTitlebar
               title="UsersClientsTypes"
               onClose={onCloseUsersClientTypesModal}
@@ -407,8 +407,8 @@ export const UserConfigModals = React.memo(function UserConfigModals({
 
       {/* 4. MODAL: UsersCaisses (Banques) */}
       {showUsersBanquesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="w-[480px] max-w-[95vw] h-[500px] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-2 sm:p-4">
+          <div className="w-full max-w-[480px] h-[min(500px,90dvh)] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
             <ModalChromeTitlebar title="UsersCaisses" onClose={onCloseUsersBanquesModal} />
 
             <div className="p-3 flex-1 flex flex-col gap-3 min-h-0 bg-[#eef4f9]">
@@ -452,12 +452,12 @@ export const UserConfigModals = React.memo(function UserConfigModals({
 
       {/* 5. MODAL: UsersCaisses */}
       {showUsersCaissesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="w-[660px] max-w-[95vw] h-[480px] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-2 sm:p-4">
+          <div className="w-full max-w-[660px] h-[min(480px,90dvh)] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100 select-none font-sans">
             <ModalChromeTitlebar title="UsersCaisses" onClose={onCloseUsersCaissesModal} />
 
             <div className="p-3 flex-1 flex flex-col gap-3 min-h-0 bg-[#eef4f9]">
-              <div className="flex-1 border border-[#9bbbd9] bg-white rounded-xs overflow-y-scroll overflow-x-hidden win-scrollbar shadow-inner">
+              <div className="flex-1 border border-[#9bbbd9] bg-white rounded-xs overflow-auto win-scrollbar shadow-inner">
                 <table className="w-full border-collapse text-xs select-none">
                   <thead className="bg-[#e2ecf5] border-b border-[#cbd5e1] text-slate-800 sticky top-0 z-10 font-sans">
                     <tr>

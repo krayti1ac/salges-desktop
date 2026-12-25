@@ -255,9 +255,9 @@ export function F32RecapRistournesAccessForm({
       {/* VUE 1 : DIALOGUE OFFICIEL MS ACCESS [F32 Recap Ristournes] (Capture 3)                     */}
       {/* ======================================================================================== */}
       {viewMode === 'dialog' ? (
-        <div className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-2 sm:p-4">
           <div
-            className="w-[490px] bg-[#ece9d8] border-2 border-white shadow-2xl relative"
+            className="w-full max-w-[490px] bg-[#ece9d8] border-2 border-white shadow-2xl relative"
             style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}
           >
             {/* Barre de titre de fenêtre Access */}

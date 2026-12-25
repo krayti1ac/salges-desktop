@@ -485,7 +485,7 @@ export function F16RendusAccessForm({
   // VUE PRINCIPALE UNIFIÉE (F16 + COMPTOIR 2030)
   // =========================================================================
   return (
-    <div className="flex-1 flex flex-col bg-[#c0c0c0] font-sans text-xs select-none border-2 border-white shadow-xl min-w-[980px]">
+    <div className="flex-1 flex flex-col bg-[#c0c0c0] font-sans text-xs select-none border-2 border-white shadow-xl w-full lg:min-w-[980px]">
       {/* 1. BARRE DE TITRE & SÉLECTEUR DE MODE UNIFIÉ */}
       <div className="bg-[#2e4be2] text-white px-3 py-1 flex items-center justify-between border-b border-[#1b34a6] shadow-sm">
         <div className="flex items-center gap-3">

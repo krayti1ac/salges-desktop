@@ -459,33 +459,40 @@ export default function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-start justify-center pt-16 p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-start justify-center pt-4 sm:pt-16 p-2 sm:p-4 animate-in fade-in duration-150"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-2xl rounded-xl border border-slate-300 bg-white shadow-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-6rem)] rounded-xl border border-slate-300 bg-white shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleListKeyDown}
       >
         {/* Top Search Bar */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 bg-[#f8fafc]">
-          <Search className="h-5 w-5 text-[#0284c7] shrink-0" />
+        <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-200 bg-[#f8fafc]">
+          <Search className="h-4 w-4 sm:h-5 sm:w-5 text-[#0284c7] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Recherche Globale SALGES (Ctrl+K) : client, code vendeur (105, 235), facture BL, article (1022), ou écran (Inventaire, Tarifs)..."
-            className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+            placeholder="Recherche SALGES : client, vendeur (105), BL, article..."
+            className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
           />
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="sm:hidden px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold text-slate-600"
+          >
+            ✕
+          </button>
           <kbd className="hidden sm:inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-mono text-slate-500">
             ESC
           </kbd>
         </div>
 
         {/* Quick Filter Pills */}
-        <div className="px-4 py-2 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="text-slate-400 font-semibold mr-1">Accès rapide :</span>
+        <div className="px-3 sm:px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap text-[11px]">
+          <span className="text-slate-400 font-semibold mr-1 shrink-0">Accès rapide :</span>
           {[
             { label: '105: SAID KENCHOUR', q: '105' },
             { label: '235: BACHAOU', q: '235' },
@@ -499,7 +506,7 @@ export default function CommandPalette({
               key={pill.label}
               type="button"
               onClick={() => setQuery(pill.q)}
-              className="px-2 py-0.5 rounded-full border border-slate-200 bg-white hover:border-sky-400 hover:text-sky-700 text-slate-600 transition cursor-pointer"
+              className="shrink-0 px-2 py-0.5 rounded-full border border-slate-200 bg-white hover:border-sky-400 hover:text-sky-700 text-slate-600 transition cursor-pointer"
             >
               {pill.label}
             </button>
@@ -507,9 +514,9 @@ export default function CommandPalette({
         </div>
 
         {/* Results List */}
-        <div className="max-h-[420px] overflow-y-auto divide-y divide-slate-100 p-2">
+        <div className="flex-1 min-h-0 max-h-[65dvh] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100 p-1.5 sm:p-2">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400">
+            <div className="py-10 sm:py-12 px-3 text-center text-xs text-slate-400">
               Aucun résultat pour &ldquo;{query}&rdquo; — essayez un code vendeur (105) ou un nom d&apos;écran (Tarifs, Inventaire)
             </div>
           ) : (
@@ -525,15 +532,15 @@ export default function CommandPalette({
                     if (item.href) router.prefetch(item.href)
                   }}
                   onClick={() => executeItem(item)}
-                  className={`w-full flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 sm:gap-3 rounded-lg px-2.5 sm:px-3 py-2.5 text-left transition cursor-pointer ${
                     isSelected
                       ? 'bg-[#e0f2fe] text-[#0369a1]'
                       : 'hover:bg-slate-50 text-slate-700'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
+                      className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg border ${
                         isSelected
                           ? 'bg-[#0284c7] text-white border-[#0284c7]'
                           : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -542,9 +549,9 @@ export default function CommandPalette({
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
                         <span className="text-xs font-bold truncate">{item.title}</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-medium shrink-0">
+                        <span className="hidden sm:inline text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-medium shrink-0">
                           {item.category}
                         </span>
                       </div>
@@ -554,10 +561,10 @@ export default function CommandPalette({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     {item.badge && (
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        className={`hidden xs:inline-block sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           isSelected
                             ? 'bg-[#0284c7] text-white'
                             : 'bg-sky-50 text-sky-700 border border-sky-200'
@@ -579,7 +586,7 @@ export default function CommandPalette({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2 bg-[#f8fafc] border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="hidden sm:flex px-4 py-2 bg-[#f8fafc] border-t border-slate-200 items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-3">
             <span>
               <strong className="font-mono text-slate-700">↑↓</strong> Naviguer

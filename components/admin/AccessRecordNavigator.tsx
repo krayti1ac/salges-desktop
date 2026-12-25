@@ -87,7 +87,7 @@ export function AccessRecordNavigator({
 
   return (
     <div
-      className={`inline-flex items-center gap-1 select-none font-sans text-xs ${className}`}
+      className={`inline-flex flex-wrap items-center gap-1 select-none font-sans text-xs max-w-full ${className}`}
       style={style}
     >
       <span className={`text-[11px] font-bold mr-0.5 ${isModern ? 'text-slate-600' : 'text-slate-800'}`}>

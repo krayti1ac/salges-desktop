@@ -582,8 +582,8 @@ export default function SalesNewPosPage() {
 
       {/* Fin de Journée Modal */}
       {showFinJourneeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-[500px] bg-white rounded-md shadow-2xl border border-slate-300 overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
+          <div className="w-full max-w-[500px] max-h-[90dvh] bg-white rounded-md shadow-2xl border border-slate-300 overflow-hidden flex flex-col">
             <div className="bg-sky-800 text-white px-4 py-2 font-bold text-xs flex items-center justify-between">
               <span>Clôture Fin de Journée POS</span>
               <button

@@ -47,9 +47,9 @@ export default function VehicleManager({ isAr }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-lg font-semibold text-slate-900 mb-4">{isAr ? "إعدادات خادم Traccar" : "Paramètres Traccar"}</h3>
-        <div className="flex items-center gap-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
+        <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-4">{isAr ? "إعدادات خادم Traccar" : "Paramètres Traccar"}</h3>
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <div className={`flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${
             settings.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
           }`}>
@@ -80,7 +80,8 @@ export default function VehicleManager({ isAr }: Props) {
             <Plus className="h-3 w-3" /> {isAr ? "إضافة" : "Ajouter"}
           </button>
         </div>
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+        <table className="min-w-[540px] w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-600 uppercase text-xs">
             <tr>
               <th className="px-4 py-3">{isAr ? "الترقيم" : "Matricule"}</th>
@@ -108,6 +109,7 @@ export default function VehicleManager({ isAr }: Props) {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   )

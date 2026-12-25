@@ -253,9 +253,9 @@ export function F32DComparatifDesVentesAccessForm({
       {/* VUE 1 : DIALOGUE OFFICIEL MS ACCESS [F32D Comparatif des ventes] (Capture 1)               */}
       {/* ======================================================================================== */}
       {viewMode === 'dialog' ? (
-        <div className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-2 sm:p-4">
           <div
-            className="w-[520px] bg-[#ece9d8] border-2 border-white shadow-2xl relative"
+            className="w-full max-w-[520px] bg-[#ece9d8] border-2 border-white shadow-2xl relative"
             style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}
           >
             {/* Barre de titre de fenêtre Access */}

@@ -65,7 +65,7 @@ export default function SalgesDesktopShell({
   return (
     <div
       dir={ctrl.isAr ? 'rtl' : 'ltr'}
-      className={`flex flex-col h-screen w-screen overflow-hidden bg-[#f0f4f8] font-sans text-slate-800 antialiased select-none ${
+      className={`flex flex-col h-screen supports-[height:100dvh]:h-dvh w-full max-w-full overflow-hidden bg-[#f0f4f8] font-sans text-slate-800 antialiased select-none ${
         ctrl.isAr ? 'text-right' : 'text-left'
       } ${ctrl.workspaceMode === 'classic' ? 'ms-access-classic-shell' : 'ms-access-modern-shell'} ${
         ctrl.density === 'compact' ? 'salges-density-compact' : ''
@@ -136,18 +136,22 @@ export default function SalgesDesktopShell({
               />
             )}
 
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.03] z-0">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.03] z-0 overflow-hidden">
               <div className="flex flex-col items-center">
-                <div className="flex h-36 w-36 items-center justify-center rounded-3xl border-8 border-[#0284c7] text-7xl font-black text-[#0284c7]">
+                <div className="flex h-24 w-24 sm:h-36 sm:w-36 items-center justify-center rounded-3xl border-4 sm:border-8 border-[#0284c7] text-5xl sm:text-7xl font-black text-[#0284c7]">
                   S
                 </div>
-                <span className="text-6xl font-black tracking-widest text-slate-900 mt-3">SALGES</span>
+                <span className="text-4xl sm:text-6xl font-black tracking-widest text-slate-900 mt-3">SALGES</span>
               </div>
             </div>
 
             <div
               className={`flex-1 flex flex-col min-h-0 min-w-0 z-10 print:p-0 print:overflow-visible ${
-                showClassicHomeBanner ? 'px-4 lg:px-6 pb-3' : ctrl.workspaceMode === 'classic' ? 'p-1.5' : 'p-2 sm:p-2.5'
+                showClassicHomeBanner
+                  ? 'px-2 sm:px-4 lg:px-6 pb-2 sm:pb-3'
+                  : ctrl.workspaceMode === 'classic'
+                  ? 'p-1 sm:p-1.5'
+                  : 'p-1 sm:p-2 md:p-2.5'
               }`}
             >
               <SalgesScreenTemplate

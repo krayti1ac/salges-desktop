@@ -1093,7 +1093,7 @@ function AffectationContent() {
             <span className="font-semibold text-slate-800 text-sm">Affectation Utilisateurs/Utilisateurs</span>
           </div>
           <div className="p-4 flex-1 flex flex-col items-center">
-            <fieldset className="w-[460px] border border-slate-300 bg-[#f8fafc] p-4 rounded-xs mb-3">
+            <fieldset className="w-full max-w-[460px] border border-slate-300 bg-[#f8fafc] p-4 rounded-xs mb-3">
               <legend className="px-1 text-xs font-semibold text-slate-800">
                 Utilisateurs (Livreur/Superviseur)
               </legend>
@@ -1118,7 +1118,7 @@ function AffectationContent() {
                 ])
                 toast.success('Tous les utilisateurs ont été ajoutés !')
               }}
-              className="w-[400px] h-9 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs font-semibold text-slate-800 mb-3 shadow-xs cursor-pointer"
+              className="w-full max-w-[400px] h-9 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs font-semibold text-slate-800 mb-3 shadow-xs cursor-pointer"
             >
               Ajouter Tous les utilisateurs
             </button>
@@ -1162,7 +1162,7 @@ function AffectationContent() {
               </table>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-4 w-full flex justify-center">
               <button
                 onClick={async () => {
                   await saveAffectations(
@@ -1172,7 +1172,7 @@ function AffectationContent() {
                   )
                   toast.success('Affectations Utilisateurs/Utilisateurs enregistrées avec succès !')
                 }}
-                className="w-[460px] h-11 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 rounded-xs font-semibold text-slate-800 shadow-xs cursor-pointer"
+                className="w-full max-w-[460px] h-11 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 rounded-xs font-semibold text-slate-800 shadow-xs cursor-pointer"
               >
                 Enregistrer
               </button>

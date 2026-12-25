@@ -1328,8 +1328,8 @@ function TarifsContent() {
 
       {/* ================= VIEW 15: REMISE BY MODE REGLEMENT (Screenshot 511735) ================= */}
       {currentView === 'remise_mode' && (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-[420px] bg-[#f0f4f8] border border-[#7ba0bf] shadow-lg rounded-xs overflow-hidden">
+        <div className="flex-1 flex items-center justify-center p-2">
+          <div className="w-full max-w-[420px] bg-[#f0f4f8] border border-[#7ba0bf] shadow-lg rounded-xs overflow-hidden">
             <div className="bg-white border-b border-[#a8c6df] px-3 py-1.5 flex items-center justify-between">
               <span className="font-semibold text-slate-800 text-sm">
                 RemiseByModeReglement (Mobile Vente...

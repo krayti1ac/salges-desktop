@@ -389,6 +389,8 @@
 }
 
 /* 1. Panneaux latéraux (Volet de navigation MS Access), En-têtes et Pieds */
+.ms-access-classic-shell [data-shell-sidebar] aside,
+.ms-access-classic-shell [data-shell-sidebar] aside > div,
 .ms-access-classic-shell > div > aside,
 .ms-access-classic-shell > div > aside > div,
 .ms-access-classic-shell header,
@@ -1296,11 +1298,105 @@
   padding-bottom: 0.22rem;
 }
 
-/* Responsive tables & print ergonomics across all screens */
+/* ========================================================================= */
+/* RESPONSIVE ADAPTATION — ALL SCREEN SIZES (MOBILE PHONES -> DESKTOP)       */
+/* ========================================================================= */
+fieldset {
+  min-width: 0;
+  min-inline-size: 0;
+  max-width: 100%;
+}
+
+.salges-template-body,
+[data-slot="table-container"] {
+  -webkit-overflow-scrolling: touch;
+}
+
 @media (max-width: 1024px) {
   .ms-access-classic-shell main table,
   .ms-access-modern-shell main table {
     font-size: 11px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Slim touch-friendly scrollbars on phones (replace 17px Win32 scrollbars) */
+  .win-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .win-scrollbar::-webkit-scrollbar-button:single-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Guarantee all modals/dialogs stay strictly within mobile viewport */
+  [role="dialog"],
+  .fixed.inset-0:not([aria-hidden="true"]) > div:not([data-shell-sidebar]) {
+    max-width: calc(100vw - 1rem) !important;
+    max-height: 92dvh !important;
+  }
+
+  /* Stack rigid 12-column desktop ERP/Access forms vertically on mobile phones */
+  .ms-access-classic-shell main .grid-cols-12:not(.items-end):not([data-keep-grid]),
+  .ms-access-modern-shell main .grid-cols-12:not(.items-end):not([data-keep-grid]),
+  .ms-access-classic-shell [role="dialog"] .grid-cols-12:not(.items-end):not([data-keep-grid]),
+  .ms-access-modern-shell [role="dialog"] .grid-cols-12:not(.items-end):not([data-keep-grid]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .ms-access-classic-shell main .grid-cols-12:not(.items-end):not([data-keep-grid]) > [class*="col-span-"],
+  .ms-access-modern-shell main .grid-cols-12:not(.items-end):not([data-keep-grid]) > [class*="col-span-"],
+  .ms-access-classic-shell [role="dialog"] .grid-cols-12:not(.items-end):not([data-keep-grid]) > [class*="col-span-"],
+  .ms-access-modern-shell [role="dialog"] .grid-cols-12:not(.items-end):not([data-keep-grid]) > [class*="col-span-"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Prevent fixed-width non-table wrappers inside forms from forcing layout overflow */
+  .salges-template-body div[class*="min-w-[5"],
+  .salges-template-body div[class*="min-w-[6"],
+  .salges-template-body div[class*="min-w-[7"],
+  .salges-template-body div[class*="min-w-[8"],
+  .salges-template-body div[class*="min-w-[9"],
+  .salges-template-body div[class*="min-w-[1"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Compact spacing for fieldsets and dense tables on phones */
+  .ms-access-modern-shell main fieldset,
+  .ms-access-modern-shell [role="dialog"] fieldset {
+    padding: 0.5rem 0.65rem !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Collapse unprefixed 4/5/6-column grids to clean 2-column grids on phones */
+  .ms-access-classic-shell main .grid-cols-4:not([data-keep-grid]),
+  .ms-access-modern-shell main .grid-cols-4:not([data-keep-grid]),
+  .ms-access-classic-shell main .grid-cols-5:not([data-keep-grid]),
+  .ms-access-modern-shell main .grid-cols-5:not([data-keep-grid]),
+  .ms-access-classic-shell main .grid-cols-6:not([data-keep-grid]),
+  .ms-access-modern-shell main .grid-cols-6:not([data-keep-grid]),
+  .ms-access-classic-shell [role="dialog"] .grid-cols-4:not([data-keep-grid]),
+  .ms-access-modern-shell [role="dialog"] .grid-cols-4:not([data-keep-grid]),
+  .ms-access-classic-shell [role="dialog"] .grid-cols-5:not([data-keep-grid]),
+  .ms-access-modern-shell [role="dialog"] .grid-cols-5:not([data-keep-grid]),
+  .ms-access-classic-shell [role="dialog"] .grid-cols-6:not([data-keep-grid]),
+  .ms-access-modern-shell [role="dialog"] .grid-cols-6:not([data-keep-grid]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 479px) {
+  /* Collapse unprefixed 3-column form grids on very narrow screens (< 480px) */
+  .ms-access-classic-shell main .grid-cols-3:not([data-keep-grid]),
+  .ms-access-modern-shell main .grid-cols-3:not([data-keep-grid]),
+  .ms-access-classic-shell [role="dialog"] .grid-cols-3:not([data-keep-grid]),
+  .ms-access-modern-shell [role="dialog"] .grid-cols-3:not([data-keep-grid]) {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 

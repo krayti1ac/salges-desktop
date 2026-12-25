@@ -694,7 +694,7 @@ export default function T01ArticlesAccessForm({
           {/* BLOC SUPÉRIEUR : IDENTIFICATION À GAUCHE + PHOTO & STOCK/PMP À DROITE */}
           <div className="flex flex-wrap xl:flex-nowrap items-start justify-between gap-4">
             {/* COLONNE GAUCHE : CHAMPS D'IDENTIFICATION MS ACCESS [T01 Articles] */}
-            <div className="space-y-2 flex-1 min-w-[680px]">
+            <div className="space-y-2 flex-1 min-w-0 lg:min-w-[680px]">
               {/* LIGNE 1 : Code Article (fond cyan #00ffff) | ord (fond jaune #ffff99) | codebare (Commerce uniquement) */}
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center">
@@ -1155,7 +1155,7 @@ export default function T01ArticlesAccessForm({
           {isCommerceMode && (
             <>
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <div className="p-3 w-[830px]" style={etchedFrameStyle}>
+                <div className="p-2.5 sm:p-3 w-full max-w-[830px]" style={etchedFrameStyle}>
                   {/* En-têtes des 4 tarifs */}
                   <div className="grid grid-cols-12 items-center mb-1.5">
                     <div className="col-span-3 font-bold text-[12px] text-black pl-2 flex items-center gap-2">
@@ -1287,7 +1287,7 @@ export default function T01ArticlesAccessForm({
               </div>
 
               {/* LIGNE INFÉRIEURE COMMERCE : CASES À COCHER commande / change / Suspendu */}
-              <div className="pt-2 pb-1 px-12 flex items-center justify-between max-w-[830px]">
+              <div className="pt-2 pb-1 px-2 sm:px-12 flex flex-wrap items-center justify-between gap-2 max-w-[830px]">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <span className="font-bold text-[12px] text-black">commande:</span>
                   <input
@@ -1330,7 +1330,7 @@ export default function T01ArticlesAccessForm({
           {isAchatsStockMode && (
             <>
               <div
-                className="p-2.5 w-[830px] flex flex-wrap items-center justify-between gap-2"
+                className="p-2.5 w-full max-w-[830px] flex flex-wrap items-center justify-between gap-2"
                 style={etchedFrameStyle}
               >
                 <div className="flex items-center gap-3">
@@ -1378,7 +1378,7 @@ export default function T01ArticlesAccessForm({
                 </div>
               </div>
 
-              <div className="p-3 w-[830px]" style={etchedFrameStyle}>
+              <div className="p-2.5 sm:p-3 w-full max-w-[830px]" style={etchedFrameStyle}>
                 <div className="grid grid-cols-12 gap-y-2 items-center">
                   {/* Ligne 1 : %remise (PRest1) -> montantRemise1 */}
                   <div className="col-span-2 text-right pr-3 font-bold text-[12px] text-black">

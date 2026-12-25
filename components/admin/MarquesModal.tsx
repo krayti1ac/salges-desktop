@@ -173,9 +173,9 @@ id: crypto.randomUUID(),
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-2 sm:p-4 select-none">
       {/* WinForms Window Box */}
-      <div className="w-[660px] bg-[#edf2f7] border border-[#7ba2c7] shadow-2xl rounded-xs overflow-hidden flex flex-col font-sans text-xs">
+      <div className="w-full max-w-[660px] max-h-[92dvh] bg-[#edf2f7] border border-[#7ba2c7] shadow-2xl rounded-xs overflow-hidden flex flex-col font-sans text-xs">
         {/* Title Bar */}
         <div className="bg-gradient-to-r from-[#d9e6f3] to-[#c7daf0] px-3 py-1 border-b border-[#9bbbd9] flex items-center justify-between">
           <span className="font-semibold text-slate-800 text-[12px]">Marques</span>

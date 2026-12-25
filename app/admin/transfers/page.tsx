@@ -1147,7 +1147,7 @@ function TransfersContent() {
               <div className="flex justify-center pt-2">
                 <button
                   onClick={() => toast.success('État récapitulatif global des transferts généré !')}
-                  className="w-[420px] h-14 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs font-semibold text-sm shadow-xs"
+                  className="w-full max-w-[420px] h-14 bg-white hover:bg-slate-50 border border-slate-300 rounded-xs font-semibold text-sm shadow-xs"
                 >
                   Afficher l&apos;État Récapitulatif
                 </button>

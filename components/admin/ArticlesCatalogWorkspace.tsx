@@ -2101,8 +2101,8 @@ const raw = localStorage.getItem('salges_desktop_article_images')
 
       {/* ================= MODAL DIALOG: GROUPE PROMO (Exact matching Image 1) ================= */}
       {showGroupePromoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="w-[480px] max-w-[95vw] h-[540px] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-2 sm:p-4">
+          <div className="w-full max-w-[480px] h-[min(540px,90dvh)] bg-[#edf2f7] border-2 border-[#7ba2c7] shadow-2xl rounded-xs flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-100">
             {/* Modal Titlebar */}
             <div className="bg-gradient-to-r from-[#d2e3f3] to-[#bed7ee] px-3 py-1.5 border-b border-[#9bbbd9] flex items-center justify-between select-none">
               <span className="font-bold text-slate-800 text-xs tracking-wider">GROUPE PROMO</span>

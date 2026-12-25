@@ -392,8 +392,8 @@ function MarchesPublicsContent() {
 
       {/* Modal: New Marché */}
       {showNewMarcheModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-[480px] bg-white rounded-md shadow-2xl border border-slate-300 overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
+          <div className="w-full max-w-[480px] max-h-[90dvh] bg-white rounded-md shadow-2xl border border-slate-300 overflow-hidden flex flex-col">
             <div className="bg-[#0f3b60] text-white px-4 py-2 font-bold text-xs flex items-center justify-between">
               <span>Créer Nouveau Marché Public / Convention</span>
               <button

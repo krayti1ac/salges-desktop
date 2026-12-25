@@ -305,7 +305,7 @@ export function HistoriqueDesCommandesAccessForm({
   }
 
   return (
-    <div className="flex flex-col flex-1 bg-[#ece9d8] select-none text-black font-sans min-w-[780px] p-2 space-y-2">
+    <div className="flex flex-col flex-1 bg-[#ece9d8] select-none text-black font-sans w-full lg:min-w-[780px] p-1.5 sm:p-2 space-y-2">
       {/* Barre d'outils supérieure utilitaire */}
       <div className="bg-[#d4d0c8] border border-[#808080] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
         <div className="flex items-center gap-3">

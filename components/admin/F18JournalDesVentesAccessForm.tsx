@@ -202,7 +202,7 @@ export function F18JournalDesVentesAccessForm({ onClose }: F18JournalDesVentesAc
 
 
   return (
-    <div className="flex flex-col flex-1 bg-[#ece9d8] select-none text-black font-sans min-w-[850px] p-2 space-y-2">
+    <div className="flex flex-col flex-1 bg-[#ece9d8] select-none text-black font-sans w-full lg:min-w-[850px] p-1.5 sm:p-2 space-y-2">
       {/* ========================================================================= */}
       {/* VUE 1 : DIALOGUE DE CONFIGURATION (CAPTURE 1 : Edition Journal des ventes)  */}
       {/* ========================================================================= */}

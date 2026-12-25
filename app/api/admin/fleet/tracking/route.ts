@@ -7,6 +7,13 @@ import {
   NADOR_DEPOT_COORDS,
   DEFAULT_GEOFENCE_RADIUS_M,
 } from "@/lib/fleet/fleet-tracking-engine"
+import {
+  extractLeadingCode,
+  matchClientsWithTracking,
+  parseValidCoordinate,
+  type RawClientGeoInput,
+} from "@/lib/fleet/fleet-map-presenter"
+import { getCandidateFilePaths, readJsonSafely } from "@/lib/shared-paths"
 
 export const runtime = "nodejs"
 
@@ -19,6 +26,10 @@ type Ping = {
   event_type: string
   latitude: number
   longitude: number
+  accuracy_m?: number | null
+  speed_kmh?: number | null
+  client_code?: string | null
+  client_name?: string | null
   geofence_distance_m: number | null
   geofence_status: "INSIDE" | "OUTSIDE" | "UNKNOWN"
   source: "PDA" | "TRACCAR"
@@ -226,6 +237,8 @@ export async function GET(request: Request) {
 
     const sellerCode = url.searchParams.get("sellerCode")?.trim() || ""
     const agencyCode = url.searchParams.get("agencyCode")?.trim() || ""
+    const agencyPrefix = extractLeadingCode(agencyCode)
+    const sectorFilter = url.searchParams.get("sector")?.trim() || ""
     const geofenceStatus = url.searchParams.get("geofenceStatus")?.trim() || ""
     const vehicleId = url.searchParams.get("vehicleId")?.trim() || ""
     const limit = Math.min(20000, Math.max(1, Number(url.searchParams.get("limit") || 5000) || 5000))
@@ -238,11 +251,33 @@ export async function GET(request: Request) {
       .order("recorded_at", { ascending: true })
 
     if (sellerCode) query = query.eq("seller_code", sellerCode)
-    if (agencyCode) query = query.eq("agency_code", agencyCode)
+    if (agencyCode) {
+      if (agencyPrefix && agencyPrefix !== agencyCode.toUpperCase()) {
+        query = query.or(`agency_code.eq.${agencyCode},agency_code.eq.${agencyPrefix}`)
+      } else {
+        query = query.eq("agency_code", agencyCode)
+      }
+    }
     if (geofenceStatus) query = query.eq("geofence_status", geofenceStatus)
     if (vehicleId) query = query.eq("vehicle_id", vehicleId)
 
-    const { data, error } = await query.limit(limit)
+    const [pingsResult, supabaseClientsResult, localCatalogClients] = await Promise.all([
+      query.limit(limit),
+      supabase
+        .from("clients")
+        .select("*")
+        .limit(10000)
+        .then(
+          (res) => (res.error ? [] : (res.data ?? [])),
+          () => []
+        ),
+      readJsonSafely<RawClientGeoInput[]>(
+        getCandidateFilePaths("shared-clients-data.json", "lib/data/ms_access_clients.json"),
+        []
+      ),
+    ])
+
+    const { data, error } = pingsResult
     if (error) {
       return NextResponse.json(
         { success: false, error: "Unable to load fleet tracking data" },
@@ -250,19 +285,74 @@ export async function GET(request: Request) {
       )
     }
 
+    // Merge Supabase clients with shared SALGES catalog so GPS coordinates,
+    // sectors, phones, and addresses are always richly populated.
+    const mergedClientsByCode = new Map<string, RawClientGeoInput>()
+    for (const local of Array.isArray(localCatalogClients) ? localCatalogClients : []) {
+      const codeKey = String(local?.code ?? "").trim().toUpperCase()
+      if (!codeKey) continue
+      mergedClientsByCode.set(codeKey, local)
+    }
+    for (const remote of Array.isArray(supabaseClientsResult) ? (supabaseClientsResult as RawClientGeoInput[]) : []) {
+      const codeKey = String(remote?.code ?? "").trim().toUpperCase()
+      if (!codeKey) continue
+      const existing = mergedClientsByCode.get(codeKey)
+      mergedClientsByCode.set(codeKey, {
+        ...(existing ?? {}),
+        ...remote,
+        latitude: remote.latitude ?? remote.lat ?? existing?.latitude ?? existing?.lat ?? null,
+        longitude: remote.longitude ?? remote.lng ?? existing?.longitude ?? existing?.lng ?? null,
+        sector: remote.sector ?? remote.secteur ?? existing?.sector ?? existing?.secteur ?? null,
+        phone: remote.phone ?? remote.tel ?? existing?.phone ?? existing?.tel ?? null,
+        address: remote.address ?? remote.adresse ?? existing?.address ?? existing?.adresse ?? null,
+        agency_code: remote.agency_code ?? remote.agence ?? existing?.agency_code ?? existing?.agence ?? existing?.vendeur ?? null,
+        vendeur: remote.vendeur ?? remote.seller ?? existing?.vendeur ?? existing?.seller ?? null,
+      })
+    }
+    const mergedClients = Array.from(mergedClientsByCode.values())
+
+    const clientCoordsByCode = new Map<string, { lat: number; lng: number }>()
+    for (const c of mergedClients) {
+      const codeKey = String(c.code ?? "").trim().toUpperCase()
+      const coords = parseValidCoordinate(c.latitude ?? c.lat, c.longitude ?? c.lng)
+      if (codeKey && coords) clientCoordsByCode.set(codeKey, coords)
+    }
+
     const pings = (data ?? []) as Ping[]
 
-    // Geofence re-evaluation for pings without stored client context: keep the
-    // stored status when available and recompute only when a client point is
-    // known through the pings' own distance fields.
+    // Enrich pings whose geofence_status is UNKNOWN when they reference a geolocated client.
     const enriched = pings.map((ping) => {
       if (ping.geofence_status && ping.geofence_status !== "UNKNOWN") return ping
-      return ping
+      const cCode = String(ping.client_code ?? "").trim().toUpperCase()
+      const clientCoords = cCode ? clientCoordsByCode.get(cCode) : undefined
+      if (!clientCoords) return ping
+      const geo = evaluateGeofence(
+        ping.latitude,
+        ping.longitude,
+        clientCoords.lat,
+        clientCoords.lng,
+        DEFAULT_GEOFENCE_RADIUS_M
+      )
+      return {
+        ...ping,
+        geofence_distance_m: Math.round(geo.distanceMeters),
+        geofence_status: geo.status,
+      }
     })
 
     const latestBySeller = latestPositionPerSeller(enriched)
     const routes = buildRoutes(enriched)
     const totals = computeRouteStats(enriched)
+
+    const clientPresence = matchClientsWithTracking({
+      rawClients: mergedClients,
+      pings: enriched,
+      latestPositions: latestBySeller,
+      agencyFilter: agencyCode || undefined,
+      sellerFilter: sellerCode || undefined,
+      sectorFilter: sectorFilter || undefined,
+      geofenceRadiusM: DEFAULT_GEOFENCE_RADIUS_M,
+    })
 
     const sellers = Array.from(new Set(enriched.map((ping) => ping.seller_code))).sort()
     const agencies = Array.from(new Set(enriched.map((ping) => ping.agency_code).filter(Boolean))) as string[]
@@ -299,7 +389,7 @@ export async function GET(request: Request) {
         period,
         date: url.searchParams.get("date") || start.toISOString().slice(0, 10),
       },
-      filters: { sellerCode, agencyCode, geofenceStatus, vehicleId },
+      filters: { sellerCode, agencyCode, sector: sectorFilter, geofenceStatus, vehicleId },
       summary: {
         ...totals,
         geofenceStatusCounts: geofenceSummary,
@@ -312,6 +402,9 @@ export async function GET(request: Request) {
       },
       routes,
       latestPositions: latestBySeller,
+      clients: clientPresence.clients,
+      clientPresenceSummary: clientPresence.summary,
+      sectors: clientPresence.sectors,
       traccar,
       geofenceRadiusM: DEFAULT_GEOFENCE_RADIUS_M,
     })
