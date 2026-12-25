@@ -153,6 +153,7 @@ export const AR_MENU_LABELS: Record<string, string> = {
   'pos-cloture-comptoir': 'إغلاق وإبراء ذمة البائع (Comptoir)',
   'pos-quittances-clients': 'تحصيلات ووصولات قبض الزبائن POS',
   'pos-sync-health': 'مراقبة صحة المزامنة وإصدارات POS',
+  'pos-fleet-dashboard': 'لوحة تتبع المركبات والخرائط الحية',
   'pos-terrain-gps-hub': 'الجولات، التتبع GPS، الزيارات والثلاجات',
   'pos-visites-gps': 'تتبع الزيارات والخريطة المباشرة GPS',
   'pos-motifs-nonvente': 'أسباب عدم البيع الميدانية POS',

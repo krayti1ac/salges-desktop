@@ -1,8 +1,16 @@
 {
-  "version": "3.0.156",
-  "build": 157,
+  "version": "3.0.157",
+  "build": 158,
   "updatedAt": "2026-12-25",
   "history": [
+    {
+      "version": "3.0.157",
+      "build": 158,
+      "bumpType": "patch",
+      "date": "2026-12-25",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (18 ملف)"
+    },
     {
       "version": "3.0.156",
       "build": 157,
@@ -114,14 +122,6 @@
       "date": "2026-12-22",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (8 ملف)"
-    },
-    {
-      "version": "3.0.139",
-      "build": 140,
-      "bumpType": "patch",
-      "date": "2026-12-22",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
     }
   ],
   "files": {
@@ -280,6 +280,10 @@
     "app/admin/finance/types-clients/page.tsx": {
       "hash": "e0db2950df47bf91e301fdbf1f4334d1b8873c105a44198bc173e1d085bacd62",
       "lines": 409
+    },
+    "app/admin/fleet/page.tsx": {
+      "hash": "6326d34f9457f5eee01026a62446dc9a0dac531a0bbc9b0caf28ef2508ea363e",
+      "lines": 124
     },
     "app/admin/fournisseurs/page.tsx": {
       "hash": "1f7fa79ff1f664005aa9fb1bd5f788c6337e9ec2915d2ee691d7ef445ed72c4c",
@@ -528,6 +532,22 @@
     "app/api/admin/audit-log/route.ts": {
       "hash": "67a1437e22f441c6b4e62e8cd0187ef26ad6d5bf1edee449d95681de2d3bae70",
       "lines": 116
+    },
+    "app/api/admin/fleet/coverage/route.ts": {
+      "hash": "28e92a48e648506c00e32121b800f15857329a36f27530babf5b4aec14566f5d",
+      "lines": 139
+    },
+    "app/api/admin/fleet/settings/route.ts": {
+      "hash": "f8b87e767f2896fcef3a2e476950b1f7a6d5670d167b412cbc71fc5d1e3d2f1d",
+      "lines": 56
+    },
+    "app/api/admin/fleet/tracking/route.ts": {
+      "hash": "793d51875a92cee28a1c028bbad3be4a0664731f44de21f88462c9eb7d5863c4",
+      "lines": 282
+    },
+    "app/api/admin/fleet/vehicles/route.ts": {
+      "hash": "36c0720fc75af6130b97dceddfa30262d006eff25aafedb67460983ecba5ecfc",
+      "lines": 271
     },
     "app/api/backup/route.ts": {
       "hash": "08cef0eb5510dd1df739b390c952061bb13fb40df609aa5e1c51fe47f9a413c3",
@@ -938,8 +958,8 @@
       "lines": 112
     },
     "components/admin/CommandPalette.tsx": {
-      "hash": "3f10d907aed8f1f79b732110058226365781c4aae25e25652fff054c63a13ea0",
-      "lines": 565
+      "hash": "dcc00e119265b3f8e3b47d139656ade0ed6f1ed8e4273eb6a73b102d838b5f3d",
+      "lines": 575
     },
     "components/admin/comptabilite/ClotureAuditLogPanel.tsx": {
       "hash": "d964685066fb3987f8e1d7046c06e7b4ba2b2e3457c2e8a64a85750c379dee0d",
@@ -1092,6 +1112,22 @@
     "components/admin/FicheTarifsModal.tsx": {
       "hash": "582546cac21b2b0af39c99ffe4c0c98f6940e767b69457b369f2c8cb1bc7330c",
       "lines": 575
+    },
+    "components/admin/fleet/CoverageRadar.tsx": {
+      "hash": "fbbab0e9e4d5db923026157b69627375bf296e52d69d7ad2fa2d9b05d3dc36a8",
+      "lines": 218
+    },
+    "components/admin/fleet/LiveReplayMap.tsx": {
+      "hash": "27e992547b96206969477581962c974fb40cc9a0d9911344e21afbd19eef7532",
+      "lines": 343
+    },
+    "components/admin/fleet/types.ts": {
+      "hash": "5e99c48f3115d57800ead6e42cb745b0fe3582bd680b8efa18a8bde3c4b40eb6",
+      "lines": 61
+    },
+    "components/admin/fleet/VehicleManager.tsx": {
+      "hash": "8eae3c31d7db34b9c35f471ae6307aaf1cbf03693bc281eb50a377b59c18d7cb",
+      "lines": 106
     },
     "components/admin/HistoriqueDesCommandesAccessForm.tsx": {
       "hash": "aeba4af61a491e519e6d23a5d26105b526e3ac1baee46533f78c513e403483bb",
@@ -1462,20 +1498,24 @@
       "lines": 478
     },
     "lib/admin/desktop-shell-menus.ts": {
-      "hash": "f0e5cd2b21ba0996493922c66d5d8e88e749c0dbef5971e5ea637dd1966848e9",
-      "lines": 925
+      "hash": "47569914c189f56c64cf055c54ed2d077a7137edc70de529c864ef2291918eb3",
+      "lines": 931
     },
     "lib/admin/desktop-shell-roles.ts": {
-      "hash": "06b4c61a2fdbed9fbe976348da25e591fb15db03007009a42f391eac5b25eafc",
-      "lines": 463
+      "hash": "699a3d66154d1589c132514ca88127fc9fa92c3f112bf2502050999a2863a220",
+      "lines": 464
     },
     "lib/admin/desktop-shell-types.ts": {
       "hash": "04f94607ba56a426dc64d4447f5dc6486ce5e62f0ea24d1af1bce9e5765db31a",
       "lines": 41
     },
     "lib/admin/desktop-shell-utils.ts": {
-      "hash": "c31f1068c0b097f1d08625a58531186c0444ade8435cf289bf00d004a2322941",
-      "lines": 166
+      "hash": "ee5fb049867d112e4b7865bb12bff9b02b179740e44aa43cb562a7c840f6b636",
+      "lines": 170
+    },
+    "lib/api/fleet-auth.ts": {
+      "hash": "975f7b880c1ca5eb4f6f68af9d59419e6151e404d45365f76adf746186f9c207",
+      "lines": 28
     },
     "lib/archive-excel-consolidator.ts": {
       "hash": "0309556390cf375f2a574c55ed7545c59728e2d8e92b6a2a8c58d8c2c30f440a",
@@ -1577,6 +1617,10 @@
       "hash": "be4fa6fadabbf53f33dcc530ab8bebfdfa6bbe44fdf411083c26b0e284ee1bd7",
       "lines": 382
     },
+    "lib/fleet/fleet-tracking-engine.ts": {
+      "hash": "b46929ee76a9ffa60d834f0e1e0ff714ccfaf7f62ae33485606713d6b7979a64",
+      "lines": 232
+    },
     "lib/i18n/fr-ar-dictionary.ts": {
       "hash": "80c35335ef8d3e0c435d987f18b6f8e78b27301fa27f62c699b5d23dacc78cf6",
       "lines": 2653
@@ -1618,8 +1662,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "5904b5092bfe4282e031015ea8b6abc0cf043b39af3d46f6d4c931c66ccdc7ac",
-      "lines": 1069
+      "hash": "ad68a9f9e75bbff8b80865ac856c58aa9191d80ca055b9b4fee29f7076a7181f",
+      "lines": 1076
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",
@@ -1726,12 +1770,12 @@
       "lines": 130
     },
     "lib/salges-roles-engine.ts": {
-      "hash": "cf34452846f6136c2d44dfc1556be5f47214693c4bc14c699ec9ba430eed3168",
-      "lines": 676
+      "hash": "1619ed8159419dfcf1f38b581fd003b5850dc10ba48bae934d779707c4363221",
+      "lines": 679
     },
     "lib/salges-ui-template.ts": {
-      "hash": "2a78c32179d42e3d8365f573eab273ff4246bbd02319de9b326161e83d5f591b",
-      "lines": 1101
+      "hash": "5cecbda0f389d9c56f46092871f082bcca18797c8543b6fba3bff1e68572ae14",
+      "lines": 1116
     },
     "lib/server-alerts.ts": {
       "hash": "b72025b4ce5579e4a6dd678877235dd7263f98d949f825de8309edd474a74ffc",

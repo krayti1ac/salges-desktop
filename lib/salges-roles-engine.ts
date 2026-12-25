@@ -347,6 +347,9 @@ export function getDefaultSalgesRoles(): SalgesRoleDefinition[] {
           'v-fact',
           'pos-cloture-caisse-hub', // inclut pos-sync-health (/admin/sync-health)
           'pos-audit-log', // inclut /admin/audit-log
+          'pos-fleet-dashboard', // inclut /admin/fleet (Tableau de Flotte & GPS Live)          'pos-audit-log', // inclut /admin/audit-log
+          'pos-fleet-dashboard', // inclut /admin/fleet (Tableau de Flotte & GPS Live)
+          'pos-fleet-dashboard', // inclut /admin/fleet (Tableau de Flotte & GPS Live)
           'emb-controle',
           'o-referentiel',
         ],

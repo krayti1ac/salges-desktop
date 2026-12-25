@@ -59,6 +59,10 @@ export function sectionContainsHref(
 export function resolveSectionFromPath(pathname: string, query: string = ''): MainSectionId {
   const q = query.toLowerCase()
   if (
+    pathname === '/admin/fleet' ||
+    pathname === '/admin/fleet' ||
+    pathname === '/admin/fleet' ||
+    pathname === '/sales/new' ||
     pathname === '/sales/new' ||
     pathname === '/sales/map' ||
     pathname.startsWith('/sales/') ||

@@ -159,6 +159,22 @@ export function resolveScreenHeaderMeta(
         }
   }
 
+  if (pathname.includes('/admin/fleet')) {
+    return isAr
+      ? {
+          code: 'POS-FLOTTE',
+          title: 'لوحة تتبع المركبات والخرائط الحية — Flotte',
+          subtitle: 'متابعة الموقع المباشر، مسار اليوم ورادار التغطية بالقطاعات وإدارة المركبات وخادم Traccar',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-FLOTTE',
+          title: 'TABLEAU DE FLOTTE & GPS LIVE',
+          subtitle: 'Suivi en Direct, Parcours Journée, Radar de Couverture Par Secteurs & Administration Véhicules',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
   if (pathname.includes('/admin/sync-health')) {
     return isAr
       ? {

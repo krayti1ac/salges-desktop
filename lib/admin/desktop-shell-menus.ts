@@ -273,6 +273,12 @@ export const SECTIONS: MainSection[] = [
         ],
       },
       {
+        id: 'pos-fleet-dashboard',
+        label: 'Tableau de Flotte & GPS Live (Desktop)',
+        icon: Radar,
+        href: '/admin/fleet',
+      },
+      {
         id: 'pos-terrain-gps-hub',
         label: 'Tournées, GPS, Visites & Frigos POS',
         icon: MapPin,

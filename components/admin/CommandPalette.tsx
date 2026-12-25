@@ -145,6 +145,16 @@ export default function CommandPalette({
         icon: Activity,
       },
       {
+        id: 'win-admin-fleet',
+        category: 'Fenêtres & Menus',
+        title: 'Tableau de Flotte & GPS Live (Desktop)',
+        subtitle: 'Desktop > Flotte, Cartes de Suivi, Radar de Couverture Par Secteurs & Administration Véhicules',
+        keywords: 'fleet flotte gps live carte vehicules tracage sectors couverture administration مراقبة مركبات خريطة تغطية قطاعات',
+        badge: 'FLOTTE',
+        href: '/admin/fleet',
+        icon: Radar,
+      },
+      {
         id: 'win-pos-audit-log',
         category: 'Fenêtres & Menus',
         title: 'Journal d’Audit Terrain POS',

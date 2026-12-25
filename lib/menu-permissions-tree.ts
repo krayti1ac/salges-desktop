@@ -264,6 +264,11 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
         ],
       },
       {
+        id: 'pos-fleet-dashboard',
+        label: 'Tableau de Flotte & GPS Live (Desktop)',
+        allowed: true,
+      },
+      {
         id: 'pos-terrain-gps-hub',
         label: 'Tournées, GPS, Visites & Frigos POS',
         allowed: true,
@@ -970,9 +975,11 @@ const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => bool
     test: (id, href) =>
       id === 'pos-sync-health' ||
       id === 'pos-audit-log' ||
+      id === 'pos-fleet-dashboard' ||
       href.includes('/admin/sync-health') ||
-      href.includes('/admin/audit-log'),
-    nodeIds: ['pos-sync-health', 'pos-audit-log', 'pos-cloture-caisse-hub'],
+      href.includes('/admin/audit-log') ||
+      href.includes('/admin/fleet'),
+    nodeIds: ['pos-sync-health', 'pos-audit-log', 'pos-fleet-dashboard', 'pos-cloture-caisse-hub'],
   },
   { test: (id, href) => id.startsWith('pos-') || href.startsWith('/sales/') || href.includes('/mobile-permissions') || href.includes('/chargement-prep'), nodeIds: ['pos', 'v-pos'] },
   { test: (id, href) => href.includes('/achats/avoirs'), nodeIds: ['a-avoirs'] },
