@@ -269,6 +269,7 @@ export const SECTIONS: MainSection[] = [
           { id: 'pos-cloture-comptoir', label: 'Clôture & Décharge Vendeur (Comptoir)', href: '/admin/loading?tab=cloture_vendeur_comptoir' },
           { id: 'pos-quittances-clients', label: 'Encaissements & Quittances Clients POS', href: '/admin/comptabilite/clients?mode=reglement' },
           { id: 'pos-sync-health', label: 'Santé Synchronisation & Flotte POS', href: '/admin/sync-health' },
+          { id: 'pos-audit-log', label: 'Journal d’Audit Terrain POS', href: '/admin/audit-log' },
         ],
       },
       {

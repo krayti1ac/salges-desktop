@@ -1,8 +1,16 @@
 {
-  "version": "3.0.155",
-  "build": 156,
-  "updatedAt": "2026-12-24",
+  "version": "3.0.156",
+  "build": 157,
+  "updatedAt": "2026-12-25",
   "history": [
+    {
+      "version": "3.0.156",
+      "build": 157,
+      "bumpType": "patch",
+      "date": "2026-12-25",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (13 ملف)"
+    },
     {
       "version": "3.0.155",
       "build": 156,
@@ -114,14 +122,6 @@
       "date": "2026-12-22",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (9 ملف)"
-    },
-    {
-      "version": "3.0.138",
-      "build": 139,
-      "bumpType": "patch",
-      "date": "2026-12-21",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
     }
   ],
   "files": {
@@ -168,6 +168,10 @@
     "app/admin/agencies/details/page.tsx": {
       "hash": "dceffdd941bbf630354eaff157150d87c6fd04486d86bd64c3a95dc8dbd396cb",
       "lines": 414
+    },
+    "app/admin/audit-log/page.tsx": {
+      "hash": "e4e71863e054326c1f0d406af474396a3c2585dd94d0ce9bd1ea48488d9d59bf",
+      "lines": 253
     },
     "app/admin/barcodes/page.tsx": {
       "hash": "42710ebd819c74bf9d2e1e8aaedf7b651cea519db5e28382e7276e43fac53129",
@@ -520,6 +524,10 @@
     "app/api/achats/route.ts": {
       "hash": "3cf46ad5eea6c8059e404a4a0e8d917f40eafba54d97fef70ee57c956347dd16",
       "lines": 340
+    },
+    "app/api/admin/audit-log/route.ts": {
+      "hash": "67a1437e22f441c6b4e62e8cd0187ef26ad6d5bf1edee449d95681de2d3bae70",
+      "lines": 116
     },
     "app/api/backup/route.ts": {
       "hash": "08cef0eb5510dd1df739b390c952061bb13fb40df609aa5e1c51fe47f9a413c3",
@@ -881,6 +889,22 @@
       "hash": "e02428fea6bcf389d892e25b66b7e98d4dd215a5e7528c3a9dadc2f7b33d983e",
       "lines": 2174
     },
+    "components/admin/audit/AuditLogDetailsModal.tsx": {
+      "hash": "22b30ccf64b83ee405e1033eb5fe279e9c53776697a34b3acea5a02ed02892c6",
+      "lines": 166
+    },
+    "components/admin/audit/AuditLogEventsTable.tsx": {
+      "hash": "51f472a50d442a770b6bc83ac0d3ec53bf31c24a9739255dcd23f0e9471cd7ff",
+      "lines": 145
+    },
+    "components/admin/audit/AuditLogFilters.tsx": {
+      "hash": "9656a9eaa5167c56976b25f6787c61520c68f1ccf80d07bd8328a30a99378593",
+      "lines": 154
+    },
+    "components/admin/audit/AuditLogKpiCards.tsx": {
+      "hash": "f44cbcbfdb0d11880af2e0b75e061841fc4a29fbca78f2c255f14def1907b2dd",
+      "lines": 75
+    },
     "components/admin/BarcodePrintModal.tsx": {
       "hash": "76d8fc53409c6b0b181504e49dc453ef3ea6d323cb2e3fe46589a8ad8fae786b",
       "lines": 98
@@ -914,8 +938,8 @@
       "lines": 112
     },
     "components/admin/CommandPalette.tsx": {
-      "hash": "dc7908c6d89aa38df7dd33be46b78abaca8bfdd1ceb3db0051a036f0358d5d77",
-      "lines": 554
+      "hash": "3f10d907aed8f1f79b732110058226365781c4aae25e25652fff054c63a13ea0",
+      "lines": 565
     },
     "components/admin/comptabilite/ClotureAuditLogPanel.tsx": {
       "hash": "d964685066fb3987f8e1d7046c06e7b4ba2b2e3457c2e8a64a85750c379dee0d",
@@ -1438,8 +1462,8 @@
       "lines": 478
     },
     "lib/admin/desktop-shell-menus.ts": {
-      "hash": "f0fb49400c658946dd02ed867c3f60af8e4d650a983db5b35561e00abc865fe6",
-      "lines": 924
+      "hash": "f0e5cd2b21ba0996493922c66d5d8e88e749c0dbef5971e5ea637dd1966848e9",
+      "lines": 925
     },
     "lib/admin/desktop-shell-roles.ts": {
       "hash": "06b4c61a2fdbed9fbe976348da25e591fb15db03007009a42f391eac5b25eafc",
@@ -1460,6 +1484,14 @@
     "lib/articles-catalog-data.ts": {
       "hash": "8ae4b7ceba7d98875b10bf11dc9bf438da855852dc3bc3734aa02085b4b31ffa",
       "lines": 3191
+    },
+    "lib/audit/field-audit-dashboard.ts": {
+      "hash": "9a6b009201ab59140cfcadc07bbcc42e51332dff79a846d890f5b3c39149e345",
+      "lines": 194
+    },
+    "lib/audit/field-audit-engine.ts": {
+      "hash": "a1d925be8e92216e6e87bcfe77d700d1fe62a2d9cd3aa04d625176a2a9fe81cd",
+      "lines": 209
     },
     "lib/canonical-articles-registry.ts": {
       "hash": "fa6b31a13332170538063e9217332c3ec3709ef2dfb7c8aeb74e30ab392a5a4d",
@@ -1586,8 +1618,8 @@
       "lines": 178
     },
     "lib/menu-permissions-tree.ts": {
-      "hash": "38c01655fed59cbbbda87f9510e3993ea2728054bf46d41e496216a6995fcc7b",
-      "lines": 1061
+      "hash": "5904b5092bfe4282e031015ea8b6abc0cf043b39af3d46f6d4c931c66ccdc7ac",
+      "lines": 1069
     },
     "lib/msAccessAbimesEngine.ts": {
       "hash": "a45f9667210ba3c4808fddbe2d83ed5c054819f2ab868e55910e118d84a681a3",
@@ -1694,12 +1726,12 @@
       "lines": 130
     },
     "lib/salges-roles-engine.ts": {
-      "hash": "a85d3b21cdb9e47102431224ca281042592de230ec8d6ff5c5465b66758e2fe3",
-      "lines": 675
+      "hash": "cf34452846f6136c2d44dfc1556be5f47214693c4bc14c699ec9ba430eed3168",
+      "lines": 676
     },
     "lib/salges-ui-template.ts": {
-      "hash": "63b8c3814bc762783c8081ccfec6f64aa541cfe01dc961f9def071f08a0fdaa2",
-      "lines": 1086
+      "hash": "2a78c32179d42e3d8365f573eab273ff4246bbd02319de9b326161e83d5f591b",
+      "lines": 1101
     },
     "lib/server-alerts.ts": {
       "hash": "b72025b4ce5579e4a6dd678877235dd7263f98d949f825de8309edd474a74ffc",

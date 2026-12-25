@@ -346,6 +346,7 @@ export function getDefaultSalgesRoles(): SalgesRoleDefinition[] {
           'a-etats',
           'v-fact',
           'pos-cloture-caisse-hub', // inclut pos-sync-health (/admin/sync-health)
+          'pos-audit-log', // inclut /admin/audit-log
           'emb-controle',
           'o-referentiel',
         ],

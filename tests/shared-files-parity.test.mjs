@@ -30,6 +30,7 @@ const PURE_SHARED_ENGINES = [
   'lib/canonical-client-normalizer.ts',
   'lib/return-policy.ts',
   'lib/visit-scheduler.ts',
+  'lib/audit/field-audit-engine.ts',
 ]
 
 test('shared pure engines stay byte-for-byte identical (LF-normalized) between Desktop and POS', (t) => {

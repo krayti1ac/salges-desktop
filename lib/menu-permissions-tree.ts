@@ -260,6 +260,7 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
           { id: 'pos-cloture-comptoir', label: 'Clôture & Décharge Vendeur (Comptoir)', allowed: true },
           { id: 'pos-quittances-clients', label: 'Encaissements & Quittances Clients POS', allowed: true },
           { id: 'pos-sync-health', label: 'Santé Synchronisation & Flotte POS', allowed: true },
+          { id: 'pos-audit-log', label: 'Journal d’Audit Terrain POS', allowed: true },
         ],
       },
       {
@@ -965,7 +966,14 @@ const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => bool
   { test: (id, href) => href.includes('/admin/roles'), nodeIds: ['gu-roles', 'g-users'] },
   { test: (id, href) => href.includes('/admin/users') || href === '/admin/permissions', nodeIds: ['gu-mod', 'gu-auth', 'g-users'] },
   { test: (id, href) => href.includes('/agencies/details') || href.includes('/finance/agences'), nodeIds: ['g-agencies', 'ocr-agences'] },
-  { test: (id, href) => id === 'pos-sync-health' || href.includes('/admin/sync-health'), nodeIds: ['pos-sync-health', 'pos-cloture-caisse-hub'] },
+  {
+    test: (id, href) =>
+      id === 'pos-sync-health' ||
+      id === 'pos-audit-log' ||
+      href.includes('/admin/sync-health') ||
+      href.includes('/admin/audit-log'),
+    nodeIds: ['pos-sync-health', 'pos-audit-log', 'pos-cloture-caisse-hub'],
+  },
   { test: (id, href) => id.startsWith('pos-') || href.startsWith('/sales/') || href.includes('/mobile-permissions') || href.includes('/chargement-prep'), nodeIds: ['pos', 'v-pos'] },
   { test: (id, href) => href.includes('/achats/avoirs'), nodeIds: ['a-avoirs'] },
   { test: (id, href) => href.includes('/achats/facturation'), nodeIds: ['a-fact'] },

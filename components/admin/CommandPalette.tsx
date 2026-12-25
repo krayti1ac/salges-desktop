@@ -22,6 +22,7 @@ import {
   Calculator,
   Radar,
   Activity,
+  ClipboardList,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { setSavedSmartRole, setSavedWorkspaceMode, type SmartRoleId } from '@/lib/smart-alerts'
@@ -142,6 +143,16 @@ export default function CommandPalette({
         badge: 'SYNC',
         href: '/admin/sync-health',
         icon: Activity,
+      },
+      {
+        id: 'win-pos-audit-log',
+        category: 'Fenêtres & Menus',
+        title: 'Journal d’Audit Terrain POS',
+        subtitle: 'POS > Audit Terrain, Opérations Vendeurs, Écarts, Modif Prix & Remises',
+        keywords: 'pos audit journal terrain historique ventes modifications prix remises offline مراجعة سجل التدقيق',
+        badge: 'AUDIT',
+        href: '/admin/audit-log',
+        icon: ClipboardList,
       },
       {
         id: 'win-cloture',

@@ -175,6 +175,22 @@ export function resolveScreenHeaderMeta(
         }
   }
 
+  if (pathname.includes('/admin/audit-log')) {
+    return isAr
+      ? {
+          code: 'POS-AUDIT',
+          title: 'سجل التدقيق الميداني — Audit Terrain',
+          subtitle: 'تتبّع العمليات، الفواتير، التعديلات، إخفاء السلع والتنبيهات مع مؤشرات السواقية',
+          sectionBadge: 'نظام POS',
+        }
+      : {
+          code: 'POS-AUDIT',
+          title: 'JOURNAL D’AUDIT TERRAIN POS',
+          subtitle: 'Traçabilité Opérations, Ventes, Modifications, Prix & Remises avec Indicateurs d’Intégrité',
+          sectionBadge: 'SALGES POS',
+        }
+  }
+
   if (pathname.includes('/vendeurs/mobile-permissions')) {
     return isAr
       ? {
