@@ -63,6 +63,7 @@ import {
   NUMERIC_ARTICLE_SORT_COLUMNS,
   getArticleCatalogCellValue,
 } from '@/lib/articles-catalog-data'
+import { evaluateProductMargin } from '@/lib/inventory/smart-stock-engine'
 
 const INITIAL_FAMILLES_NAMES = DEFAULT_FAMILLES.map((f) => f.nom)
 
@@ -1607,6 +1608,10 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {filteredArticles.map((art) => {
                       const isSelected = art.id === selectedArticleId
+                      const marginEval = evaluateProductMargin(
+                        { pa: art.pa, prixVente: art.prixVente },
+                        5
+                      )
                       return (
                         <tr
                           key={art.id}
@@ -1630,6 +1635,7 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                             const val = getArticleCellValue(art, col.id)
                             const isUnassignedSupplier = col.id === 'Fournisseur' && val === 'Non affecté'
                             const isLowStock = col.id === 'Stock' && art.stock <= art.stockMin
+                            const showMarginErosionBadge = col.id === 'Nom' && marginEval.isEroded
                             return (
                               <td
                                 key={col.id}
@@ -1645,6 +1651,14 @@ const raw = localStorage.getItem('salges_desktop_article_images')
                                 }`}
                               >
                                 {isUnassignedSupplier ? '⚠ Non affecté' : val}
+                                {showMarginErosionBadge && (
+                                  <span
+                                    title={`PA: ${marginEval.purchasePrice.toFixed(2)} DH · PV: ${marginEval.netSellingPrice.toFixed(2)} DH · Marge nette: ${marginEval.marginPct.toFixed(1)}%`}
+                                    className="ml-1.5 inline-flex items-center rounded bg-rose-100 border border-rose-300 px-1.5 py-0.2 text-[10px] font-bold text-rose-800 whitespace-nowrap"
+                                  >
+                                    ⚠️ Marge &lt; 5%
+                                  </span>
+                                )}
                               </td>
                             )
                           })}

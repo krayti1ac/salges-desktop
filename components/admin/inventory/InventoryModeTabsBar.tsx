@@ -18,6 +18,7 @@ export const InventoryModeTabsBar = React.memo(function InventoryModeTabsBar({
 }: InventoryModeTabsBarProps) {
   const modeTabs = [
     { id: 'reference' as InventoryMode, label: '⚖️ État, Rapprochement & Valorisation Stock' },
+    { id: 'radar' as InventoryMode, label: '📡 Radar Stock, Réservé & Commande' },
     { id: 'frigo' as InventoryMode, label: '❄️ Inventaire Frigo Quotidien' },
     { id: 'situation_matiere' as InventoryMode, label: '📦 Situation Matière & Emballages' },
     { id: 'redressement' as InventoryMode, label: '🔧 Redressements de Stock' },

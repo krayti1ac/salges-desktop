@@ -131,6 +131,7 @@ export interface MInvRow {
  */
 export type InventoryMode =
   | 'reference'
+  | 'radar'
   | 'frigo'
   | 'situation_matiere'
   | 'emballages'

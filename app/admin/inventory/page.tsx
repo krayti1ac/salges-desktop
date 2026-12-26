@@ -9,6 +9,7 @@ import { InventoryModeTabsBar } from '@/components/admin/inventory/InventoryMode
 import { InventoryCycleAndFiltersHeader } from '@/components/admin/inventory/InventoryCycleAndFiltersHeader'
 import { InventoryTable } from '@/components/admin/inventory/InventoryTable'
 import { InventorySummaryStatsBar } from '@/components/admin/inventory/InventorySummaryStatsBar'
+import SmartStockRadarPanel from '@/components/admin/inventory/SmartStockRadarPanel'
 import {
   InventoryFrigoModal,
   InventorySituationMatiereModal,
@@ -38,6 +39,16 @@ function InventoryManagerContent() {
       router={router}
     />
   )
+
+  // RADAR STOCK INTELLIGENT (Réservations Préventes + Commande Suggérée + Dormant & Marges)
+  if (ctrl.activeMode === 'radar') {
+    return (
+      <div className="flex flex-col h-full bg-[#9ab5ce] p-2 text-slate-800 text-xs font-sans overflow-hidden">
+        <div className="bg-white border border-slate-300 px-3 py-1.5 mb-2 rounded-xs">{tabsBar}</div>
+        <SmartStockRadarPanel stockItems={ctrl.items} onClose={closeToReference} />
+      </div>
+    )
+  }
 
   // MODES MODAUX MS ACCESS INTÉGRÉS (H15, F45, F47, F46)
   if (ctrl.activeMode === 'frigo') {

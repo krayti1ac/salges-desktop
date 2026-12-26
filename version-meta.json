@@ -1,8 +1,16 @@
 {
-  "version": "3.0.162",
-  "build": 163,
+  "version": "3.0.164",
+  "build": 165,
   "updatedAt": "2026-12-26",
   "history": [
+    {
+      "version": "3.0.164",
+      "build": 165,
+      "bumpType": "patch",
+      "date": "2026-12-26",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
+    },
     {
       "version": "3.0.162",
       "build": 163,
@@ -114,14 +122,6 @@
       "date": "2026-12-23",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.145"
-    },
-    {
-      "version": "3.0.144",
-      "build": 145,
-      "bumpType": "patch",
-      "date": "2026-12-23",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
     }
   ],
   "files": {
@@ -306,8 +306,8 @@
       "lines": 219
     },
     "app/admin/inventory/page.tsx": {
-      "hash": "df550c20db4fe0c4c7c8e648787812bf21304e57538effbe37623d72e5c85b79",
-      "lines": 191
+      "hash": "2a74d78778dc1492f6e993a4a91bb586c45bb6df768ef38bb175808372da68e0",
+      "lines": 200
     },
     "app/admin/layout.tsx": {
       "hash": "6bd39dec5a7df58e409fb088a0f94a6f6399f6eb4b1ac15632747aa34545b174",
@@ -938,8 +938,8 @@
       "lines": 182
     },
     "components/admin/ArticlesCatalogWorkspace.tsx": {
-      "hash": "da1b9a8840886d0f9a3e3e867bbd6c4b50c3b3aed424e9999ea8980ebcf58d0c",
-      "lines": 2174
+      "hash": "af5cbea39695ceecc0aaef5b137cedff280805df8cad8b507281bc9e3f902b06",
+      "lines": 2188
     },
     "components/admin/audit/AuditLogDetailsModal.tsx": {
       "hash": "22b30ccf64b83ee405e1033eb5fe279e9c53776697a34b3acea5a02ed02892c6",
@@ -1198,8 +1198,8 @@
       "lines": 30
     },
     "components/admin/inventory/InventoryModeTabsBar.tsx": {
-      "hash": "f3e7083ba843eb86865ba27f6d9c4373f36ccfe48d222bbc4f3ef48108930ff4",
-      "lines": 67
+      "hash": "0c7ca2184984b74997c6df19d9e87b6266fb868fff2d9905f1b777cf2c20e3d8",
+      "lines": 68
     },
     "components/admin/inventory/InventoryModificationsWindow.tsx": {
       "hash": "74296f128237b1c368368cf1e29dbf2adee9c198b138fb34211b7f6c390e0018",
@@ -1216,6 +1216,10 @@
     "components/admin/inventory/InventoryTable.tsx": {
       "hash": "1571a3bafd563be955a55b32ee9e0db744536a76b373fb7d6cf7c5659ee4735a",
       "lines": 400
+    },
+    "components/admin/inventory/SmartStockRadarPanel.tsx": {
+      "hash": "6f6846a4281f1bfd4a9256d55bbbf39702145397cc0daac7e178ad1ff9032fcc",
+      "lines": 684
     },
     "components/admin/loading/F15CommandesEditorView.tsx": {
       "hash": "2d1ddad5bd94dbe79bd79c55da8924cca6bd64cae149fdd929b627589a4bb6ea",
@@ -1706,16 +1710,20 @@
       "lines": 152
     },
     "lib/inventory/admin-inventory-types.ts": {
-      "hash": "724cd1664b2aa61e79ebeb048732d9629147f01c5979cc81e2ab427cf921275d",
-      "lines": 163
+      "hash": "39837b5bfb5b25ab656e4419ccd3543665927bd0f911d01c3d8d14faae3b1b59",
+      "lines": 164
     },
     "lib/inventory/admin-inventory-utils.ts": {
       "hash": "2b0c4af0f7c262b7cb935fdb99bf8814e5f2e35d96e8e21bb7de68dde460fe3e",
       "lines": 453
     },
     "lib/inventory/index.ts": {
-      "hash": "68b5cbf627300b5d6e72f2bef3342f87398146a5520c768ca961c1bbba4c8539",
-      "lines": 2
+      "hash": "88edaedc3c200a4afb5b122c2cb5cd4604d93fffb44c9ad15ac4577785849594",
+      "lines": 3
+    },
+    "lib/inventory/smart-stock-engine.ts": {
+      "hash": "0889d96ae647440f47582b523b1febb193f8fa239ead5bbd6294b96fec9e1420",
+      "lines": 865
     },
     "lib/loading/loading-utils.ts": {
       "hash": "86237cf2029662aa04c2fdff30a6a8efd086e24bc73718402efc0e66957f8cde",
