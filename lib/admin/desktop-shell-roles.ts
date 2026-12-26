@@ -432,6 +432,7 @@ export const AR_MENU_LABELS: Record<string, string> = {
   'cl-clients': 'مطابقة حسابات الزبائن والموردين',
   'cdl-clients': 'إلغاء وفك مطابقة الحسابات',
   'c-rentabilite-hub': 'الهوامش والنتائج المالية',
+  'cr-profitability': 'الربح الصافي والربحية حسب الشاحنة والجولة',
   'cr-marges': 'الهوامش الإجمالية والأرباح الصافية',
   'cr-rapports': 'التقارير المالية وحركات الصندوق',
 

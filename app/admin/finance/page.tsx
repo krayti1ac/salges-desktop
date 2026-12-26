@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, Suspense } from 'react'
+import React, { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -13,12 +13,26 @@ import {
   ArrowRight,
   Zap,
   Boxes,
+  TrendingUp,
 } from 'lucide-react'
+import TourneeProfitabilityPanel from '@/components/admin/finance/TourneeProfitabilityPanel'
 
 function FinanceHubContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const quickParam = searchParams.get('quick')
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState<'hub' | 'profitability'>(
+    tabParam === 'profitability' || tabParam === 'rentabilite' ? 'profitability' : 'hub'
+  )
+
+  useEffect(() => {
+    if (tabParam === 'profitability' || tabParam === 'rentabilite') {
+      setActiveTab('profitability')
+    } else if (tabParam === 'hub') {
+      setActiveTab('hub')
+    }
+  }, [tabParam])
 
   // Redirection automatique si un paramètre quick= est passé (compatibilité ascendante)
   useEffect(() => {
@@ -39,6 +53,8 @@ function FinanceHubContent() {
         emballages: '/admin/finance/emballages',
         types_clients: '/admin/finance/types-clients',
         client_types: '/admin/finance/types-clients',
+        profitability: '/admin/finance/profitability',
+        rentabilite: '/admin/finance/profitability',
       }
       const target = mapping[quickParam.toLowerCase()]
       if (target) {
@@ -48,6 +64,14 @@ function FinanceHubContent() {
   }, [quickParam, router])
 
   const HUB_MODULES = [
+    {
+      title: 'Rentabilité & Bénéfice Net par Tournée',
+      desc: 'CA Net, COGS, Marge Brute, Change Net, Dépenses Route, Commissions et Bénéfice Net par vendeur, secteur et client',
+      href: '/admin/finance/profitability',
+      icon: TrendingUp,
+      color: 'from-emerald-600 to-sky-700',
+      badge: 'Rentabilité Nette',
+    },
     {
       title: 'Agences & Dépôts',
       desc: 'Dépôts physiques de réception (DEPOT, Selouane...) et agences camions vendeurs',
@@ -132,13 +156,43 @@ function FinanceHubContent() {
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Accès direct aux modules de gestion séparés : Agences, Caisses, Banques, Charges et Opérations
+              Accès direct aux modules de gestion séparés : Rentabilité Nette, Agences, Caisses, Banques, Charges et Opérations
             </p>
           </div>
         </div>
+
+        {/* Section Tabs: Hub Trésorerie vs Rentabilité / الأرباح الصافية */}
+        <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 p-1 border border-slate-200 dark:border-slate-700">
+          <button
+            type="button"
+            onClick={() => setActiveTab('hub')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              activeTab === 'hub'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+            }`}
+          >
+            Hub Paramétrage &amp; Trésorerie
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('profitability')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              activeTab === 'profitability'
+                ? 'bg-emerald-600 text-white shadow-2xs'
+                : 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+            }`}
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Rentabilité / الأرباح الصافية</span>
+          </button>
+        </div>
       </div>
 
-      {/* Grid of 6 Dedicated Screens */}
+      {activeTab === 'profitability' ? (
+        <TourneeProfitabilityPanel compact />
+      ) : (
+      /* Grid of Dedicated Finance Screens */
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {HUB_MODULES.map((mod) => {
           const Icon = mod.icon
@@ -176,6 +230,7 @@ function FinanceHubContent() {
           )
         })}
       </div>
+      )}
     </div>
   )
 }

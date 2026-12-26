@@ -843,6 +843,7 @@ export const SECTIONS: MainSection[] = [
         label: 'Marges & Résultats Financiers',
         icon: BarChart3,
         children: [
+          { id: 'cr-profitability', label: 'Rentabilité & Bénéfice Net par Tournée', href: '/admin/finance/profitability' },
           { id: 'cr-marges', label: 'Marges Brutes & Résultats', href: '/admin/statistiques?view=resultat' },
           { id: 'cr-rapports', label: 'Rapports Financiers & Mouvements', href: '/admin/reports' },
         ],

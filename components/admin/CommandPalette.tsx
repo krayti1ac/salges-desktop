@@ -23,6 +23,7 @@ import {
   Radar,
   Activity,
   ClipboardList,
+  TrendingUp,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { setSavedSmartRole, setSavedWorkspaceMode, type SmartRoleId } from '@/lib/smart-alerts'
@@ -163,6 +164,16 @@ export default function CommandPalette({
         badge: 'AUDIT',
         href: '/admin/audit-log',
         icon: ClipboardList,
+      },
+      {
+        id: 'win-profitability',
+        category: 'Fenêtres & Menus',
+        title: 'Rentabilité & Bénéfice Net par Tournée (الأرباح الصافية)',
+        subtitle: 'Finance > CA Net, COGS, Marge Brute, Change Net, Dépenses Route & Commissions par Vendeur/Secteur/Client',
+        keywords: 'rentabilite benefice net marge cogs profit tournee camion vendeur secteur client ربح صافي ربحية هامش',
+        badge: 'Finance',
+        href: '/admin/finance/profitability',
+        icon: TrendingUp,
       },
       {
         id: 'win-cloture',
@@ -499,6 +510,7 @@ export default function CommandPalette({
             { label: 'Inventaire & Stock', q: 'Inventaire' },
             { label: 'Tarifs & Promos', q: 'Tarifs' },
             { label: 'Guichet Clôture', q: 'Clôture' },
+            { label: 'Rentabilité Nette', q: 'Rentabilité' },
             { label: '1022 JIBI *24', q: '1022' },
             { label: 'Telegram Alerts', q: 'Telegram' },
           ].map((pill) => (

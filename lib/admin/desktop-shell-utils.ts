@@ -89,7 +89,7 @@ export function resolveSectionFromPath(pathname: string, query: string = ''): Ma
   if (pathname.includes('/sellers') || pathname.includes('/chauffeurs') || pathname.includes('/affectation') || pathname.includes('/sectors')) return 'vendeurs'
   if (pathname.includes('/objectives') || pathname.includes('/commissions')) return 'objectifs'
   if (pathname.includes('/emballages-rendus')) return 'emballages-rendus'
-  if (pathname.includes('/cheques') || pathname.includes('/banques') || pathname.includes('/comptabilite')) return 'comptabilite'
+  if (pathname.includes('/finance/profitability') || pathname.includes('/cheques') || pathname.includes('/banques') || pathname.includes('/comptabilite')) return 'comptabilite'
   if (
     pathname.includes('/settings') ||
     pathname.includes('/services') ||

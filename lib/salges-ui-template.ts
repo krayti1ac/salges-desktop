@@ -1104,6 +1104,22 @@ export function resolveScreenHeaderMeta(
         }
   }
 
+  if (pathname.includes('/finance/profitability')) {
+    return isAr
+      ? {
+          code: 'FIN-RENT',
+          title: 'تقرير الربح الصافي والربحية حسب الجولة',
+          subtitle: 'CA Net · كلفة الشراء · الشونج · مصاريف الجولة · العمولات والربح الصافي',
+          sectionBadge: 'المالية',
+        }
+      : {
+          code: 'FIN-RENT',
+          title: 'RENTABILITÉ & BÉNÉFICE NET PAR TOURNÉE',
+          subtitle: 'CA Net · COGS · Change Net · Dépenses Route · Commissions & Bénéfice Net',
+          sectionBadge: 'Finance',
+        }
+  }
+
   if (pathname.includes('/finance/') || pathname.includes('/articles/emballages') || pathname.includes('/personnel')) {
     return isAr
       ? {

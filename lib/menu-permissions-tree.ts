@@ -477,6 +477,14 @@ export const SALGES_MENU_PERMISSIONS_TREE: MenuItemNode[] = [
           { id: 'cdl-clients', label: 'Délettrage Clients & Fournisseurs', allowed: true },
         ],
       },
+      {
+        id: 'c-rentabilite',
+        label: 'Rentabilité & Bénéfice Net',
+        allowed: true,
+        children: [
+          { id: 'cr-profitability', label: 'Rentabilité & Bénéfice Net par Tournée', allowed: true },
+        ],
+      },
     ],
   },
   {
@@ -680,7 +688,11 @@ export function mergeMenuTreeWithMaster(
       const fallbackPos =
         m.id !== 'pos-sync-health' && m.id.startsWith('pos') ? savedMap.get('v-pos') : undefined
       const fallbackRoles = m.id === 'gu-roles' ? savedMap.get('gu-auth') || savedMap.get('gu-mod') : undefined
-      const source = entry || fallbackSyncHealth || fallbackPos || fallbackRoles
+      const fallbackProfitability =
+        m.id === 'c-rentabilite' || m.id === 'cr-profitability'
+          ? savedMap.get('comptabilite') || savedMap.get('st-res-marge')
+          : undefined
+      const source = entry || fallbackSyncHealth || fallbackPos || fallbackRoles || fallbackProfitability
 
       const allowed = source ? Boolean(source.allowed) : false
       const canEdit = allowed
@@ -1015,6 +1027,10 @@ const SUBITEM_PERMISSION_RULES: Array<{ test: (id: string, href: string) => bool
   { test: (id, href) => href.includes('/marches'), nodeIds: ['o-marches-hub'] },
   { test: (id, href) => href.includes('/barcodes'), nodeIds: ['o-barcodes-hub'] },
   { test: (id, href) => href.includes('/mdf'), nodeIds: ['o-mdf-parc'] },
+  {
+    test: (id, href) => id === 'cr-profitability' || href.includes('/finance/profitability'),
+    nodeIds: ['cr-profitability', 'c-rentabilite', 'comptabilite'],
+  },
   { test: (id, href) => href.includes('/finance/'), nodeIds: ['o-referentiel', 'comptabilite'] },
   {
     test: (id, href) =>

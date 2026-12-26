@@ -411,6 +411,7 @@ export function getDefaultSalgesRoles(): SalgesRoleDefinition[] {
           'g-cockpit',
           'g-change-agency',
           'g-perf',
+          'c-rentabilite',
           's-tiers-hub',
           's-stats-hub',
           'o-referentiel',
