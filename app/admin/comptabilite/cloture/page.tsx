@@ -26,6 +26,11 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { triggerTelegramSmartAlert } from '@/lib/smart-alerts'
+import {
+  buildDailyExecutiveDigest,
+  formatDailyDigestTelegramMessage,
+} from '@/lib/admin/executive-digest-engine'
+import { safeLocalStorageSetItem } from '@/lib/safe-storage'
 import { validateSellerDailyCloture } from '@/lib/actions/admin'
 import { F16ClotureVendeurAccessForm, saveRRecupCarryover } from '@/components/admin/F16ClotureVendeurAccessForm'
 import { useLanguage } from '@/lib/context/LanguageContext'
@@ -337,8 +342,24 @@ function ClotureGuichetContent() {
   const [activeClient, setActiveClient] = useState<any>(null)
   const [overrideReason, setOverrideReason] = useState<string>('')
   const [finalizeStatus, setFinalizeStatus] = useState<'idle' | 'success' | 'blocked'>('idle')
+  const [autoSendDigestOnClose, setAutoSendDigestOnClose] = useState<boolean>(false)
+  const [digestSendStatus, setDigestSendStatus] = useState<'idle' | 'sent' | 'error'>('idle')
 
   const [clotureDateISO, setClotureDateISO] = useState<string>(() => new Date().toISOString().slice(0, 10))
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('salges_cloture_auto_telegram_digest_v1')
+      if (saved === 'true') setAutoSendDigestOnClose(true)
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const handleToggleAutoDigest = (checked: boolean) => {
+    setAutoSendDigestOnClose(checked)
+    safeLocalStorageSetItem('salges_cloture_auto_telegram_digest_v1', checked ? 'true' : 'false')
+  }
 
   const syncSellerLiveFromServer = async (sellerCode: string, dateOverride?: string) => {
     try {
@@ -497,6 +518,68 @@ function ClotureGuichetContent() {
     () => stockAnalysis.reduce((s, l) => s + Math.abs(l.ecartFormula), 0),
     [stockAnalysis]
   )
+
+  const totalTruckVarianceDH = useMemo(
+    () => stockAnalysis.reduce((s, l) => s + l.ecartValeur, 0),
+    [stockAnalysis]
+  )
+
+  const clotureExecutiveDigest = useMemo(() => {
+    const impayeCount = radarCheques.filter((c) => c.status === 'impaye').length
+    const hasTruckDeficit = totalEcartUnits > 0 || totalTruckVarianceDH < -0.01
+    const hasCashDeficit = ecartCaisse < -0.01
+    const criticalAlerts =
+      impayeCount + (hasTruckDeficit ? 1 : 0) + (hasCashDeficit ? 1 : 0)
+    const warningAlerts = radarCheques.filter((c) => c.status === 'a_deposer_48h').length
+
+    return buildDailyExecutiveDigest({
+      date: clotureDateISO,
+      agency: currentSeller.name,
+      totalSalesTTC:
+        currentSeller.ventesEspeceAttendu +
+        currentSeller.ventesCheque +
+        currentSeller.ventesCredit,
+      cashCollected: totalBilletage,
+      chequesTotal: currentSeller.ventesCheque,
+      newCreditsTotal: currentSeller.ventesCredit,
+      expensesTotal: totalExpensesApproved,
+      truckVarianceDH: totalTruckVarianceDH,
+      cashVarianceDH: ecartCaisse,
+      sellersClosedCount: 1,
+      remainingCriticalAlertsCount: criticalAlerts,
+      remainingWarningAlertsCount: warningAlerts,
+    })
+  }, [
+    clotureDateISO,
+    currentSeller.name,
+    currentSeller.ventesEspeceAttendu,
+    currentSeller.ventesCheque,
+    currentSeller.ventesCredit,
+    totalBilletage,
+    totalExpensesApproved,
+    totalTruckVarianceDH,
+    ecartCaisse,
+    totalEcartUnits,
+    radarCheques,
+  ])
+
+  const handleSendClotureDigestTelegram = () => {
+    try {
+      const formattedMessage = formatDailyDigestTelegramMessage(clotureExecutiveDigest)
+      triggerTelegramSmartAlert({
+        type: 'DAILY_DIGEST',
+        severity: clotureExecutiveDigest.remainingCriticalAlertsCount > 0 ? 'warning' : 'info',
+        title: `📊 ملخص الإغلاق — ${currentSeller.name} (${clotureExecutiveDigest.dateFormatted})`,
+        message: formattedMessage,
+        agency: currentSeller.name,
+        user: 'Guichet Clôture Unifié',
+      })
+      setDigestSendStatus('sent')
+    } catch {
+      setDigestSendStatus('error')
+      toast.error('Impossible d’envoyer le résumé de clôture sur Telegram')
+    }
+  }
 
   const totalPerimeAllTrucks = useMemo(() => {
     return Object.values(sellersState).reduce(
@@ -669,6 +752,9 @@ function ClotureGuichetContent() {
       setFinalizeStatus('success')
       setAuditLog((prev) => [...prev, createClotureLogEntry('Comptable', 'Clôture & LOG', 'VALIDE', 'Approbation finale enregistrée')])
       toast.success('Clôture approuvée')
+      if (autoSendDigestOnClose) {
+        handleSendClotureDigestTelegram()
+      }
     } catch (e) {
       console.warn('finalize error', e)
     }
@@ -760,6 +846,9 @@ function ClotureGuichetContent() {
         agency: currentSeller.name,
         user: 'Guichet ClÃ´ture UnifiÃ©',
       })
+    }
+    if (autoSendDigestOnClose) {
+      handleSendClotureDigestTelegram()
     }
     setShowDechargeModal(true)
   }
@@ -854,6 +943,29 @@ function ClotureGuichetContent() {
             <Printer className="h-4 w-4" />
             <span>Valider &amp; Ã‰diter Bon de DÃ©charge A4</span>
           </button>
+
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50/80 px-2.5 py-1.5">
+            <button
+              type="button"
+              onClick={handleSendClotureDigestTelegram}
+              className="flex items-center gap-1.5 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white px-3 py-1.5 text-xs font-bold shadow-xs transition cursor-pointer"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>📲 ملخص الإغلاق إلى Telegram</span>
+            </button>
+            <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoSendDigestOnClose}
+                onChange={(e) => handleToggleAutoDigest(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
+              />
+              <span>{isAr ? 'إرسال تلقائي عند الإغلاق' : 'Auto Telegram à la clôture'}</span>
+            </label>
+            {digestSendStatus === 'sent' && (
+              <span className="text-[10px] font-bold text-emerald-700">✓</span>
+            )}
+          </div>
         </div>
       </div>
 

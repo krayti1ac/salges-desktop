@@ -16,7 +16,13 @@ export type WorkspaceDensity = 'compact' | 'comfortable'
 export interface TelegramAlertEvent {
   id: string
   timestamp: string
-  type: 'SUPP_TICKET' | 'REMISE_EXCEPTIONNELLE' | 'CHEQUE_IMPAYE' | 'ECART_STOCK' | 'CLOTURE_VENDEUR'
+  type:
+    | 'SUPP_TICKET'
+    | 'REMISE_EXCEPTIONNELLE'
+    | 'CHEQUE_IMPAYE'
+    | 'ECART_STOCK'
+    | 'CLOTURE_VENDEUR'
+    | 'DAILY_DIGEST'
   severity: 'critical' | 'warning' | 'info'
   title: string
   message: string

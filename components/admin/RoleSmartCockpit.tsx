@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import CockpitProfitabilityWidget from '@/components/admin/finance/CockpitProfitabilityWidget'
+import PriorityActionCenterCard from '@/components/admin/PriorityActionCenterCard'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import {
   getSavedSmartRole,
@@ -376,6 +377,9 @@ export default function RoleSmartCockpit() {
 
           {/* 1-Click Net Profitability Summary Widget (Today / Month) */}
           <CockpitProfitabilityWidget isAr={isAr} />
+
+          {/* Priority Action Center & Daily Executive Digest (Telegram) */}
+          <PriorityActionCenterCard isAr={isAr} />
 
           <div className="grid gap-4 md:grid-cols-4">
             <div
