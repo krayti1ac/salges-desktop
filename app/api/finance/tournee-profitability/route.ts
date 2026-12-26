@@ -67,8 +67,12 @@ function getDateRangeForPreset(preset: string, customFrom?: string | null, custo
   return from <= to ? { dateFrom: from, dateTo: to } : { dateFrom: to, dateTo: from }
 }
 
-async function buildPurchaseCostMap(): Promise<Record<string, number>> {
+async function buildProductCatalogMaps(): Promise<{
+  purchaseCostByProduct: Record<string, number>
+  productFamilyByProduct: Record<string, string>
+}> {
   const costs: Record<string, number> = {}
+  const families: Record<string, string> = {}
 
   const setCost = (key: string | undefined | null, value: number) => {
     const k = String(key || '').trim().toUpperCase()
@@ -76,12 +80,23 @@ async function buildPurchaseCostMap(): Promise<Record<string, number>> {
     costs[k] = Number(value.toFixed(4))
   }
 
-  // 1. Seed T01 Articles (MS Access net purchase cost TTC)
+  const setFamily = (key: string | undefined | null, fam: string | undefined | null) => {
+    const k = String(key || '').trim().toUpperCase()
+    const f = String(fam || '').trim()
+    if (!k || !f) return
+    families[k] = f
+  }
+
+  // 1. Seed T01 Articles (MS Access net purchase cost TTC + category/family)
   for (const art of SEED_T01_ARTICLES) {
     const metrics = calculateT01ArticleMetrics(art)
     const netCost = metrics.pAchatNetTTC > 0 ? metrics.pAchatNetTTC : toNum(art.PrixAchat) || toNum(art.PrixAchatHT)
     if (netCost > 0) {
       setCost(art.CodeArticle, netCost)
+    }
+    const fam = asStr(art.CodeCategorie) || asStr(art.CodeFamille)
+    if (fam) {
+      setFamily(art.CodeArticle, fam)
     }
   }
 
@@ -95,19 +110,24 @@ async function buildPurchaseCostMap(): Promise<Record<string, number>> {
     }
   }
 
-  // 3. YCOM catalog (PMP fallback when available)
+  // 3. YCOM catalog (PMP fallback + family when available)
   const yocomList = await readJsonSafely<Array<Record<string, unknown>>>(
     getCandidateFilePaths('shared-articles-yocom.json'),
     []
   )
   if (Array.isArray(yocomList)) {
     for (const row of yocomList) {
+      const code = asStr(row?.code).toUpperCase()
+      const ref = asStr(row?.ref).toUpperCase()
       const pmp = toNum(row?.pmp)
       if (pmp > 0) {
-        const code = asStr(row?.code).toUpperCase()
-        const ref = asStr(row?.ref).toUpperCase()
         if (code && !costs[code]) setCost(code, pmp)
         if (ref && !costs[ref]) setCost(ref, pmp)
+      }
+      const fam = asStr(row?.famille) || asStr(row?.categorie) || asStr(row?.family)
+      if (fam) {
+        if (code && !families[code]) setFamily(code, fam)
+        if (ref && !families[ref]) setFamily(ref, fam)
       }
     }
   }
@@ -121,15 +141,24 @@ async function buildPurchaseCostMap(): Promise<Record<string, number>> {
     for (const [entryKey, item] of Object.entries(sharedArticles)) {
       if (!item || typeof item !== 'object') continue
       const pa = toNum(item.prixAchat) || toNum(item.prixAchatHT)
+      const code = asStr(item.code) || entryKey
+      const ref = asStr(item.ref)
+      const codeFrns = asStr(item.codeFrns)
       if (pa > 0) {
-        setCost(asStr(item.code) || entryKey, pa)
-        setCost(asStr(item.ref), pa)
-        setCost(asStr(item.codeFrns), pa)
+        setCost(code, pa)
+        setCost(ref, pa)
+        setCost(codeFrns, pa)
+      }
+      const fam = asStr(item.famille) || asStr(item.categorie) || asStr(item.family)
+      if (fam) {
+        setFamily(code, fam)
+        setFamily(ref, fam)
+        setFamily(codeFrns, fam)
       }
     }
   }
 
-  return costs
+  return { purchaseCostByProduct: costs, productFamilyByProduct: families }
 }
 
 async function fetchSupabaseProfitabilitySources(dateFrom: string, dateTo: string): Promise<{
@@ -275,7 +304,8 @@ async function fetchSupabaseProfitabilitySources(dateFrom: string, dateTo: strin
       const clientName = asStr(client.name) || '#clients divers'
       const sectorCode = asStr(sector.code) || asStr(sector.name)
       const sectorName = asStr(sector.name) || sectorCode || 'Secteur général'
-      const date = normalizeDateToISO(asStr(row.created_at))
+      const rawCreatedAt = asStr(row.created_at)
+      const date = normalizeDateToISO(rawCreatedAt)
 
       const items = (row.sale_items || []) as Record<string, unknown>[]
       const headerDiscount = toNum(row.discount)
@@ -289,7 +319,9 @@ async function fetchSupabaseProfitabilitySources(dateFrom: string, dateTo: strin
         if (total > 0) {
           sales.push({
             saleId: invoiceNumber || saleId,
+            invoiceRef: invoiceNumber || saleId,
             date,
+            createdAt: rawCreatedAt || undefined,
             agency,
             sellerCode,
             sellerName,
@@ -318,7 +350,9 @@ async function fetchSupabaseProfitabilitySources(dateFrom: string, dateTo: strin
 
         sales.push({
           saleId: invoiceNumber || saleId,
+          invoiceRef: invoiceNumber || saleId,
           date,
+          createdAt: rawCreatedAt || undefined,
           agency,
           sellerCode,
           sellerName,
@@ -343,9 +377,12 @@ async function fetchSupabaseProfitabilitySources(dateFrom: string, dateTo: strin
       const cl = (av.clients || {}) as Record<string, unknown>
       const ag = (av.agencies || {}) as Record<string, unknown>
       const agCode = asStr(ag.code) || asStr(ag.name) || 'NON_AFFECTE'
+      const rawAvDate = asStr(av.date)
       avoirs.push({
         id: asStr(av.id),
-        date: normalizeDateToISO(asStr(av.date)),
+        invoiceRef: asStr(av.id) ? `AV-${asStr(av.id).slice(0, 8)}` : undefined,
+        date: normalizeDateToISO(rawAvDate),
+        createdAt: rawAvDate || undefined,
         agency: asStr(ag.name) || agCode,
         sellerCode: agCode,
         sellerName: asStr(ag.name) || agCode,
@@ -360,9 +397,12 @@ async function fetchSupabaseProfitabilitySources(dateFrom: string, dateTo: strin
       const seller = (ret.seller || {}) as Record<string, unknown>
       const prod = (ret.product || {}) as Record<string, unknown>
       const sellerCode = asStr(seller.seller_code) || 'NON_AFFECTE'
+      const rawRetCreatedAt = asStr(ret.created_at)
       avoirs.push({
         id: asStr(ret.id),
-        date: normalizeDateToISO(asStr(ret.created_at)),
+        invoiceRef: asStr(ret.id) ? `RET-${asStr(ret.id).slice(0, 8)}` : undefined,
+        date: normalizeDateToISO(rawRetCreatedAt),
+        createdAt: rawRetCreatedAt || undefined,
         sellerCode,
         sellerName: asStr(seller.full_name) || sellerCode,
         clientCode: asStr(ret.client_name) || '999',
@@ -452,11 +492,19 @@ async function computeReportForRange(params: {
   agencyFilter?: string | null
   sellerFilter?: string | null
   purchaseCostByProduct: Record<string, number>
+  productFamilyByProduct: Record<string, string>
 }): Promise<{
   report: TourneeProfitabilityReport
   sources: { supabase: boolean; posTicketsCount: number; cloturesCount: number }
 }> {
-  const { dateFrom, dateTo, agencyFilter, sellerFilter, purchaseCostByProduct } = params
+  const {
+    dateFrom,
+    dateTo,
+    agencyFilter,
+    sellerFilter,
+    purchaseCostByProduct,
+    productFamilyByProduct,
+  } = params
 
   const [cloud, posTickets, posOps, cloturesStore] = await Promise.all([
     fetchSupabaseProfitabilitySources(dateFrom, dateTo),
@@ -512,10 +560,16 @@ async function computeReportForRange(params: {
         0
       )
 
+      const ticketRef = asStr(ticket.invoiceNumber) || id || saleId || `POS-${posTicketsUsed}`
+      const ticketTime = asStr(ticket.time) || undefined
+
       if (items.length === 0 && totalFromTicket > 0) {
         sales.push({
-          saleId: id || saleId || `POS-${posTicketsUsed}`,
+          saleId: ticketRef,
+          invoiceRef: ticketRef,
           date: dateISO,
+          createdAt: ticketDate || undefined,
+          time: ticketTime,
           agency,
           sellerCode,
           sellerName,
@@ -541,8 +595,11 @@ async function computeReportForRange(params: {
                 ? impliedDiscount * (gross / itemsGrossSum)
                 : 0
           sales.push({
-            saleId: id || saleId || `POS-${posTicketsUsed}`,
+            saleId: ticketRef,
+            invoiceRef: ticketRef,
             date: dateISO,
+            createdAt: ticketDate || undefined,
+            time: ticketTime,
             agency,
             sellerCode,
             sellerName,
@@ -552,6 +609,7 @@ async function computeReportForRange(params: {
             productCode: asStr(it.code) || asStr(it.ref) || 'UNKNOWN',
             productRef: asStr(it.ref) || undefined,
             productName: asStr(it.designation) || undefined,
+            family: asStr(it.famille) || asStr(it.family) || asStr(it.categorie) || undefined,
             quantity: qty,
             unitPrice,
             grossAmount: gross,
@@ -606,7 +664,9 @@ async function computeReportForRange(params: {
         if (amount > 0) {
           avoirs.push({
             id: op.id,
+            invoiceRef: op.id ? `RET-${op.id}` : undefined,
             date: dateISO,
+            createdAt: op.createdAt || op.date || undefined,
             sellerCode,
             sellerName,
             clientCode: op.clientCode || '999',
@@ -681,6 +741,7 @@ async function computeReportForRange(params: {
     expenses: expenses.filter(matchesFilter),
     commissionRules,
     purchaseCostByProduct,
+    productFamilyByProduct,
   })
 
   return {
@@ -701,14 +762,26 @@ export async function GET(req: Request) {
     const agency = searchParams.get('agency')
     const seller = searchParams.get('seller')
 
-    const purchaseCostByProduct = await buildPurchaseCostMap()
+    const { purchaseCostByProduct, productFamilyByProduct } = await buildProductCatalogMaps()
 
     if (mode === 'cockpit') {
       const todayRange = getDateRangeForPreset('today')
       const monthRange = getDateRangeForPreset('month')
       const [todayRes, monthRes] = await Promise.all([
-        computeReportForRange({ ...todayRange, agencyFilter: agency, sellerFilter: seller, purchaseCostByProduct }),
-        computeReportForRange({ ...monthRange, agencyFilter: agency, sellerFilter: seller, purchaseCostByProduct }),
+        computeReportForRange({
+          ...todayRange,
+          agencyFilter: agency,
+          sellerFilter: seller,
+          purchaseCostByProduct,
+          productFamilyByProduct,
+        }),
+        computeReportForRange({
+          ...monthRange,
+          agencyFilter: agency,
+          sellerFilter: seller,
+          purchaseCostByProduct,
+          productFamilyByProduct,
+        }),
       ])
 
       return NextResponse.json(
@@ -740,6 +813,7 @@ export async function GET(req: Request) {
       agencyFilter: agency,
       sellerFilter: seller,
       purchaseCostByProduct,
+      productFamilyByProduct,
     })
 
     return NextResponse.json(

@@ -313,3 +313,213 @@ test('permissions & shell routing: /admin/finance/profitability is registered fo
     false
   )
 })
+
+test('computeTourneeProfitability: byProduct, byFamily (shareOfProfitPct), byInvoice (SALE & negative RETURN), byHour (isPeakHour), and CSV export', () => {
+  const report = computeTourneeProfitability({
+    lowMarginThresholdPct: 5,
+    purchaseCostByProduct: {
+      P_LP: 3.0,
+      P_UHT: 9.8,
+      P_RAIBI: 2.5,
+      // P_NOCOST intentionally missing
+    },
+    productFamilyByProduct: {
+      P_LP: 'LP',
+      P_UHT: 'UHT',
+      P_RAIBI: 'Raibi',
+      P_NOCOST: 'FDD',
+    },
+    sales: [
+      // 08:15 — BL-001: LP (HEALTHY, profit = 100 * (4.0 - 3.0) = +100, margin 25%)
+      {
+        saleId: 'BL-001',
+        invoiceRef: 'BL-001',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T08:15:00Z',
+        sellerCode: '105',
+        sellerName: 'SAID KENCHOUR',
+        sectorCode: 'S01',
+        sectorName: 'Beni Enssar',
+        clientCode: 'C01',
+        clientName: 'Client Matin',
+        productCode: 'P_LP',
+        productName: 'LP SALIM 47CL',
+        quantity: 100,
+        unitPrice: 4.0,
+      },
+      // 10:30 — BL-002: LP (HEALTHY, profit = 50 * (4.0 - 3.0) = +50) + UHT (LOW_MARGIN, profit = 100 * (10.0 - 9.8) = +20, margin 2%)
+      {
+        saleId: 'BL-002',
+        invoiceRef: 'BL-002',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T10:30:00Z',
+        sellerCode: '105',
+        sellerName: 'SAID KENCHOUR',
+        sectorCode: 'S01',
+        sectorName: 'Beni Enssar',
+        clientCode: 'C02',
+        clientName: 'Client Pointe 1',
+        productCode: 'P_LP',
+        productName: 'LP SALIM 47CL',
+        quantity: 50,
+        unitPrice: 4.0,
+      },
+      {
+        saleId: 'BL-002',
+        invoiceRef: 'BL-002',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T10:30:00Z',
+        sellerCode: '105',
+        sellerName: 'SAID KENCHOUR',
+        sectorCode: 'S01',
+        sectorName: 'Beni Enssar',
+        clientCode: 'C02',
+        clientName: 'Client Pointe 1',
+        productCode: 'P_UHT',
+        productName: 'LAIT UHT 1L',
+        quantity: 100,
+        unitPrice: 10.0,
+      },
+      // 10:45 — BL-003: Raibi sold at a loss (qty 100, unitPrice 2.0 vs cost 2.5 -> grossProfit = -50 -> LOSS)
+      // + P_NOCOST (missing cost -> MISSING_COST, grossProfit neutralized to 0)
+      {
+        saleId: 'BL-003',
+        invoiceRef: 'BL-003',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T10:45:00Z',
+        sellerCode: '235',
+        sellerName: 'BACHAOU MOHAMED',
+        sectorCode: 'S02',
+        sectorName: 'Azghenghane',
+        clientCode: 'C03',
+        clientName: 'Client Pointe 2',
+        productCode: 'P_RAIBI',
+        productName: 'RAIBI JAMILA',
+        quantity: 100,
+        unitPrice: 2.0,
+      },
+      {
+        saleId: 'BL-003',
+        invoiceRef: 'BL-003',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T10:45:00Z',
+        sellerCode: '235',
+        sellerName: 'BACHAOU MOHAMED',
+        sectorCode: 'S02',
+        sectorName: 'Azghenghane',
+        clientCode: 'C03',
+        clientName: 'Client Pointe 2',
+        productCode: 'P_NOCOST',
+        productName: 'FROMAGE FDD SPECIAL',
+        quantity: 10,
+        unitPrice: 15.0,
+      },
+    ],
+    avoirs: [
+      {
+        id: 'AV-901',
+        invoiceRef: 'AV-901',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T14:20:00Z',
+        sellerCode: '105',
+        clientCode: 'C01',
+        clientName: 'Client Matin',
+        amount: 80,
+      },
+    ],
+  })
+
+  // 1) byProduct assertions (sorted descending by grossProfit: P_LP +150, P_UHT +20, P_NOCOST 0, P_RAIBI -50)
+  assert.deepEqual(
+    report.byProduct.map((p) => p.productCode),
+    ['P_LP', 'P_UHT', 'P_NOCOST', 'P_RAIBI']
+  )
+  const prodLp = report.byProduct[0]
+  assert.equal(prodLp.family, 'LP')
+  assert.equal(prodLp.qtySold, 150)
+  assert.equal(prodLp.caNet, 600)
+  assert.equal(prodLp.cogs, 450)
+  assert.equal(prodLp.grossProfit, 150)
+  assert.equal(prodLp.marginPct, 25)
+  assert.equal(prodLp.avgSalePrice, 4)
+  assert.equal(prodLp.avgCostPrice, 3)
+  assert.equal(prodLp.status, 'HEALTHY')
+
+  const prodUht = report.byProduct[1]
+  assert.equal(prodUht.grossProfit, 20)
+  assert.equal(prodUht.marginPct, 2)
+  assert.equal(prodUht.status, 'LOW_MARGIN')
+
+  const prodNoCost = report.byProduct[2]
+  assert.equal(prodNoCost.grossProfit, 0)
+  assert.equal(prodNoCost.status, 'MISSING_COST')
+
+  const prodRaibi = report.byProduct[3]
+  assert.equal(prodRaibi.grossProfit, -50)
+  assert.equal(prodRaibi.status, 'LOSS')
+
+  // 2) byFamily assertions & shareOfProfitPct (total grossProfit = 150 + 20 + 0 - 50 = 120)
+  assert.equal(report.byFamily.length, 4)
+  const famLp = report.byFamily.find((f) => f.family === 'LP')
+  const famUht = report.byFamily.find((f) => f.family === 'UHT')
+  const famRaibi = report.byFamily.find((f) => f.family === 'Raibi')
+  assert.ok(famLp && famUht && famRaibi)
+  assert.equal(famLp.productsCount, 1)
+  assert.equal(famLp.grossProfit, 150)
+  assert.equal(famLp.shareOfProfitPct, 125) // 150 / 120 * 100
+  assert.equal(famUht.shareOfProfitPct, roundMoney((20 / 120) * 100))
+  assert.equal(famRaibi.shareOfProfitPct, roundMoney((-50 / 120) * 100))
+  const totalShare = roundMoney(report.byFamily.reduce((s, f) => s + f.shareOfProfitPct, 0))
+  assert.equal(totalShare, 100)
+
+  // 3) byInvoice assertions (3 SALE + 1 RETURN with negative values)
+  assert.equal(report.byInvoice.length, 4)
+  const invBl2 = report.byInvoice.find((i) => i.invoiceRef === 'BL-002')
+  assert.ok(invBl2)
+  assert.equal(invBl2.type, 'SALE')
+  assert.equal(invBl2.date, '2026-04-10')
+  assert.equal(invBl2.time, '10:30')
+  assert.equal(invBl2.caNet, 1200)
+  assert.equal(invBl2.grossProfit, 70)
+
+  const invRet = report.byInvoice.find((i) => i.invoiceRef === 'AV-901')
+  assert.ok(invRet)
+  assert.equal(invRet.type, 'RETURN')
+  assert.equal(invRet.time, '14:20')
+  assert.equal(invRet.caNet, -80)
+  assert.equal(invRet.grossProfit, -80)
+  assert.equal(invRet.marginPct, -100)
+
+  // 4) byHour assertions (hour 10 has BL-002 CA 1200 + BL-003 CA 350 = 1550 across 2 invoices -> peak hour!)
+  const hour10 = report.byHour.find((h) => h.hourLabel === '10:00 - 11:00')
+  const hour08 = report.byHour.find((h) => h.hourLabel === '08:00 - 09:00')
+  assert.ok(hour10 && hour08)
+  assert.equal(hour10.invoicesCount, 2)
+  assert.equal(hour10.caNet, 1550)
+  assert.equal(hour10.avgTicket, 775)
+  assert.equal(hour10.isPeakHour, true)
+  assert.equal(hour08.invoicesCount, 1)
+  assert.equal(hour08.caNet, 400)
+  assert.equal(hour08.isPeakHour, false)
+
+  // 5) CSV UTF-8 BOM export for all 4 new dimensions
+  const csvProd = exportProfitabilityToCsv(report.byProduct, { dimension: 'product' })
+  assert.equal(csvProd.charCodeAt(0), 0xfeff)
+  assert.match(csvProd, /Code Article;Désignation;Famille/)
+  assert.match(csvProd, /P_LP;LP SALIM 47CL;LP;150\.00;600\.00;450\.00;150\.00;25\.00;4\.00;3\.00;HEALTHY/)
+
+  const csvFam = exportProfitabilityToCsv(report.byFamily, { dimension: 'family' })
+  assert.equal(csvFam.charCodeAt(0), 0xfeff)
+  assert.match(csvFam, /Famille;Nb Produits;Qté Vendue/)
+  assert.match(csvFam, /LP;1;150\.00;600\.00;450\.00;150\.00;25\.00;125\.00/)
+
+  const csvInv = exportProfitabilityToCsv(report.byInvoice, { dimension: 'invoice' })
+  assert.equal(csvInv.charCodeAt(0), 0xfeff)
+  assert.match(csvInv, /Réf\. Facture \/ BL;Date;Heure;Vendeur;Client;Type/)
+  assert.match(csvInv, /AV-901;2026-04-10;14:20;105;Client Matin;RETURN;-80\.00;0\.00;-80\.00;-100\.00/)
+
+  const csvHour = exportProfitabilityToCsv(report.byHour, { dimension: 'hour' })
+  assert.equal(csvHour.charCodeAt(0), 0xfeff)
+  assert.match(csvHour, /Tranche Horaire;Nb Factures;CA Net \(DH\);Marge Brute \(DH\);Ticket Moyen \(DH\);Heure de Pointe/)
+  assert.match(csvHour, /10:00 - 11:00;2;1550\.00;20\.00;775\.00;OUI/)
+})

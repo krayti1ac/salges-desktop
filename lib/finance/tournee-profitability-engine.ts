@@ -15,10 +15,23 @@
  */
 
 export type ProfitabilityStatus = 'LOSS' | 'LOW_MARGIN' | 'HEALTHY'
+export type ProductProfitabilityStatus = 'HEALTHY' | 'LOW_MARGIN' | 'LOSS' | 'MISSING_COST'
+export type InvoiceProfitabilityType = 'SALE' | 'RETURN'
+export type ProfitabilityCsvDimension =
+  | 'seller'
+  | 'sector'
+  | 'client'
+  | 'product'
+  | 'family'
+  | 'invoice'
+  | 'hour'
 
 export interface ProfitabilitySaleLine {
   saleId?: string
+  invoiceRef?: string
   date?: string
+  createdAt?: string
+  time?: string
   agency?: string
   sellerCode: string
   sellerName?: string
@@ -29,6 +42,7 @@ export interface ProfitabilitySaleLine {
   productCode: string
   productRef?: string
   productName?: string
+  family?: string
   quantity: number
   unitPrice: number
   grossAmount?: number
@@ -38,7 +52,10 @@ export interface ProfitabilitySaleLine {
 
 export interface ProfitabilityAvoirInput {
   id?: string
+  invoiceRef?: string
   date?: string
+  createdAt?: string
+  time?: string
   agency?: string
   sellerCode: string
   sellerName?: string
@@ -48,6 +65,7 @@ export interface ProfitabilityAvoirInput {
   clientName?: string
   productCode?: string
   productRef?: string
+  family?: string
   quantity?: number
   amount: number
   unitCost?: number | null
@@ -123,6 +141,8 @@ export interface TourneeProfitabilityInput {
   commissionRules?: ProfitabilityCommissionRule[]
   /** Dictionnaire des prix d'achat unitaires indexés par code article ou référence usine */
   purchaseCostByProduct?: Record<string, number>
+  /** Dictionnaire optionnel des familles/catégories d'articles indexées par code ou référence */
+  productFamilyByProduct?: Record<string, string>
   /** Seuil de marge nette faible en % (défaut: 5%) */
   lowMarginThresholdPct?: number
   /** Seuil d'alerte ratio change/CA brut par client (défaut: 8%) */
@@ -190,10 +210,69 @@ export interface ClientProfitabilityRow extends ProfitabilityMetrics {
   erosionReasons: string[]
 }
 
+export interface ProductProfitabilityRow {
+  dimension: 'product'
+  productCode: string
+  designation: string
+  family: string
+  qtySold: number
+  caNet: number
+  cogs: number
+  grossProfit: number
+  marginPct: number
+  avgSalePrice: number
+  avgCostPrice: number
+  status: ProductProfitabilityStatus
+}
+
+export interface FamilyProfitabilityRow {
+  dimension: 'family'
+  family: string
+  productsCount: number
+  qtySold: number
+  caNet: number
+  cogs: number
+  grossProfit: number
+  marginPct: number
+  shareOfProfitPct: number
+}
+
+export interface InvoiceProfitabilityRow {
+  dimension: 'invoice'
+  invoiceRef: string
+  date: string
+  time: string
+  sellerCode: string
+  clientName: string
+  type: InvoiceProfitabilityType
+  caNet: number
+  cogs: number
+  grossProfit: number
+  marginPct: number
+}
+
+export interface HourProfitabilityRow {
+  dimension: 'hour'
+  hour: number
+  hourLabel: string
+  invoicesCount: number
+  caNet: number
+  grossProfit: number
+  avgTicket: number
+  isPeakHour: boolean
+}
+
 export type ProfitabilityRow =
   | SellerProfitabilityRow
   | SectorProfitabilityRow
   | ClientProfitabilityRow
+
+export type AnyProfitabilityRow =
+  | ProfitabilityRow
+  | ProductProfitabilityRow
+  | FamilyProfitabilityRow
+  | InvoiceProfitabilityRow
+  | HourProfitabilityRow
 
 export interface TourneeProfitabilitySummary extends ProfitabilityMetrics {
   salesCount: number
@@ -211,6 +290,10 @@ export interface TourneeProfitabilityReport {
   bySeller: SellerProfitabilityRow[]
   bySector: SectorProfitabilityRow[]
   byClient: ClientProfitabilityRow[]
+  byProduct: ProductProfitabilityRow[]
+  byFamily: FamilyProfitabilityRow[]
+  byInvoice: InvoiceProfitabilityRow[]
+  byHour: HourProfitabilityRow[]
   topProfitableClients: ClientProfitabilityRow[]
   marginErosionClients: ClientProfitabilityRow[]
 }
@@ -264,6 +347,119 @@ function normalizeCostLookup(
     }
   }
   return map
+}
+
+function normalizeFamilyLookup(
+  productFamilyByProduct?: Record<string, string>
+): Map<string, string> {
+  const map = new Map<string, string>()
+  if (!productFamilyByProduct) return map
+  for (const [k, v] of Object.entries(productFamilyByProduct)) {
+    const fam = cleanText(v)
+    if (!fam) continue
+    const upper = normalizeKey(k)
+    if (!upper) continue
+    map.set(upper, fam)
+    const stripped = upper.replace(/^ART-/i, '').replace(/^PROD-/i, '').replace(/^TRK-/i, '')
+    if (stripped && !map.has(stripped)) {
+      map.set(stripped, fam)
+    }
+  }
+  return map
+}
+
+function inferFamilyFromDesignation(designation: string): string {
+  const d = normalizeKey(designation)
+  if (!d) return 'Autres'
+  if (/\bRAIBI\b/.test(d)) return 'Raibi'
+  if (/\bUHT\b|SQUAR|SALIM 1L|LAIT ENTIER 1L|LAIT DEMI/.test(d)) return 'UHT'
+  if (/\bLP\b|PASTEURI|47CL|470G|SACHET/.test(d)) return 'LP'
+  if (/\bPLF\b|LACT|YAOURT|DANONE|DANETTE|ASSIL|VELOUTE|ACTIVIA|ACTIMEL|MOOV|YAWMY/.test(d)) return 'PLF'
+  if (/\bFDD\b|FROMAGE|JEBEN|CREME|BEURRE|LA VACHE|KIRI|COEUR DE LAIT/.test(d)) return 'FDD'
+  if (/\bJUS\b|NECTAR|ORANGE/.test(d)) return 'Jus'
+  if (/\bEAU\b|SIDI ALI|AIN SAISS|OULMES/.test(d)) return 'Eaux'
+  return 'Autres'
+}
+
+function resolveProductFamily(
+  inlineFamily: string | undefined,
+  productCode: string | undefined,
+  productRef: string | undefined,
+  designation: string | undefined,
+  familyLookup: Map<string, string>
+): string {
+  const direct = cleanText(inlineFamily)
+  if (direct) return direct
+
+  const candidates = [productCode, productRef]
+    .map((c) => normalizeKey(c))
+    .filter(Boolean)
+
+  for (const cand of candidates) {
+    const exact = familyLookup.get(cand)
+    if (exact) return exact
+    const stripped = cand.replace(/^ART-/i, '').replace(/^PROD-/i, '').replace(/^TRK-/i, '')
+    const byStripped = familyLookup.get(stripped)
+    if (byStripped) return byStripped
+  }
+
+  return inferFamilyFromDesignation(cleanText(designation))
+}
+
+function extractDateAndTime(
+  dateRaw?: string,
+  createdAtRaw?: string,
+  timeRaw?: string
+): { date: string; time: string; hour: number | null } {
+  const dateSources = [dateRaw, createdAtRaw].map((s) => cleanText(s)).filter(Boolean)
+  let date = ''
+  for (const src of dateSources) {
+    const isoMatch = src.match(/(\d{4}-\d{2}-\d{2})/)
+    if (isoMatch) {
+      date = isoMatch[1]
+      break
+    }
+    const frMatch = src.match(/^(\d{2})\/(\d{2})\/(\d{4})/)
+    if (frMatch) {
+      date = `${frMatch[3]}-${frMatch[2]}-${frMatch[1]}`
+      break
+    }
+  }
+
+  const timeSources = [timeRaw, createdAtRaw, dateRaw].map((s) => cleanText(s)).filter(Boolean)
+  let time = '--:--'
+  let hour: number | null = null
+
+  for (const src of timeSources) {
+    const pureTime = src.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/)
+    if (pureTime) {
+      const h = parseInt(pureTime[1], 10)
+      const m = parseInt(pureTime[2], 10)
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        hour = h
+        time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+        break
+      }
+    }
+    const tsTime = src.match(/[T\s](\d{2}):(\d{2})/)
+    if (tsTime) {
+      const h = parseInt(tsTime[1], 10)
+      const m = parseInt(tsTime[2], 10)
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        hour = h
+        time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+        break
+      }
+    }
+  }
+
+  return { date, time, hour }
+}
+
+function formatHourLabel(hour: number): string {
+  const start = String(hour).padStart(2, '0')
+  const end = String((hour + 1) % 24).padStart(2, '0')
+  return `${start}:00 - ${end}:00`
 }
 
 function resolveUnitCost(
@@ -439,6 +635,7 @@ export function computeTourneeProfitability(
   const explicitCommissions = Array.isArray(input?.commissions) ? input.commissions : []
   const commissionRules = Array.isArray(input?.commissionRules) ? input.commissionRules : []
   const costLookup = normalizeCostLookup(input?.purchaseCostByProduct)
+  const familyLookup = normalizeFamilyLookup(input?.productFamilyByProduct)
 
   const lowMarginThresholdPct = toFiniteNumber(input?.lowMarginThresholdPct ?? 5)
   const clientChangeAlertPct = toPositiveNumber(input?.clientChangeAlertPct ?? 8) || 8
@@ -465,6 +662,49 @@ export function computeTourneeProfitability(
       sectorName: string
     }
   >()
+
+  const productAccMap = new Map<
+    string,
+    {
+      productCode: string
+      designation: string
+      family: string
+      qtySold: number
+      costedQty: number
+      caNet: number
+      cogs: number
+      missingCostLines: number
+      missingCostRevenue: number
+    }
+  >()
+
+  const invoiceSaleAccMap = new Map<
+    string,
+    {
+      invoiceRef: string
+      date: string
+      time: string
+      hour: number | null
+      sellerCode: string
+      clientName: string
+      caNet: number
+      cogs: number
+      missingCostRevenue: number
+    }
+  >()
+
+  const returnInvoices: Array<{
+    invoiceRef: string
+    date: string
+    time: string
+    hour: number | null
+    sellerCode: string
+    clientName: string
+    caNet: number
+    cogs: number
+    grossProfit: number
+    marginPct: number
+  }> = []
 
   // Track seller -> sectors revenue share for allocating route-level expenses/commissions cleanly
   const sellerSectorNetCa = new Map<string, Map<string, number>>()
@@ -640,6 +880,83 @@ export function computeTourneeProfitability(
     }
 
     const saleId = cleanText(line.saleId, `SALE-${idx}`)
+    const invoiceRef = cleanText(line.invoiceRef || line.saleId, `SALE-${idx}`)
+    const dtInfo = extractDateAndTime(line.date, line.createdAt, line.time)
+
+    // Product accumulator
+    const prodDisplayCode = cleanText(line.productCode || line.productRef, `SKU-${idx + 1}`)
+    const prodKey = normalizeKey(prodDisplayCode)
+    const prodDesignation = cleanText(line.productName) || prodDisplayCode
+    const prodFamily = resolveProductFamily(
+      line.family,
+      line.productCode,
+      line.productRef,
+      prodDesignation,
+      familyLookup
+    )
+
+    let prodEntry = productAccMap.get(prodKey)
+    if (!prodEntry) {
+      prodEntry = {
+        productCode: prodDisplayCode,
+        designation: prodDesignation,
+        family: prodFamily,
+        qtySold: 0,
+        costedQty: 0,
+        caNet: 0,
+        cogs: 0,
+        missingCostLines: 0,
+        missingCostRevenue: 0,
+      }
+      productAccMap.set(prodKey, prodEntry)
+    } else {
+      if (prodEntry.designation === prodEntry.productCode && prodDesignation !== prodDisplayCode) {
+        prodEntry.designation = prodDesignation
+      }
+      if (prodEntry.family === 'Autres' && prodFamily !== 'Autres') {
+        prodEntry.family = prodFamily
+      }
+    }
+    prodEntry.qtySold += qty
+    if (resolvedCost !== null) {
+      prodEntry.costedQty += qty
+    }
+    prodEntry.caNet += lineNetBeforeAvoir
+    prodEntry.cogs += lineCogs
+    if (hasMissingCost) {
+      prodEntry.missingCostLines += 1
+      prodEntry.missingCostRevenue += lineNetBeforeAvoir
+    }
+
+    // Invoice (SALE) accumulator
+    const invKey = normalizeKey(invoiceRef)
+    let invEntry = invoiceSaleAccMap.get(invKey)
+    if (!invEntry) {
+      invEntry = {
+        invoiceRef,
+        date: dtInfo.date,
+        time: dtInfo.time,
+        hour: dtInfo.hour,
+        sellerCode: sellerEntry.sellerCode,
+        clientName: clientEntry.clientName,
+        caNet: 0,
+        cogs: 0,
+        missingCostRevenue: 0,
+      }
+      invoiceSaleAccMap.set(invKey, invEntry)
+    } else {
+      if (!invEntry.date && dtInfo.date) invEntry.date = dtInfo.date
+      if (invEntry.time === '--:--' && dtInfo.time !== '--:--') {
+        invEntry.time = dtInfo.time
+        invEntry.hour = dtInfo.hour
+      }
+    }
+    invEntry.caNet += lineNetBeforeAvoir
+    invEntry.cogs += lineCogs
+    if (hasMissingCost) {
+      invEntry.missingCostRevenue += lineNetBeforeAvoir
+    }
+
     const buckets = [summaryAcc, sellerEntry.acc, sectorEntry.acc, clientEntry.acc]
     for (const acc of buckets) {
       acc.venteBrute += gross
@@ -659,7 +976,9 @@ export function computeTourneeProfitability(
   })
 
   // 2) Process Avoirs / Returns
+  let avoirIdx = 0
   for (const av of avoirs) {
+    avoirIdx += 1
     const amount = toPositiveNumber(av.amount)
     if (amount <= 0) continue
 
@@ -690,6 +1009,38 @@ export function computeTourneeProfitability(
         restockCostCredit = toPositiveNumber(av.quantity) * uCost
       }
     }
+
+    // Reflect product-specific avoir on byProduct if product matches
+    if (av.productCode || av.productRef) {
+      const avProdKey = normalizeKey(av.productCode || av.productRef)
+      const matchedProd = productAccMap.get(avProdKey)
+      if (matchedProd) {
+        matchedProd.caNet -= amount
+        if (restockCostCredit > 0) {
+          matchedProd.cogs = Math.max(0, matchedProd.cogs - restockCostCredit)
+        }
+      }
+    }
+
+    // Record RETURN row for byInvoice (clear negative values)
+    const avDt = extractDateAndTime(av.date, av.createdAt, av.time)
+    const avRef = cleanText(av.invoiceRef || av.id, `AV-${avoirIdx}`)
+    const retCaNet = -roundMoney(amount)
+    const retCogs = restockCostCredit > 0 ? -roundMoney(restockCostCredit) : 0
+    const retGrossProfit = roundMoney(retCaNet - retCogs)
+    const retMarginPct = amount > 0 ? roundMoney((retGrossProfit / amount) * 100) : 0
+    returnInvoices.push({
+      invoiceRef: avRef,
+      date: avDt.date,
+      time: avDt.time,
+      hour: avDt.hour,
+      sellerCode: sellerEntry.sellerCode,
+      clientName: clientEntry.clientName,
+      caNet: retCaNet,
+      cogs: retCogs,
+      grossProfit: retGrossProfit,
+      marginPct: retMarginPct,
+    })
 
     const buckets = [summaryAcc, sellerEntry.acc, sectorEntry.acc, clientEntry.acc]
     for (const acc of buckets) {
@@ -958,6 +1309,239 @@ export function computeTourneeProfitability(
     .filter((c) => c.marginErosionAlert)
     .sort((a, b) => a.beneficeNet - b.beneficeNet)
 
+  // 7) Finalize byProduct
+  const byProduct: ProductProfitabilityRow[] = Array.from(productAccMap.values())
+    .map((p) => {
+      const qtySold = roundMoney(p.qtySold)
+      const caNet = roundMoney(p.caNet)
+      const cogs = roundMoney(Math.max(0, p.cogs))
+      const missingRev = roundMoney(Math.max(0, p.missingCostRevenue))
+      const uncostedExclusion =
+        missingRev > 0 && caNet > 0 ? Math.min(missingRev, caNet) : 0
+      const costedCaNet = roundMoney(caNet - uncostedExclusion)
+      const grossProfit = roundMoney(costedCaNet - cogs)
+      const marginPct =
+        costedCaNet > 0 ? roundMoney((grossProfit / costedCaNet) * 100) : 0
+      const avgSalePrice = qtySold > 0 ? roundMoney(caNet / qtySold) : 0
+      const avgCostPrice = p.costedQty > 0 ? roundMoney(cogs / p.costedQty) : 0
+
+      let status: ProductProfitabilityStatus
+      if (p.missingCostLines > 0) {
+        status = 'MISSING_COST'
+      } else if (grossProfit < 0) {
+        status = 'LOSS'
+      } else if (caNet > 0 && marginPct < lowMarginThresholdPct) {
+        status = 'LOW_MARGIN'
+      } else {
+        status = 'HEALTHY'
+      }
+
+      return {
+        dimension: 'product' as const,
+        productCode: p.productCode,
+        designation: p.designation,
+        family: p.family,
+        qtySold,
+        caNet,
+        cogs,
+        grossProfit,
+        marginPct,
+        avgSalePrice,
+        avgCostPrice,
+        status,
+      }
+    })
+    .sort((a, b) => {
+      if (b.grossProfit !== a.grossProfit) return b.grossProfit - a.grossProfit
+      if (b.caNet !== a.caNet) return b.caNet - a.caNet
+      return a.productCode.localeCompare(b.productCode)
+    })
+
+  // 8) Finalize byFamily
+  const familyAccMap = new Map<
+    string,
+    {
+      family: string
+      productsCount: number
+      qtySold: number
+      caNet: number
+      costedCaNet: number
+      cogs: number
+      grossProfit: number
+    }
+  >()
+
+  for (const p of byProduct) {
+    const famKey = normalizeKey(p.family) || 'AUTRES'
+    let fEntry = familyAccMap.get(famKey)
+    if (!fEntry) {
+      fEntry = {
+        family: p.family || 'Autres',
+        productsCount: 0,
+        qtySold: 0,
+        caNet: 0,
+        costedCaNet: 0,
+        cogs: 0,
+        grossProfit: 0,
+      }
+      familyAccMap.set(famKey, fEntry)
+    }
+    fEntry.productsCount += 1
+    fEntry.qtySold += p.qtySold
+    fEntry.caNet += p.caNet
+    fEntry.cogs += p.cogs
+    fEntry.grossProfit += p.grossProfit
+    fEntry.costedCaNet += p.grossProfit + p.cogs
+  }
+
+  const totalFamilyGrossProfit = roundMoney(
+    Array.from(familyAccMap.values()).reduce((sum, f) => sum + f.grossProfit, 0)
+  )
+
+  const byFamily: FamilyProfitabilityRow[] = Array.from(familyAccMap.values())
+    .map((f) => {
+      const caNet = roundMoney(f.caNet)
+      const cogs = roundMoney(f.cogs)
+      const grossProfit = roundMoney(f.grossProfit)
+      const costedCa = roundMoney(f.costedCaNet)
+      const marginPct =
+        costedCa > 0 ? roundMoney((grossProfit / costedCa) * 100) : 0
+      const shareOfProfitPct =
+        totalFamilyGrossProfit > 0
+          ? roundMoney((grossProfit / totalFamilyGrossProfit) * 100)
+          : 0
+
+      return {
+        dimension: 'family' as const,
+        family: f.family,
+        productsCount: f.productsCount,
+        qtySold: roundMoney(f.qtySold),
+        caNet,
+        cogs,
+        grossProfit,
+        marginPct,
+        shareOfProfitPct,
+      }
+    })
+    .sort((a, b) => {
+      if (b.grossProfit !== a.grossProfit) return b.grossProfit - a.grossProfit
+      return b.caNet - a.caNet
+    })
+
+  // 9) Finalize byInvoice (SALE + RETURN) and collect hourly buckets
+  const hourBuckets = new Map<
+    number,
+    { invoicesCount: number; caNet: number; grossProfit: number }
+  >()
+  for (let h = 6; h <= 22; h += 1) {
+    hourBuckets.set(h, { invoicesCount: 0, caNet: 0, grossProfit: 0 })
+  }
+
+  const recordHour = (
+    hour: number | null,
+    isSale: boolean,
+    caNet: number,
+    grossProfit: number
+  ) => {
+    if (hour === null || hour < 0 || hour > 23) return
+    let hb = hourBuckets.get(hour)
+    if (!hb) {
+      hb = { invoicesCount: 0, caNet: 0, grossProfit: 0 }
+      hourBuckets.set(hour, hb)
+    }
+    if (isSale) hb.invoicesCount += 1
+    hb.caNet += caNet
+    hb.grossProfit += grossProfit
+  }
+
+  const saleInvoiceRows: InvoiceProfitabilityRow[] = Array.from(
+    invoiceSaleAccMap.values()
+  ).map((inv) => {
+    const caNet = roundMoney(inv.caNet)
+    const cogs = roundMoney(Math.max(0, inv.cogs))
+    const missingRev = roundMoney(Math.max(0, inv.missingCostRevenue))
+    const uncostedExclusion =
+      missingRev > 0 && caNet > 0 ? Math.min(missingRev, caNet) : 0
+    const costedCaNet = roundMoney(caNet - uncostedExclusion)
+    const grossProfit = roundMoney(costedCaNet - cogs)
+    const marginPct =
+      costedCaNet > 0 ? roundMoney((grossProfit / costedCaNet) * 100) : 0
+
+    recordHour(inv.hour, true, caNet, grossProfit)
+
+    return {
+      dimension: 'invoice' as const,
+      invoiceRef: inv.invoiceRef,
+      date: inv.date,
+      time: inv.time,
+      sellerCode: inv.sellerCode,
+      clientName: inv.clientName,
+      type: 'SALE' as const,
+      caNet,
+      cogs,
+      grossProfit,
+      marginPct,
+    }
+  })
+
+  const returnInvoiceRows: InvoiceProfitabilityRow[] = returnInvoices.map((ret) => {
+    recordHour(ret.hour, false, ret.caNet, ret.grossProfit)
+    return {
+      dimension: 'invoice' as const,
+      invoiceRef: ret.invoiceRef,
+      date: ret.date,
+      time: ret.time,
+      sellerCode: ret.sellerCode,
+      clientName: ret.clientName,
+      type: 'RETURN' as const,
+      caNet: ret.caNet,
+      cogs: ret.cogs,
+      grossProfit: ret.grossProfit,
+      marginPct: ret.marginPct,
+    }
+  })
+
+  const byInvoice: InvoiceProfitabilityRow[] = [
+    ...saleInvoiceRows,
+    ...returnInvoiceRows,
+  ].sort((a, b) => {
+    if (b.date !== a.date) return b.date.localeCompare(a.date)
+    if (b.time !== a.time) return b.time.localeCompare(a.time)
+    return a.invoiceRef.localeCompare(b.invoiceRef)
+  })
+
+  // 10) Finalize byHour with automatic peak hour detection
+  const sortedHours = Array.from(hourBuckets.entries()).sort((a, b) => a[0] - b[0])
+  let peakCaNet = 0
+  let peakInvoices = 0
+  for (const [, hb] of sortedHours) {
+    const roundedCa = roundMoney(hb.caNet)
+    if (roundedCa > peakCaNet) peakCaNet = roundedCa
+    if (hb.invoicesCount > peakInvoices) peakInvoices = hb.invoicesCount
+  }
+
+  const byHour: HourProfitabilityRow[] = sortedHours.map(([hour, hb]) => {
+    const caNet = roundMoney(hb.caNet)
+    const grossProfit = roundMoney(hb.grossProfit)
+    const avgTicket =
+      hb.invoicesCount > 0 ? roundMoney(caNet / hb.invoicesCount) : 0
+    const isPeakHour =
+      peakCaNet > 0
+        ? caNet === peakCaNet
+        : peakInvoices > 0 && hb.invoicesCount === peakInvoices
+
+    return {
+      dimension: 'hour' as const,
+      hour,
+      hourLabel: formatHourLabel(hour),
+      invoicesCount: hb.invoicesCount,
+      caNet,
+      grossProfit,
+      avgTicket,
+      isPeakHour,
+    }
+  })
+
   const summaryBase = finalizeMetrics(summaryAcc, lowMarginThresholdPct)
   const missingCostWarning =
     summaryBase.missingCostItemsCount > 0
@@ -981,6 +1565,10 @@ export function computeTourneeProfitability(
     bySeller,
     bySector,
     byClient,
+    byProduct,
+    byFamily,
+    byInvoice,
+    byHour,
     topProfitableClients,
     marginErosionClients,
   }
@@ -1002,12 +1590,144 @@ function escapeCsvCell(value: string | number | boolean | null | undefined, deli
 /**
  * Exporte les lignes de rentabilité au format CSV avec UTF-8 BOM (\uFEFF)
  * pour une ouverture directe et propre dans Microsoft Excel.
+ * Supporte les 7 dimensions : seller | sector | client | product | family | invoice | hour.
  */
 export function exportProfitabilityToCsv(
-  rows: ProfitabilityRow[],
-  options?: { delimiter?: string }
+  rows: AnyProfitabilityRow[],
+  options?: { delimiter?: string; dimension?: ProfitabilityCsvDimension }
 ): string {
   const delimiter = options?.delimiter || ';'
+  const list = Array.isArray(rows) ? rows : []
+  const detectedDim: ProfitabilityCsvDimension =
+    options?.dimension ||
+    (list[0]?.dimension as ProfitabilityCsvDimension | undefined) ||
+    'seller'
+
+  const encodeRow = (cells: Array<string | number | boolean | null | undefined>) =>
+    cells.map((c) => escapeCsvCell(c, delimiter)).join(delimiter)
+
+  if (detectedDim === 'product') {
+    const headers = [
+      'Code Article',
+      'Désignation',
+      'Famille',
+      'Qté Vendue',
+      'CA Net (DH)',
+      "Coût d'Achat COGS (DH)",
+      'Marge Brute (DH)',
+      'Marge (%)',
+      'Prix Vente Moy. (DH)',
+      'Prix Achat Moy. (DH)',
+      'Statut',
+    ]
+    const lines = [encodeRow(headers)]
+    for (const r of list as ProductProfitabilityRow[]) {
+      lines.push(
+        encodeRow([
+          r.productCode,
+          r.designation,
+          r.family,
+          r.qtySold.toFixed(2),
+          r.caNet.toFixed(2),
+          r.cogs.toFixed(2),
+          r.grossProfit.toFixed(2),
+          r.marginPct.toFixed(2),
+          r.avgSalePrice.toFixed(2),
+          r.avgCostPrice.toFixed(2),
+          r.status,
+        ])
+      )
+    }
+    return `\uFEFF${lines.join('\r\n')}`
+  }
+
+  if (detectedDim === 'family') {
+    const headers = [
+      'Famille',
+      'Nb Produits',
+      'Qté Vendue',
+      'CA Net (DH)',
+      "Coût d'Achat COGS (DH)",
+      'Marge Brute (DH)',
+      'Marge (%)',
+      'Part du Profit (%)',
+    ]
+    const lines = [encodeRow(headers)]
+    for (const r of list as FamilyProfitabilityRow[]) {
+      lines.push(
+        encodeRow([
+          r.family,
+          r.productsCount,
+          r.qtySold.toFixed(2),
+          r.caNet.toFixed(2),
+          r.cogs.toFixed(2),
+          r.grossProfit.toFixed(2),
+          r.marginPct.toFixed(2),
+          r.shareOfProfitPct.toFixed(2),
+        ])
+      )
+    }
+    return `\uFEFF${lines.join('\r\n')}`
+  }
+
+  if (detectedDim === 'invoice') {
+    const headers = [
+      'Réf. Facture / BL',
+      'Date',
+      'Heure',
+      'Vendeur',
+      'Client',
+      'Type',
+      'CA Net (DH)',
+      "Coût d'Achat COGS (DH)",
+      'Marge Brute (DH)',
+      'Marge (%)',
+    ]
+    const lines = [encodeRow(headers)]
+    for (const r of list as InvoiceProfitabilityRow[]) {
+      lines.push(
+        encodeRow([
+          r.invoiceRef,
+          r.date,
+          r.time,
+          r.sellerCode,
+          r.clientName,
+          r.type,
+          r.caNet.toFixed(2),
+          r.cogs.toFixed(2),
+          r.grossProfit.toFixed(2),
+          r.marginPct.toFixed(2),
+        ])
+      )
+    }
+    return `\uFEFF${lines.join('\r\n')}`
+  }
+
+  if (detectedDim === 'hour') {
+    const headers = [
+      'Tranche Horaire',
+      'Nb Factures',
+      'CA Net (DH)',
+      'Marge Brute (DH)',
+      'Ticket Moyen (DH)',
+      'Heure de Pointe',
+    ]
+    const lines = [encodeRow(headers)]
+    for (const r of list as HourProfitabilityRow[]) {
+      lines.push(
+        encodeRow([
+          r.hourLabel,
+          r.invoicesCount,
+          r.caNet.toFixed(2),
+          r.grossProfit.toFixed(2),
+          r.avgTicket.toFixed(2),
+          r.isPeakHour ? 'OUI' : 'NON',
+        ])
+      )
+    }
+    return `\uFEFF${lines.join('\r\n')}`
+  }
+
   const headers = [
     'Dimension',
     'Code',
@@ -1029,9 +1749,9 @@ export function exportProfitabilityToCsv(
     'Articles Sans Prix Achat',
   ]
 
-  const lines: string[] = [headers.map((h) => escapeCsvCell(h, delimiter)).join(delimiter)]
+  const lines: string[] = [encodeRow(headers)]
 
-  for (const row of rows || []) {
+  for (const row of list as ProfitabilityRow[]) {
     const dimLabel =
       row.dimension === 'seller'
         ? 'Vendeur / Camion'
@@ -1045,28 +1765,28 @@ export function exportProfitabilityToCsv(
           ? row.sectorCode
           : row.clientCode
 
-    const values = [
-      dimLabel,
-      code,
-      row.label,
-      row.venteBrute.toFixed(2),
-      row.remises.toFixed(2),
-      row.avoirs.toFixed(2),
-      row.caNet.toFixed(2),
-      row.cogs.toFixed(2),
-      row.margeBrute.toFixed(2),
-      row.tauxMargeBrutePct.toFixed(2),
-      row.coutChangeNet.toFixed(2),
-      row.depensesRoute.toFixed(2),
-      row.commissionsVendeur.toFixed(2),
-      row.totalCoutsOperationnels.toFixed(2),
-      row.beneficeNet.toFixed(2),
-      row.tauxMargeNettePct.toFixed(2),
-      row.status,
-      row.missingCostItemsCount,
-    ]
-
-    lines.push(values.map((v) => escapeCsvCell(v, delimiter)).join(delimiter))
+    lines.push(
+      encodeRow([
+        dimLabel,
+        code,
+        row.label,
+        row.venteBrute.toFixed(2),
+        row.remises.toFixed(2),
+        row.avoirs.toFixed(2),
+        row.caNet.toFixed(2),
+        row.cogs.toFixed(2),
+        row.margeBrute.toFixed(2),
+        row.tauxMargeBrutePct.toFixed(2),
+        row.coutChangeNet.toFixed(2),
+        row.depensesRoute.toFixed(2),
+        row.commissionsVendeur.toFixed(2),
+        row.totalCoutsOperationnels.toFixed(2),
+        row.beneficeNet.toFixed(2),
+        row.tauxMargeNettePct.toFixed(2),
+        row.status,
+        row.missingCostItemsCount,
+      ])
+    )
   }
 
   return `\uFEFF${lines.join('\r\n')}`

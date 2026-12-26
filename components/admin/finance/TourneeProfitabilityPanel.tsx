@@ -18,6 +18,12 @@ import {
   CheckCircle2,
   ShieldAlert,
   Filter,
+  Package,
+  Layers,
+  Receipt,
+  Clock,
+  Search,
+  Flame,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLanguage } from '@/lib/context/LanguageContext'
@@ -25,12 +31,19 @@ import { getCurrentUserAgencies } from '@/lib/user-agencies'
 import { useLiveVendeurs } from '@/lib/use-live-master-data'
 import {
   exportProfitabilityToCsv,
+  type AnyProfitabilityRow,
+  type FamilyProfitabilityRow,
+  type HourProfitabilityRow,
+  type InvoiceProfitabilityRow,
+  type ProductProfitabilityRow,
+  type ProductProfitabilityStatus,
+  type ProfitabilityCsvDimension,
   type ProfitabilityStatus,
   type TourneeProfitabilityReport,
 } from '@/lib/finance/tournee-profitability-engine'
 
 type PeriodPreset = 'today' | 'week' | 'month' | 'custom'
-type DimensionTab = 'seller' | 'sector' | 'client'
+type DimensionTab = ProfitabilityCsvDimension
 
 function formatDH(value: number): string {
   const safe = Number.isFinite(value) ? value : 0
@@ -54,7 +67,21 @@ function getDefaultDates(): { today: string; monthStart: string } {
   return { today, monthStart: `${today.slice(0, 7)}-01` }
 }
 
-function StatusBadge({ status, isAr }: { status: ProfitabilityStatus; isAr: boolean }) {
+function StatusBadge({
+  status,
+  isAr,
+}: {
+  status: ProfitabilityStatus | ProductProfitabilityStatus
+  isAr: boolean
+}) {
+  if (status === 'MISSING_COST') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 text-[10px] font-extrabold">
+        <AlertTriangle className="h-3 w-3 text-amber-600" />
+        {isAr ? 'بدون سعر شراء' : 'MISSING_COST'}
+      </span>
+    )
+  }
   if (status === 'LOSS') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 text-[10px] font-extrabold">
@@ -79,6 +106,400 @@ function StatusBadge({ status, isAr }: { status: ProfitabilityStatus; isAr: bool
   )
 }
 
+const ProductProfitabilityTable = React.memo(function ProductProfitabilityTable({
+  rows,
+  isAr,
+}: {
+  rows: ProductProfitabilityRow[]
+  isAr: boolean
+}) {
+  return (
+    <table className="w-full text-xs border-collapse">
+      <thead className="bg-slate-100 text-slate-600 border-b border-slate-200">
+        <tr>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'الصنف' : 'Produit / SKU'}</th>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'العائلة' : 'Famille'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الكمية' : 'Qté'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">CA Net</th>
+          <th className="px-3 py-2.5 text-right font-bold">COGS</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الربح الإجمالي' : 'Marge Brute'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الهامش %' : 'Marge %'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'متوسط البيع' : 'PV Moy.'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'متوسط الشراء' : 'PA Moy.'}</th>
+          <th className="px-3 py-2.5 text-center font-bold">{isAr ? 'الحالة' : 'Statut'}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-slate-100">
+        {rows.length === 0 ? (
+          <tr>
+            <td colSpan={10} className="px-4 py-10 text-center text-slate-400">
+              {isAr ? 'لا توجد أصناف مطابقة للفلتر.' : 'Aucun produit correspondant sur cette période.'}
+            </td>
+          </tr>
+        ) : (
+          rows.map((row) => (
+            <tr
+              key={row.productCode}
+              className={
+                row.status === 'LOSS'
+                  ? 'bg-rose-50/70 hover:bg-rose-50'
+                  : row.status === 'LOW_MARGIN' || row.status === 'MISSING_COST'
+                    ? 'bg-amber-50/50 hover:bg-amber-50'
+                    : 'hover:bg-slate-50'
+              }
+            >
+              <td className="px-3 py-2.5">
+                <div className="font-bold text-slate-900">{row.designation}</div>
+                <div className="text-[10px] font-mono text-slate-500">{row.productCode}</div>
+              </td>
+              <td className="px-3 py-2.5">
+                <span className="inline-flex items-center rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                  {row.family}
+                </span>
+              </td>
+              <td className="px-3 py-2.5 text-right font-mono text-slate-700">
+                {row.qtySold.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+              </td>
+              <td className="px-3 py-2.5 text-right font-mono font-semibold text-slate-800">
+                {formatDH(row.caNet)}
+              </td>
+              <td className="px-3 py-2.5 text-right font-mono text-slate-600">
+                {formatDH(row.cogs)}
+              </td>
+              <td
+                className={`px-3 py-2.5 text-right font-mono font-black ${
+                  row.grossProfit < 0
+                    ? 'text-rose-700'
+                    : row.status === 'LOW_MARGIN'
+                      ? 'text-amber-800'
+                      : 'text-emerald-700'
+                }`}
+              >
+                {formatDH(row.grossProfit)}
+              </td>
+              <td className="px-3 py-2.5 text-right font-mono font-bold">
+                {formatPct(row.marginPct)}
+              </td>
+              <td className="px-3 py-2.5 text-right font-mono text-slate-700">
+                {formatDH(row.avgSalePrice)}
+              </td>
+              <td className="px-3 py-2.5 text-right font-mono text-slate-500">
+                {row.avgCostPrice > 0 ? formatDH(row.avgCostPrice) : '—'}
+              </td>
+              <td className="px-3 py-2.5 text-center">
+                <StatusBadge status={row.status} isAr={isAr} />
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  )
+})
+
+const FamilyProfitabilityTable = React.memo(function FamilyProfitabilityTable({
+  rows,
+  isAr,
+}: {
+  rows: FamilyProfitabilityRow[]
+  isAr: boolean
+}) {
+  return (
+    <table className="w-full text-xs border-collapse">
+      <thead className="bg-slate-100 text-slate-600 border-b border-slate-200">
+        <tr>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'العائلة / المجموعة' : 'Famille / Gamme'}</th>
+          <th className="px-3 py-2.5 text-center font-bold">{isAr ? 'عدد الأصناف' : 'Produits'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الكمية المباعة' : 'Qté Vendue'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">CA Net</th>
+          <th className="px-3 py-2.5 text-right font-bold">COGS</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الربح الإجمالي' : 'Marge Brute'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الهامش %' : 'Marge %'}</th>
+          <th className="px-3 py-2.5 text-left font-bold min-w-[180px]">
+            {isAr ? 'المساهمة في الربح %' : 'Contribution au Profit %'}
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-slate-100">
+        {rows.length === 0 ? (
+          <tr>
+            <td colSpan={8} className="px-4 py-10 text-center text-slate-400">
+              {isAr ? 'لا توجد عائلات مسجلة في هذه الفترة.' : 'Aucune famille enregistrée sur cette période.'}
+            </td>
+          </tr>
+        ) : (
+          rows.map((row) => {
+            const barWidth = Math.min(100, Math.max(0, Math.abs(row.shareOfProfitPct)))
+            const isNegative = row.grossProfit < 0
+            return (
+              <tr key={row.family} className={isNegative ? 'bg-rose-50/60' : 'hover:bg-slate-50'}>
+                <td className="px-3 py-2.5 font-extrabold text-slate-900">{row.family}</td>
+                <td className="px-3 py-2.5 text-center font-mono text-slate-600">
+                  {row.productsCount}
+                </td>
+                <td className="px-3 py-2.5 text-right font-mono text-slate-700">
+                  {row.qtySold.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+                </td>
+                <td className="px-3 py-2.5 text-right font-mono font-semibold text-slate-800">
+                  {formatDH(row.caNet)}
+                </td>
+                <td className="px-3 py-2.5 text-right font-mono text-slate-600">
+                  {formatDH(row.cogs)}
+                </td>
+                <td
+                  className={`px-3 py-2.5 text-right font-mono font-black ${
+                    isNegative ? 'text-rose-700' : 'text-emerald-700'
+                  }`}
+                >
+                  {formatDH(row.grossProfit)}
+                </td>
+                <td className="px-3 py-2.5 text-right font-mono font-bold text-indigo-800">
+                  {formatPct(row.marginPct)}
+                </td>
+                <td className="px-3 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          isNegative ? 'bg-rose-500' : 'bg-emerald-500'
+                        }`}
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </div>
+                    <span
+                      className={`w-14 text-right font-mono text-[11px] font-bold ${
+                        isNegative ? 'text-rose-700' : 'text-slate-700'
+                      }`}
+                    >
+                      {formatPct(row.shareOfProfitPct)}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            )
+          })
+        )}
+      </tbody>
+    </table>
+  )
+})
+
+const InvoiceProfitabilityTable = React.memo(function InvoiceProfitabilityTable({
+  rows,
+  isAr,
+}: {
+  rows: InvoiceProfitabilityRow[]
+  isAr: boolean
+}) {
+  return (
+    <table className="w-full text-xs border-collapse">
+      <thead className="bg-slate-100 text-slate-600 border-b border-slate-200">
+        <tr>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'رقم الفاتورة / BL' : 'Réf. Facture / BL'}</th>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'التاريخ والوقت' : 'Date & Heure'}</th>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'البائع' : 'Vendeur'}</th>
+          <th className="px-3 py-2.5 text-left font-bold">{isAr ? 'الزبون' : 'Client'}</th>
+          <th className="px-3 py-2.5 text-center font-bold">{isAr ? 'النوع' : 'Type'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">CA Net</th>
+          <th className="px-3 py-2.5 text-right font-bold">COGS</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الربح الإجمالي' : 'Marge Brute'}</th>
+          <th className="px-3 py-2.5 text-right font-bold">{isAr ? 'الهامش %' : 'Marge %'}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-slate-100">
+        {rows.length === 0 ? (
+          <tr>
+            <td colSpan={9} className="px-4 py-10 text-center text-slate-400">
+              {isAr ? 'لا توجد فواتير أو مرتجعات في هذه الفترة.' : 'Aucune facture ni retour sur cette période.'}
+            </td>
+          </tr>
+        ) : (
+          rows.map((row, idx) => {
+            const isReturn = row.type === 'RETURN'
+            const isLoss = row.grossProfit < 0
+            return (
+              <tr
+                key={`${row.type}-${row.invoiceRef}-${idx}`}
+                className={
+                  isReturn
+                    ? 'bg-rose-50/80 hover:bg-rose-100/70'
+                    : isLoss
+                      ? 'bg-amber-50/50 hover:bg-amber-50'
+                      : 'hover:bg-slate-50'
+                }
+              >
+                <td className="px-3 py-2.5 font-mono font-bold text-slate-900">
+                  {row.invoiceRef}
+                </td>
+                <td className="px-3 py-2.5 font-mono text-[11px] text-slate-600">
+                  <span>{row.date || '—'}</span>
+                  <span className="ml-1.5 text-slate-400">{row.time}</span>
+                </td>
+                <td className="px-3 py-2.5 font-semibold text-slate-800">{row.sellerCode}</td>
+                <td className="px-3 py-2.5 text-slate-700">{row.clientName}</td>
+                <td className="px-3 py-2.5 text-center">
+                  {isReturn ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 text-[10px] font-extrabold">
+                      {isAr ? 'مرتجع / أفر' : 'RETOUR'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 text-[10px] font-extrabold">
+                      {isAr ? 'بيع' : 'VENTE'}
+                    </span>
+                  )}
+                </td>
+                <td
+                  className={`px-3 py-2.5 text-right font-mono font-semibold ${
+                    isReturn ? 'text-rose-700' : 'text-slate-800'
+                  }`}
+                >
+                  {formatDH(row.caNet)}
+                </td>
+                <td
+                  className={`px-3 py-2.5 text-right font-mono ${
+                    row.cogs < 0 ? 'text-rose-600' : 'text-slate-600'
+                  }`}
+                >
+                  {formatDH(row.cogs)}
+                </td>
+                <td
+                  className={`px-3 py-2.5 text-right font-mono font-black ${
+                    isReturn || isLoss ? 'text-rose-700' : 'text-emerald-700'
+                  }`}
+                >
+                  {formatDH(row.grossProfit)}
+                </td>
+                <td
+                  className={`px-3 py-2.5 text-right font-mono font-bold ${
+                    row.marginPct < 0 ? 'text-rose-700' : 'text-slate-700'
+                  }`}
+                >
+                  {formatPct(row.marginPct)}
+                </td>
+              </tr>
+            )
+          })
+        )}
+      </tbody>
+    </table>
+  )
+})
+
+const HourProfitabilityChart = React.memo(function HourProfitabilityChart({
+  rows,
+  isAr,
+}: {
+  rows: HourProfitabilityRow[]
+  isAr: boolean
+}) {
+  const maxCa = useMemo(
+    () => rows.reduce((m, r) => (r.caNet > m ? r.caNet : m), 0),
+    [rows]
+  )
+  const activeHours = useMemo(
+    () => rows.filter((r) => r.invoicesCount > 0 || r.caNet !== 0),
+    [rows]
+  )
+  const peakRow = useMemo(() => rows.find((r) => r.isPeakHour) || null, [rows])
+
+  if (activeHours.length === 0) {
+    return (
+      <div className="px-4 py-10 text-center text-xs text-slate-400">
+        {isAr
+          ? 'لا توجد بيانات توقيت بالساعات للفواتير المسجلة في هذه الفترة.'
+          : 'Aucune donnée horaire disponible pour les factures de cette période.'}
+      </div>
+    )
+  }
+
+  return (
+    <div className="p-4 space-y-3">
+      {peakRow && (
+        <div className="rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 font-extrabold text-amber-900">
+            <Flame className="h-4 w-4 text-orange-500" />
+            <span>
+              {isAr ? 'ساعة الذروة:' : 'Heure de pointe :'} {peakRow.hourLabel}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-amber-950">
+            <span>
+              {peakRow.invoicesCount} {isAr ? 'فاتورة' : 'factures'}
+            </span>
+            <span className="font-bold">CA: {formatDH(peakRow.caNet)}</span>
+            <span className="font-bold text-emerald-700">
+              {isAr ? 'ربح:' : 'Marge:'} {formatDH(peakRow.grossProfit)}
+            </span>
+            <span>
+              {isAr ? 'متوسط الفاتورة:' : 'Ticket moy.:'} {formatDH(peakRow.avgTicket)}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {rows.map((row) => {
+          const pct = maxCa > 0 ? Math.max(0, Math.min(100, (row.caNet / maxCa) * 100)) : 0
+          const isEmpty = row.invoicesCount === 0 && row.caNet === 0
+          return (
+            <div
+              key={row.hourLabel}
+              className={`rounded-lg border px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-3 text-xs transition ${
+                row.isPeakHour
+                  ? 'border-orange-300 bg-orange-50/70'
+                  : isEmpty
+                    ? 'border-slate-100 bg-slate-50/40 opacity-55'
+                    : 'border-slate-200/80 bg-white hover:bg-slate-50'
+              }`}
+            >
+              <div className="w-28 shrink-0 font-mono font-bold text-slate-800 flex items-center gap-1.5">
+                <span>{row.hourLabel}</span>
+                {row.isPeakHour && (
+                  <Flame className="h-3.5 w-3.5 text-orange-500 shrink-0" />
+                )}
+              </div>
+
+              <div className="flex-1 min-w-[140px]">
+                <div className="h-4 w-full rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      row.isPeakHour
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500'
+                        : row.caNet < 0
+                          ? 'bg-rose-500'
+                          : 'bg-sky-600'
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0 font-mono text-[11px]">
+                <span className="w-16 text-right text-slate-600">
+                  {row.invoicesCount} {isAr ? 'فات.' : 'BL'}
+                </span>
+                <span className="w-28 text-right font-bold text-slate-900">
+                  {formatDH(row.caNet)}
+                </span>
+                <span
+                  className={`w-28 text-right font-bold ${
+                    row.grossProfit < 0 ? 'text-rose-700' : 'text-emerald-700'
+                  }`}
+                >
+                  {formatDH(row.grossProfit)}
+                </span>
+                <span className="w-28 text-right text-slate-500">
+                  {isAr ? 'متوسط:' : 'Moy:'} {formatDH(row.avgTicket)}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+})
+
 export interface TourneeProfitabilityPanelProps {
   compact?: boolean
 }
@@ -98,6 +519,9 @@ export default function TourneeProfitabilityPanel({
   const [selectedSeller, setSelectedSeller] = useState<string>('ALL')
   const [activeTab, setActiveTab] = useState<DimensionTab>('seller')
   const [onlyErosionClients, setOnlyErosionClients] = useState<boolean>(false)
+  const [productSearch, setProductSearch] = useState<string>('')
+  const [onlyRiskyProducts, setOnlyRiskyProducts] = useState<boolean>(false)
+  const [invoiceTypeFilter, setInvoiceTypeFilter] = useState<'ALL' | 'SALE' | 'RETURN'>('ALL')
 
   const [authorizedAgencies, setAuthorizedAgencies] = useState<string[]>([])
   const [report, setReport] = useState<TourneeProfitabilityReport | null>(null)
@@ -193,25 +617,57 @@ export default function TourneeProfitabilityPanel({
     return onlyErosionClients ? list.filter((c) => c.marginErosionAlert) : list
   }, [report, onlyErosionClients])
 
+  const activeProductRows = useMemo(() => {
+    const list = report?.byProduct || []
+    const q = productSearch.trim().toLowerCase()
+    return list.filter((p) => {
+      if (onlyRiskyProducts && p.status === 'HEALTHY') return false
+      if (!q) return true
+      return (
+        p.productCode.toLowerCase().includes(q) ||
+        p.designation.toLowerCase().includes(q) ||
+        p.family.toLowerCase().includes(q)
+      )
+    })
+  }, [report, productSearch, onlyRiskyProducts])
+
+  const activeInvoiceRows = useMemo(() => {
+    const list = report?.byInvoice || []
+    if (invoiceTypeFilter === 'ALL') return list
+    return list.filter((inv) => inv.type === invoiceTypeFilter)
+  }, [report, invoiceTypeFilter])
+
   const handleExportCsv = () => {
     if (!report) return
-    const rows =
-      activeTab === 'seller'
-        ? report.bySeller
-        : activeTab === 'sector'
-          ? report.bySector
-          : activeClientRows
+    const rowsByTab: Record<DimensionTab, AnyProfitabilityRow[]> = {
+      seller: report.bySeller || [],
+      sector: report.bySector || [],
+      client: activeClientRows,
+      product: activeProductRows,
+      family: report.byFamily || [],
+      invoice: activeInvoiceRows,
+      hour: report.byHour || [],
+    }
+    const suffixByTab: Record<DimensionTab, string> = {
+      seller: 'vendeurs',
+      sector: 'secteurs',
+      client: 'clients',
+      product: 'produits',
+      family: 'familles',
+      invoice: 'factures',
+      hour: 'heures',
+    }
+    const rows = rowsByTab[activeTab]
     if (!rows.length) {
       toast.warning(isAr ? 'لا توجد بيانات للتصدير' : 'Aucune donnée à exporter')
       return
     }
-    const csv = exportProfitabilityToCsv(rows)
+    const csv = exportProfitabilityToCsv(rows, { dimension: activeTab })
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
-    const tabSuffix = activeTab === 'seller' ? 'vendeurs' : activeTab === 'sector' ? 'secteurs' : 'clients'
     a.href = url
-    a.download = `SALGES_Rentabilite_${tabSuffix}_${metaRange.dateFrom}_${metaRange.dateTo}.csv`
+    a.download = `SALGES_Rentabilite_${suffixByTab[activeTab]}_${metaRange.dateFrom}_${metaRange.dateTo}.csv`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -550,6 +1006,30 @@ export default function TourneeProfitabilityPanel({
                   fr: `Par Client (${report?.byClient.length ?? 0})`,
                   ar: `حسب الزبون (${report?.byClient.length ?? 0})`,
                 },
+                {
+                  id: 'product',
+                  icon: Package,
+                  fr: `Par Produit (${report?.byProduct?.length ?? 0})`,
+                  ar: `بالأصناف (${report?.byProduct?.length ?? 0})`,
+                },
+                {
+                  id: 'family',
+                  icon: Layers,
+                  fr: `Par Famille (${report?.byFamily?.length ?? 0})`,
+                  ar: `بالعائلات (${report?.byFamily?.length ?? 0})`,
+                },
+                {
+                  id: 'invoice',
+                  icon: Receipt,
+                  fr: `Par Facture (${report?.byInvoice?.length ?? 0})`,
+                  ar: `بالفواتير (${report?.byInvoice?.length ?? 0})`,
+                },
+                {
+                  id: 'hour',
+                  icon: Clock,
+                  fr: 'Par Heure',
+                  ar: 'ذروة الساعات',
+                },
               ] as Array<{
                 id: DimensionTab
                 icon: React.ComponentType<{ className?: string }>
@@ -594,6 +1074,62 @@ export default function TourneeProfitabilityPanel({
                   : `Alertes Érosion Marge / Change (${report?.marginErosionClients.length ?? 0})`}
               </span>
             </button>
+          )}
+
+          {activeTab === 'product' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  placeholder={isAr ? 'بحث بالكود أو الاسم أو العائلة...' : 'Rechercher code, nom, famille...'}
+                  className="h-7 rounded-lg border border-slate-300 bg-white pl-8 pr-2.5 text-xs text-slate-800 w-52"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setOnlyRiskyProducts((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold border transition cursor-pointer ${
+                  onlyRiskyProducts
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                }`}
+              >
+                <Filter className="h-3 w-3" />
+                <span>
+                  {isAr ? 'الخاسرة / هامش منخفض' : 'Perte / Faible Marge'}
+                </span>
+              </button>
+            </div>
+          )}
+
+          {activeTab === 'invoice' && (
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  { id: 'ALL', fr: 'Toutes', ar: 'الكل' },
+                  { id: 'SALE', fr: 'Ventes', ar: 'المبيعات' },
+                  { id: 'RETURN', fr: 'Retours / Avoirs', ar: 'المرتجعات' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setInvoiceTypeFilter(f.id)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border transition cursor-pointer ${
+                    invoiceTypeFilter === f.id
+                      ? f.id === 'RETURN'
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {isAr ? f.ar : f.fr}
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
@@ -859,6 +1395,22 @@ export default function TourneeProfitabilityPanel({
                   )}
                 </tbody>
               </table>
+            )}
+
+            {activeTab === 'product' && (
+              <ProductProfitabilityTable rows={activeProductRows} isAr={isAr} />
+            )}
+
+            {activeTab === 'family' && (
+              <FamilyProfitabilityTable rows={report?.byFamily || []} isAr={isAr} />
+            )}
+
+            {activeTab === 'invoice' && (
+              <InvoiceProfitabilityTable rows={activeInvoiceRows} isAr={isAr} />
+            )}
+
+            {activeTab === 'hour' && (
+              <HourProfitabilityChart rows={report?.byHour || []} isAr={isAr} />
             )}
           </div>
         )}

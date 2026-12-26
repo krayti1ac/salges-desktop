@@ -1,8 +1,16 @@
 {
-  "version": "3.0.170",
-  "build": 171,
+  "version": "3.0.172",
+  "build": 173,
   "updatedAt": "2026-12-26",
   "history": [
+    {
+      "version": "3.0.172",
+      "build": 173,
+      "bumpType": "patch",
+      "date": "2026-12-26",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
+    },
     {
       "version": "3.0.170",
       "build": 171,
@@ -114,14 +122,6 @@
       "date": "2026-12-24",
       "deployId": "local",
       "summary": "ترقية محلية (patch) إلى v3.0.151"
-    },
-    {
-      "version": "3.0.150",
-      "build": 151,
-      "bumpType": "patch",
-      "date": "2026-12-23",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
     }
   ],
   "files": {
@@ -586,8 +586,8 @@
       "lines": 80
     },
     "app/api/finance/tournee-profitability/route.ts": {
-      "hash": "4c6deaedd9ed114ace1b4abbfed041c7a110e5b5e71d12ca7e6162b4da3715a0",
-      "lines": 710
+      "hash": "f4fdb599c8315e2c502bd0f9c00d1aaa35f95a504b2466c6d1c4594a2f6a9205",
+      "lines": 782
     },
     "app/api/gmail/send/route.ts": {
       "hash": "8ed08b21e4117c15b54a698ac58b493591bfdd02382903417f7537f5cd3fd1a9",
@@ -1166,8 +1166,8 @@
       "lines": 104
     },
     "components/admin/finance/TourneeProfitabilityPanel.tsx": {
-      "hash": "1ac716eb623d7531be0575b9738a84de6f69516f7d9c7709f7146b4cab193c1f",
-      "lines": 830
+      "hash": "724f5601050e64cb336849c15e555e9af28ed5e2c6d64bb05a2a36dc4affdd0b",
+      "lines": 1365
     },
     "components/admin/fleet/CoverageRadar.tsx": {
       "hash": "48ed60edc6cbfbe03c13d6306a48ad2d61012413647c3312f66db9d9c8cbd2fa",
@@ -1710,8 +1710,8 @@
       "lines": 382
     },
     "lib/finance/tournee-profitability-engine.ts": {
-      "hash": "7529cdb2ad1c37ccab2a878709e219372cfc1d6a3a5ac0f131fed3eacc5b8e18",
-      "lines": 963
+      "hash": "f0eb31b019b5854362fad1ced3c327e0e0e2ce792ef77ff68dbd284b6139b7d3",
+      "lines": 1627
     },
     "lib/fleet/fleet-map-presenter.ts": {
       "hash": "5fc67934091407869a43771924ec0559f69f843a2a925297af9063484b0780ec",
