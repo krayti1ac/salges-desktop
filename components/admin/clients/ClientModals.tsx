@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   Truck,
   Users,
@@ -15,15 +15,105 @@ import {
   AlertTriangle,
   ClipboardPaste,
   CheckCircle2,
+  Banknote,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatDate } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import ClientArabicModal from '@/components/admin/ClientArabicModal'
 import type { AdminClientsController } from '@/hooks/useAdminClientsController'
+import { computeSettlementWithRounding } from '@/lib/clients/smart-churn-and-rounding-engine'
 
 export function ClientActionModals({ c }: { c: AdminClientsController }) {
   const { isAr, selectedClient } = c
+
+  // Règlement Client + Écart de Règlement (jabr al-kusur <= 1.00 DH)
+  const [reglementAmount, setReglementAmount] = useState<string>('')
+  const [reglementMode, setReglementMode] = useState<'Espèces' | 'Chèque' | 'Virement'>('Espèces')
+  const [reglementNote, setReglementNote] = useState<string>('')
+  const [applyRounding, setApplyRounding] = useState<boolean>(true)
+  const [recordedSettlements, setRecordedSettlements] = useState<
+    Array<{
+      id: string
+      clientId: string
+      date: string
+      mode: string
+      amountPaid: number
+      note: string
+      newBalance: number
+    }>
+  >([])
+
+  useEffect(() => {
+    setReglementAmount('')
+    setReglementNote('')
+    setApplyRounding(true)
+  }, [selectedClient?.id, c.situationDialogOpen])
+
+  const currentSolde = Number(selectedClient?.soldeActuel || 0)
+  const parsedPaid = Number(String(reglementAmount).replace(',', '.')) || 0
+
+  const roundingPreview = useMemo(
+    () =>
+      computeSettlementWithRounding(currentSolde, parsedPaid, {
+        maxRoundingDh: 1.0,
+        applyRounding,
+      }),
+    [currentSolde, parsedPaid, applyRounding]
+  )
+
+  const handleRecordClientSettlement = async () => {
+    if (!selectedClient || parsedPaid <= 0) {
+      toast.error('Veuillez saisir un montant de règlement valide')
+      return
+    }
+    const result = computeSettlementWithRounding(currentSolde, parsedPaid, {
+      maxRoundingDh: 1.0,
+      applyRounding,
+    })
+    const finalNote = [reglementNote.trim(), result.noteTag].filter(Boolean).join(' ')
+    const nextSolde = result.newBalance
+
+    const updatedClients = c.clients.map((item) =>
+      item.id === selectedClient.id ? { ...item, soldeActuel: nextSolde } : item
+    )
+    c.saveClientsToStorage(updatedClients)
+
+    await fetch('/api/sync-clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        newClient: {
+          ...selectedClient,
+          solde: nextSolde,
+          soldeActuel: nextSolde,
+          balance: nextSolde,
+          updated_at: new Date().toISOString(),
+        },
+      }),
+    }).catch(() => {})
+
+    setRecordedSettlements((prev) => [
+      {
+        id: `REG-${Date.now()}`,
+        clientId: selectedClient.id,
+        date: formatDate(new Date()),
+        mode: reglementMode,
+        amountPaid: parsedPaid,
+        note: finalNote || `Encaissement ${reglementMode}`,
+        newBalance: nextSolde,
+      },
+      ...prev,
+    ])
+    window.dispatchEvent(new CustomEvent('salges_clients_updated'))
+    toast.success(
+      result.applied
+        ? `Règlement ${parsedPaid.toFixed(2)} DH validé ${result.noteTag} — Solde soldé à 0.00 DH !`
+        : `Règlement ${parsedPaid.toFixed(2)} DH enregistré — Nouveau solde: ${nextSolde.toFixed(2)} DH`
+    )
+    setReglementAmount('')
+    setReglementNote('')
+  }
 
   return (
     <>
@@ -422,6 +512,74 @@ ex: https://maps.app.goo.gl/... ou https://maps.google.com/?q=35.1687,-2.9335"
                 </div>
               )}
 
+            {/* Quick Settlement (Règlement) with Smart Rounding (Écart de Règlement <= 1.00 DH) */}
+            <div className="rounded border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-emerald-950 flex items-center gap-1.5">
+                  <Banknote className="w-4 h-4 text-emerald-700" />
+                  <span>Enregistrer un Règlement Client</span>
+                </span>
+                <span className="text-[11px] font-mono text-slate-600">
+                  Solde à régler : <strong className="text-rose-700">{currentSolde.toFixed(2)} DH</strong>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={reglementAmount}
+                  onChange={(e) => setReglementAmount(e.target.value)}
+                  placeholder="Montant payé (DH)"
+                  className="h-7 w-36 px-2 border border-emerald-300 bg-white rounded font-mono text-xs font-bold text-slate-900"
+                />
+                <select
+                  value={reglementMode}
+                  onChange={(e) => setReglementMode(e.target.value as 'Espèces' | 'Chèque' | 'Virement')}
+                  className="h-7 px-2 border border-emerald-300 bg-white rounded text-xs"
+                >
+                  <option value="Espèces">Espèces</option>
+                  <option value="Chèque">Chèque</option>
+                  <option value="Virement">Virement</option>
+                </select>
+                <input
+                  type="text"
+                  value={reglementNote}
+                  onChange={(e) => setReglementNote(e.target.value)}
+                  placeholder="Note / Réf. règlement..."
+                  className="h-7 flex-1 min-w-[140px] px-2 border border-emerald-300 bg-white rounded text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleRecordClientSettlement()}
+                  disabled={parsedPaid <= 0}
+                  className="h-7 px-3 rounded bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs cursor-pointer"
+                >
+                  Valider Règlement
+                </button>
+              </div>
+
+              {roundingPreview.isEligible && (
+                <label className="flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-950 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={applyRounding}
+                    onChange={(e) => setApplyRounding(e.target.checked)}
+                    className="accent-emerald-600 h-3.5 w-3.5 cursor-pointer"
+                  />
+                  <span>
+                    ✓ تصفير فارق الكسور (Écart de Règlement:{' '}
+                    {roundingPreview.rawDiffDh > 0 ? '+' : ''}
+                    {roundingPreview.rawDiffDh.toFixed(2)} DH)
+                  </span>
+                  <span className="rounded bg-white border border-amber-300 px-1.5 py-0.5 font-mono text-[10px]">
+                    {roundingPreview.rawDiffDh > 0 ? 'ECART_PERTES' : 'ECART_GAINS'} → Solde 0.00 DH
+                  </span>
+                </label>
+              )}
+            </div>
+
             <div className="border rounded overflow-hidden">
               <table className="w-full text-left border-collapse text-xs font-mono">
                 <thead className="bg-slate-100 border-b">
@@ -435,6 +593,24 @@ ex: https://maps.app.goo.gl/... ou https://maps.google.com/?q=35.1687,-2.9335"
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
+                  {recordedSettlements
+                    .filter((st) => st.clientId === selectedClient?.id)
+                    .map((st) => (
+                    <tr key={st.id} className="bg-emerald-50/60">
+                      <td className="p-2">{st.date}</td>
+                      <td className="p-2 font-sans font-semibold text-emerald-900">
+                        Règlement ({st.mode})
+                      </td>
+                      <td className="p-2 font-sans text-[11px] text-slate-700">{st.note}</td>
+                      <td className="p-2 text-right">0.00</td>
+                      <td className="p-2 text-right font-bold text-emerald-700">
+                        {st.amountPaid.toFixed(2)}
+                      </td>
+                      <td className="p-2 text-right font-bold text-slate-900">
+                        {st.newBalance.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
                   <tr>
                     <td className="p-2">08/10/2026</td>
                     <td className="p-2 font-sans">BL Vente</td>

@@ -15,6 +15,7 @@ import {
   isClientClosed,
   type MdfFilter,
 } from '@/lib/clients/admin-clients-utils'
+import SmartChurnRadarCard from '@/components/admin/clients/SmartChurnRadarCard'
 
 export function ClientsDirectoryTab({ c }: { c: AdminClientsController }) {
   const { isAr } = c
@@ -311,6 +312,17 @@ export function ClientsDirectoryTab({ c }: { c: AdminClientsController }) {
           </button>
         </div>
       )}
+
+      {/* Smart Client Churn Radar (Collapsible Strip) */}
+      <SmartChurnRadarCard
+        clients={c.clients}
+        getVisitStats={computeClientVisitStats}
+        onSelectClient={(row) => {
+          c.handleSelectClient(row)
+          c.setShowListView(false)
+        }}
+        isAr={isAr}
+      />
 
       {/* DataGrid */}
       <div className="border border-[#8faec7] bg-white rounded-xs overflow-auto max-h-[300px]">

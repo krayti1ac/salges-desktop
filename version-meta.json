@@ -1,8 +1,16 @@
 {
-  "version": "3.0.164",
-  "build": 165,
+  "version": "3.0.166",
+  "build": 167,
   "updatedAt": "2026-12-26",
   "history": [
+    {
+      "version": "3.0.166",
+      "build": 167,
+      "bumpType": "patch",
+      "date": "2026-12-26",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (4 ملف)"
+    },
     {
       "version": "3.0.164",
       "build": 165,
@@ -114,14 +122,6 @@
       "date": "2026-12-23",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
-    },
-    {
-      "version": "3.0.145",
-      "build": 146,
-      "bumpType": "patch",
-      "date": "2026-12-23",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.145"
     }
   ],
   "files": {
@@ -970,16 +970,16 @@
       "lines": 618
     },
     "components/admin/clients/ClientModals.tsx": {
-      "hash": "a8ceddf4c68b4dd394128ebe03e0b3d3c19b0c7798145a9ce1198c6ed7374492",
-      "lines": 918
+      "hash": "b68c0e766ecb3ac9f862ddce5fb7efbfd6a312311e0cf300c92183342405c986",
+      "lines": 1082
     },
     "components/admin/clients/ClientsAvanceTab.tsx": {
       "hash": "931ac894b7e1e1b9473e7aee16e69af220ee5a70a5fe2cc181be46a6e39e728f",
       "lines": 172
     },
     "components/admin/clients/ClientsDirectoryTab.tsx": {
-      "hash": "a703b87a867f06d4d73bc6ece23ad36bcafe20b3af1b7a0c94814dab3aee9f18",
-      "lines": 567
+      "hash": "feb518c407c7105c68f145fedba4054c51af9372ab7e934c13f647bec9876330",
+      "lines": 578
     },
     "components/admin/clients/ClientsMapTab.tsx": {
       "hash": "908807c6d686a820ffdeed80eb8518c3326383e0c43c8cb640e0f39f0baa631d",
@@ -988,6 +988,10 @@
     "components/admin/clients/ClientsMobileAppTab.tsx": {
       "hash": "690449d641a2204e9be43a2745b409e49a04b7155043cd28af85e871ff27eeef",
       "lines": 112
+    },
+    "components/admin/clients/SmartChurnRadarCard.tsx": {
+      "hash": "cd89cb2e91630edb4afbfb83ecc9678719d732ac1d2d87d636a204c928641f09",
+      "lines": 326
     },
     "components/admin/CommandPalette.tsx": {
       "hash": "6c06c8d9f17fcce45707d97cea0776b89dc3056cf2dfbbda6160b2659659b424",
@@ -1612,6 +1616,10 @@
     "lib/clients/admin-clients-utils.ts": {
       "hash": "6ffc9a30193e693d0cf2617463ca822c64f59da66a10d8b5892b99e5dd73b162",
       "lines": 999
+    },
+    "lib/clients/smart-churn-and-rounding-engine.ts": {
+      "hash": "035752607ec61ff2064168be87e6d45032971c0bac56c6ff77749367f3700f8c",
+      "lines": 523
     },
     "lib/comptabilite/cloture-audit-utils.ts": {
       "hash": "3d2de7c1bc700c8bd192700997e2ccf435f2fd7f71c92fd47b941aa0fde4bf2a",
