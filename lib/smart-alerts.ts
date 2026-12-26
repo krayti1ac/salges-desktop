@@ -23,6 +23,7 @@ export interface TelegramAlertEvent {
     | 'ECART_STOCK'
     | 'CLOTURE_VENDEUR'
     | 'DAILY_DIGEST'
+    | 'FLEET_DOCUMENTS'
   severity: 'critical' | 'warning' | 'info'
   title: string
   message: string

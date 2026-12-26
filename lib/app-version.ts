@@ -8,11 +8,19 @@ export interface AppVersionHistoryEntry {
   summary: string
 }
 
-export const APP_VERSION = "3.0.172"
-export const APP_BUILD_NUMBER = 173
+export const APP_VERSION = "3.0.174"
+export const APP_BUILD_NUMBER = 175
 export const APP_VERSION_UPDATED_AT = "2026-12-26"
 export const APP_DEPLOY_ID = "git-commit"
 export const APP_VERSION_HISTORY: AppVersionHistoryEntry[] = [
+  {
+    "version": "3.0.174",
+    "build": 175,
+    "bumpType": "patch",
+    "date": "2026-12-26",
+    "deployId": "git-commit",
+    "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+  },
   {
     "version": "3.0.172",
     "build": 173,
@@ -84,13 +92,5 @@ export const APP_VERSION_HISTORY: AppVersionHistoryEntry[] = [
     "date": "2026-12-25",
     "deployId": "git-commit",
     "summary": "تحديث تلقائي قبل الرفع إلى GitHub (18 ملف)"
-  },
-  {
-    "version": "3.0.156",
-    "build": 157,
-    "bumpType": "patch",
-    "date": "2026-12-25",
-    "deployId": "git-commit",
-    "summary": "تحديث تلقائي قبل الرفع إلى GitHub (13 ملف)"
   }
 ]

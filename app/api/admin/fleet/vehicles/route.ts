@@ -6,6 +6,14 @@ export const runtime = "nodejs"
 
 const VEHICLE_TYPES = ["CAMION_FRIGO", "FOURGON", "MOTO", "AUTRE"] as const
 const VEHICLE_STATUSES = ["ACTIVE", "MAINTENANCE", "INACTIVE"] as const
+const DOCUMENT_DATE_FIELDS = [
+  "assurance_expiry_date",
+  "visite_technique_expiry_date",
+  "vignette_expiry_date",
+  "agrement_frigo_expiry_date",
+  "vidange_next_date",
+] as const
+const DOCUMENT_ALL_FIELDS = [...DOCUMENT_DATE_FIELDS, "documents_notes"] as const
 
 type VehicleType = (typeof VEHICLE_TYPES)[number]
 type VehicleStatus = (typeof VEHICLE_STATUSES)[number]
@@ -20,6 +28,55 @@ function readString(body: Record<string, unknown>, key: string, maxLength = 200)
   const raw = body[key]
   if (raw === undefined || raw === null) return ""
   return String(raw).trim().slice(0, maxLength)
+}
+
+function readIsoDateOrNull(body: Record<string, unknown>, key: string): {
+  ok: true
+  value: string | null
+} | {
+  ok: false
+  error: string
+} {
+  const raw = body[key]
+  if (raw === undefined || raw === null || String(raw).trim() === "") {
+    return { ok: true, value: null }
+  }
+  const str = String(raw).trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return { ok: false, error: `${key} must be a valid YYYY-MM-DD date` }
+  }
+  return { ok: true, value: str }
+}
+
+function isMissingDocumentColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false
+  const code = String(error.code || "")
+  const msg = String(error.message || "")
+  if (code === "42703" || code === "PGRST204") return true
+  return (
+    /does not exist|schema cache|could not find/i.test(msg) &&
+    DOCUMENT_ALL_FIELDS.some((col) => msg.includes(col))
+  )
+}
+
+function stripDocumentFields<T extends Record<string, unknown>>(payload: T): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...payload }
+  for (const f of DOCUMENT_ALL_FIELDS) {
+    delete copy[f]
+  }
+  return copy
+}
+
+function normalizeVehicleDocumentsRow(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...row,
+    assurance_expiry_date: row.assurance_expiry_date ?? null,
+    visite_technique_expiry_date: row.visite_technique_expiry_date ?? null,
+    vignette_expiry_date: row.vignette_expiry_date ?? null,
+    agrement_frigo_expiry_date: row.agrement_frigo_expiry_date ?? null,
+    vidange_next_date: row.vidange_next_date ?? null,
+    documents_notes: row.documents_notes ?? null,
+  }
 }
 
 function readCapacity(body: Record<string, unknown>): number {
@@ -83,12 +140,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: "Unable to list fleet vehicles" }, { status: 500 })
     }
 
-    const vehicles = data ?? []
+    const vehicles = (data ?? []).map((v) =>
+      normalizeVehicleDocumentsRow(v as Record<string, unknown>)
+    )
     const byStatus: Record<string, number> = {}
     const byType: Record<string, number> = {}
     for (const vehicle of vehicles) {
-      byStatus[vehicle.status] = (byStatus[vehicle.status] ?? 0) + 1
-      byType[vehicle.vehicle_type] = (byType[vehicle.vehicle_type] ?? 0) + 1
+      const st = String(vehicle.status ?? "")
+      const vt = String(vehicle.vehicle_type ?? "")
+      byStatus[st] = (byStatus[st] ?? 0) + 1
+      byType[vt] = (byType[vt] ?? 0) + 1
     }
 
     return NextResponse.json({
@@ -135,6 +196,16 @@ export async function POST(request: Request) {
     const agencyCode = readString(body, "agency_code", 64)
     const traccarDeviceId = readString(body, "traccar_device_id", 128)
     const notes = readString(body, "notes", 2000)
+    const documentsNotes = readString(body, "documents_notes", 2000)
+
+    const docDates: Record<string, string | null> = {}
+    for (const dateField of DOCUMENT_DATE_FIELDS) {
+      const parsed = readIsoDateOrNull(body, dateField)
+      if (!parsed.ok) {
+        return NextResponse.json({ success: false, error: parsed.error }, { status: 400 })
+      }
+      docDates[dateField] = parsed.value
+    }
 
     const validation = validateVehicleInput({
       matricule,
@@ -148,23 +219,39 @@ export async function POST(request: Request) {
     }
 
     const id = randomUUID()
-    const { data, error } = await supabase
+    const insertPayload: Record<string, unknown> = {
+      id,
+      matricule,
+      label,
+      vehicle_type: vehicleType,
+      status,
+      seller_code: sellerCode || null,
+      seller_name: sellerName || null,
+      agency_code: agencyCode || null,
+      capacity_casiers: readCapacity(body),
+      traccar_device_id: traccarDeviceId || null,
+      notes: notes || null,
+      ...docDates,
+      documents_notes: documentsNotes || null,
+    }
+
+    let { data, error } = await supabase
       .from("fleet_vehicles")
-      .insert({
-        id,
-        matricule,
-        label,
-        vehicle_type: vehicleType,
-        status,
-        seller_code: sellerCode || null,
-        seller_name: sellerName || null,
-        agency_code: agencyCode || null,
-        capacity_casiers: readCapacity(body),
-        traccar_device_id: traccarDeviceId || null,
-        notes: notes || null,
-      })
+      .insert(insertPayload)
       .select()
       .single()
+
+    let documentsColumnsPending = false
+    if (error && isMissingDocumentColumnError(error)) {
+      documentsColumnsPending = true
+      const fallbackRes = await supabase
+        .from("fleet_vehicles")
+        .insert(stripDocumentFields(insertPayload))
+        .select()
+        .single()
+      data = fallbackRes.data
+      error = fallbackRes.error
+    }
 
     if (error) {
       if (/duplicate key/i.test(error.message)) {
@@ -176,7 +263,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Unable to create vehicle" }, { status: 500 })
     }
 
-    return NextResponse.json({ success: true, vehicle: data }, { status: 201 })
+    return NextResponse.json(
+      {
+        success: true,
+        vehicle: normalizeVehicleDocumentsRow((data ?? {}) as Record<string, unknown>),
+        ...(documentsColumnsPending
+          ? { documentsWarning: "Document expiry columns pending SQL migration" }
+          : {}),
+      },
+      { status: 201 }
+    )
   } catch {
     return NextResponse.json({ success: false, error: "Unable to create vehicle" }, { status: 500 })
   }
@@ -212,6 +308,12 @@ export async function PATCH(request: Request) {
       "capacity_casiers",
       "traccar_device_id",
       "notes",
+      "assurance_expiry_date",
+      "visite_technique_expiry_date",
+      "vignette_expiry_date",
+      "agrement_frigo_expiry_date",
+      "vidange_next_date",
+      "documents_notes",
     ] as const
 
     for (const field of allowedFields) {
@@ -220,8 +322,31 @@ export async function PATCH(request: Request) {
         updates[field] = readCapacity(body)
         continue
       }
-      if (field === "traccar_device_id" || field === "notes" || field === "seller_code" || field === "seller_name" || field === "agency_code") {
-        const value = readString(body, field, field === "traccar_device_id" ? 128 : field === "notes" ? 2000 : 64)
+      if ((DOCUMENT_DATE_FIELDS as readonly string[]).includes(field)) {
+        const parsed = readIsoDateOrNull(body, field)
+        if (!parsed.ok) {
+          return NextResponse.json({ success: false, error: parsed.error }, { status: 400 })
+        }
+        updates[field] = parsed.value
+        continue
+      }
+      if (
+        field === "traccar_device_id" ||
+        field === "notes" ||
+        field === "documents_notes" ||
+        field === "seller_code" ||
+        field === "seller_name" ||
+        field === "agency_code"
+      ) {
+        const value = readString(
+          body,
+          field,
+          field === "traccar_device_id"
+            ? 128
+            : field === "notes" || field === "documents_notes"
+              ? 2000
+              : 64
+        )
         updates[field] = value || null
         continue
       }
@@ -245,12 +370,36 @@ export async function PATCH(request: Request) {
       )
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("fleet_vehicles")
       .update({ ...updates, updated_at: new Date().toISOString() })
       .eq("id", id)
       .select()
       .single()
+
+    let documentsColumnsPending = false
+    if (error && isMissingDocumentColumnError(error)) {
+      documentsColumnsPending = true
+      const baseUpdates = stripDocumentFields(updates)
+      if (Object.keys(baseUpdates).length > 0) {
+        const fallbackRes = await supabase
+          .from("fleet_vehicles")
+          .update({ ...baseUpdates, updated_at: new Date().toISOString() })
+          .eq("id", id)
+          .select()
+          .single()
+        data = fallbackRes.data
+        error = fallbackRes.error
+      } else {
+        const currentRes = await supabase
+          .from("fleet_vehicles")
+          .select("*")
+          .eq("id", id)
+          .single()
+        data = currentRes.data
+        error = currentRes.error
+      }
+    }
 
     if (error) {
       if (/duplicate key/i.test(error.message)) {
@@ -262,7 +411,13 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: "Unable to update vehicle" }, { status: 500 })
     }
 
-    return NextResponse.json({ success: true, vehicle: data })
+    return NextResponse.json({
+      success: true,
+      vehicle: normalizeVehicleDocumentsRow((data ?? {}) as Record<string, unknown>),
+      ...(documentsColumnsPending
+        ? { documentsWarning: "Document expiry columns pending SQL migration" }
+        : {}),
+    })
   } catch {
     return NextResponse.json({ success: false, error: "Unable to update vehicle" }, { status: 500 })
   }

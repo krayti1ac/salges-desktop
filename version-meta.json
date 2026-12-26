@@ -1,8 +1,16 @@
 {
-  "version": "3.0.172",
-  "build": 173,
+  "version": "3.0.174",
+  "build": 175,
   "updatedAt": "2026-12-26",
   "history": [
+    {
+      "version": "3.0.174",
+      "build": 175,
+      "bumpType": "patch",
+      "date": "2026-12-26",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
     {
       "version": "3.0.172",
       "build": 173,
@@ -114,14 +122,6 @@
       "date": "2026-12-24",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (1 ملف)"
-    },
-    {
-      "version": "3.0.151",
-      "build": 152,
-      "bumpType": "patch",
-      "date": "2026-12-24",
-      "deployId": "local",
-      "summary": "ترقية محلية (patch) إلى v3.0.151"
     }
   ],
   "files": {
@@ -554,8 +554,8 @@
       "lines": 371
     },
     "app/api/admin/fleet/vehicles/route.ts": {
-      "hash": "36c0720fc75af6130b97dceddfa30262d006eff25aafedb67460983ecba5ecfc",
-      "lines": 271
+      "hash": "3d808468ca07586d695ec39c7e8bde247eeb40509133da7280de78f78d88a018",
+      "lines": 418
     },
     "app/api/automation/config/route.ts": {
       "hash": "33abf37b4cac93224c97f1f821ef06ba68b1741ebbae8925e14505e15c9ad98e",
@@ -1173,6 +1173,10 @@
       "hash": "48ed60edc6cbfbe03c13d6306a48ad2d61012413647c3312f66db9d9c8cbd2fa",
       "lines": 392
     },
+    "components/admin/fleet/FleetDocumentsAlertsCard.tsx": {
+      "hash": "083954a38bf6734f9cf3a4b66e6ec9d9f6991a0e9be86504bc339a6be4cfc1e7",
+      "lines": 329
+    },
     "components/admin/fleet/LiveReplayMap.tsx": {
       "hash": "525b09b0edd5b27532c8c5b73c0fa542bb8a6719aa1d0645b790500a94b260d4",
       "lines": 1030
@@ -1182,8 +1186,8 @@
       "lines": 73
     },
     "components/admin/fleet/VehicleManager.tsx": {
-      "hash": "916935aefff0ef17442afbaae1b6c0c2d1f80b041a787e709d8de17609ad7fec",
-      "lines": 108
+      "hash": "87166345c7f744b8a95b5440f4c77984fc868e7c87599ad2ca47d9d545005045",
+      "lines": 520
     },
     "components/admin/HistoriqueDesCommandesAccessForm.tsx": {
       "hash": "c7938e80a0234ff062a35c1a3557acf12ae37e502dfad7a4dc05f0626a6c5250",
@@ -1713,6 +1717,10 @@
       "hash": "f0eb31b019b5854362fad1ced3c327e0e0e2ce792ef77ff68dbd284b6139b7d3",
       "lines": 1627
     },
+    "lib/fleet/fleet-documents-engine.ts": {
+      "hash": "5d4a1c975feef199ec3765c33c195e98c462911256c0541953e76b589198c202",
+      "lines": 391
+    },
     "lib/fleet/fleet-map-presenter.ts": {
       "hash": "5fc67934091407869a43771924ec0559f69f843a2a925297af9063484b0780ec",
       "lines": 319
@@ -1898,8 +1906,8 @@
       "lines": 408
     },
     "lib/smart-alerts.ts": {
-      "hash": "017d08475e5ab7f8212bba6e029183d637ba5e877809955a9b318a06eace0a0d",
-      "lines": 178
+      "hash": "7215137c92e99a042c25ea04621c1b60bed232470a201b234f4959085ff172e7",
+      "lines": 179
     },
     "lib/supabase/auth.ts": {
       "hash": "fc5317062723400f9a0fd09066ad1c2baae676a4d7d749dff55f21ac549563b4",
