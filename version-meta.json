@@ -1,8 +1,16 @@
 {
-  "version": "3.0.166",
-  "build": 167,
+  "version": "3.0.168",
+  "build": 169,
   "updatedAt": "2026-12-26",
   "history": [
+    {
+      "version": "3.0.168",
+      "build": 169,
+      "bumpType": "patch",
+      "date": "2026-12-26",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
     {
       "version": "3.0.166",
       "build": 167,
@@ -114,14 +122,6 @@
       "date": "2026-12-23",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
-    },
-    {
-      "version": "3.0.147",
-      "build": 148,
-      "bumpType": "patch",
-      "date": "2026-12-23",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (7 ملف)"
     }
   ],
   "files": {
@@ -466,8 +466,8 @@
       "lines": 536
     },
     "app/admin/tarifs/page.tsx": {
-      "hash": "bce3ef59ecde45d7d2e222dfbf0e4e956a4146d508b1219308acea254966309d",
-      "lines": 1343
+      "hash": "c36aa0cfdb63185c693259bde972d943dc93ca91e8c4e9de3bccec5609bca73e",
+      "lines": 1346
     },
     "app/admin/tools/access-migration/page.tsx": {
       "hash": "a00727c271d1efa4ecc1d9e58ab328d1c59306fc7917433030ab7d574e0d69ab",
@@ -818,8 +818,8 @@
       "lines": 122
     },
     "components/achats/DanoneSuiviRapprochementView.tsx": {
-      "hash": "ce59f1c8947828fbd33048816e1b7f94e64ce481b132c41e168e0500300082b0",
-      "lines": 716
+      "hash": "250dfb51c4d584378985dd974c449ff46a688fd58446fbb0cd5527b31b8c7d64",
+      "lines": 723
     },
     "components/achats/f32-recap/F32RecapComparatifAndMoisSection.tsx": {
       "hash": "a6d22695d084a884cd568e1d05ad6af1243ee2ed2fcb1be41bbf031c48e946a8",
@@ -880,6 +880,10 @@
     "components/achats/H15FrigoModal.tsx": {
       "hash": "2141581a159daaa63ef61ad17db6f32ae1933fb3b6650d60cda9d51d533086ea",
       "lines": 1001
+    },
+    "components/achats/SupplierRistournesTrackerCard.tsx": {
+      "hash": "1c6616c8078d0b43d9f0ec9cf8b3b6c5a5447a7d47d790b8ea52299bd753cfa6",
+      "lines": 214
     },
     "components/admin/AccessRecordNavigator.tsx": {
       "hash": "e56cd68744491a51bb7bb054b1fd0d54cedc59a42e49358a015f68fa544332ab",
@@ -1336,6 +1340,10 @@
     "components/admin/T01ArticlesAccessForm.tsx": {
       "hash": "bb7acdf9eba68b9b1c901cd38c918a0b5762f151b76d5410922bb2676a40f636",
       "lines": 1769
+    },
+    "components/admin/tarifs/AutoBonusSimulatorCard.tsx": {
+      "hash": "0534a334c8d0d2dccc1a2660e4221bd325930e8aacc95e117e591dcbb65ebcae",
+      "lines": 367
     },
     "components/admin/users/edit/NewUserAccountTab.tsx": {
       "hash": "12b7f311d7a2b643e1245252c42428ceea5299dc36fb99374bfac30c5dbd5096",
@@ -1900,6 +1908,10 @@
     "lib/system-settings.ts": {
       "hash": "6bf6b97b672e189d8d9dcf0e09adaecbd2bd8add0cedfc6784dde32df8d89539",
       "lines": 578
+    },
+    "lib/tarifs/bonus-and-ristournes-engine.ts": {
+      "hash": "260702c3fe7e5280ec6e3104fbe5b5380720689f38fb7577b50c0ff5f3d1b2c3",
+      "lines": 407
     },
     "lib/types/admin.ts": {
       "hash": "4c7236bc8f595b7cd7a82a5af9a567773446876d4b674a2fcc7cb05c3d4c88f1",

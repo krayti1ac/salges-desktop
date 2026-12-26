@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import * as XLSX from 'xlsx'
 import { saveTarifRules } from '@/lib/actions/admin'
 import { formatDate } from '@/lib/utils'
+import AutoBonusSimulatorCard from '@/components/admin/tarifs/AutoBonusSimulatorCard'
 import {
   useLiveClients,
   useLiveArticles,
@@ -322,6 +323,9 @@ function TarifsContent() {
           Valider & Déployer sur SALGES Mobile →
         </button>
       </div>
+
+      {/* Auto-Gratuité (24+1) Rules & Instant Margin Simulator */}
+      <AutoBonusSimulatorCard />
 
       {/* ================= VIEW 1, 2, 3: FICHE DE TARIFS CLIENT (Screenshots 269563, 300929, 315685) ================= */}
       {(currentView === 'client_ref' || currentView === 'client_desig' || currentView === 'client_code') && (

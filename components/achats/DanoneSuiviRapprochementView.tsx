@@ -19,6 +19,7 @@ import {
 } from '@/lib/danoneDiscrepancyEngine'
 import { triggerTelegramSmartAlert } from '@/lib/smart-alerts'
 import { formatAmount } from '@/lib/utils'
+import SupplierRistournesTrackerCard from '@/components/achats/SupplierRistournesTrackerCard'
 
 type AuditFilterKey = 'ALL' | 'CRITICAL' | 'EMBALLAGE' | 'PRIX_TVA' | 'CHEQUE'
 
@@ -280,6 +281,13 @@ export default function DanoneSuiviRapprochementView({
           </div>
         </div>
       </div>
+
+      {/* 2.1 متتبع شرائح حوافز المورد (Ristournes Tiers) */}
+      <SupplierRistournesTrackerCard
+        totalPurchasesDh={data.totalDebitFactures}
+        supplierName={data.fournisseur}
+        periodLabel={data.periode}
+      />
 
       {/* 2.2 شريط تدقيق الفوارق الآلي قبل تسليم الشيك البنكي */}
       <div
