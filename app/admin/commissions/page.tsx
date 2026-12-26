@@ -12,6 +12,7 @@ import {
   useLiveVendeurs,
   mergeStringOptions,
 } from '@/lib/use-live-master-data'
+import { SellerPayrollSummaryPanel } from '@/components/admin/commissions/SellerPayrollSummaryPanel'
 
 interface CommissionRow {
   id: string
@@ -37,8 +38,14 @@ function UsersCommissionsContent() {
   const searchParams = useSearchParams()
   const initialMode = searchParams.get('mode') || 'designation'
 
-  const [mode, setMode] = useState<'designation' | 'reference' | 'barcode'>(
-    initialMode === 'reference' ? 'reference' : initialMode === 'barcode' ? 'barcode' : 'designation'
+  const [mode, setMode] = useState<'designation' | 'reference' | 'barcode' | 'payroll'>(
+    initialMode === 'reference'
+      ? 'reference'
+      : initialMode === 'barcode'
+      ? 'barcode'
+      : initialMode === 'payroll'
+      ? 'payroll'
+      : 'designation'
   )
 
   const [selectedUser, setSelectedUser] = useState('088')
@@ -138,6 +145,7 @@ function UsersCommissionsContent() {
     const qMode = searchParams.get('mode')
     if (qMode === 'reference') setMode('reference')
     else if (qMode === 'barcode') setMode('barcode')
+    else if (qMode === 'payroll') setMode('payroll')
     else if (qMode === 'designation') setMode('designation')
   }, [searchParams])
 
@@ -270,6 +278,15 @@ function UsersCommissionsContent() {
               >
                 Par Code à Barre
               </button>
+              <button
+                type="button"
+                onClick={() => setMode('payroll')}
+                className={`px-2 py-0.5 rounded font-medium transition ${
+                  mode === 'payroll' ? 'bg-emerald-600 shadow-xs text-white font-bold' : 'text-emerald-700 hover:bg-emerald-50'
+                }`}
+              >
+                Fiche de Paie Nette
+              </button>
             </div>
           </div>
 
@@ -285,6 +302,12 @@ function UsersCommissionsContent() {
           </div>
         </div>
 
+        {mode === 'payroll' ? (
+          <div className="p-4 bg-white">
+            <SellerPayrollSummaryPanel />
+          </div>
+        ) : (
+        <>
         {/* Top Controls Bar */}
         <div className="p-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs">
           {/* Left: Users, Com, Refresh */}
@@ -612,6 +635,8 @@ function UsersCommissionsContent() {
             </div>
           </button>
         </div>
+        </>
+        )}
       </div>
     </div>
   )

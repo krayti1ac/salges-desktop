@@ -1,8 +1,16 @@
 {
-  "version": "3.0.168",
-  "build": 169,
+  "version": "3.0.170",
+  "build": 171,
   "updatedAt": "2026-12-26",
   "history": [
+    {
+      "version": "3.0.170",
+      "build": 171,
+      "bumpType": "patch",
+      "date": "2026-12-26",
+      "deployId": "git-commit",
+      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (5 ملف)"
+    },
     {
       "version": "3.0.168",
       "build": 169,
@@ -114,14 +122,6 @@
       "date": "2026-12-23",
       "deployId": "git-commit",
       "summary": "تحديث تلقائي قبل الرفع إلى GitHub (2 ملف)"
-    },
-    {
-      "version": "3.0.149",
-      "build": 150,
-      "bumpType": "patch",
-      "date": "2026-12-23",
-      "deployId": "git-commit",
-      "summary": "تحديث تلقائي قبل الرفع إلى GitHub (3 ملف)"
     }
   ],
   "files": {
@@ -198,8 +198,8 @@
       "lines": 201
     },
     "app/admin/commissions/page.tsx": {
-      "hash": "7c96c1c5bdb6cc8fb765435b58d5ac10f420109191ae4c9bcea282d57b1597c2",
-      "lines": 576
+      "hash": "ec33c3b8d3683497a94d3c08f01a21c1cb1abe1bf16175aadaa8b1cf66a93285",
+      "lines": 601
     },
     "app/admin/comptabilite/banques/page.tsx": {
       "hash": "dda4b7072456c944d8e44249aaf3780fb2b747f7b9283e43f13e210ad893aabb",
@@ -270,8 +270,8 @@
       "lines": 347
     },
     "app/admin/finance/page.tsx": {
-      "hash": "aa491ec1ee243e58b784ad5a6ebb6e6cf86826b7ed8ccf758908b5638b8eccb1",
-      "lines": 232
+      "hash": "832f52eeb3762006ec869cafbb66b7b7631fd58d69c2805e37223e000681a267",
+      "lines": 250
     },
     "app/admin/finance/profitability/page.tsx": {
       "hash": "f7e557f432cb8b607bdf39df5a8cb715a589709758f041f3494a9e3a050b010d",
@@ -1001,6 +1001,14 @@
       "hash": "6c06c8d9f17fcce45707d97cea0776b89dc3056cf2dfbbda6160b2659659b424",
       "lines": 594
     },
+    "components/admin/commissions/SellerPayrollSummaryPanel.tsx": {
+      "hash": "a1418350fe43be5344670efe18382f98d50abf3268c7178c8723ad5dbcf47021",
+      "lines": 320
+    },
+    "components/admin/comptabilite/BalanceGeneralePanel.tsx": {
+      "hash": "86628c877cca408b6f9d3c652b57d07650e2eb5af7bd9ba2ae771fdbaa6c0dc5",
+      "lines": 169
+    },
     "components/admin/comptabilite/ClotureAuditLogPanel.tsx": {
       "hash": "d964685066fb3987f8e1d7046c06e7b4ba2b2e3457c2e8a64a85750c379dee0d",
       "lines": 64
@@ -1628,6 +1636,10 @@
     "lib/clients/smart-churn-and-rounding-engine.ts": {
       "hash": "035752607ec61ff2064168be87e6d45032971c0bac56c6ff77749367f3700f8c",
       "lines": 523
+    },
+    "lib/comptabilite/balance-and-payroll-engine.ts": {
+      "hash": "4a2a5a98b480cdb35b15acf307ba9f4376d88cbc919a84013d68bc95e6f86999",
+      "lines": 235
     },
     "lib/comptabilite/cloture-audit-utils.ts": {
       "hash": "3d2de7c1bc700c8bd192700997e2ccf435f2fd7f71c92fd47b941aa0fde4bf2a",

@@ -14,21 +14,25 @@ import {
   Zap,
   Boxes,
   TrendingUp,
+  FileText,
 } from 'lucide-react'
 import TourneeProfitabilityPanel from '@/components/admin/finance/TourneeProfitabilityPanel'
+import { BalanceGeneralePanel } from '@/components/admin/comptabilite/BalanceGeneralePanel'
 
 function FinanceHubContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const quickParam = searchParams.get('quick')
   const tabParam = searchParams.get('tab')
-  const [activeTab, setActiveTab] = useState<'hub' | 'profitability'>(
-    tabParam === 'profitability' || tabParam === 'rentabilite' ? 'profitability' : 'hub'
+  const [activeTab, setActiveTab] = useState<'hub' | 'profitability' | 'balance'>(
+    tabParam === 'profitability' || tabParam === 'rentabilite' ? 'profitability' : tabParam === 'balance' ? 'balance' : 'hub'
   )
 
   useEffect(() => {
     if (tabParam === 'profitability' || tabParam === 'rentabilite') {
       setActiveTab('profitability')
+    } else if (tabParam === 'balance') {
+      setActiveTab('balance')
     } else if (tabParam === 'hub') {
       setActiveTab('hub')
     }
@@ -186,11 +190,25 @@ function FinanceHubContent() {
             <TrendingUp className="w-3.5 h-3.5" />
             <span>Rentabilité / الأرباح الصافية</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('balance')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              activeTab === 'balance'
+                ? 'bg-indigo-600 text-white shadow-2xs'
+                : 'text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Balance Générale / الميزانية العامة</span>
+          </button>
         </div>
       </div>
 
       {activeTab === 'profitability' ? (
         <TourneeProfitabilityPanel compact />
+      ) : activeTab === 'balance' ? (
+        <BalanceGeneralePanel />
       ) : (
       /* Grid of Dedicated Finance Screens */
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
